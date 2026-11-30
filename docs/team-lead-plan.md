@@ -1,5 +1,7 @@
 # Team lead plan — честный Product Ready gate checklist и распределение задач
 
+> **Исторический снимок координации от 30.11.2026.** Очередь, статусы и критерии ниже не применяются к Product Ready: их заменяет [автономный roadmap](product-roadmap.md). Бывшие запросы владельцу сняты [журналом решений](blocker-decision-briefs.md). Работу над дизайном ведёт отдельная сессия; текущий roadmap использует только её поставку.
+
 **Назначение:** зафиксировать, что реально DONE локально, что BLOCKED и почему, и кто из команды делает следующий безопасный локальный срез. Это **не** отчёт о коммерческой, юридической или production готовности и **не** разрешение на внешние операции.
 
 **Проверенная база:** `feat/horeca-unified-delivery-2026-11-24` @ `930cdb798ad82276f1db394c08c10b4ef842fefc` (локальный HEAD = `origin/feat/horeca-unified-delivery-2026-11-24`). Required checks на этом SHA: [CI 46337070843](https://github.com/AisaKenzhi/horeca-marketplace/actions/runs/46337070843) — format/lint/typecheck/coverage/build + Chromium desktop/mobile E2E; [ephemeral local Supabase 46337070902](https://github.com/AisaKenzhi/horeca-marketplace/actions/runs/46337070902) — pgTAP + PostgREST + concurrency smoke. **Уровень доказательств: local/ephemeral CI на синтетических данных.**
