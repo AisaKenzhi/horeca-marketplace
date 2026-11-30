@@ -302,7 +302,7 @@ async function openAccountAdminSection(page: Page): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  const landingCta = await findCta(page, /Открыть демо-каталог/i);
+  const landingCta = await findCta(page, /Открыть каталог/i);
   test.skip((await landingCta.count()) === 0, SKIP_REASON);
 });
 
@@ -310,26 +310,25 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   page,
 }) => {
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  await expect(page.getByText(/приватный P0-прототип/i).first()).toBeVisible();
-  await expect(page.getByText(/синтетические данные/i).first()).toBeVisible();
-  await expect(page.getByText(/не работающий маркетплейс/i)).toBeVisible();
-  await expect(page.locator(".notice-demo").first()).toContainText(
-    /Демонстрационный режим/,
-  );
+  await expect(page.getByText("Beta", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Вход", exact: true })).toBeVisible();
+  expect(await page.locator(".notice-demo").count()).toBe(0);
 
   for (const falsePromise of [/оплачено/i, /заказ принят/i, /доставка включена/i]) {
     await expect(page.getByText(falsePromise)).toHaveCount(0);
   }
 
-  await (await findCta(page, /Открыть демо-каталог/i)).click();
+  await (await findCta(page, /Открыть каталог/i)).click();
   await expect(page).toHaveURL(/\/catalog$/);
   await expect(
     page.getByRole("heading", { name: /Каталог \(демо-данные\)/ }),
   ).toBeVisible();
-  await expect(page.locator(".notice-demo").first()).toBeVisible();
+  const nav = await primaryNav(page);
+  await expect(nav.getByRole("link", { name: "О проекте" })).toBeVisible();
 
   await page.goto("/");
-  await (await findCta(page, /Рабочий аккаунт/i)).click();
+  const accountNav = await primaryNav(page);
+  await accountNav.getByRole("link", { name: /Рабочий аккаунт/i }).click();
   await expect(page).toHaveURL(/\/account/);
   await expect(page.getByLabel("Email")).toBeVisible();
 });
@@ -599,16 +598,15 @@ test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async 
   await expectNoA11yViolations(page, "admin menu");
 });
 
-test("demo marking stays visible on landing, /demo alias and admin zone", async ({
-  page,
-}) => {
+test("full disclosure lives on /about, not on working screens", async ({ page }) => {
   for (const path of ["/", "/demo", "/operator"]) {
     await page.goto(path);
-    await expect(
-      page.locator(".notice-demo").first(),
-      `demo marking on ${path}`,
-    ).toBeVisible();
+    expect(await page.locator(".notice-demo").count(), `no banner on ${path}`).toBe(0);
   }
-  await expect(page.getByText(/приватный P0-прототип/i).first()).toBeVisible();
-  await expect(page.getByText(/синтетические данные/i).first()).toBeVisible();
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { name: "О проекте" })).toBeVisible();
+  await expect(
+    page.getByText(/реальные заказы, платежи, доставки и уведомления не создаются/),
+  ).toBeVisible();
+  await expect(page.getByText(/вымышлены/)).toBeVisible();
 });

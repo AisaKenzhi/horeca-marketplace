@@ -1635,7 +1635,12 @@ function AccountWorkspaceWithClient({
   inviteToken: string | null;
   recoveryLink: boolean;
 }): ReactNode {
-  const [intent, setIntent] = useState<AccountIntent>(null);
+  // The landing corner links carry a UI-only intent. It preselects the
+  // explanatory choice but never grants a role or sends anything to the server.
+  const [intent, setIntent] = useState<AccountIntent>(() => {
+    const value = new URLSearchParams(window.location.search).get("intent");
+    return value === "buyer" || value === "supplier" ? value : null;
+  });
   const [recoveryMode, setRecoveryMode] = useState(recoveryLink);
   const { user, loading } = useAuthenticatedUser(client, () => setRecoveryMode(true));
   if (loading) {
