@@ -1,0 +1,3695 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>HoReCa — готовый дизайн продукта</title>
+    <style>
+      :root {
+        --paper: #f5f4ef;
+        --surface: #fff;
+        --ink: #243e32;
+        --text: #283b32;
+        --muted: #637168;
+        --line: #dce1d8;
+        --control: #7a897f;
+        --green: #284e3a;
+        --green-hover: #1c3b2a;
+        --green-wash: #e9efe6;
+        --orange: #af4628;
+        --orange-wash: #fbede5;
+        --amber: #805600;
+        --amber-wash: #fff3d6;
+        --red: #a13332;
+        --red-wash: #fff0ee;
+        --blue: #315b80;
+        --blue-wash: #edf3fa;
+        --demo: #5f467d;
+        --demo-wash: #f1ebf9;
+        --shadow: 0 12px 36px #20382b0a;
+        --r: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--text);
+        font:
+          14px/1.5 Arial,
+          Helvetica,
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        background: #eceee8;
+        color: #637168;
+        border: 1px solid #aab3aa;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        line-height: 1.14;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: 34px;
+        font-weight: 600;
+      }
+      h2 {
+        font-size: 26px;
+        font-weight: 600;
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      h4 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      p {
+        line-height: 1.6;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      small,
+      .small {
+        font-size: 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .mono {
+        font-variant-numeric: tabular-nums;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .flex {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .stack {
+        display: grid;
+        gap: 20px;
+      }
+      .gap8 {
+        gap: 8px;
+      }
+      .mt {
+        margin-top: 24px;
+      }
+      .mt8 {
+        margin-top: 8px;
+      }
+      .mt16 {
+        margin-top: 16px;
+      }
+      .mb {
+        margin-bottom: 24px;
+      }
+      .right {
+        text-align: right;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .nowrap {
+        white-space: nowrap;
+      }
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 20px 0;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      .designbar {
+        min-height: 42px;
+        background: #232e27;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 28px;
+        gap: 16px;
+        font-size: 11px;
+      }
+      .designbar select {
+        background: #35453a;
+        color: #fff;
+        border: 1px solid #718277;
+        border-radius: 5px;
+        padding: 5px;
+        max-width: 260px;
+        font-size: 11px;
+        min-height: 30px;
+      }
+      .designbar .legend {
+        color: #d5ded6;
+      }
+      .designbar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .designbar .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #d0ac78;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .brandname {
+        font-size: 29px;
+        font-weight: 700;
+        letter-spacing: -1.7px;
+        line-height: 1;
+      }
+      .brand small {
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        line-height: 1.4;
+        color: var(--muted);
+        border-left: 1px solid var(--line);
+        padding-left: 12px;
+        margin-left: 6px;
+      }
+      .public-nav {
+        height: 92px;
+        max-width: 1280px;
+        padding: 0 40px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .public-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 13px;
+      }
+      .navlink:hover {
+        color: var(--orange);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 44px;
+        padding: 11px 18px;
+        border-radius: 8px;
+        border: 1px solid var(--control);
+        background: transparent;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 12px;
+        line-height: 1.4;
+        max-width: 100%;
+        text-align: center;
+      }
+      .btn:hover {
+        background: var(--green-wash);
+      }
+      .btn.primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+      .btn.primary:hover {
+        background: var(--green-hover);
+      }
+      .btn.orange {
+        background: var(--orange);
+        border-color: var(--orange);
+        color: white;
+      }
+      .btn.light {
+        background: #fff;
+        border-color: #fff;
+        color: var(--ink);
+      }
+      .btn.ghost {
+        border-color: transparent;
+      }
+      .btn.danger {
+        color: var(--red);
+        border-color: #b75a58;
+      }
+      .btn.sm {
+        min-height: 36px;
+        padding: 7px 12px;
+        font-size: 11px;
+      }
+      .iconbtn {
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--ink);
+        position: relative;
+      }
+      .iconbtn:hover {
+        background: var(--green-wash);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: var(--green-wash);
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: normal;
+      }
+      .badge.warn {
+        color: var(--amber);
+        background: var(--amber-wash);
+      }
+      .badge.danger {
+        color: var(--red);
+        background: var(--red-wash);
+      }
+      .badge.info {
+        color: var(--blue);
+        background: var(--blue-wash);
+      }
+      .badge.demo {
+        color: var(--demo);
+        background: var(--demo-wash);
+      }
+      .badge.gray {
+        background: #eff0eb;
+        color: var(--muted);
+      }
+      .textlink {
+        border: 0;
+        background: transparent;
+        color: var(--green);
+        padding: 6px 0;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        font-weight: 600;
+        font-size: 12px;
+        min-height: 36px;
+      }
+      .notice {
+        padding: 14px 16px;
+        border: 1px solid #d2b878;
+        border-radius: 9px;
+        background: var(--amber-wash);
+        color: #674900;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .notice.info {
+        color: var(--blue);
+        background: var(--blue-wash);
+        border-color: #afc1d4;
+      }
+      .notice.demo {
+        color: var(--demo);
+        background: var(--demo-wash);
+        border-color: #c8b7dd;
+      }
+      .notice.success {
+        color: var(--green);
+        background: var(--green-wash);
+        border-color: #a6bba2;
+      }
+      .notice.danger {
+        color: var(--red);
+        background: var(--red-wash);
+        border-color: #d5a29b;
+      }
+      .notice p {
+        line-height: 1.55;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        padding: 24px;
+        min-width: 0;
+      }
+      .card.soft {
+        background: #eef0e8;
+      }
+      .section-title {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+      .section-title p {
+        max-width: 370px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .public-main {
+        max-width: 1280px;
+        padding: 0 40px;
+        margin: auto;
+      }
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.08fr 1fr;
+        min-height: 550px;
+        padding: 54px 52px;
+        background: #e9ede2;
+        border: 1px solid #dce2d4;
+        border-radius: 22px;
+        overflow: hidden;
+        gap: 20px;
+      }
+      .hero h1 {
+        font-size: 66px;
+        line-height: 1.03;
+        letter-spacing: -3.5px;
+        max-width: 560px;
+        margin: 22px 0;
+      }
+      .hero h1 em {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        color: var(--orange);
+        letter-spacing: -3px;
+      }
+      .hero-lead {
+        font-size: 15px;
+        max-width: 370px;
+        color: #53675a;
+      }
+      .hero .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .hero-note {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 20px;
+      }
+      .hero-art {
+        position: relative;
+        align-self: center;
+        min-height: 395px;
+      }
+      .hero-art .food-art {
+        width: 100%;
+        height: 400px;
+      }
+      .floatcard {
+        position: absolute;
+        background: #fffffff5;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 15px 18px;
+        box-shadow: 0 14px 30px #28432b14;
+        max-width: 225px;
+      }
+      .floatcard.top {
+        top: 5px;
+        left: 8px;
+        transform: rotate(-4deg);
+      }
+      .floatcard.bottom {
+        bottom: 2px;
+        right: -15px;
+        transform: rotate(3deg);
+      }
+      .floatcard .topline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .circle-icon {
+        background: var(--green-wash);
+        color: var(--green);
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .floatcard strong {
+        font-size: 12px;
+      }
+      .floatcard p {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .floatcard .mini-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        font-size: 10px;
+        margin-top: 6px;
+      }
+      .value-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        padding: 30px 18px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 54px;
+      }
+      .value-strip > div {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .value-strip strong {
+        display: block;
+        font-size: 13px;
+      }
+      .value-strip p {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .categories {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .category {
+        background: #eeeee6;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: left;
+        color: var(--ink);
+        position: relative;
+        overflow: hidden;
+        min-height: 178px;
+        transition: transform 0.15s;
+      }
+      .category:hover {
+        transform: translateY(-3px);
+      }
+      .category:nth-child(2) {
+        background: #f1e8df;
+      }
+      .category:nth-child(3) {
+        background: #e7ece2;
+      }
+      .category:nth-child(4) {
+        background: #e9e9e5;
+      }
+      .category .pack {
+        position: absolute;
+        width: 130px;
+        height: 135px;
+        right: -6px;
+        bottom: -20px;
+        transform: rotate(13deg);
+      }
+      .category p {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 7px;
+        max-width: 100px;
+      }
+      .category strong {
+        position: relative;
+        z-index: 1;
+        max-width: 140px;
+        display: block;
+        font-size: 15px;
+      }
+      .public-section {
+        margin-top: 60px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+      .step {
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+      }
+      .step .number {
+        display: block;
+        font-size: 12px;
+        color: var(--orange);
+        margin-bottom: 18px;
+      }
+      .step p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+        max-width: 280px;
+      }
+      .supplier-cta {
+        background: var(--green);
+        color: #fff;
+        border-radius: 18px;
+        padding: 36px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 60px;
+      }
+      .supplier-cta h2 {
+        font-size: 30px;
+        max-width: 430px;
+      }
+      .supplier-cta p {
+        font-size: 12px;
+        color: #d6e0d4;
+        margin-top: 12px;
+        max-width: 450px;
+      }
+      .public-footer {
+        margin-top: 48px;
+        border-top: 1px solid var(--line);
+        padding: 25px 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 218px minmax(0, 1fr);
+        min-height: calc(100vh - 42px);
+      }
+      .sidebar {
+        background: #fff;
+        border-right: 1px solid var(--line);
+        padding: 29px 18px;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        max-height: 100vh;
+      }
+      .sidebar .brand {
+        padding: 0 10px;
+        margin-bottom: 32px;
+      }
+      .role-label {
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-transform: uppercase;
+        padding: 0 13px;
+        margin: 5px 0 11px;
+      }
+      .sidenav {
+        display: grid;
+        gap: 5px;
+      }
+      .sideitem {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 13px;
+        min-height: 44px;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .sideitem.active {
+        background: var(--green-wash);
+        color: var(--green);
+        font-weight: 700;
+      }
+      .sideitem:hover {
+        background: #f4f5ef;
+      }
+      .sideitem .count {
+        margin-left: auto;
+        font-size: 10px;
+        background: #eef0e9;
+        border-radius: 4px;
+        padding: 2px 6px;
+        color: var(--ink);
+      }
+      .sideitem.active .count {
+        background: #d2dfca;
+      }
+      .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 30px;
+      }
+      .help-box {
+        padding: 15px 12px;
+        background: #f5f5ef;
+        border-radius: 10px;
+        font-size: 11px;
+      }
+      .help-box p {
+        font-size: 10px;
+        margin: 7px 0;
+        color: var(--muted);
+      }
+      .sidebar-foot {
+        padding: 18px 12px 0;
+        font-size: 9px;
+        color: var(--muted);
+      }
+      .workspace {
+        min-width: 0;
+      }
+      .topbar {
+        height: 83px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+      .org {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .org small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 10px;
+        margin-top: 4px;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #ece8dc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .contextbtn {
+        background: transparent;
+        border: 0;
+        text-align: left;
+        color: var(--ink);
+        padding: 8px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+      }
+      .workspace-content {
+        padding: 31px 34px 50px;
+        max-width: 1460px;
+        margin: auto;
+      }
+      .pagehead {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 25px;
+      }
+      .pagehead .eyebrow {
+        margin-bottom: 10px;
+        color: var(--muted);
+      }
+      .pagehead p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 9px;
+        max-width: 660px;
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+      .summary.four {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .stat {
+        padding: 20px 22px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+      .stat .value {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -1px;
+        margin: 12px 0 5px;
+      }
+      .stat .label {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .stat.highlight {
+        background: var(--green);
+        color: #fff;
+        border-color: var(--green);
+      }
+      .stat.highlight .label,
+      .stat.highlight .muted {
+        color: #dae3d6;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+        gap: 24px;
+      }
+      .two-even {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+      .three-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .filters {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .search {
+        flex: 1;
+        min-width: 200px;
+        position: relative;
+      }
+      .search input {
+        padding-left: 40px;
+        width: 100%;
+      }
+      .search > svg {
+        position: absolute;
+        left: 13px;
+        top: 13px;
+        color: var(--muted);
+      }
+      input,
+      select,
+      textarea {
+        border: 1px solid var(--control);
+        border-radius: 7px;
+        background: #fff;
+        padding: 11px 12px;
+        color: var(--ink);
+        min-height: 44px;
+        max-width: 100%;
+        font-size: 12px;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 85px;
+        width: 100%;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      .chip {
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        font-size: 11px;
+        padding: 7px 13px;
+        color: var(--muted);
+      }
+      .chip.active {
+        border-color: var(--green);
+        background: var(--green);
+        color: #fff;
+      }
+      .catalog-layout {
+        display: grid;
+        grid-template-columns: 174px minmax(0, 1fr);
+        gap: 24px;
+      }
+      .filter-panel {
+        font-size: 11px;
+      }
+      .filter-panel h4 {
+        font-size: 12px;
+        margin-bottom: 13px;
+      }
+      .filter-panel label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 11px 0;
+      }
+      .filter-panel input[type="checkbox"] {
+        min-height: auto;
+        accent-color: var(--green);
+        width: 14px;
+        height: 14px;
+      }
+      .filter-panel .divider {
+        margin: 20px 0;
+      }
+      .products {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .product {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .product-art {
+        height: 168px;
+        background: #f0eee5;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .product:nth-child(2n) .product-art {
+        background: #ede9df;
+      }
+      .product:nth-child(3n) .product-art {
+        background: #e8ece3;
+      }
+      .pack {
+        width: 130px;
+        height: 150px;
+      }
+      .product-art .badge {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        background: #fffffff0;
+      }
+      .favorite {
+        position: absolute;
+        right: 10px;
+        top: 9px;
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        border: 0;
+        background: #ffffffb0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+      }
+      .favorite.selected {
+        background: var(--orange-wash);
+        color: var(--orange);
+      }
+      .product-body {
+        padding: 17px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .product h3 {
+        font-size: 14px;
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+        min-height: 38px;
+      }
+      .product .supplier {
+        font-size: 10px;
+        color: var(--muted);
+        margin: 8px 0 12px;
+      }
+      .product .price {
+        font-size: 20px;
+        letter-spacing: -0.6px;
+        font-weight: 600;
+      }
+      .product .price small {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+      .product .terms {
+        font-size: 10px;
+        line-height: 1.65;
+        color: var(--muted);
+        margin: 5px 0 12px;
+      }
+      .product .fresh {
+        font-size: 9px;
+        margin-bottom: 13px;
+        color: var(--green);
+      }
+      .product .fresh.warn {
+        color: var(--amber);
+      }
+      .product .btn {
+        width: 100%;
+        margin-top: auto;
+      }
+      .qty {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--control);
+        border-radius: 7px;
+        background: #fff;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .qty button {
+        width: 32px;
+        height: 38px;
+        border: 0;
+        background: #fff;
+        font-size: 17px;
+        color: var(--green);
+      }
+      .qty output {
+        min-width: 35px;
+        text-align: center;
+        font-size: 12px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #fff;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 11px;
+      }
+      th {
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: var(--muted);
+        background: #f8f9f4;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      td {
+        padding: 17px 16px;
+        border-bottom: 1px solid #e8ece4;
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      td strong {
+        font-weight: 600;
+      }
+      td .sub {
+        display: block;
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .table-row:hover {
+        background: #fafbf7;
+      }
+      .tabs {
+        display: flex;
+        gap: 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+        overflow-x: auto;
+      }
+      .tab {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        background: transparent;
+        padding: 0 0 13px;
+        white-space: nowrap;
+        min-height: 40px;
+        font-size: 12px;
+      }
+      .tab.active {
+        border-color: var(--green);
+        color: var(--green);
+        font-weight: 700;
+      }
+      .lineitem {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding: 17px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .lineitem:last-child {
+        border-bottom: 0;
+      }
+      .thumb {
+        background: #f1f0e8;
+        border-radius: 7px;
+        width: 58px;
+        height: 64px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .thumb .pack {
+        width: 48px;
+        height: 58px;
+      }
+      .lineitem h4 {
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .lineitem .muted {
+        font-size: 10px;
+      }
+      .costrow {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      .costrow.total {
+        border-top: 1px solid var(--line);
+        padding-top: 17px;
+        margin-top: 17px;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .delivery {
+        background: #f7f8f3;
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 11px;
+        margin-top: 17px;
+      }
+      .sticky {
+        position: sticky;
+        top: 20px;
+      }
+      .progress-track {
+        height: 4px;
+        background: #e5e9df;
+        border-radius: 3px;
+        overflow: hidden;
+        margin: 11px 0 7px;
+      }
+      .progress-track span {
+        height: 100%;
+        display: block;
+        background: var(--green);
+        width: 68%;
+      }
+      .timeline {
+        display: grid;
+        gap: 0;
+      }
+      .timeline-item {
+        display: flex;
+        gap: 12px;
+        padding: 0 0 24px;
+        position: relative;
+        font-size: 11px;
+      }
+      .timeline-item:before {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 14px;
+        bottom: 0;
+        width: 1px;
+        background: var(--line);
+      }
+      .timeline-item:last-child:before {
+        display: none;
+      }
+      .timeline-dot {
+        width: 13px;
+        height: 13px;
+        border: 3px solid #fff;
+        outline: 1px solid #a2b29d;
+        border-radius: 50%;
+        background: var(--green);
+        margin-top: 3px;
+        flex-shrink: 0;
+        z-index: 1;
+      }
+      .timeline-item .muted {
+        font-size: 10px;
+        margin-top: 4px;
+      }
+      .formgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .field {
+        display: grid;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        min-width: 0;
+      }
+      .field.full {
+        grid-column: 1/-1;
+      }
+      .field small {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+      }
+      .field.invalid input {
+        border-color: var(--red);
+        background: var(--red-wash);
+      }
+      .field .error {
+        color: var(--red);
+        font-weight: 400;
+        font-size: 11px;
+      }
+      .upload {
+        padding: 38px 24px;
+        border: 1px dashed var(--control);
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        gap: 14px;
+        background: #fafbf7;
+        text-align: center;
+      }
+      .upload p {
+        max-width: 380px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .revision {
+        display: grid;
+        grid-template-columns: 1fr 26px 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .revision .before {
+        padding: 18px;
+        border-radius: 9px;
+        background: #f5f5f0;
+      }
+      .revision .after {
+        padding: 18px;
+        border-radius: 9px;
+        background: var(--amber-wash);
+        border: 1px solid #cfb675;
+      }
+      .revision .label {
+        font-size: 10px;
+        color: var(--muted);
+        margin-bottom: 9px;
+      }
+      .revision .big {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.6px;
+      }
+      .emptystate {
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 55px 24px;
+        border-radius: 14px;
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+      .emptystate p {
+        max-width: 400px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .skeleton {
+        background: linear-gradient(90deg, #e8ece3 20%, #f5f6f0 50%, #e8ece3 80%);
+        border-radius: 8px;
+        height: 18px;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      .skeleton-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+        display: grid;
+        gap: 18px;
+      }
+      .auth {
+        max-width: 1040px;
+        margin: 35px auto 70px;
+        padding: 0 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        min-height: 570px;
+      }
+      .auth-story {
+        padding: 30px 0;
+      }
+      .auth-story h1 {
+        font-size: 50px;
+        line-height: 1.06;
+        margin: 20px 0;
+        letter-spacing: -2px;
+      }
+      .auth-story p {
+        max-width: 350px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .auth-form {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 32px;
+      }
+      .auth-form h2 {
+        font-size: 25px;
+        margin: 15px 0 10px;
+      }
+      .rolecard {
+        width: 100%;
+        border: 1px solid var(--control);
+        border-radius: 10px;
+        background: #fff;
+        padding: 18px;
+        text-align: left;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .rolecard:hover,
+      .rolecard.selected {
+        border-color: var(--green);
+        background: var(--green-wash);
+      }
+      .rolecard p {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .faq {
+        border-top: 1px solid var(--line);
+        padding: 20px 0;
+      }
+      .faq summary {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .faq p {
+        font-size: 12px;
+        margin-top: 12px;
+        max-width: 700px;
+        color: var(--muted);
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: #152d2466;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .modal {
+        max-width: 560px;
+        width: 100%;
+        background: #fff;
+        border-radius: 16px;
+        padding: 26px;
+        max-height: 90vh;
+        overflow: auto;
+        box-shadow: 0 24px 60px #152d2430;
+      }
+      .modal h2 {
+        font-size: 24px;
+      }
+      .modal p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 15px 0;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: #fff;
+        padding: 14px 21px;
+        border-radius: 9px;
+        z-index: 200;
+        box-shadow: var(--shadow);
+        font-size: 12px;
+        max-width: calc(100% - 32px);
+        text-align: center;
+      }
+      .mobile-nav {
+        display: none;
+      }
+      .statebar {
+        margin-top: 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10px;
+        color: var(--muted);
+        gap: 20px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      .detail-art {
+        border-radius: 14px;
+        background: #ecece2;
+        min-height: 360px;
+        display: grid;
+        place-items: center;
+      }
+      .detail-art .pack {
+        width: 260px;
+        height: 320px;
+      }
+      .listcard {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .listcard:last-child {
+        border: 0;
+      }
+      .listcard p {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .location {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .location.selected {
+        border-color: var(--green);
+        background: var(--green-wash);
+      }
+      .switch {
+        width: 35px;
+        height: 21px;
+        border-radius: 12px;
+        background: var(--green);
+        border: 0;
+        padding: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        flex-shrink: 0;
+      }
+      .switch:before {
+        content: "";
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .switch.off {
+        background: #8a978d;
+        justify-content: start;
+      }
+      .footer-note {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 15px;
+      }
+      .mobile-only {
+        display: none;
+      }
+      .chart-bars {
+        display: flex;
+        align-items: end;
+        gap: 11px;
+        height: 130px;
+        margin-top: 20px;
+      }
+      .chart-bars div {
+        flex: 1;
+        background: #cbd8c3;
+        border-radius: 4px 4px 0 0;
+        position: relative;
+      }
+      .chart-bars div:nth-child(2n) {
+        background: var(--green);
+      }
+      .chart-bars span {
+        position: absolute;
+        bottom: -24px;
+        text-align: center;
+        width: 100%;
+        font-size: 9px;
+        color: var(--muted);
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      @media (prefers-contrast: more) {
+        :root {
+          --muted: #394b3e;
+          --line: #718277;
+          --control: #394b3e;
+        }
+        .floatcard {
+          box-shadow: none;
+        }
+      }
+      @media (min-width: 1500px) {
+        .workspace-content {
+          padding: 36px 45px;
+        }
+        .product-art {
+          height: 195px;
+        }
+      }
+      @media (max-width: 1190px) {
+        .catalog-layout {
+          grid-template-columns: 145px minmax(0, 1fr);
+        }
+        .products {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .hero h1 {
+          font-size: 56px;
+        }
+        .hero {
+          padding: 40px 36px;
+        }
+        .hero-art .food-art {
+          height: 360px;
+        }
+        .two-col {
+          grid-template-columns: minmax(0, 1fr) 270px;
+        }
+        .summary.four {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .public-links {
+          gap: 18px;
+        }
+        .sidebar {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        .shell {
+          grid-template-columns: 195px minmax(0, 1fr);
+        }
+        .workspace-content {
+          padding: 27px 25px 40px;
+        }
+        .topbar {
+          padding: 0 25px;
+        }
+      }
+      @media (max-width: 1000px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .sticky {
+          position: static;
+        }
+        .hero {
+          grid-template-columns: 1.05fr 1fr;
+          min-height: 470px;
+          padding: 35px 28px;
+        }
+        .hero h1 {
+          font-size: 48px;
+        }
+        .hero-art {
+          min-height: 340px;
+        }
+        .hero-art .food-art {
+          height: 330px;
+        }
+        .floatcard {
+          padding: 12px;
+          max-width: 185px;
+        }
+        .floatcard.bottom {
+          right: -5px;
+        }
+        .categories {
+          gap: 10px;
+        }
+        .category {
+          padding: 16px;
+        }
+        .category .pack {
+          width: 105px;
+        }
+        .public-links .minor {
+          display: none;
+        }
+        .three-col {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 780px) {
+        .designbar {
+          padding: 7px 16px;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .designbar .legend {
+          display: none;
+        }
+        .designbar select {
+          max-width: 220px;
+        }
+        .designbar .brandtext {
+          font-size: 10px;
+        }
+        .public-nav {
+          height: 77px;
+          padding: 0 22px;
+          gap: 10px;
+        }
+        .brandname {
+          font-size: 26px;
+        }
+        .brand small {
+          display: none;
+        }
+        .public-links {
+          gap: 10px;
+        }
+        .public-links .navlink {
+          display: none;
+        }
+        .public-nav .btn {
+          min-height: 38px;
+          padding: 8px 12px;
+          font-size: 10px;
+        }
+        .public-main {
+          padding: 0 20px;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          min-height: auto;
+          padding: 31px 25px 20px;
+          gap: 5px;
+        }
+        .hero h1 {
+          font-size: 52px;
+          letter-spacing: -2.5px;
+          max-width: 480px;
+          margin: 19px 0;
+        }
+        .hero h1 em {
+          letter-spacing: -2.5px;
+        }
+        .hero-lead {
+          font-size: 13px;
+          max-width: 340px;
+        }
+        .hero-art {
+          min-height: 320px;
+          max-width: 430px;
+          width: 100%;
+          justify-self: center;
+          margin-top: 10px;
+        }
+        .hero-art .food-art {
+          height: 320px;
+        }
+        .floatcard.top {
+          left: 0;
+          top: 14px;
+        }
+        .floatcard.bottom {
+          bottom: 0;
+          right: 0;
+        }
+        .value-strip {
+          grid-template-columns: 1fr;
+          gap: 22px;
+          padding: 26px 4px;
+          margin-bottom: 35px;
+        }
+        .categories {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .category {
+          min-height: 155px;
+        }
+        .category strong {
+          font-size: 14px;
+        }
+        .category .pack {
+          width: 125px;
+          height: 125px;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .step p {
+          max-width: 100%;
+        }
+        .step .number {
+          margin-bottom: 12px;
+        }
+        .public-section {
+          margin-top: 40px;
+        }
+        .section-title {
+          display: block;
+          margin-bottom: 20px;
+        }
+        .section-title p {
+          margin-top: 12px;
+        }
+        .supplier-cta {
+          padding: 28px;
+          display: block;
+          margin-top: 40px;
+        }
+        .supplier-cta h2 {
+          font-size: 27px;
+        }
+        .supplier-cta .btn {
+          margin-top: 22px;
+        }
+        .public-footer {
+          align-items: start;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .shell {
+          display: block;
+        }
+        .sidebar {
+          display: none;
+        }
+        .topbar {
+          height: 76px;
+          padding: 0 20px;
+        }
+        .topbar .contextbtn {
+          padding: 0;
+        }
+        .topbar .desktop-only {
+          display: none;
+        }
+        .topbar .brand {
+          display: flex;
+        }
+        .workspace-content {
+          padding: 25px 20px 90px;
+        }
+        .pagehead {
+          align-items: start;
+          flex-wrap: wrap;
+          margin-bottom: 21px;
+        }
+        .pagehead h1 {
+          font-size: 30px;
+        }
+        .pagehead .head-actions {
+          width: 100%;
+        }
+        .pagehead .head-actions .btn {
+          flex: 1;
+        }
+        .catalog-layout {
+          display: block;
+        }
+        .filter-panel {
+          display: none;
+        }
+        .products {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+        .product-art {
+          height: 150px;
+        }
+        .product-body {
+          padding: 13px;
+        }
+        .product h3 {
+          font-size: 13px;
+          min-height: 36px;
+        }
+        .product .price {
+          font-size: 18px;
+        }
+        .product .supplier {
+          font-size: 9px;
+        }
+        .product .terms {
+          font-size: 9px;
+        }
+        .product .btn {
+          padding: 8px;
+          font-size: 10px;
+        }
+        .product .fresh {
+          font-size: 9px;
+        }
+        .product-art .badge {
+          font-size: 9px;
+          left: 8px;
+          top: 8px;
+        }
+        .product-art .favorite {
+          right: 5px;
+          top: 5px;
+        }
+        .pack {
+          width: 110px;
+          height: 135px;
+        }
+        .summary {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 9px;
+        }
+        .stat {
+          padding: 14px 12px;
+        }
+        .stat .value {
+          font-size: 25px;
+        }
+        .stat .label {
+          font-size: 10px;
+        }
+        .summary .small {
+          font-size: 10px;
+        }
+        .summary.four {
+          grid-template-columns: 1fr 1fr;
+        }
+        .two-even,
+        .three-col {
+          grid-template-columns: 1fr;
+        }
+        .two-col {
+          gap: 18px;
+        }
+        .card {
+          padding: 20px;
+        }
+        .mobile-nav {
+          position: fixed;
+          z-index: 50;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          background: #fff;
+          border-top: 1px solid var(--line);
+          padding: 7px 8px max(8px, env(safe-area-inset-bottom));
+          box-shadow: 0 -3px 16px #20382b06;
+        }
+        .mobile-nav a {
+          display: grid;
+          justify-items: center;
+          gap: 4px;
+          padding: 4px;
+          font-size: 9px;
+          color: var(--muted);
+          min-height: 44px;
+        }
+        .mobile-nav a.active {
+          color: var(--green);
+          font-weight: 700;
+        }
+        .mobile-nav .active svg {
+          background: var(--green-wash);
+          border-radius: 4px;
+        }
+        .mobile-only {
+          display: flex;
+        }
+        .statebar {
+          display: block;
+        }
+        .statebar .muted {
+          margin-top: 8px;
+        }
+        .formgrid {
+          gap: 15px;
+        }
+        .lineitem {
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .lineitem .grow {
+          min-width: 140px;
+        }
+        .lineitem .qty {
+          margin-left: 68px;
+        }
+        .lineitem .lineprice {
+          margin-left: auto;
+        }
+        .auth {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          margin-top: 5px;
+          padding: 0 22px;
+        }
+        .auth-story {
+          padding: 10px 0;
+        }
+        .auth-story h1 {
+          font-size: 36px;
+          letter-spacing: -1px;
+          max-width: 370px;
+        }
+        .auth-story .eyebrow,
+        .auth-story .food-art {
+          display: none;
+        }
+        .auth-form {
+          padding: 24px;
+        }
+        .table-wrap {
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          overflow: visible;
+        }
+        table.responsive,
+        table.responsive tbody {
+          display: block;
+        }
+        table.responsive thead {
+          display: none;
+        }
+        table.responsive tr {
+          display: block;
+          background: #fff;
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          margin-bottom: 12px;
+          padding: 12px 16px;
+        }
+        table.responsive td {
+          display: flex;
+          justify-content: space-between;
+          gap: 18px;
+          align-items: center;
+          text-align: right;
+          padding: 9px 0;
+          border-bottom: 1px solid #edf0e8;
+          font-size: 11px;
+        }
+        table.responsive td:before {
+          content: attr(data-label);
+          font-size: 10px;
+          color: var(--muted);
+          text-align: left;
+        }
+        table.responsive td:first-child {
+          text-align: left;
+          display: block;
+          font-size: 13px;
+        }
+        table.responsive td:first-child:before {
+          display: none;
+        }
+        table.responsive td:last-child {
+          border: 0;
+        }
+        .detail-art {
+          min-height: 270px;
+        }
+        .detail-art .pack {
+          width: 210px;
+          height: 250px;
+        }
+        .revision {
+          gap: 9px;
+          grid-template-columns: 1fr 14px 1fr;
+        }
+        .revision .before,
+        .revision .after {
+          padding: 13px;
+        }
+        .revision .big {
+          font-size: 18px;
+        }
+        .listcard {
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .modal-backdrop {
+          padding: 16px;
+        }
+        .modal {
+          padding: 22px;
+        }
+        .supplier-cta .btn {
+          width: 100%;
+        }
+        .footer-note {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 370px) {
+        .hero h1 {
+          font-size: 44px;
+        }
+        .hero {
+          padding: 25px 20px 18px;
+        }
+        .hero .actions {
+          flex-direction: column;
+        }
+        .hero-art {
+          min-height: 300px;
+        }
+        .hero-art .food-art {
+          height: 300px;
+        }
+        .floatcard {
+          max-width: 170px;
+          padding: 11px;
+        }
+        .workspace-content {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+        .public-main {
+          padding: 0 16px;
+        }
+        .formgrid {
+          grid-template-columns: 1fr;
+        }
+        .field.full {
+          grid-column: auto;
+        }
+        .product-body {
+          padding: 11px;
+        }
+        .product .price {
+          font-size: 16px;
+        }
+        .product .price small {
+          font-size: 9px;
+        }
+        .product-art {
+          height: 135px;
+        }
+        .product .fresh {
+          font-size: 8px;
+        }
+        .products {
+          gap: 10px;
+        }
+        .category .pack {
+          width: 100px;
+        }
+        .designbar {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        .designbar select {
+          max-width: 200px;
+        }
+        .designbar .brandtext {
+          max-width: 90px;
+          line-height: 1.3;
+        }
+        .summary {
+          grid-template-columns: 1fr;
+        }
+        .stat .value {
+          margin: 6px 0;
+        }
+        .lineitem .grow {
+          min-width: 115px;
+        }
+        .topbar {
+          padding: 0 16px;
+        }
+        .topbar .org {
+          font-size: 11px;
+        }
+        .contextbtn {
+          font-size: 11px;
+        }
+        .pagehead h1 {
+          font-size: 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main" class="sr">К содержимому</a>
+    <div class="designbar">
+      <div class="flex gap8">
+        <span class="dot"></span><span class="brandtext">Дизайн-прототип · не сервис</span
+        ><span class="legend">Синтетические данные · без сети и реальных действий</span>
+      </div>
+      <label
+        ><span class="sr">Экран прототипа</span
+        ><select id="screen-select"></select
+      ></label>
+    </div>
+    <div id="app"></div>
+    <div id="overlay"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <script>
+      "use strict";
+      const pages = {
+        home: ["Главный сайт", "public"],
+        "for-suppliers": ["Поставщикам", "public"],
+        about: ["О проекте и FAQ", "public"],
+        login: ["Вход", "public"],
+        register: ["Регистрация", "public"],
+        recovery: ["Восстановление доступа", "public"],
+        onboarding: ["Первый вход · организация", "public"],
+        catalog: ["Каталог", "buyer"],
+        product: ["Карточка предложения", "buyer"],
+        basket: ["Корзина", "buyer"],
+        review: ["Проверка закупки", "buyer"],
+        orders: ["Закупки", "buyer"],
+        order: ["Детали закупки", "buyer"],
+        revision: ["Согласование изменения", "buyer"],
+        receiving: ["Приёмка", "buyer"],
+        lists: ["Списки закупок", "buyer"],
+        notifications: ["Уведомления", "buyer"],
+        settings: ["Организация и точки", "buyer"],
+        team: ["Команда и доступ", "buyer"],
+        documents: ["Документы", "buyer"],
+        supplier: ["Обзор поставщика", "supplier"],
+        "supplier-orders": ["Заявки поставщика", "supplier"],
+        "supplier-order": ["Ответ на заявку", "supplier"],
+        fulfillment: ["Сборка и передача", "supplier"],
+        "supplier-catalog": ["Каталог поставщика", "supplier"],
+        "offer-edit": ["Редактор предложения", "supplier"],
+        import: ["Импорт каталога", "supplier"],
+        delivery: ["Условия и зоны", "supplier"],
+        "supplier-profile": ["Профиль поставщика", "supplier"],
+        admin: ["Обзор платформы", "admin"],
+        organizations: ["Организации", "admin"],
+        moderation: ["Проверка поставщика", "admin"],
+        "admin-catalog": ["Модерация каталога", "admin"],
+        "admin-requests": ["Контроль заявок", "admin"],
+        incidents: ["Обращения", "admin"],
+        audit: ["Журнал действий", "admin"],
+        gates: ["Операционные допуски", "admin"],
+        states: ["Состояния компонентов", "buyer"],
+      };
+      const state = {
+        screen: "home",
+        cart: { rice: 2, oil: 3 },
+        filter: "Все товары",
+        query: "",
+        favorites: new Set(),
+        role: "buyer",
+        decision: null,
+        submitted: false,
+        imported: false,
+        states: "normal",
+      };
+      const products = [
+        {
+          id: "rice",
+          name: "Рис круглозёрный",
+          pack: "Мешок · 5 кг",
+          supplier: "Альфа · демо-поставщик",
+          price: 4200,
+          base: "840 ₸ / кг",
+          min: 2,
+          step: 1,
+          type: "rice",
+          cat: "Бакалея",
+          fresh: true,
+        },
+        {
+          id: "oil",
+          name: "Масло подсолнечное",
+          pack: "Бутылка · 5 л",
+          supplier: "Альфа · демо-поставщик",
+          price: 5900,
+          base: "1 180 ₸ / л",
+          min: 3,
+          step: 1,
+          type: "oil",
+          cat: "Бакалея",
+          fresh: true,
+        },
+        {
+          id: "coffee",
+          name: "Кофе в зёрнах · бленд",
+          pack: "Пакет · 1 кг",
+          supplier: "Бета · демо-поставщик",
+          price: 7800,
+          base: "7 800 ₸ / кг",
+          min: 1,
+          step: 1,
+          type: "coffee",
+          cat: "Напитки",
+          fresh: true,
+        },
+        {
+          id: "pasta",
+          name: "Паста пенне",
+          pack: "Короб · 6 × 1 кг",
+          supplier: "Бета · демо-поставщик",
+          price: 9000,
+          base: "1 500 ₸ / кг",
+          min: 1,
+          step: 1,
+          type: "pasta",
+          cat: "Бакалея",
+          fresh: false,
+        },
+        {
+          id: "napkins",
+          name: "Салфетки двухслойные",
+          pack: "Короб · 12 × 100 шт.",
+          supplier: "Бета · демо-поставщик",
+          price: 6400,
+          base: "Цена за короб",
+          min: 1,
+          step: 1,
+          type: "napkins",
+          cat: "Для зала",
+          fresh: true,
+        },
+        {
+          id: "flour",
+          name: "Мука пшеничная",
+          pack: "Мешок · 10 кг",
+          supplier: "Альфа · демо-поставщик",
+          price: 6500,
+          base: "650 ₸ / кг",
+          min: 1,
+          step: 1,
+          type: "flour",
+          cat: "Бакалея",
+          fresh: true,
+        },
+      ];
+      const money = (n) => new Intl.NumberFormat("ru-RU").format(n) + " ₸";
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      const paths = {
+        search: "M21 21l-4.4-4.4M19 10.5a8.5 8.5 0 11-17 0 8.5 8.5 0 0117 0",
+        arrow: "M4 12h16m-6-6 6 6-6 6",
+        chevron: "m9 5 7 7-7 7",
+        down: "m6 9 6 6 6-6",
+        check: "m5 12 4 4L19 6",
+        grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+        basket: "m4 8 2 12h12l2-12H4zm4 0 4-6 4 6M9 12v4m6-4v4",
+        box: "m12 2 9 5v10l-9 5-9-5V7l9-5zm0 10 9-5M3 7l9 5m0 0v10M7.5 4.5l9 5",
+        list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+        bell: "M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
+        settings:
+          "M12 8a4 4 0 100 8 4 4 0 000-8m-8 4H1m22 0h-3M12 4V1m0 22v-3M6 6 4 4m16 16-2-2M6 18l-2 2M20 4l-2 2",
+        users:
+          "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 3a4 4 0 100 8 4 4 0 000-8m10 18v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8",
+        pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1116 0zm-8-3a3 3 0 100 6 3 3 0 000-6",
+        clock: "M12 3a9 9 0 100 18 9 9 0 000-18m0 4v5l3 2",
+        heart:
+          "M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 00-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 000-7.8",
+        upload: "M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5",
+        shield: "m12 2 9 4v6c0 6-9 10-9 10S3 18 3 12V6l9-4zm-4 9 3 3 5-5",
+        file: "M14 2H4v20h16V8l-6-6zm0 0v6h6M8 13h8M8 17h5",
+        help: "M12 3a9 9 0 100 18 9 9 0 000-18m-3 6a3 3 0 115 2c-1 1-2 1-2 3m0 3h.01",
+        leaf: "M20 3C9 1 2 8 6 15s15 0 14-12zm-1 1L4 21",
+        chart: "M3 3v18h18M7 16v-4m5 4V6m5 10V9",
+        close: "m6 6 12 12M6 18 18 6",
+        plus: "M12 5v14M5 12h14",
+        refresh:
+          "M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0111.6-3L20 8M4 16l2.9 3A7 7 0 0018.5 16",
+        truck:
+          "M1 4h13v13H1zM14 8h5l4 5v4h-9M5 17a2 2 0 100 4 2 2 0 000-4m14 0a2 2 0 100 4 2 2 0 000-4",
+        logout: "M9 3H3v18h6M12 12h9m-4-4 4 4-4 4",
+      };
+      function icon(name, size = 18) {
+        return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name] || paths.box}"/></svg>`;
+      }
+      function brand() {
+        return `<a href="#home" class="brand" aria-label="HoReCa — на главную">${icon("leaf", 27)}<span class="brandname">horeca<span style="color:var(--orange)">.</span></span><small>закупки<br>для вашего дела</small></a>`;
+      }
+      function pack(type) {
+        let content = "";
+        if (type === "oil") {
+          content = `<path d="M50 24h24v17l14 18v91q-26 10-52 0V59l14-18z" fill="#dbab48" stroke="#b78c30"/><rect x="49" y="13" width="27" height="15" rx="3" fill="#31563c"/><path d="M41 74h42v54H41z" fill="#f7efd4"/><path d="M60 88c-11-13-23 7 0 22 23-15 11-35 0-22z" fill="#c4a23e"/><text x="62" y="121" font-size="6" text-anchor="middle" fill="#3b5035">МАСЛО · 5 Л</text><path d="M76 45v16h9" fill="none" stroke="#ecd08c" stroke-width="5"/>`;
+        } else if (type === "coffee") {
+          content = `<path d="m32 25 56-4 8 130-66 3z" fill="#274b3a"/><path d="m32 25 5 17 53-3-2-18" fill="#1d392d"/><rect x="37" y="62" width="51" height="60" fill="#e8d5b3"/><text x="62" y="77" text-anchor="middle" font-size="7" fill="#294433" letter-spacing="1">БЛЕНД</text><ellipse cx="62" cy="94" rx="8" ry="12" transform="rotate(30 62 94)" fill="#71553c"/><path d="m67 83-9 22" stroke="#e8d5b3" fill="none"/><text x="62" y="115" font-size="5" text-anchor="middle" fill="#294433">КОФЕ В ЗЁРНАХ · 1 КГ</text>`;
+        } else if (type === "napkins") {
+          content = `<path d="m17 67 63-25 27 27-60 28z" fill="#eee5d1"/><path d="m17 67 30 30v43l-30-27z" fill="#d8cbb0"/><path d="m47 97 60-28v45l-60 26z" fill="#e3d6bc"/><path d="m47 97 60-28v10l-60 28z" fill="#456650"/><text x="78" y="112" font-size="6" text-anchor="middle" fill="#456650" transform="rotate(-24 78 112)">САЛФЕТКИ</text>`;
+        } else {
+          const flour = type === "flour",
+            pasta = type === "pasta";
+          content = `<path d="m34 24 52 2-3 17 12 109q-32 13-64-2L38 43z" fill="${pasta ? "#b75d38" : flour ? "#e9dfc5" : "#dbceb0"}"/><path d="m34 24 52 2-3 17-45-0z" fill="${pasta ? "#a14d2f" : "#c7b895"}"/><path d="M38 65h49v66H38z" fill="${pasta ? "#e9d1a0" : "#f5efdb"}"/><path d="M63 75v31m-1-21-9-7m9 15-9-6m11 14 9-7m-9-4 9-7" stroke="${pasta ? "#b45b38" : "#8a9660"}" fill="none" stroke-width="2"/><text x="62" y="117" text-anchor="middle" font-size="7" fill="#394c35" letter-spacing="1">${pasta ? "ПЕННЕ" : flour ? "МУКА" : "РИС"}</text><text x="62" y="125" text-anchor="middle" font-size="5" fill="#5c684a">${pasta ? "6 × 1 КГ" : flour ? "10 КГ" : "5 КГ"}</text>`;
+        }
+        return `<svg class="pack" viewBox="0 0 125 170" aria-hidden="true"><ellipse cx="63" cy="157" rx="44" ry="6" fill="#263b2912"/>${content}</svg>`;
+      }
+      function foodArt() {
+        return `<svg class="food-art" viewBox="0 0 480 420" aria-hidden="true"><ellipse cx="257" cy="367" rx="155" ry="24" fill="#b8c7a452"/><circle cx="265" cy="205" r="166" fill="#d9e1ca"/><path d="m260 153 41-127q10-18 20-7 11 8 3 29l-38 115" fill="#ccab6c"/><path d="m282 92 26 7m-17-39 26 7m-45 54 26 7" stroke="#ab8954" stroke-width="3"/><path d="M327 168q-20-51 13-74 5 31 13 35 1-42 30-56 2 39-14 69 32-18 47-4-20 35-62 45" fill="#66834d"/><path d="m346 174 24-54" stroke="#3a603d" stroke-width="3"/><path d="M153 171q-38-45-14-84 17 17 30 42-10-55 18-79 20 36 14 74 16-40 43-31-1 39-39 81" fill="#476b42"/><path d="m188 174-7-77" fill="none" stroke="#8eaa6b" stroke-width="3"/><g transform="translate(219 91) rotate(10 30 80)"><path d="m5 18 50-5 5 144-62 0z" fill="#385640"/><rect x="8" y="54" width="43" height="67" fill="#f0e6cc"/><text x="29" y="79" font-family="Georgia" font-size="12" fill="#385640" text-anchor="middle">кофе</text><path d="m22 88 13 0m-14 7 15 0" stroke="#b49b70"/></g><path d="m133 177 231-1-18 183q-102 22-201-1z" fill="#bc9560"/><path d="m145 194 207-1-18 154q-90 17-175-1z" fill="#cba774"/><path d="M193 192v-25a58 58 0 01116 0v25" fill="none" stroke="#9d7e50" stroke-width="8"/><path d="M194 191v-26a57 57 0 01114 0v26" fill="none" stroke="#e3c492" stroke-width="5"/><path d="m156 213 10 123m173-123-13 124" stroke="#dabb8c" stroke-width="2"/><text x="251" y="281" fill="#4e6243" font-family="Georgia,serif" font-size="39" text-anchor="middle" letter-spacing="-2">horeca.</text><text x="251" y="300" fill="#5a6449" font-family="Arial" font-size="7" letter-spacing="3" text-anchor="middle">ДЛЯ ВАШЕГО ДЕЛА</text><circle cx="118" cy="332" r="34" fill="#bb583a"/><path d="m119 297 6-15m-5 15-12-4m13 4 10-7" stroke="#476b42" stroke-width="4"/><ellipse cx="386" cy="338" rx="27" ry="19" transform="rotate(-20 386 338)" fill="#d1b15d"/><path d="m374 338 24-7" stroke="#b49446" stroke-width="2"/><path d="m78 364 54-1m225 13 40-3" stroke="#a8b698" stroke-width="2"/></svg>`;
+      }
+      const badge = (s, t = "") => `<span class="badge ${t}">${esc(s)}</span>`;
+      const btn = (s, target, cls = "primary", i = "") =>
+        `<a class="btn ${cls}" href="#${target}">${esc(s)}${i ? icon(i, 15) : ""}</a>`;
+      const action = (s, act, cls = "primary", i = "") =>
+        `<button class="btn ${cls}" data-action="${act}">${i ? icon(i, 15) : ""}${esc(s)}</button>`;
+      const notice = (s, t = "warn") =>
+        `<div class="notice ${t}">${icon(t === "success" ? "check" : t === "danger" ? "shield" : "help", 17)}<div>${s}</div></div>`;
+      function pagehead(title, sub, actions = "", eyebrow = "Рабочее пространство") {
+        return `<header class="pagehead"><div><div class="eyebrow">${esc(eyebrow)}</div><h1 id="page-title">${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ""}</div>${actions ? `<div class="flex head-actions">${actions}</div>` : ""}</header>`;
+      }
+      function stat(label, value, note, highlight = false) {
+        return `<div class="stat ${highlight ? "highlight" : ""}"><div class="label">${label}</div><div class="value mono">${value}</div><div class="small muted">${note}</div></div>`;
+      }
+      function table(headers, rows) {
+        return `<div class="table-wrap"><table class="responsive"><thead><tr>${headers.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr class="table-row">${row.map((cell, i) => `<td data-label="${headers[i]}">${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      }
+      function field(label, value = "", hint = "", type = "text", full = false) {
+        return `<label class="field ${full ? "full" : ""}">${label}<input type="${type}" value="${esc(value)}" ${type === "password" ? 'autocomplete="current-password"' : ""}/>${hint ? `<small>${hint}</small>` : ""}</label>`;
+      }
+      function tabs(items, active) {
+        return `<div class="tabs" role="navigation" aria-label="Разделы">${items.map(([s, id]) => `<a class="tab ${active === id ? "active" : ""}" href="#${id}">${s}</a>`).join("")}</div>`;
+      }
+      function productCard(p) {
+        return `<article class="product"><div class="product-art">${pack(p.type)}${badge(p.pack)}<button class="favorite ${state.favorites.has(p.id) ? "selected" : ""}" data-favorite="${p.id}" aria-label="${state.favorites.has(p.id) ? "Убрать из списка" : "Добавить в список"}: ${p.name}">${icon("heart", 16)}</button></div><div class="product-body"><a href="#product"><h3>${p.name}</h3></a><div class="supplier">${p.supplier}</div><div class="price mono">${money(p.price)} <small>/ ${p.type === "oil" ? "бут." : p.type === "pasta" || p.type === "napkins" ? "кор." : "уп."}</small></div><div class="terms">${p.base}<br>Мин. ${p.min} ${p.type === "oil" ? "бут." : "уп."} · шаг ${p.step}</div><div class="fresh ${p.fresh ? "" : "warn"}">${p.fresh ? "Цена: 30.11, 09:40 · наличие: 09:45" : "Цена устарела · обновлена 27.11"}</div>${p.fresh ? `<button class="btn ${state.cart[p.id] ? "" : "primary"}" data-add="${p.id}">${state.cart[p.id] ? `В корзине · ${state.cart[p.id]} +` : "В корзину"}${icon("plus", 13)}</button>` : action("Запросить уточнение", "clarify", "", "clock")}</div></article>`;
+      }
+      function publicNav() {
+        return `<nav class="public-nav" aria-label="Основная навигация">${brand()}<div class="public-links"><a class="navlink" href="#catalog">Каталог</a><a class="navlink" href="#for-suppliers">Поставщикам</a><a class="navlink minor" href="#about">Как это работает</a>${btn("Войти", "login", "ghost")}${btn("Начать закупку", "register")}</div></nav>`;
+      }
+      function publicFooter() {
+        return `<footer class="public-footer"><div>${brand()}<p class="mt8">Дизайн будущего продукта. Все примеры вымышлены.</p></div><div class="flex wrap"><a href="#about">О проекте</a><a href="#for-suppliers">Поставщикам</a><a href="#about">Правила и конфиденциальность</a></div><span>Казахстан · RU</span></footer>`;
+      }
+      function landing(supplier = false) {
+        return `${publicNav()}<main id="main" class="public-main"><section class="hero"><div><div class="eyebrow">${supplier ? "Для поставщиков HoReCa" : "Закупки для кафе, ресторанов и отелей"}</div><h1>${supplier ? "Ваш продукт.<br>Новые партнёры.<br><em>Понятный процесс.</em>" : "Хорошая кухня<br>начинается<br><em>с закупки.</em>"}</h1><p class="hero-lead">${supplier ? "Каталог, заявки и согласование условий — в одном рабочем пространстве. Без потерянных изменений." : "Соберите всё нужное в одном месте. Сравните фасовки, согласуйте условия и возвращайтесь к любимым закупкам."}</p><div class="actions">${btn(supplier ? "Стать поставщиком" : "Перейти в каталог", supplier ? "register" : "catalog", "primary", "arrow")}${btn(supplier ? "Посмотреть кабинет" : "Как это работает", supplier ? "supplier" : "about", "")}</div><div class="hero-note">Концепт · синтетические данные · реальные заявки не создаются</div></div><div class="hero-art">${foodArt()}<div class="floatcard top"><div class="topline"><span class="circle-icon">${icon("list", 15)}</span><div><strong>Закупка на неделю</strong><p>Список для вашей кухни</p></div></div><div class="mini-row"><span>Бакалея</span><span>02 позиции</span></div><div class="mini-row"><span>Кофе и напитки</span><span>01 позиция</span></div><div class="progress-track"><span></span></div><p>Условия по каждому поставщику</p></div><div class="floatcard bottom"><div class="topline" style="margin-bottom:0"><span class="circle-icon">${icon("check", 16)}</span><div><strong>Изменения — по согласию</strong><p>Вы видите, что и почему меняется</p></div></div></div></div></section><div class="value-strip"><div>${icon("box", 25)}<div><strong>Фасовка без сюрпризов</strong><p>Цена за упаковку и за кг / л отдельно</p></div></div><div>${icon("shield", 25)}<div><strong>Условия до отправки</strong><p>Минимумы и доставка по каждой группе</p></div></div><div>${icon("refresh", 25)}<div><strong>Повторить, а не собрать заново</strong><p>С новой проверкой цен и наличия</p></div></div></div><section><div class="section-title"><div class="eyebrow mb" style="margin-bottom:12px">То, что нужно вашему делу</div><h2>От кухни до зала</h2><p>Начинаем с товаров длительного хранения.<br>Категории ниже — примеры ассортимента.</p></div><div class="categories">${[
+          ["Бакалея", "Основа ежедневного меню", "rice"],
+          ["Кофе и напитки", "Для первого и последнего гостя", "coffee"],
+          ["Масла и соусы", "Маленькие детали большого вкуса", "oil"],
+          ["Для зала", "Всё на своём месте", "napkins"],
+        ]
+          .map(
+            ([title, sub, type]) =>
+              `<a href="#catalog" class="category"><strong>${title}</strong><p>${sub}</p>${pack(type)}</a>`,
+          )
+          .join(
+            "",
+          )}</div></section><section class="public-section"><div class="section-title"><h2>Меньше рутины.<br>Больше времени для гостей.</h2><p>Один интерфейс для закупки. Прозрачные условия каждой её части.</p></div><div class="steps">${[
+          [
+            "01",
+            "Соберите закупку",
+            "Найдите товары, сравните упаковки и выберите точку получения.",
+          ],
+          [
+            "02",
+            "Проверьте условия",
+            "У каждой группы свои минимумы, наличие и условия доставки. Неизвестное не прячем.",
+          ],
+          [
+            "03",
+            "Согласуйте и повторяйте",
+            "Любое изменение требует вашего решения. Удачные закупки можно сохранить в список.",
+          ],
+        ]
+          .map(
+            ([n, t, p]) =>
+              `<div class="step"><span class="number">${n} /</span><h3>${t}</h3><p>${p}</p></div>`,
+          )
+          .join(
+            "",
+          )}</div></section><section class="supplier-cta"><div><div class="eyebrow mb" style="margin-bottom:14px">${supplier ? "Работа без лишнего шума" : "Растите вместе с заведениями"}</div><h2>${supplier ? "Важная заявка не потеряется в переписке." : "Вы поставляете.<br>Мы помогаем организовать."}</h2><p>Загрузите каталог, укажите условия и обрабатывайте заявки в своём кабинете. Публикация — после проверки профиля.</p></div>${btn(supplier ? "Открыть кабинет" : "Для поставщиков", supplier ? "supplier" : "for-suppliers", "light", "arrow")}</section>${publicFooter()}</main>`;
+      }
+      function about() {
+        return `${publicNav()}<main id="main" class="public-main"><section class="hero" style="min-height:330px;grid-template-columns:1fr"><div><div class="eyebrow">Сначала ясность</div><h1 style="max-width:850px">Закупки — рабочий процесс.<br><em>Не набор обещаний.</em></h1><p class="hero-lead" style="max-width:620px">HoReCa помогает собрать потребность заведения, сравнить предложения и явно согласовать изменения. Сейчас перед вами дизайн-прототип, не действующая площадка.</p></div></section><section class="public-section">${[
+          [
+            "Кто продаёт и кто поставляет?",
+            "В рабочем потоке планируется единая заявка платформе, распределённая на поставщиков. Это не подтверждает юридического продавца. Источник товара и условия каждой группы остаются видимыми; реальные сделки недоступны.",
+          ],
+          [
+            "Можно ли оплатить или заказать доставку?",
+            "Нет. В этом прототипе нет оплат, реальных заявок, сообщений и доставки. Неизвестная стоимость не показывается как нулевая.",
+          ],
+          [
+            "Что происходит, если меняется цена?",
+            "Покупатель видит прежние и новые значения, причину и номер редакции. Ни молчание, ни истечение времени не означают согласие.",
+          ],
+          [
+            "Какие товары доступны?",
+            "Показаны только вымышленные примеры товаров длительного хранения. Категории с холодовой цепью не обещаются.",
+          ],
+          [
+            "Как обрабатываются данные?",
+            "Этот файл не отправляет и не сохраняет данные. Не вводите личные данные. Правила обработки данных и договоры для будущего продукта подготавливаются отдельно; их отсутствие блокирует реальную регистрацию.",
+          ],
+        ]
+          .map(
+            ([q, a]) =>
+              `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`,
+          )
+          .join("")}</section>${publicFooter()}</main>`;
+      }
+      const buyerNav = [
+        ["catalog", "Каталог", "grid"],
+        ["basket", "Корзина", "basket"],
+        ["orders", "Закупки", "box"],
+        ["lists", "Списки закупок", "list"],
+        ["documents", "Документы", "file"],
+        ["notifications", "Уведомления", "bell"],
+      ];
+      const supplierNav = [
+        ["supplier", "Обзор", "grid"],
+        ["supplier-orders", "Заявки", "box"],
+        ["supplier-catalog", "Мой каталог", "list"],
+        ["import", "Импорт каталога", "upload"],
+        ["delivery", "Условия и зоны", "truck"],
+        ["supplier-profile", "Профиль", "users"],
+      ];
+      const adminNav = [
+        ["admin", "Обзор", "grid"],
+        ["organizations", "Организации", "users"],
+        ["admin-catalog", "Каталог", "list"],
+        ["admin-requests", "Заявки", "box"],
+        ["incidents", "Обращения", "help"],
+        ["audit", "Журнал действий", "clock"],
+        ["gates", "Допуски", "shield"],
+      ];
+      function shell(content, role) {
+        const nav =
+          role === "supplier" ? supplierNav : role === "admin" ? adminNav : buyerNav;
+        let active = state.screen;
+        if (["product"].includes(active)) active = "catalog";
+        if (["review"].includes(active)) active = "basket";
+        if (["order", "revision", "receiving"].includes(active)) active = "orders";
+        if (["offer-edit"].includes(active)) active = "supplier-catalog";
+        if (["supplier-order", "fulfillment"].includes(active))
+          active = "supplier-orders";
+        if (active === "moderation") active = "organizations";
+        const org =
+          role === "buyer"
+            ? "Кафе «Демо»"
+            : role === "supplier"
+              ? "Поставщик «Альфа»"
+              : "Команда платформы";
+        return `<div class="shell"><aside class="sidebar">${brand()}<div class="role-label">${role === "buyer" ? "Кабинет покупателя" : role === "supplier" ? "Кабинет поставщика" : "Управление платформой"}</div><nav class="sidenav" aria-label="Навигация кабинета">${nav.map(([id, label, i]) => `<a href="#${id}" class="sideitem ${active === id ? "active" : ""}" ${active === id ? 'aria-current="page"' : ""}>${icon(i, 18)}<span>${label}</span>${id === "basket" ? `<span class="count">${cartCount()}</span>` : id === "notifications" ? '<span class="count">2</span>' : id === "supplier-orders" ? '<span class="count">3</span>' : ""}</a>`).join("")}</nav><div class="sidebar-bottom">${role === "buyer" ? `<a href="#settings" class="sideitem ${["settings", "team"].includes(active) ? "active" : ""}">${icon("settings")}Организация</a>` : ""}<div class="help-box"><strong>Всё под рукой</strong><p>Условия, статусы и изменения — в одном месте.</p><a href="#about" class="textlink">О проекте ${icon("arrow", 12)}</a></div><div class="sidebar-foot">Локальный дизайн-концепт<br>Не реальные организации</div></div></aside><div class="workspace"><header class="topbar"><div class="flex"><span class="mobile-only">${icon(role === "admin" ? "shield" : "leaf", 23)}</span><div class="org">${org}<small>${role === "admin" ? "Модератор · доступ по серверной роли" : role === "supplier" ? "Каталог и работа с заявками" : "Владелец · рабочее пространство"}</small></div></div><div class="flex"><a href="#${role === "supplier" ? "delivery" : "settings"}" class="contextbtn desktop-only">${icon("pin", 16)}<span>${role === "admin" ? "Локальный контур" : role === "supplier" ? "Алматы · зона A" : "Кухня · точка 01"}</span>${icon("down", 13)}</a><a href="#notifications" class="iconbtn" aria-label="Уведомления">${icon("bell", 17)}</a><a href="#${role === "supplier" ? "supplier-profile" : role === "admin" ? "audit" : "settings"}" class="avatar" aria-label="Профиль">${role === "admin" ? "МД" : role === "supplier" ? "АЛ" : "КД"}</a></div></header><main id="main" class="workspace-content">${content}<div class="statebar"><span>Концепт · вымышленные данные · реальные действия недоступны</span><a class="textlink" href="#states">Состояния и компоненты ${icon("arrow", 12)}</a></div></main></div></div><nav class="mobile-nav" aria-label="Быстрая навигация">${nav
+          .slice(0, 3)
+          .concat([
+            [
+              role === "buyer"
+                ? "settings"
+                : role === "supplier"
+                  ? "supplier-profile"
+                  : "audit",
+              "Ещё",
+              "settings",
+            ],
+          ])
+          .map(
+            ([id, label, i]) =>
+              `<a href="#${id}" class="${active === id ? "active" : ""}">${icon(i, 21)}${label}</a>`,
+          )
+          .join("")}</nav>`;
+      }
+      const cartCount = () => Object.values(state.cart).reduce((n, q) => n + q, 0);
+      const cartTotal = () =>
+        products.reduce((n, p) => n + (state.cart[p.id] || 0) * p.price, 0);
+      function catalog() {
+        const filtered = products.filter(
+          (p) =>
+            (state.filter === "Все товары" ||
+              p.cat === state.filter ||
+              (state.filter === "В списке" && state.favorites.has(p.id))) &&
+            (!state.query || p.name.toLowerCase().includes(state.query.toLowerCase())),
+        );
+        return `${pagehead("Всё для вашей кухни", "Выберите товары. Условия каждой группы будут видны до отправки.", btn("Корзина · " + cartCount(), "basket", "", "basket"), "Каталог · Алматы")}<div class="filters"><div class="search">${icon("search", 17)}<input id="catalog-search" aria-label="Поиск по каталогу" placeholder="Товар, категория или поставщик" value="${esc(state.query)}"/></div><label class="sr" for="catalog-sort">Сортировка</label><select id="catalog-sort"><option>Сначала актуальные</option><option>Цена по возрастанию</option></select><button class="btn mobile-only" data-action="filters">${icon("settings", 15)}Фильтры</button></div><div class="chips" aria-label="Категории">${["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"].map((s) => `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`).join("")}</div><div class="catalog-layout"><aside class="filter-panel"><h4>Поставщик</h4><label><input type="checkbox" data-supplier="Альфа"/>Альфа (демо)</label><label><input type="checkbox" data-supplier="Бета"/>Бета (демо)</label><div class="divider"></div><h4>Актуальность</h4><label><input type="checkbox" id="fresh-only"/>Только актуальные</label><p class="muted small" style="font-size:10px">Цена и наличие обновляются отдельно. Время показано в карточке.</p><div class="divider"></div><h4>Точка получения</h4><a href="#settings" class="textlink">Кухня · точка 01</a><p class="muted small" style="font-size:10px">Покрытие и стоимость доставки проверяются в корзине.</p></aside><div><div class="between mb" style="margin-bottom:13px"><span class="muted small">${filtered.length} предложений · примеры</span><span class="badge gray">₸ · KZT</span></div><div class="products" id="product-grid">${filtered.length ? filtered.map(productCard).join("") : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Попробуйте другое название или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`}</div></div></div>`;
+      }
+      function productDetail() {
+        const p = products[0];
+        return `${pagehead("Рис круглозёрный", "Каталог / Бакалея / Рис", btn("Назад в каталог", "catalog", "ghost"))}<div class="two-even"><div class="detail-art">${pack("rice")}</div><section class="card"><div class="flex wrap">${badge("Цена актуальна")}${badge("Наличие: заявлено поставщиком", "info")}</div><h2 class="mt">Рис круглозёрный</h2><p class="muted small mt8">Источник: Альфа · демо-поставщик · SKU DEMO-001</p><div class="divider"></div><div style="font-size:34px;letter-spacing:-1px">4 200 ₸ <span class="small muted">/ мешок 5 кг</span></div><p class="muted small">840 ₸ / кг · минимум 2 мешка · шаг 1 мешок</p><div class="mt">${action("Добавить 2 мешка · 8 400 ₸", "add-rice", "primary", "plus")}</div><div class="divider"></div><div class="costrow"><span class="muted">Цена обновлена</span><strong>30.11 · 09:40</strong></div><div class="costrow"><span class="muted">Наличие обновлено</span><strong>30.11 · 09:45</strong></div><div class="costrow"><span class="muted">Минимум группы Альфа</span><strong>20 000 ₸</strong></div>${notice("Доставка и доступность для вашей точки проверяются в корзине. Наличие не означает резерв.", "info")}</section></div><section class="card mt"><h3>О предложении</h3><p class="muted small mt16">Синтетическое описание товара длительного хранения. Условия хранения и документы качества не подтверждены: реальные характеристики здесь не публикуются.</p></section>`;
+      }
+      function lineitem(p, q) {
+        return `<div class="lineitem"><div class="thumb">${pack(p.type)}</div><div class="grow"><h4>${p.name}</h4><p class="muted">${p.pack} · ${money(p.price)} / уп.</p><p class="muted">Мин. ${p.min} · шаг ${p.step}</p></div><div class="qty"><button data-qty="${p.id}:-1" aria-label="Уменьшить количество ${p.name}">−</button><output aria-label="Количество">${q}</output><button data-qty="${p.id}:1" aria-label="Увеличить количество ${p.name}">+</button></div><div class="lineprice right"><strong class="mono">${money(q * p.price)}</strong><button class="textlink" style="font-size:10px;display:block;margin-left:auto" data-remove="${p.id}">Удалить</button></div></div>`;
+      }
+      function basket(review = false) {
+        const inCart = products.filter((p) => state.cart[p.id]);
+        if (!inCart.length)
+          return (
+            pagehead("Корзина", "Товары будут сгруппированы по источникам поставки.") +
+            empty(
+              "Здесь начинается следующая закупка",
+              "Добавьте товары из каталога или используйте сохранённый список.",
+              btn("Открыть каталог", "catalog"),
+            )
+          );
+        const groups = ["Альфа", "Бета"]
+          .map((name) => {
+            const items = inCart.filter((p) => p.supplier.startsWith(name));
+            if (!items.length) return "";
+            const sum = items.reduce((n, p) => n + state.cart[p.id] * p.price, 0),
+              minimum = name === "Альфа" ? 20000 : 10000,
+              ready = sum >= minimum && items.every((p) => p.fresh);
+            return `<section class="card"><div class="between"><div><h3>${name} <span class="muted small">· источник поставки</span></h3><p class="muted small mt8">Минимум группы ${money(minimum)}</p></div>${badge(ready ? "Готово к проверке" : "Нужны уточнения", ready ? "" : "warn")}</div>${items.map((p) => lineitem(p, state.cart[p.id])).join("")}<div class="delivery">${icon("pin", 14)}<p class="mt8">${name === "Альфа" ? "Зона A · покрытие точки подтверждено в примере." : "Зона для этой точки не определена."}<br><strong>Стоимость доставки не определена.</strong> Не включена в сумму.</p></div><div class="between mt16"><span class="small muted">${sum < minimum ? "До минимума не хватает " + money(minimum - sum) : "Минимум группы набран"}</span><strong class="mono">Товары: ${money(sum)}</strong></div>${!ready ? `<div class="mt16">${notice(sum < minimum ? "Группа не готова: добавьте товаров на " + money(minimum - sum) + "." : "В группе есть устаревшая цена. Уточните условия перед отправкой.")}</div>` : ""}</section>`;
+          })
+          .join("");
+        return `${pagehead(review ? "Проверьте закупку" : "Ваша корзина", review ? "Единая заявка платформе. Каждая группа сохраняет собственные условия." : "Точка получения и условия каждой группы — до отправки.", btn(review ? "Изменить корзину" : "Продолжить покупки", review ? "basket" : "catalog", "ghost"), "Закупка · черновик")}<div class="two-col"><div class="stack"><section class="card"><div class="between"><h3>Куда получаете</h3><a href="#settings" class="textlink">Изменить</a></div><div class="location selected mt16">${icon("pin", 19)}<div><strong class="small">Кухня · точка 01</strong><p class="muted small">Алматы · синтетическая зона A<br>Адрес примера, не реальное место</p></div>${badge("Выбрана")}</div></section>${groups}${review ? `<section class="card"><h3>Перед отправкой</h3><div class="mt16">${notice("Уточните стоимость доставки у Альфа. Отправка этой группы недоступна, пока стоимость и условия не определены.")}</div><label class="flex small mt16"><input type="checkbox" style="min-height:auto;accent-color:var(--green)"/>Я проверил товары, количество и условия по группам</label></section>` : ""}</div><aside class="card sticky"><h3>Состав закупки</h3><div class="costrow mt"><span>Позиций</span><span>${inCart.length}</span></div><div class="costrow"><span>Товары</span><strong>${money(cartTotal())}</strong></div><div class="costrow"><span>Доставка</span><span class="badge warn">Требует уточнения</span></div><div class="costrow total"><span>Товары, без доставки</span><span class="nowrap">${money(cartTotal())}</span></div><p class="muted small">Это не сумма к оплате. Доставка не включена; подтверждённого заказа ещё нет.</p><div class="mt16">${review ? `<button class="btn" disabled style="width:100%">Сначала уточните доставку</button><div class="mt8">${action("Показать успешный дизайн", "sample-submit", "ghost")}</div>` : btn("Проверить закупку", "review", "primary", "arrow")}</div><p class="footer-note">Никаких списаний, резервов и реальных заявок.</p></aside></div>`;
+      }
+      function orders() {
+        return `${pagehead("Ваши закупки", "История, согласование и приёмка — без потерянных изменений.", btn("Новая закупка", "catalog", "primary", "plus"))}<div class="summary">${stat("Нужно ваше решение", "1", "Новая редакция условий", true)}${stat("В работе", "2", "Группы поставщиков")}${stat("Завершены в демо", "4", "Не реальные поставки")}</div>${tabs(
+          [
+            ["Все закупки", "orders"],
+            ["Требуют решения · 1", "revision"],
+            ["Приёмка", "receiving"],
+          ],
+          "orders",
+        )}${table(
+          [
+            "Закупка",
+            "Создана",
+            "Состав",
+            "Состояние",
+            "Товары без доставки",
+            "Действие",
+          ],
+          [
+            [
+              '<strong>Закупка DEMO-024</strong><span class="sub">Кухня · точка 01</span>',
+              "30.11 · 10:20",
+              "Альфа + Бета",
+              badge("Требует решения", "warn"),
+              "33 900 ₸",
+              btn("Открыть", "order", "sm"),
+            ],
+            [
+              '<strong>Закупка DEMO-023</strong><span class="sub">Кухня · точка 01</span>',
+              "28.11 · 09:10",
+              "Альфа",
+              badge("Приёмка", "info"),
+              "26 100 ₸",
+              btn("Принять товары", "receiving", "sm"),
+            ],
+            [
+              '<strong>Закупка DEMO-019</strong><span class="sub">Кухня · точка 01</span>',
+              "24.11 · 11:05",
+              "Бета",
+              badge("Завершена в демо"),
+              "17 800 ₸",
+              action("Повторить", "reorder", "sm"),
+            ],
+          ],
+        )}`;
+      }
+      function orderDetail() {
+        return `${pagehead("Закупка DEMO-024", "30 ноября · 10:20 · Кухня, точка 01 · редакция 2", action("Повторить закупку", "reorder", "", "refresh"), "Закупки / детали")}<div class="mb">${notice(state.decision === "accepted" ? "Дизайн: редакция 2 принята явным решением покупателя. Это не оплата и не подтверждение реальной поставки." : state.decision === "rejected" ? "Дизайн: редакция 2 отклонена. Новые условия не применены." : "Альфа предлагает изменить количество. Проверьте редакцию 2: новые условия ещё не приняты.", state.decision === "accepted" ? "success" : "warn")}</div><div class="two-col"><div class="stack"><section class="card"><div class="between wrap"><div><h3>Альфа · группа 01</h3><p class="muted small mt8">Источник: поставщик Альфа · условия независимы от Бета</p></div>${badge(state.decision === "accepted" ? "Условия приняты" : state.decision === "rejected" ? "Изменения отклонены" : "Решение покупателя", "warn")}</div><div class="divider"></div>${table(
+          ["Товар", "Количество", "Цена за упаковку", "Товары"],
+          [
+            ["Рис круглозёрный · 5 кг", "2 мешка", "4 200 ₸", "8 400 ₸"],
+            [
+              "Масло подсолнечное · 5 л",
+              state.decision === "accepted" ? "2 бут." : "3 бут.",
+              "5 900 ₸",
+              state.decision === "accepted" ? "11 800 ₸" : "17 700 ₸",
+            ],
+          ],
+        )}<div class="mt16">${btn("Посмотреть изменение", "revision", "primary", "arrow")}</div><div class="delivery"><strong>Согласование:</strong> ${state.decision ? "решение записано в макете" : "ждёт решения"}<br><strong>Исполнение:</strong> не начато · <strong>Оплата:</strong> не предусмотрена</div></section><section class="card"><div class="between"><h3>Бета · группа 02</h3>${badge("Заявка отправлена", "info")}</div><p class="small muted mt16">Кофе в зёрнах · 1 кг × 1 · 7 800 ₸<br>Решение по группе Альфа не меняет состояние этой группы.</p></section><section class="card"><h3>Комментарий к закупке</h3><p class="muted small mt16">Пожалуйста, согласуйте все изменения до сборки.</p></section></div><aside class="stack"><section class="card"><h3>Сводка</h3><div class="costrow mt"><span>Товары Альфа</span><strong>${state.decision === "accepted" ? "20 200" : "26 100"} ₸</strong></div><div class="costrow"><span>Товары Бета</span><strong>7 800 ₸</strong></div><div class="costrow"><span>Доставка</span><span>Не определена</span></div><p class="footer-note">Суммы по группам не являются единым счётом.</p></section><section class="card"><h3 class="mb">События</h3>${timeline(
+          [
+            ["Новая редакция условий", "30.11 · 10:38 · Альфа"],
+            ["Заявка передана на рассмотрение", "30.11 · 10:20 · локальный пример"],
+            ["Черновик создан", "30.11 · 10:12 · Покупатель"],
+          ],
+        )}</section></aside></div>`;
+      }
+      function timeline(items) {
+        return `<div class="timeline">${items.map(([t, d]) => `<div class="timeline-item"><span class="timeline-dot"></span><div><strong>${t}</strong><p class="muted">${d}</p></div></div>`).join("")}</div>`;
+      }
+      function revision() {
+        return `${pagehead("Поставщик предлагает изменение", "Закупка DEMO-024 / Альфа / редакция 2", btn("К закупке", "order", "ghost"), "Требуется ваше решение")}<div class="two-col"><section class="card"><div class="between wrap"><h3>Масло подсолнечное · 5 л</h3>${badge("Ещё не принято", "warn")}</div><p class="muted small mt16">Причина: в примере доступно только 2 бутылки вместо 3. Упаковка, цена за единицу и остальные строки не меняются.</p><div class="revision mt"><div class="before"><div class="label">Текущая редакция 1</div><div class="big mono">3 бутылки</div><p class="small muted mt8">15 л · 5 900 ₸ / бут.</p><strong class="small">17 700 ₸</strong></div>${icon("arrow", 18)}<div class="after"><div class="label">Предложено · редакция 2</div><div class="big mono">2 бутылки</div><p class="small muted mt8">10 л · 5 900 ₸ / бут.</p><strong class="small">11 800 ₸</strong></div></div><div class="costrow total"><span>Группа Альфа</span><span>26 100 → 20 200 ₸</span></div><p class="small muted">Разница −5 900 ₸. Доставка по-прежнему не определена. Предложение не меняет группу Бета.</p><div class="mt">${notice("Согласие относится только к редакции 2. Если условия изменятся снова, потребуется новое решение. Молчание не означает согласие.", "info")}</div><div class="flex wrap mt">${action("Принять редакцию 2", "accept")}${action("Отклонить изменение", "reject", "danger")}</div></section><aside class="card"><h3>Что будет дальше</h3><div class="mt">${timeline(
+          [
+            ["При согласии", "Запишем решение по этой редакции."],
+            ["При отказе", "Новые условия не применятся."],
+            ["Если данные изменились", "Сначала обновление, затем новое решение."],
+          ],
+        )}</div><p class="muted small">Нет таймера, автопринятия или обещания наличия.</p></aside></div>`;
+      }
+      function receiving() {
+        return `${pagehead("Приёмка · DEMO-023", "Группа Альфа · фиксируйте то, что наблюдаете, а не обещание поставщика.", badge("Локальный пример", "demo"), "Закупки / приёмка")}<div class="two-col"><section class="card"><h3>Товары группы</h3><div class="mt16">${table(
+          ["Товар", "Ожидалось", "Получено", "Замечание"],
+          [
+            [
+              '<strong>Рис круглозёрный</strong><span class="sub">Мешок 5 кг</span>',
+              "2 мешка",
+              '<label class="sr" for="received-rice">Получено мешков риса</label><input id="received-rice" type="number" min="0" step="1" value="2" style="width:80px"/>',
+              badge("Без расхождений"),
+            ],
+            [
+              '<strong>Масло подсолнечное</strong><span class="sub">Бутылка 5 л</span>',
+              "3 бутылки",
+              '<label class="sr" for="received-oil">Получено бутылок масла</label><input id="received-oil" type="number" min="0" step="1" value="2" style="width:80px"/>',
+              badge("Недостача 1 бут.", "warn"),
+            ],
+          ],
+        )}</div><label class="field mt">Комментарий о расхождении<textarea>В примере получено 2 бутылки из 3. Фиксируем недостачу.</textarea></label><p class="muted small mt8">Сумма претензии и решение не рассчитываются автоматически.</p><div class="mt">${action("Сохранить наблюдения", "receipt")}</div></section><aside class="card"><h3>Приёмка ≠ оплата</h3><p class="muted small mt16">Наблюдение о количестве не создаёт возврат денег, акт, счёт или автоматическое согласие с заменой.</p><div class="mt16">${notice("Данные примера. Не вводите сведения о реальных поставках.", "demo")}</div></aside></div>`;
+      }
+      function lists() {
+        return `${pagehead("Ваши списки закупок", "Сохраните привычный состав. При добавлении цены и наличие проверяются заново.", action("Новый список", "new-list", "primary", "plus"))}<div class="three-col">${[
+          ["Базовая закупка", "Рис, масло, мука", "3 позиции · Альфа", "rice"],
+          ["Кофейная карта", "Кофе, салфетки", "2 позиции · Бета", "coffee"],
+          ["К закупке на неделю", "Паста, мука", "2 позиции · Альфа + Бета", "pasta"],
+        ]
+          .map(
+            ([t, d, s, p]) =>
+              `<section class="card"><div class="thumb mb">${pack(p)}</div><h3>${t}</h3><p class="muted small mt8">${d}<br>${s}</p><div class="divider"></div>${action("Добавить с перепроверкой", "reorder", "", "refresh")}<p class="footer-note">Список не фиксирует цену и остаток.</p></section>`,
+          )
+          .join("")}</div>`;
+      }
+      function notifications() {
+        return `${pagehead("Уведомления", "Только локальные события. Внешние сообщения не отправляются.", action("Отметить прочитанными", "read-all", ""))}<section class="card">${[
+          [
+            "Требуется ваше решение",
+            "Альфа предложил редакцию 2 для DEMO-024.",
+            "10:38",
+            "revision",
+            "warn",
+          ],
+          [
+            "Заявка передана",
+            "DEMO-024 доступна для рассмотрения в примере.",
+            "10:20",
+            "order",
+            "info",
+          ],
+          [
+            "Каталог обновлён",
+            "Цены и наличие — отдельные отметки времени.",
+            "09:45",
+            "catalog",
+            "",
+          ],
+        ]
+          .map(
+            ([t, p, time, id, tone]) =>
+              `<a href="#${id}" class="listcard"><span class="circle-icon">${icon(tone === "warn" ? "clock" : "bell", 17)}</span><div class="grow"><h4>${t}</h4><p>${p}</p></div><span class="small muted">${time}</span>${icon("chevron", 15)}</a>`,
+          )
+          .join(
+            "",
+          )}</section><div class="mt">${notice("Наличие уведомления не означает подтверждение, оплату или доставку.", "info")}</div>`;
+      }
+      function settings(team = false) {
+        return `${pagehead(team ? "Команда и доступ" : "Организация и точки", team ? "Роли задают доступ. Переключатель макета не выдаёт полномочий." : "Общие данные заведения и явно выбранные точки получения.")} ${tabs(
+          [
+            ["Организация и точки", "settings"],
+            ["Команда и доступ", "team"],
+            ["Документы", "documents"],
+          ],
+          team ? "team" : "settings",
+        )}${
+          team
+            ? `<div class="mb">${notice("Владелец может управлять участниками; закупщик — закупать, приёмщик — фиксировать приёмку, наблюдатель — только смотреть.", "info")}</div>${table(
+                ["Участник", "Роль", "Состояние", "Действие"],
+                [
+                  [
+                    'Владелец Демо<span class="sub">Вы · синтетический профиль</span>',
+                    "Владелец",
+                    badge("Активен"),
+                    '<span class="muted">Последний владелец защищён</span>',
+                  ],
+                  [
+                    "Закупщик Демо",
+                    "Закупщик",
+                    badge("Активен"),
+                    action("Изменить роль", "role", "sm"),
+                  ],
+                  [
+                    "Приёмщик Демо",
+                    "Приёмщик",
+                    badge("Ожидает принятия", "warn"),
+                    action("Отозвать приглашение", "revoke", "sm"),
+                  ],
+                ],
+              )}<div class="mt">${action("Пригласить участника", "invite", "primary", "plus")}</div><p class="footer-note">В локальном продукте приглашение — ручная ссылка. Email не отправляется.</p>`
+            : `<div class="two-even"><section class="card"><h3 class="mb">Данные организации</h3><form data-form="profile" class="formgrid">${field("Название", "Кафе «Демо»", "", "text", true)}${field("Город", "Алматы")}${field("Тип заведения", "Кафе")}<label class="field full">Реквизиты<input value="Не заполняются в прототипе" disabled/><small>Реальные налоговые и банковские данные не собираем.</small></label><div class="field full">${action("Сохранить пример", "save-profile")}</div></form></section><section class="card"><div class="between"><h3>Точки получения</h3>${action("Добавить", "new-location", "sm", "plus")}</div><div class="stack mt16"><div class="location selected">${icon("pin", 18)}<div class="grow"><strong class="small">Кухня · точка 01</strong><p class="muted small mt8">Алматы · синтетическая зона A<br>Выбрана для текущей закупки</p></div>${icon("check", 18)}</div><div class="location">${icon("pin", 18)}<div class="grow"><strong class="small">Склад · точка 02</strong><p class="muted small mt8">Алматы · зона не определена</p></div>${action("Выбрать", "choose-location", "sm")}</div></div><p class="footer-note">Смена точки перепроверяет покрытие всех групп в корзине.</p></section></div>`
+        }`;
+      }
+      function documents() {
+        return `${pagehead("Документы", "Только документы, относящиеся к вашей организации.")}${empty("Документов пока нет", "В локальном прототипе счета, накладные и реальные файлы не создаются. Завершённая приёмка сама по себе не создаёт документ.", btn("К закупкам", "orders"))}<div class="mt">${notice("Будущий документ должен показывать тип, номер, дату, сторону и закупку. Пока нет подтверждённого файла, не показывать «Скачать».", "info")}</div>`;
+      }
+      function supplierDashboard() {
+        return `${pagehead("Хороший день для новых заявок", "Сначала — требующие решения. Все значения ниже синтетические.", btn("Загрузить каталог", "import", "", "upload"), "Поставщик · Альфа")}<div class="summary">${stat("Новые заявки", "3", "Ждут ответа в примере", true)}${stat("В сборке", "2", "Независимые группы")}${stat("Нужно обновить цены", "1", "Не публикуем как актуальные")}</div><div class="two-col"><section><div class="between mb"><h3>Требуют внимания</h3><a href="#supplier-orders" class="textlink">Все заявки →</a></div>${requestTable(true)}</section><aside class="stack"><section class="card"><div class="between"><h3>Каталог</h3>${icon("list", 20)}</div><div class="costrow mt16"><span>Опубликовано в примере</span><strong>3</strong></div><div class="costrow"><span>С устаревшей ценой</span>${badge("1", "warn")}</div><a href="#supplier-catalog" class="textlink">Проверить предложения →</a></section><section class="card soft"><h3>Ваш профиль</h3><p class="small muted mt16">Проверка профиля и проверка качества товара — разные процессы.</p><div class="mt16">${badge("На рассмотрении", "warn")}</div><a href="#supplier-profile" class="textlink mt8">Открыть профиль →</a></section></aside></div>`;
+      }
+      function requestTable(compact = false) {
+        return table(
+          ["Заявка", "Получена", "Состав", "Состояние", "Действие"],
+          [
+            [
+              '<strong>DEMO-024 / Альфа</strong><span class="sub">Кафе «Демо» · зона A</span>',
+              "30.11 · 10:20",
+              "2 строки · 26 100 ₸",
+              badge("Новая", "info"),
+              btn("Рассмотреть", "supplier-order", "sm"),
+            ],
+            [
+              '<strong>DEMO-023 / Альфа</strong><span class="sub">Кафе «Демо» · зона A</span>',
+              "28.11 · 09:10",
+              "2 строки · 26 100 ₸",
+              badge("В сборке"),
+              btn("Сборка", "fulfillment", "sm"),
+            ],
+            ...(!compact
+              ? [
+                  [
+                    '<strong>DEMO-021 / Альфа</strong><span class="sub">Гостиница «Демо» · зона B</span>',
+                    "27.11 · 16:40",
+                    "1 строка · 13 000 ₸",
+                    badge("Покрытие не определено", "warn"),
+                    btn("Рассмотреть", "supplier-order", "sm"),
+                  ],
+                ]
+              : []),
+          ],
+        );
+      }
+      function supplierOrders() {
+        return `${pagehead("Заявки", "Видны только группы вашей организации. Соседние поставщики недоступны.")}<div class="chips">${[
+          ["Новые · 3", "supplier-orders"],
+          ["В работе · 2", "fulfillment"],
+          ["На согласовании", "supplier-order"],
+        ]
+          .map(
+            ([s, id], i) =>
+              `<a class="chip ${!i ? "active" : ""}" href="#${id}">${s}</a>`,
+          )
+          .join("")}</div>${requestTable()}`;
+      }
+      function supplierOrder(fulfill = false) {
+        return `${pagehead(fulfill ? "Сборка · DEMO-023" : "Заявка DEMO-024 / Альфа", fulfill ? "Отмечайте фактически собранные количества." : "Группа Альфа · 2 позиции · редакция 1. Доступна только ваша часть.", btn("Все заявки", "supplier-orders", "ghost"), "Кабинет поставщика")}<div class="two-col"><section class="card"><div class="between wrap"><h3>${fulfill ? "Комплектация" : "Ответ по строкам"}</h3>${badge(fulfill ? "В сборке" : "Требуется ответ", fulfill ? "" : "info")}</div><div class="mt16">${table(
+          ["Товар", "Запрошено", "Доступно в примере", "Цена за упаковку"],
+          [
+            [
+              "Рис круглозёрный · 5 кг",
+              "2 мешка",
+              '<label class="sr" for="supplier-rice">Доступно мешков риса</label><input id="supplier-rice" type="number" min="0" value="2" step="1" style="width:75px"/>',
+              "4 200 ₸",
+            ],
+            [
+              "Масло подсолнечное · 5 л",
+              "3 бутылки",
+              `<label class="sr" for="supplier-oil">Доступно бутылок масла</label><input id="supplier-oil" type="number" min="0" value="${fulfill ? 3 : 2}" step="1" style="width:75px"/>`,
+              "5 900 ₸",
+            ],
+          ],
+        )}</div><label class="field mt">${fulfill ? "Заметка о сборке" : "Причина изменения"}<textarea>${fulfill ? "Синтетическая отметка комплектовщика." : "В примере доступно 2 бутылки масла из 3. Предлагаем уменьшить количество."}</textarea></label><div class="mt16">${notice(fulfill ? "Сборка не означает передачу, доставку или оплату. Переходы доступны только после проверки согласованных условий." : "Изменение отправляется новой редакцией. До явного согласия покупателя старые условия не заменяются.", "info")}</div><div class="flex wrap mt">${fulfill ? action("Готово к передаче", "ready") : action("Предложить редакцию 2", "propose")}${fulfill ? action("Показать передачу", "handoff", "") : action("Отклонить заявку", "decline", "danger")}</div></section><aside class="stack"><section class="card"><h3>Условия группы</h3><div class="costrow mt16"><span>Товары исходно</span><strong>26 100 ₸</strong></div><div class="costrow"><span>Доставка</span><span>Не определена</span></div><div class="costrow"><span>Точка</span><span>Демо · зона A</span></div></section><section class="card"><h3 class="mb">Статусы отдельно</h3>${timeline(
+          [
+            ["Согласование", "Заявка / новая редакция / решение"],
+            ["Исполнение", fulfill ? "В сборке" : "Не начато"],
+            ["Оплата", "Не предусмотрена прототипом"],
+          ],
+        )}</section></aside></div>`;
+      }
+      function supplierCatalog() {
+        return `${pagehead("Мой каталог", "Цена, наличие и публикация — отдельные состояния предложения.", btn("Добавить предложение", "offer-edit", "primary", "plus"))}<div class="filters"><div class="search">${icon("search", 17)}<input placeholder="Название или SKU" aria-label="Поиск в каталоге поставщика" data-search-table/></div>${btn("Импорт CSV", "import", "", "upload")}</div>${table(
+          [
+            "Предложение",
+            "Цена за упаковку",
+            "Наличие обновлено",
+            "Публикация",
+            "Действие",
+          ],
+          products
+            .filter((p) => p.supplier.startsWith("Альфа"))
+            .map((p) => [
+              `<strong>${p.name}</strong><span class="sub">${p.pack} · мин. ${p.min} · шаг ${p.step}</span>`,
+              money(p.price) + '<span class="sub">30.11 · 09:40</span>',
+              "30.11 · 09:45",
+              badge("Опубликовано в демо"),
+              btn("Изменить", "offer-edit", "sm"),
+            ]),
+        )}<div class="mt">${notice("Редактирование опубликованной строки создаёт новую версию. Изменения уже отправленной заявки проходят отдельное согласование.", "info")}</div>`;
+      }
+      function offerEdit() {
+        return `${pagehead("Предложение · DEMO-001", "Изменяйте данные явно. Единицу продажи нельзя смешивать с базовой единицей.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><section class="card"><h3 class="mb">Основные данные</h3><form class="formgrid" data-form="offer">${field("Название товара", "Рис круглозёрный", "", "text", true)}${field("SKU", "DEMO-001")}${field("Категория", "Бакалея")}${field("Единица продажи", "мешок")}${field("Вес упаковки, кг", "5", "Точный коэффициент к базовой единице", "number")}${field("Цена за мешок, ₸", "4200", "", "number")}${field("Цена за кг", "840 ₸", "Вычисляется: цена / вес")}${field("Минимум, мешков", "2", "", "number")}${field("Шаг заказа, мешков", "1", "", "number")}<label class="field">Наличие<select><option>Заявлено в наличии</option><option>Нет в наличии</option><option>Неизвестно</option></select></label>${field("Цена действует до", "2026-12-01", "", "date")}<div class="field full"><div class="flex wrap">${action("Сохранить черновик", "save-offer")}${action("Отправить на проверку", "publish", "")}</div></div></form></section><aside class="stack"><section class="card"><div class="thumb mb">${pack("rice")}</div><h3>Рис круглозёрный</h3><div class="mt16" style="font-size:25px">4 200 ₸ <span class="small muted">/ мешок</span></div><p class="muted small">5 кг · 840 ₸ / кг<br>Мин. 2 мешка · шаг 1</p></section>${notice("Подтверждение бизнес-профиля не подтверждает характеристики, качество или пищевую безопасность товара.", "info")}</aside></div>`;
+      }
+      function importPage() {
+        return `${pagehead("Импорт каталога", "CSV → проверка → сравнение → применение. Никаких молчаливых исправлений.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><div class="stack"><section class="card"><div class="eyebrow muted">Шаг 1 / 3</div><h3 class="mt8">Выберите файл</h3><div class="upload mt16">${icon("upload", 30)}<strong>Каталог в формате CSV</strong><p>В этом макете файл не читается. Кнопка открывает заранее подготовленный синтетический результат проверки.</p>${action("Показать пример проверки", "preview-import", "", "upload")}</div><div class="mt16 small muted">Колонки: SKU, название, цена, единица продажи, вес/объём упаковки, минимум, шаг, наличие.</div></section><section class="card"><div class="between wrap"><h3>Предпросмотр изменений</h3>${badge(state.imported ? "Применено в макете" : "Ничего не применено", state.imported ? "" : "info")}</div><div class="flex wrap mt16 mb">${badge("1 новая")}${badge("1 обновлена", "info")}${badge("1 без изменений", "gray")}${badge("1 ошибка", "danger")}</div>${table(
+          ["Строка", "Результат", "До → после"],
+          [
+            ["2 · DEMO-001", badge("Обновлена", "info"), "Цена: 4 000 → 4 200 ₸"],
+            ["3 · DEMO-009", badge("Новая"), "Мука · упаковка 10 кг"],
+            ["4 · DEMO-010", badge("Ошибка", "danger"), "Цена: −100 · должна быть ≥ 0"],
+            [
+              "5 · DEMO-011",
+              badge("Без изменений", "gray"),
+              "Совпадает с текущей версией",
+            ],
+          ],
+        )}<div class="mt16">${notice("Импорт блокируется целиком, пока есть ошибка в строке 4. Каталог не меняется. Повтор файла не создаёт дубликаты.", "danger")}</div><div class="flex wrap mt16"><button disabled class="btn">Применить 2 изменения</button>${action("Показать исправленный файл", "fix-import", "")}</div></section></div><aside class="card"><h3>Без неожиданностей</h3><div class="mt">${timeline(
+          [
+            ["Проверка", "Размер, строки, обязательные поля, единицы"],
+            ["Сравнение", "Новые / обновлённые / без изменений / ошибки"],
+            ["Атомарное применение", "Одна версия каталога без дублей"],
+          ],
+        )}</div><p class="small muted">CSV — текст, формулы не исполняются. XLSX и 1С не обещаются.</p></aside></div>`;
+      }
+      function delivery() {
+        return `${pagehead("Условия и зоны", "Покрытие, стоимость и сроки не выводятся друг из друга.")}<div class="two-even"><section class="card"><h3 class="mb">Условия группы</h3><div class="formgrid">${field("Минимум группы, ₸", "20000", "Синтетическое значение", "number")}${field("Порог бесплатной доставки", "Не определён", "Не подменять минимумом группы")}${field("Стоимость доставки", "Не определена", "Не считать нулём")}${field("Срок ответа", "Не установлен", "Не обещать SLA")}<label class="field full">Комментарий<textarea>Условия согласуются до отправки. В примере тариф доставки не задан.</textarea></label></div><div class="mt16">${action("Сохранить пример", "save-delivery")}</div></section><section class="card"><div class="between"><h3>Зоны покрытия</h3>${badge("Только примеры", "demo")}</div><div class="listcard"><div><h4>Алматы · зона A</h4><p>Демо-точка 01 · покрытие заявлено</p></div><button class="switch" aria-label="Покрытие зоны A" aria-pressed="true" data-toggle></button></div><div class="listcard"><div><h4>Алматы · зона B</h4><p>Покрытие не определено</p></div>${badge("Уточнить", "warn")}</div><p class="muted small mt16">Точный адрес не заменяется названием города. Смена точки требует новой проверки.</p></section></div>`;
+      }
+      function supplierProfile() {
+        return `${pagehead("Профиль поставщика", "Состояние профиля отдельно от публикации каталога.", badge("На рассмотрении", "warn"))}<div class="two-col"><section class="card"><h3 class="mb">Публичные данные</h3><div class="formgrid">${field("Название", "Поставщик «Альфа»", "", "text", true)}${field("Город", "Алматы")}${field("Категории", "Бакалея")}<label class="field full">Описание<textarea>Синтетический поставщик товаров длительного хранения для демонстрации интерфейса.</textarea></label>${field("Контакт", "В прототипе не собирается", "Не вводите реальные данные", "text", true)}</div><div class="mt16">${action("Сохранить черновик", "save-profile")}</div></section><aside class="card"><h3>Проверка профиля</h3><div class="mt">${timeline(
+          [
+            ["Данные заполнены", "Синтетический профиль"],
+            ["Проверка оператором", "На рассмотрении"],
+            ["Решение", "Пока отсутствует"],
+          ],
+        )}</div>${notice("Бейдж «Проверен» не показывается без отдельного решения по профилю.", "info")}</aside></div>`;
+      }
+      function adminDashboard() {
+        return `${pagehead("Платформа под контролем", "Очереди решений, а не декоративные показатели выручки.", btn("Журнал действий", "audit", "", "clock"), "Администратор · локальный контур")}<div class="summary four">${stat("Проверка поставщиков", "2", "Ожидают решения", true)}${stat("Каталог на проверке", "4", "Предложения")}${stat("Требуют внимания", "1", "Заявка с расхождением")}${stat("Внешние операции", "0", "Не подключены")}</div><div class="two-col"><section><div class="between mb"><h3>Очередь модерации</h3><a href="#organizations" class="textlink">Все организации →</a></div>${table(
+          ["Организация", "Тип", "Состояние", "Подана", "Действие"],
+          [
+            [
+              "Поставщик Альфа",
+              "Поставщик",
+              badge("На рассмотрении", "warn"),
+              "30.11 · 09:20",
+              btn("Проверить", "moderation", "sm"),
+            ],
+            [
+              "Поставщик Бета",
+              "Поставщик",
+              badge("Нужны сведения", "info"),
+              "29.11 · 14:10",
+              btn("Открыть", "moderation", "sm"),
+            ],
+          ],
+        )}<section class="card mt"><h3>Последние события</h3><div class="mt">${timeline([
+          ["Каталог · новая редакция", "30.11 · 10:42 · синтетический оператор"],
+          ["Условия заявки предложены", "30.11 · 10:38 · Альфа"],
+          ["Заявка создана в примере", "30.11 · 10:20 · покупатель"],
+        ])}</div></section></section><aside class="stack"><section class="card"><h3>Операционные допуски</h3><div class="costrow mt16"><span>Оплата</span>${badge("Не подключена", "gray")}</div><div class="costrow"><span>Доставка</span>${badge("Не подключена", "gray")}</div><div class="costrow"><span>Сообщения</span>${badge("Только локально", "demo")}</div><a href="#gates" class="textlink">Все допуски →</a></section>${notice("Доступ выдаётся доверенной серверной ролью. Выбор «Администратор» в панели макета не является авторизацией.", "info")}</aside></div>`;
+      }
+      function organizations() {
+        return `${pagehead("Организации", "Профиль организации, участники и решение о доступе — отдельные сущности.")}<div class="filters"><div class="search">${icon("search", 17)}<input placeholder="Название организации" aria-label="Поиск организаций" data-search-table/></div><select aria-label="Тип организации" data-filter-table><option value="">Все типы</option><option>Покупатель</option><option>Поставщик</option></select></div>${table(
+          ["Организация", "Тип", "Проверка", "Доступ", "Действие"],
+          [
+            [
+              "Поставщик Альфа",
+              "Поставщик",
+              badge("На рассмотрении", "warn"),
+              "Без публичной публикации",
+              btn("Проверить", "moderation", "sm"),
+            ],
+            [
+              "Поставщик Бета",
+              "Поставщик",
+              badge("Нужны сведения", "info"),
+              "Ограничен",
+              btn("Открыть", "moderation", "sm"),
+            ],
+            [
+              "Кафе «Демо»",
+              "Покупатель",
+              badge("Не заявлена", "gray"),
+              "Локальный пример",
+              btn("Подробнее", "settings", "sm"),
+            ],
+          ],
+        )}`;
+      }
+      function moderation() {
+        return `${pagehead("Проверка · поставщик Альфа", "Организация DEMO-SUP-01 · заявка профиля, редакция 3", btn("Все организации", "organizations", "ghost"), "Модерация / профиль")}<div class="two-col"><section class="card"><div class="between"><h3>Данные на рассмотрении</h3>${badge("На рассмотрении", "warn")}</div><div class="costrow mt"><span>Тип</span><strong>Поставщик</strong></div><div class="costrow"><span>Город</span><strong>Алматы · пример</strong></div><div class="costrow"><span>Категории</span><strong>Бакалея</strong></div><div class="costrow"><span>Документы</span><span class="muted">Не загружались</span></div><div class="divider"></div><h4>Основание решения</h4><p class="small muted mt8">В прототипе нет реальной бизнес-проверки или документов. Ни одно действие не удостоверяет качество товара.</p><label class="field mt16">Комментарий оператора<textarea id="moderation-reason" placeholder="Причина обязательна для отказа или запроса сведений"></textarea></label><div class="flex wrap mt16">${action("Решение по профилю", "approve-profile")}${action("Запросить сведения", "request-info", "")}${action("Отклонить", "reject-profile", "danger")}</div></section><aside class="card"><h3 class="mb">История проверки</h3>${timeline(
+          [
+            ["Редакция 3 на рассмотрении", "30.11 · 09:20 · поставщик"],
+            ["Запрошены сведения", "29.11 · 15:10 · оператор"],
+            ["Профиль создан", "29.11 · 13:40 · синтетический пример"],
+          ],
+        )}<a href="#audit" class="textlink">Полный журнал →</a></aside></div>`;
+      }
+      function adminCatalog() {
+        return `${pagehead("Каталог на проверке", "Решение по товару не заменяет проверку поставщика.")}<div class="mb">${notice("Показывать основание публикации и актуальность наблюдений. Не маркировать товар как безопасный, сертифицированный или зарезервированный.", "info")}</div>${table(
+          ["Предложение", "Источник", "Редакция", "Состояние", "Действие"],
+          [
+            [
+              "Рис круглозёрный · 5 кг",
+              "Альфа",
+              "3",
+              badge("На рассмотрении", "warn"),
+              btn("Проверить данные", "offer-edit", "sm"),
+            ],
+            [
+              "Паста пенне · 6 × 1 кг",
+              "Бета",
+              "2",
+              badge("Устаревшая цена", "warn"),
+              action("Запросить исправление", "catalog-reason", "sm"),
+            ],
+            [
+              "Кофе в зёрнах · 1 кг",
+              "Бета",
+              "1",
+              badge("Черновик", "gray"),
+              btn("Открыть", "product", "sm"),
+            ],
+          ],
+        )}`;
+      }
+      function adminRequests() {
+        return `${pagehead("Контроль заявок", "Обзор независимых групп и проблем без изменения решений покупателя.")}<div class="summary">${stat("Заявки в примере", "3", "Не реальные сделки")}${stat("Ожидают решения", "1", "Редакция 2", true)}${stat("Конфликты версии", "0", "Не перезаписываем молча")}</div>${table(
+          ["Заявка", "Покупатель", "Группы", "Согласование", "Исполнение", "Действие"],
+          [
+            [
+              "DEMO-024",
+              "Кафе «Демо»",
+              "Альфа + Бета",
+              badge("Нужно решение", "warn"),
+              "Не начато",
+              btn("Подробности", "order", "sm"),
+            ],
+            [
+              "DEMO-023",
+              "Кафе «Демо»",
+              "Альфа",
+              badge("Принято"),
+              "Приёмка",
+              btn("Расхождения", "receiving", "sm"),
+            ],
+          ],
+        )}<p class="footer-note">Детали из этого макета — визуальный reference. В продукте админ читает только специально разрешённый набор полей через серверный контракт.</p>`;
+      }
+      function incidents() {
+        return `${pagehead("Обращения", "Ручной разбор исключений. Нет автоматических возвратов и внешних отправок.")}<div class="two-col"><section class="card"><div class="between"><h3>DEMO-CASE-01 · недостача</h3>${badge("Открыто", "warn")}</div><p class="muted small mt16">Связана с приёмкой DEMO-023 / Альфа. Получено 2 из 3 бутылок масла. Наблюдение не является финансовой претензией.</p><div class="divider"></div><label class="field">Внутренняя заметка<textarea>Проверить наблюдение и запросить уточнение в локальном примере.</textarea></label><div class="flex wrap mt16">${action("Добавить заметку", "case-note")}${action("Изменить статус", "case-status", "")}</div></section><aside class="card"><h3>Контекст</h3><div class="mt">${timeline(
+          [
+            ["Наблюдение сохранено", "28.11 · 13:20 · приёмщик"],
+            ["Обращение открыто", "28.11 · 13:25 · локальный пример"],
+          ],
+        )}</div>${btn("К приёмке", "receiving", "")}</aside></div>`;
+      }
+      function audit() {
+        return `${pagehead("Журнал действий", "Неизменяемая история. Исправления — новыми компенсирующими событиями.")}<div class="filters"><div class="search">${icon("search", 17)}<input placeholder="Сущность или тип события" aria-label="Поиск в журнале" data-search-table/></div><select aria-label="Период журнала" data-filter-table><option value="">Все даты</option><option value="30.11">30 ноября 2026</option><option value="29.11">29 ноября 2026</option></select></div>${table(
+          ["Время · UTC+5", "Событие", "Субъект", "Сущность / версия", "Итог"],
+          [
+            [
+              "30.11 · 15:38",
+              "Предложена редакция",
+              "Поставщик Альфа",
+              "DEMO-024 / Альфа · v2",
+              badge("Записано"),
+            ],
+            [
+              "30.11 · 15:20",
+              "Создана заявка",
+              "Покупатель Демо",
+              "DEMO-024 · v1",
+              badge("Записано"),
+            ],
+            [
+              "30.11 · 14:45",
+              "Обновлено наличие",
+              "Поставщик Альфа",
+              "DEMO-001 · v3",
+              badge("Записано"),
+            ],
+            [
+              "29.11 · 20:10",
+              "Запрошены сведения",
+              "Оператор Демо",
+              "DEMO-SUP-01 · v2",
+              badge("Записано"),
+            ],
+          ],
+        )}<p class="footer-note">Журнал не показывает секреты, токены, персональные контакты, SQL и чужие данные.</p>`;
+      }
+      function gates() {
+        return `${pagehead("Операционные допуски", "Информационная страница. Переключателя «включить production» нет.")}<div class="mb">${notice("Этот дизайн не разрешает публичный запуск, реальные сделки, внешние сообщения или работу с реальными данными.", "demo")}</div>${table(
+          ["Контур", "Состояние", "Что доступно", "Следующий шаг"],
+          [
+            [
+              "Каталог и закупки",
+              badge("Локальный пример", "demo"),
+              "Синтетические сценарии",
+              "Проверка кодирующим агентом",
+            ],
+            [
+              "Платежи",
+              badge("Не подключены", "gray"),
+              "Никаких списаний и возвратов",
+              "Юридическая и провайдерская готовность",
+            ],
+            [
+              "Доставка",
+              badge("Не подключена", "gray"),
+              "Условия как данные, не обещание",
+              "Подтверждённый процесс и допуск",
+            ],
+            [
+              "Сообщения",
+              badge("Только локальные", "demo"),
+              "Локальная панель уведомлений",
+              "Отдельное разрешение внешнего канала",
+            ],
+            [
+              "Бизнес-проверка",
+              badge("Не выполнена", "warn"),
+              "Очередь синтетических профилей",
+              "Подтверждённые критерии и оператор",
+            ],
+          ],
+        )}`;
+      }
+      function auth(screen) {
+        const register = screen === "register",
+          onboard = screen === "onboarding",
+          recover = screen === "recovery";
+        return `${publicNav()}<main id="main" class="auth"><section class="auth-story"><div class="eyebrow">От закупки — к любимому делу</div><h1>${onboard ? "Ваше пространство<br>для хорошей работы." : recover ? "Вернём доступ.<br>Без лишней суеты." : "Всё нужное кухне.<br>В одном месте."}</h1><p>Прозрачные условия, привычные списки и ни одного изменения без вашего решения.</p><div class="mt16">${notice("Макет формы. Не вводите реальные email, пароли или реквизиты. Данные не отправляются и не сохраняются.", "demo")}</div></section><section class="auth-form"><div class="eyebrow muted">${onboard ? "Шаг 2 / 2" : "HoReCa · доступ"}</div><h2>${onboard ? "Расскажите о вашем деле" : recover ? "Восстановление доступа" : register ? "Начнём с вашей роли" : "С возвращением"}</h2><p class="muted small mb">${onboard ? "Синтетическая организация для предпросмотра." : recover ? "В реальном продукте ответ не раскрывает наличие аккаунта." : register ? "Роль определяет сценарий, но не выдаёт права доступа." : "Войдите в рабочее пространство организации."}</p>${register ? `<div class="stack" style="gap:10px"><button class="rolecard ${state.role === "buyer" ? "selected" : ""}" data-role="buyer">${icon("basket", 24)}<div><strong>Я покупатель</strong><p>Закупаю для своего заведения</p></div></button><button class="rolecard ${state.role === "supplier" ? "selected" : ""}" data-role="supplier">${icon("box", 24)}<div><strong>Я поставщик</strong><p>Размещаю каталог и обрабатываю заявки</p></div></button></div><div class="mt">${btn("Продолжить в макете", "onboarding", "primary", "arrow")}</div><p class="footer-note">Есть аккаунт? <a class="textlink" href="#login">Войти</a></p>` : onboard ? `<form class="formgrid" data-form="onboarding">${field("Название организации", "Организация «Демо»", "", "text", true)}${field("Город", "Алматы", "", "text", true)}${state.role === "buyer" ? field("Первая точка получения", "Кухня · точка 01", "Демо-зона A", "text", true) : field("Категории", "Бакалея", "", "text", true)}<div class="field full">${action("Открыть " + (state.role === "buyer" ? "каталог" : "кабинет"), "onboard")}</div></form>` : `<form class="stack" data-form="auth" style="gap:16px">${field("Email примера", "demo@example.invalid", "", "email", true)}${!recover ? `${field("Пароль примера", "not-a-real-password", "", "password", true)}<a href="#recovery" class="textlink" style="justify-self:end">Не помню пароль</a>` : ""}<div>${action(recover ? "Показать ответ" : "Войти в макет", recover ? "recover" : "login")}</div></form>${!recover ? `<div class="divider"></div><p class="small muted">Первый раз здесь? <a href="#register" class="textlink">Создать пространство</a></p>` : ""}`}</section></main>`;
+      }
+      function empty(title, sub, cta = "") {
+        return `<section class="emptystate"><span class="circle-icon" style="width:54px;height:54px">${icon("box", 27)}</span><h2>${title}</h2><p>${sub}</p>${cta}</section>`;
+      }
+      function states() {
+        return `${pagehead("Состояния, которые нельзя забыть", "Визуальные контракты для всех экранов. Содержание и действия описаны в handoff.")}<div class="stack"><section class="card"><h3 class="mb">Состояние всегда названо словами</h3><div class="flex wrap">${badge("Актуально")}${badge("Нужно уточнить", "warn")}${badge("Ошибка ввода", "danger")}${badge("В обработке", "info")}${badge("Локальный пример", "demo")}${badge("Не подключено", "gray")}</div></section><div class="two-even"><div class="skeleton-card" role="status" aria-label="Загрузка предложений"><div class="skeleton" style="height:135px"></div><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:50%"></div><p class="small muted">Загружаем предложения…</p></div>${empty("В списке пока пусто", "Добавьте нужные товары из каталога. Пустой список — не ошибка.", btn("В каталог", "catalog"))}</div>${notice('Не удалось загрузить данные. Ранее показанные сведения не считаются актуальными. <button class="textlink" data-action="retry">Повторить</button>', "danger")}${notice('Условия изменились в другой сессии. Обновите данные и проверьте новую редакцию. Ваше решение не было применено. <button class="textlink" data-action="conflict">Обновить условия</button>')}${notice("Точка получения вне известной зоны поставщика. Группа удержана в корзине; соседние группы не скрыты.")}<section class="card"><h3 class="mb">Ошибки формы и недоступное действие</h3><div class="formgrid"><label class="field invalid">Цена за упаковку, ₸<input value="−100" aria-invalid="true" aria-describedby="price-error"/><span class="error" id="price-error">Укажите цену не меньше 0 ₸.</span></label><label class="field">Налоговые реквизиты<input disabled value="Не собираются в прототипе"/></label></div><div class="flex wrap mt"><button class="btn" disabled>Сначала исправьте цену</button>${action("Сохранить черновик", "save-offer", "")}</div></section>${empty("Нет доступа к этому разделу", "Запросите доступ у владельца организации. Наличие ссылки само по себе не даёт полномочий.", btn("В своё пространство", "catalog"))}</div>`;
+      }
+      function render() {
+        let s = location.hash.slice(1) || "home";
+        if (!pages[s]) s = "home";
+        state.screen = s;
+        const role = pages[s][1];
+        let content = "";
+        switch (s) {
+          case "home":
+            content = landing();
+            break;
+          case "for-suppliers":
+            content = landing(true);
+            break;
+          case "about":
+            content = about();
+            break;
+          case "login":
+          case "register":
+          case "recovery":
+          case "onboarding":
+            content = auth(s);
+            break;
+          case "catalog":
+            content = catalog();
+            break;
+          case "product":
+            content = productDetail();
+            break;
+          case "basket":
+            content = basket();
+            break;
+          case "review":
+            content = basket(true);
+            break;
+          case "orders":
+            content = orders();
+            break;
+          case "order":
+            content = orderDetail();
+            break;
+          case "revision":
+            content = revision();
+            break;
+          case "receiving":
+            content = receiving();
+            break;
+          case "lists":
+            content = lists();
+            break;
+          case "notifications":
+            content = notifications();
+            break;
+          case "settings":
+            content = settings();
+            break;
+          case "team":
+            content = settings(true);
+            break;
+          case "documents":
+            content = documents();
+            break;
+          case "supplier":
+            content = supplierDashboard();
+            break;
+          case "supplier-orders":
+            content = supplierOrders();
+            break;
+          case "supplier-order":
+            content = supplierOrder();
+            break;
+          case "fulfillment":
+            content = supplierOrder(true);
+            break;
+          case "supplier-catalog":
+            content = supplierCatalog();
+            break;
+          case "offer-edit":
+            content = offerEdit();
+            break;
+          case "import":
+            content = importPage();
+            break;
+          case "delivery":
+            content = delivery();
+            break;
+          case "supplier-profile":
+            content = supplierProfile();
+            break;
+          case "admin":
+            content = adminDashboard();
+            break;
+          case "organizations":
+            content = organizations();
+            break;
+          case "moderation":
+            content = moderation();
+            break;
+          case "admin-catalog":
+            content = adminCatalog();
+            break;
+          case "admin-requests":
+            content = adminRequests();
+            break;
+          case "incidents":
+            content = incidents();
+            break;
+          case "audit":
+            content = audit();
+            break;
+          case "gates":
+            content = gates();
+            break;
+          case "states":
+            content = states();
+            break;
+        }
+        document.getElementById("app").innerHTML =
+          role === "public" ? content : shell(content, role);
+        document.getElementById("screen-select").value = s;
+        document.title = pages[s][0] + " · HoReCa дизайн";
+      }
+      const selector = document.getElementById("screen-select");
+      for (const [role, title] of [
+        ["public", "Главный сайт и доступ"],
+        ["buyer", "Покупатель"],
+        ["supplier", "Поставщик"],
+        ["admin", "Администратор"],
+      ]) {
+        const group = document.createElement("optgroup");
+        group.label = title;
+        for (const [id, [label, r]] of Object.entries(pages)) {
+          if (r === role) {
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = label;
+            group.appendChild(option);
+          }
+        }
+        selector.appendChild(group);
+      }
+      selector.addEventListener("change", () => {
+        location.hash = selector.value;
+      });
+      function toast(message) {
+        const node = document.getElementById("feedback");
+        node.innerHTML = `<div class="toast" role="status">${esc(message)}</div>`;
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => (node.innerHTML = ""), 4200);
+      }
+      let previousFocus = null;
+      function modal(title, body, buttons = "") {
+        previousFocus = document.activeElement;
+        document.getElementById("overlay").innerHTML =
+          `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"><div class="between"><h2 id="dialog-title">${title}</h2><button class="iconbtn" data-action="close-modal" aria-label="Закрыть">${icon("close", 18)}</button></div>${body}<div class="flex wrap mt16">${buttons || action("Понятно", "close-modal")}</div></section></div>`;
+        document.querySelector(".modal").focus();
+      }
+      function closeModal() {
+        document.getElementById("overlay").innerHTML = "";
+        if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+      }
+      function route(s) {
+        location.hash = s;
+        closeModal();
+      }
+      document.addEventListener("keydown", (e) => {
+        if (!document.querySelector(".modal")) return;
+        if (e.key === "Escape") {
+          closeModal();
+          return;
+        }
+        if (e.key === "Tab") {
+          const nodes = [
+            ...document
+              .querySelector(".modal")
+              .querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]'),
+          ].filter((n) => !n.disabled);
+          const first = nodes[0],
+            last = nodes[nodes.length - 1];
+          if (
+            e.shiftKey &&
+            (document.activeElement === first ||
+              document.activeElement.classList.contains("modal"))
+          ) {
+            e.preventDefault();
+            last.focus();
+          } else if (
+            !e.shiftKey &&
+            (document.activeElement === last ||
+              document.activeElement.classList.contains("modal"))
+          ) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      document.addEventListener("submit", (e) => e.preventDefault());
+      function applyCatalogFilters() {
+        const checked = [...document.querySelectorAll("[data-supplier]:checked")].map(
+            (n) => n.dataset.supplier,
+          ),
+          freshOnly = document.getElementById("fresh-only")?.checked;
+        let list = products.filter(
+          (p) =>
+            (state.filter === "Все товары" ||
+              p.cat === state.filter ||
+              (state.filter === "В списке" && state.favorites.has(p.id))) &&
+            p.name.toLowerCase().includes(state.query.toLowerCase()) &&
+            (!checked.length || checked.some((s) => p.supplier.startsWith(s))) &&
+            (!freshOnly || p.fresh),
+        );
+        if (document.getElementById("catalog-sort")?.selectedIndex === 1)
+          list.sort((a, b) => a.price - b.price);
+        const grid = document.getElementById("product-grid");
+        if (grid)
+          grid.innerHTML = list.length
+            ? list.map(productCard).join("")
+            : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Измените поиск или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`;
+        const count = document.querySelector(".catalog-layout .between .muted");
+        if (count) count.textContent = list.length + " предложений · примеры";
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target.id === "catalog-search") {
+          state.query = e.target.value;
+          applyCatalogFilters();
+        }
+        if (e.target.matches("[data-search-table]")) {
+          const query = e.target.value.toLowerCase();
+          document
+            .querySelectorAll("tbody tr")
+            .forEach(
+              (row) => (row.hidden = !row.textContent.toLowerCase().includes(query)),
+            );
+        }
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-supplier],#fresh-only,#catalog-sort"))
+          applyCatalogFilters();
+        if (e.target.matches("[data-filter-table]"))
+          document
+            .querySelectorAll("tbody tr")
+            .forEach(
+              (row) =>
+                (row.hidden =
+                  !!e.target.value && !row.textContent.includes(e.target.value)),
+            );
+      });
+      document.addEventListener("click", (e) => {
+        const target = e.target.closest("button,[data-action]");
+        if (!target) return;
+        const d = target.dataset;
+        if (d.add) {
+          const p = products.find((p) => p.id === d.add);
+          state.cart[p.id] =
+            (state.cart[p.id] || 0) + (state.cart[p.id] ? p.step : p.min);
+          render();
+          toast("Добавлено в корзину макета");
+          return;
+        }
+        if (d.favorite) {
+          state.favorites.has(d.favorite)
+            ? state.favorites.delete(d.favorite)
+            : state.favorites.add(d.favorite);
+          target.classList.toggle("selected");
+          target.setAttribute(
+            "aria-label",
+            (state.favorites.has(d.favorite)
+              ? "Убрать из списка: "
+              : "Добавить в список: ") + products.find((p) => p.id === d.favorite).name,
+          );
+          return;
+        }
+        if (d.filter) {
+          state.filter = d.filter;
+          render();
+          return;
+        }
+        if (d.qty) {
+          const [id, change] = d.qty.split(":"),
+            p = products.find((p) => p.id === id);
+          const next = state.cart[id] + Number(change);
+          if (next >= p.min) state.cart[id] = next;
+          else if (next <= 0) delete state.cart[id];
+          else {
+            toast(
+              "Минимум предложения: " +
+                p.min +
+                " уп. Для удаления используйте «Удалить».",
+            );
+            return;
+          }
+          render();
+          return;
+        }
+        if (d.remove) {
+          delete state.cart[d.remove];
+          render();
+          return;
+        }
+        if (d.role) {
+          state.role = d.role;
+          render();
+          return;
+        }
+        if (target.hasAttribute("data-toggle")) {
+          const on = target.getAttribute("aria-pressed") === "true";
+          target.setAttribute("aria-pressed", String(!on));
+          target.classList.toggle("off", on);
+          toast("Показано состояние переключателя, данные не сохранены");
+          return;
+        }
+        const a = d.action;
+        if (!a) return;
+        switch (a) {
+          case "close-modal":
+            closeModal();
+            break;
+          case "add-rice":
+            state.cart.rice = (state.cart.rice || 0) + 2;
+            toast("2 мешка добавлены в корзину макета");
+            break;
+          case "filters":
+            modal(
+              "Фильтры каталога",
+              '<p>Выберите категорию. Остальные фильтры показаны в настольной версии.</p><div class="flex wrap">' +
+                ["Все товары", "Бакалея", "Напитки", "Для зала"]
+                  .map((s) => `<button class="chip" data-filter="${s}">${s}</button>`)
+                  .join("") +
+                "</div>",
+            );
+            break;
+          case "reset-filter":
+            state.query = "";
+            state.filter = "Все товары";
+            render();
+            break;
+          case "sample-submit":
+            modal(
+              "Пример успешной отправки",
+              "<p>В успешном состоянии стоимость доставки и покрытие всех отправляемых групп известны, данные актуальны, минимум набран. Сейчас покажем только визуальное состояние заявки.</p>",
+              action("Показать заявку", "show-order"),
+            );
+            break;
+          case "show-order":
+            state.submitted = true;
+            route("order");
+            toast("Показана синтетическая заявка. Ничего не отправлено.");
+            break;
+          case "accept":
+            modal(
+              "Принять редакцию 2?",
+              "<p>Альфа: масло 3 → 2 бутылки. Товары группы 26 100 → 20 200 ₸. Решение не затрагивает Бета, оплату или доставку.</p>",
+              action("Да, принять редакцию 2", "confirm-accept") +
+                action("Вернуться", "close-modal", ""),
+            );
+            break;
+          case "confirm-accept":
+            state.decision = "accepted";
+            route("order");
+            toast("Редакция 2 принята только в макете");
+            break;
+          case "reject":
+            modal(
+              "Отклонить редакцию 2?",
+              '<p>Новые условия не применятся. Соседние группы не изменятся.</p><label class="field">Комментарий<textarea placeholder="Необязательно"></textarea></label>',
+              action("Отклонить редакцию 2", "confirm-reject", "danger") +
+                action("Вернуться", "close-modal", ""),
+            );
+            break;
+          case "confirm-reject":
+            state.decision = "rejected";
+            route("order");
+            toast("Редакция отклонена только в макете");
+            break;
+          case "reorder":
+            modal(
+              "Проверить состав заново",
+              "<p>Повтор создаёт новый черновик. Пропавшие позиции отмечаются отдельно, цена, фасовка, минимум, шаг и наличие перепроверяются.</p>",
+              action("Показать новый черновик", "repeat-confirm"),
+            );
+            break;
+          case "repeat-confirm":
+            state.cart = { rice: 2, oil: 3 };
+            route("basket");
+            toast("Новый черновик макета. Доставка требует уточнения.");
+            break;
+          case "propose":
+            modal(
+              "Отправить новую редакцию?",
+              "<p>Изменённое количество будет показано покупателю как предложение, а не применено автоматически.</p>",
+              action("Показать решение покупателя", "show-revision"),
+            );
+            break;
+          case "show-revision":
+            route("revision");
+            break;
+          case "receipt":
+            modal(
+              "Зафиксировать наблюдения?",
+              "<p>В примере сохранится недостача 1 бутылки. Это не создаёт возврат, акт или платёж.</p>",
+              action("Показать результат", "receipt-done") +
+                action("Вернуться", "close-modal", ""),
+            );
+            break;
+          case "receipt-done":
+            closeModal();
+            toast("Наблюдения сохранены только в макете");
+            break;
+          case "fix-import":
+            modal(
+              "Исправленный CSV",
+              "<p>4 строки: 1 новая, 1 обновлённая, 2 без изменений, 0 ошибок. Будут применены только 2 изменения одной операцией.</p>",
+              action("Применить 2 изменения в макете", "apply-import"),
+            );
+            break;
+          case "apply-import":
+            state.imported = true;
+            closeModal();
+            render();
+            toast("Показан успешный результат. Файл и каталог не изменены.");
+            break;
+          case "preview-import":
+            toast("Ниже показан встроенный синтетический результат проверки");
+            document
+              .querySelector(".upload")
+              .closest(".card")
+              .nextElementSibling.scrollIntoView({ block: "start", behavior: "auto" });
+            break;
+          case "approve-profile":
+            modal(
+              "Решение по профилю",
+              "<p>Это только синтетический пример. Будущая проверка требует утверждённых критериев; она не подтверждает качество товаров и не запускает площадку.</p>",
+              action("Показать положительное решение", "moderation-done") +
+                action("Вернуться", "close-modal", ""),
+            );
+            break;
+          case "moderation-done":
+            closeModal();
+            toast("Показано решение макета. Бизнес-проверка не выполнялась.");
+            break;
+          case "request-info":
+          case "reject-profile":
+            if (!document.getElementById("moderation-reason").value.trim()) {
+              const el = document.getElementById("moderation-reason");
+              el.setAttribute("aria-invalid", "true");
+              el.focus();
+              toast("Укажите причину решения");
+            } else
+              toast(
+                "Дизайн: причина записана в локальном примере; сообщения не отправлены",
+              );
+            break;
+          case "login":
+            route("catalog");
+            toast("Переход макета, не вход в аккаунт");
+            break;
+          case "onboard":
+            route(state.role === "buyer" ? "catalog" : "supplier");
+            break;
+          case "recover":
+            modal(
+              "Если аккаунт существует, вы получите инструкцию",
+              "<p>Образец нейтрального ответа. В этом макете письмо не отправляется. Вернитесь к форме входа.</p>",
+              btn("Вернуться ко входу", "login"),
+            );
+            break;
+          case "new-list":
+            modal(
+              "Новый список",
+              '<p>Состав списка не гарантирует наличие и цену.</p><label class="field">Название<input value="Список на неделю"/></label>',
+              action("Создать пример", "create-list"),
+            );
+            break;
+          case "create-list":
+            closeModal();
+            toast("Список создан только в макете");
+            break;
+          case "invite":
+            modal(
+              "Пригласить участника",
+              '<p>В локальном продукте ссылка передаётся вручную. Реальный email в макете не вводите.</p><label class="field">Роль<select><option>Закупщик</option><option>Приёмщик</option><option>Наблюдатель</option></select></label>',
+              action("Показать ручную ссылку", "invite-link"),
+            );
+            break;
+          case "invite-link":
+            modal(
+              "Ручное приглашение",
+              "<p>Дизайн приглашения: одноразовая ссылка, роль, срок действия и возможность отзыва. Действительной ссылки в макете нет.</p>",
+            );
+            break;
+          case "role":
+            modal(
+              "Изменение роли",
+              '<p>Нельзя убрать последнего владельца. Изменение проверяется на сервере.</p><label class="field">Новая роль<select><option>Закупщик</option><option>Приёмщик</option><option>Наблюдатель</option></select></label>',
+              action("Сохранить пример", "save-role"),
+            );
+            break;
+          case "new-location":
+            modal(
+              "Добавить точку получения",
+              '<p>Вымышленная точка. Не вводите реальный адрес.</p><div class="formgrid">' +
+                field("Название", "Новая кухня") +
+                field("Зона", "Демо-зона A") +
+                "</div>",
+              action("Сохранить пример", "save-location"),
+            );
+            break;
+          case "choose-location":
+            modal(
+              "Перепроверить условия для новой точки?",
+              "<p>У новой точки зона не определена. Группы останутся в корзине с причиной блокировки.</p>",
+              btn("Проверить в корзине", "basket"),
+            );
+            break;
+          case "clarify":
+            toast("Условия требуют уточнения. Внешний запрос не отправлен.");
+            break;
+          case "conflict":
+            modal(
+              "Данные обновлены",
+              "<p>Новая редакция 3 отличается от ранее открытой. Сначала повторное сравнение, затем отдельное решение. Ничего не применено автоматически.</p>",
+            );
+            break;
+          case "ready":
+            modal(
+              "Готово к передаче",
+              "<p>Образец следующего состояния: товары собраны. Статус не означает передачу покупателю, доставку или оплату.</p>",
+            );
+            break;
+          case "handoff":
+            modal(
+              "Передача в локальном примере",
+              "<p>Фиксируются согласованная группа, фактический состав и время. Статус «Передано» не устанавливает оплату.</p>",
+              btn("Показать приёмку", "receiving"),
+            );
+            break;
+          case "publish":
+            toast("Черновик показан как отправленный на проверку. Публикации нет.");
+            break;
+          case "catalog-reason":
+            modal(
+              "Запросить исправление",
+              '<p>Причина должна быть видна поставщику. Предложение остаётся непубличным до новой проверки.</p><label class="field">Причина<textarea>Обновите цену и время её наблюдения.</textarea></label>',
+              action("Сохранить пример решения", "save-catalog-reason"),
+            );
+            break;
+          case "decline":
+            modal(
+              "Отклонить заявку",
+              '<p>Требуется причина. Отказ касается только вашей группы.</p><label class="field">Причина<textarea>Недостаточно доступного количества в примере.</textarea></label>',
+              action("Показать отказ", "decline-done", "danger"),
+            );
+            break;
+          default:
+            closeModal();
+            toast(
+              a === "read-all"
+                ? "Показано прочитанное состояние. Внешних сообщений нет."
+                : a === "retry"
+                  ? "Повторный запрос обозначен только в макете."
+                  : "Дизайн: действие выполнено только в памяти макета. Реальные данные не изменены.",
+            );
+        }
+      });
+      window.addEventListener("hashchange", () => {
+        closeModal();
+        render();
+        window.scrollTo(0, 0);
+        const main = document.getElementById("main");
+        if (main) {
+          main.setAttribute("tabindex", "-1");
+          main.focus({ preventScroll: true });
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
