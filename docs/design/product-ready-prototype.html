@@ -37,6 +37,9 @@
       * {
         box-sizing: border-box;
       }
+      [hidden] {
+        display: none !important;
+      }
       body {
         margin: 0;
         background: var(--paper);
@@ -3370,31 +3373,27 @@
         const count = document.querySelector(".catalog-layout .between .muted");
         if (count) count.textContent = list.length + " предложений · примеры";
       }
+      function applyTableFilters() {
+        const query =
+          document.querySelector("[data-search-table]")?.value.toLowerCase() || "";
+        const value = document.querySelector("[data-filter-table]")?.value || "";
+        document.querySelectorAll("tbody tr").forEach((row) => {
+          row.hidden =
+            !row.textContent.toLowerCase().includes(query) ||
+            (!!value && !row.textContent.includes(value));
+        });
+      }
       document.addEventListener("input", (e) => {
         if (e.target.id === "catalog-search") {
           state.query = e.target.value;
           applyCatalogFilters();
         }
-        if (e.target.matches("[data-search-table]")) {
-          const query = e.target.value.toLowerCase();
-          document
-            .querySelectorAll("tbody tr")
-            .forEach(
-              (row) => (row.hidden = !row.textContent.toLowerCase().includes(query)),
-            );
-        }
+        if (e.target.matches("[data-search-table]")) applyTableFilters();
       });
       document.addEventListener("change", (e) => {
         if (e.target.matches("[data-supplier],#fresh-only,#catalog-sort"))
           applyCatalogFilters();
-        if (e.target.matches("[data-filter-table]"))
-          document
-            .querySelectorAll("tbody tr")
-            .forEach(
-              (row) =>
-                (row.hidden =
-                  !!e.target.value && !row.textContent.includes(e.target.value)),
-            );
+        if (e.target.matches("[data-filter-table]")) applyTableFilters();
       });
       document.addEventListener("click", (e) => {
         const target = e.target.closest(
