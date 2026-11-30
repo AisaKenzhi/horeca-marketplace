@@ -69,6 +69,29 @@ export interface Messages {
     readonly allSuppliers: string;
     readonly sortByUnitPrice: string;
   };
+  /** FUL-01 local slice: delivery is a supplier declaration, never a promise. */
+  readonly delivery: {
+    readonly ariaLabel: string;
+    readonly zoneLabel: string;
+    readonly feeLabel: string;
+    readonly coverageLabel: string;
+    readonly zoneUnknown: string;
+    readonly feeUnknown: string;
+    readonly supplierDeclaration: string;
+    readonly freeFrom: string;
+    readonly zoneMatch: string;
+    readonly zoneNotCovered: string;
+    readonly zoneUnknownSelected: string;
+    readonly declarationNote: string;
+    readonly catalogNote: string;
+    readonly reviewNote: string;
+    readonly profileNote: string;
+    readonly profileDays: string;
+    readonly profileWindows: string;
+    readonly locationUnknown: string;
+    readonly blockedUnknownZone: string;
+    readonly blockedNotCovered: string;
+  };
   readonly basket: {
     readonly heading: string;
     readonly groupBySupplierIntro: string;
@@ -178,6 +201,35 @@ const ru: Messages = {
     supplierFilter: "Поставщик",
     allSuppliers: "Все поставщики",
     sortByUnitPrice: "Сортировать по цене за единицу",
+  },
+  delivery: {
+    ariaLabel: "Условия доставки (заявление поставщика)",
+    zoneLabel: "Зона доставки",
+    feeLabel: "Стоимость доставки",
+    coverageLabel: "Покрытие выбранной точки",
+    zoneUnknown: "не указана поставщиком — доставка не обещана",
+    feeUnknown: "не указана — итог без доставки, не «бесплатно»",
+    supplierDeclaration: "заявление поставщика (демо), не подтверждённый тариф",
+    freeFrom: "порог бесплатной доставки",
+    zoneMatch: "совпадает с заявленной зоной (демо) — не подтверждение доставки",
+    zoneNotCovered: "не входит в заявленные зоны — доставка не покрывает точку",
+    zoneUnknownSelected: "поставщик не указал зоны — покрытие не подтверждено",
+    declarationNote:
+      "Зоны и стоимость — заявление поставщика в демо-данных. Покрытие точки и тариф не подтверждены; доставка не обещана до проверки.",
+    catalogNote:
+      "В каталоге точка доставки не выбрана: покрытие и стоимость для вашей точки неизвестны. Ниже — только заявление поставщика (демо).",
+    reviewNote:
+      "Условия доставки в подзаказе не зафиксированы как подтверждённые: это заявление поставщика, а не обещание доставки или тарифа.",
+    profileNote:
+      "Зоны, дни и окна доставки — заявление поставщика (демо). Это не подтверждение покрытия, тарифа или исполнения.",
+    profileDays: "Дни доставки (заявление поставщика, демо)",
+    profileWindows: "Окна доставки (заявление поставщика, демо)",
+    locationUnknown:
+      "Точка доставки не выбрана: зона и стоимость доставки неизвестны, отправка заблокирована.",
+    blockedUnknownZone:
+      "Зона доставки не подтверждена — такие группы остаются в корзине и не отправляются.",
+    blockedNotCovered:
+      "Поставщик не доставляет в выбранную зону — такие группы остаются в корзине и не отправляются.",
   },
   basket: {
     heading: "Корзина (разбивается по поставщикам)",
