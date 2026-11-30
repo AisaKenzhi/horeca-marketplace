@@ -2904,19 +2904,28 @@
         return `${pagehead(p ? "Предложение · " + sku : title, "Изменяйте данные явно. Единицу продажи нельзя смешивать с базовой единицей.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><section class="card"><h3 class="mb">Основные данные</h3><form class="formgrid" data-form="offer">${field("Название товара", p?.name || "", "", "text", true)}${field("SKU", sku)}${field("Категория", p?.cat || "")}${field("Единица продажи", p ? (oil ? "бутылка" : "мешок") : "")}${field(oil ? "Объём упаковки, л" : "Вес упаковки, кг", size, "Точный коэффициент к базовой единице", "number")}${field("Цена за упаковку, ₸", p?.price || "", "", "number")}${field(oil ? "Цена за л" : "Цена за кг", p?.base || "", "Вычисляется из цены и точного размера упаковки")}${field("Минимум, упаковок", p?.min || "", "", "number")}${field("Шаг заказа, упаковок", p?.step || "", "", "number")}<label class="field">Наличие<select><option>Заявлено в наличии</option><option>Нет в наличии</option><option>Неизвестно</option></select></label>${field("Цена действует до", "2026-12-01", "", "date")}<div class="field full"><div class="flex wrap">${action("Сохранить черновик", "save-offer")}${action("Отправить на проверку", "publish", "")}</div></div></form></section><aside class="stack"><section class="card"><div class="thumb mb">${pack(p?.type || "rice")}</div><h3>${title}</h3><div class="mt16" style="font-size:25px">${p ? money(p.price) : "Цена не задана"}</div><p class="muted small">${p ? p.pack + " · " + p.base + "<br>Мин. " + p.min + " уп. · шаг " + p.step : "Заполните обязательные поля перед отправкой."}</p></section>${notice("Подтверждение бизнес-профиля не подтверждает характеристики, качество или пищевую безопасность товара.", "info")}</aside></div>`;
       }
       function importPage() {
-        return `${pagehead("Импорт каталога", "CSV → проверка → сравнение → применение. Никаких молчаливых исправлений.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><div class="stack"><section class="card"><div class="eyebrow muted">Шаг 1 / 3</div><h3 class="mt8">Выберите файл</h3><div class="upload mt16">${icon("upload", 30)}<strong>Каталог в формате CSV</strong><p>В этом макете файл не читается. Кнопка открывает заранее подготовленный синтетический результат проверки.</p>${action("Показать пример проверки", "preview-import", "", "upload")}</div><div class="mt16 small muted">Колонки: SKU, название, цена, единица продажи, вес/объём упаковки, минимум, шаг, наличие.</div></section><section class="card"><div class="between wrap"><h3>Предпросмотр изменений</h3>${badge(state.imported ? "Применено в макете" : "Ничего не применено", state.imported ? "" : "info")}</div><div class="flex wrap mt16 mb">${badge("1 новая")}${badge("1 обновлена", "info")}${badge("1 без изменений", "gray")}${badge("1 ошибка", "danger")}</div>${table(
+        return `${pagehead("Импорт каталога", "CSV → проверка → сравнение → применение. Никаких молчаливых исправлений.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><div class="stack"><section class="card"><div class="eyebrow muted">Шаг 1 / 3</div><h3 class="mt8">Выберите файл</h3><div class="upload mt16">${icon("upload", 30)}<strong>Каталог в формате CSV</strong><p>В этом макете файл не читается. Кнопка открывает заранее подготовленный синтетический результат проверки.</p>${action("Показать пример проверки", "preview-import", "", "upload")}</div><div class="mt16 small muted">Колонки: SKU, название, цена, единица продажи, вес/объём упаковки, минимум, шаг, наличие.</div></section><section class="card"><div class="between wrap"><h3>Предпросмотр изменений</h3>${badge(state.imported ? "Применено в макете" : "Ничего не применено", state.imported ? "" : "info")}</div><div class="flex wrap mt16 mb">${badge("1 новая")}${badge("1 обновлена", "info")}${badge(state.imported ? "2 без изменений" : "1 без изменений", "gray")}${badge(state.imported ? "0 ошибок" : "1 ошибка", state.imported ? "" : "danger")}</div>${table(
           ["Строка", "Результат", "До → после"],
           [
             ["2 · DEMO-001", badge("Обновлена", "info"), "Цена: 4 000 → 4 200 ₸"],
             ["3 · DEMO-009", badge("Новая"), "Мука · упаковка 10 кг"],
-            ["4 · DEMO-010", badge("Ошибка", "danger"), "Цена: −100 · должна быть ≥ 0"],
+            [
+              "4 · DEMO-010",
+              badge(
+                state.imported ? "Без изменений" : "Ошибка",
+                state.imported ? "gray" : "danger",
+              ),
+              state.imported
+                ? "Цена: 2 000 ₸ · совпадает с текущей версией"
+                : "Цена: −100 · должна быть ≥ 0",
+            ],
             [
               "5 · DEMO-011",
               badge("Без изменений", "gray"),
               "Совпадает с текущей версией",
             ],
           ],
-        )}<div class="mt16">${notice("Импорт блокируется целиком, пока есть ошибка в строке 4. Каталог не меняется. Повтор файла не создаёт дубликаты.", "danger")}</div><div class="flex wrap mt16"><button disabled class="btn">Применить 2 изменения</button>${action("Показать исправленный файл", "fix-import", "")}</div></section></div><aside class="card"><h3>Без неожиданностей</h3><div class="mt">${timeline(
+        )}<div class="mt16">${notice(state.imported ? "Применены 2 изменения одной операцией в макете. Ошибок нет. Повтор этого файла не создаёт дубликаты." : "Импорт блокируется целиком, пока есть ошибка в строке 4. Каталог не меняется. Повтор файла не создаёт дубликаты.", state.imported ? "success" : "danger")}</div><div class="flex wrap mt16">${state.imported ? '<button disabled class="btn">Применено · повтор без изменений</button>' : '<button disabled class="btn">Применить 2 изменения</button>' + action("Показать исправленный файл", "fix-import", "")}</div></section></div><aside class="card"><h3>Без неожиданностей</h3><div class="mt">${timeline(
           [
             ["Проверка", "Размер, строки, обязательные поля, единицы"],
             ["Сравнение", "Новые / обновлённые / без изменений / ошибки"],
