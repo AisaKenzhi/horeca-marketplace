@@ -24,6 +24,7 @@ import { toSafeError } from "@/domain/errors";
 import type { SupplierOffer, SupplierSuborder } from "@/domain/entities";
 import type { AvailabilityStatus } from "@/domain/freshness";
 import type { RevisionLineInput } from "@/domain/revisions";
+import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 
 function OfferEditor({ offer }: { offer: SupplierOffer }): ReactNode {
   const { repo, session, messages } = useApp();
@@ -488,10 +489,17 @@ export function SupplierCockpit(): ReactNode {
       <Section heading={messages.supplier.heading} headingId="supplier-heading">
         <Notice tone="demo">{messages.supplier.draftStorefront}</Notice>
         <p className="muted small">
-          {supplier?.displayName} · зоны: {supplier?.deliveryZones.join(", ")} ·{" "}
-          {messages.common.minimumOrderValue}:{" "}
+          {supplier?.displayName} · {messages.common.minimumOrderValue}:{" "}
           <MoneyText value={supplier?.minimumOrderValue ?? null} />
         </p>
+        {supplier ? <DeliveryDisclosure supplier={supplier} context="profile" /> : null}
+        {supplier &&
+        (supplier.deliveryDaysDemo.length > 0 || supplier.deliveryWindowsDemo.length > 0) ? (
+          <p className="muted small">
+            {messages.delivery.profileDays}: {supplier.deliveryDaysDemo.join(", ") || "—"} ·{" "}
+            {messages.delivery.profileWindows}: {supplier.deliveryWindowsDemo.join(", ") || "—"}
+          </p>
+        ) : null}
       </Section>
 
       <Section
