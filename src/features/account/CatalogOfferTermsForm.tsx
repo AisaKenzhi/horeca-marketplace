@@ -12,6 +12,7 @@ export function CatalogOfferTermsForm({
   priceAmount,
   currency,
   availability,
+  version,
   busy,
   onUpdate,
 }: {
@@ -19,8 +20,9 @@ export function CatalogOfferTermsForm({
   priceAmount: number | null;
   currency: string | null;
   availability: CatalogAvailability;
+  version: number;
   busy: boolean;
-  onUpdate: (terms: CatalogOfferTerms) => Promise<void>;
+  onUpdate: (terms: CatalogOfferTerms, expectedVersion: number) => Promise<void>;
 }): ReactNode {
   const [priceText, setPriceText] = useState(priceAmount?.toString() ?? "");
   const [currencyText, setCurrencyText] = useState(currency ?? "");
@@ -42,7 +44,7 @@ export function CatalogOfferTermsForm({
       return;
     }
     try {
-      await onUpdate(terms);
+      await onUpdate(terms, version);
     } catch (caught) {
       setError(workspaceErrorMessage(caught));
     }
@@ -50,7 +52,7 @@ export function CatalogOfferTermsForm({
 
   return (
     <details className="account-offer-editor">
-      <summary>Изменить цену и наличие</summary>
+      <summary>Изменить цену и наличие · версия {version}</summary>
       <form
         className="account-form account-form-grid"
         onSubmit={(event) => void submit(event)}

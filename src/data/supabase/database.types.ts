@@ -335,6 +335,17 @@ export type Database = {
         Args: { p_organization_id: string; p_import_id: string };
         Returns: Json;
       };
+      update_catalog_offer_terms_versioned: {
+        Args: {
+          p_organization_id: string;
+          p_offer_id: string;
+          p_price_amount: number | null;
+          p_currency: string;
+          p_availability: string;
+          p_expected_version: number;
+        };
+        Returns: CatalogOfferRow[];
+      };
       list_supplier_suborders: {
         Args: { p_supplier_organization_id: string };
         Returns: {
