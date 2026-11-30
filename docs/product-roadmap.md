@@ -493,7 +493,7 @@ Gate после интеграции: `verify:full` — 396 тестов, covera
 - **Исполнитель:** Devin, ветка `devin/1796072000-horeca-design-handoff`; исходная integration-база `fd40410a2639b4a97ce40c002f915169275d13c1`; [PR #56](https://github.com/AisaKenzhi/horeca-marketplace/pull/56) только в `feat/horeca-unified-delivery-2026-11-24`.
 - **Артефакты:** [38 экранов кликабельного макета](design/product-ready-prototype.html) и [дизайн-контракт для реализации](design/product-ready-design.md): токены, адаптивность, роли, состояния, копия и приёмка. Только синтетические данные; нет изменений `src/`, миграций, Notion или деплоя.
 - **Проверки:** local `verify:full` и `verify` — 396 тестов; `e2e:ci` — 92 passed / 4 skipped; local pgTAP — 447 passed. Результат финальной проверки макета, запись и свежий CI закрепляются в PR.
-- **Граница статуса:** handoff не означает реализацию продукта или launch readiness. `DONE` — только после отдельного одобрения владельца, merge в integration и зелёных required checks.
+- **Граница статуса:** handoff не означает реализацию продукта или launch readiness. `DONE` — только после merge в integration и зелёных required checks; разрешение владельца на merge после проверок получено.
 
 ## Сквозные Definition of Done
 

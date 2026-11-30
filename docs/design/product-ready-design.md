@@ -229,7 +229,7 @@ Sidebar: Обзор / Организации / Каталог / Заявки / �
 5. Выполнить визуальное сравнение на указанных ширинах. Acceptance: layout, hierarchy, spacing, tokens, copy, identity, units, timestamps, blocked reasons и exact revision совпадают по смыслу с эталоном. Production markup может отличаться.
 6. Сохранить existing unit/domain/RPC tests; добавить только содержательные flow tests для изменения поведения. Regression: cart freshness, zone/minimum, partial groups, supplier-owned branches, revision conflict, repeat draft, CSV atomic/dedupe, last-owner protection, moderator gate, safe errors. Нельзя ослаблять проверки ради скриншота.
 7. Run repo gates: `npm run verify:full`, `npm run verify`, `npm run format`, `npm run e2e`, `npm run e2e:ci`, `npx supabase db reset && npx supabase test db` на **локальном** стеке. Отдельно keyboard/axe/reflow. Отчёт всегда называет local/CI, не staging/production.
-8. PR только в integration feature branch; скриншоты desktop/mobile и короткий UI flow recording после согласованного тестирования. Никакого auto-merge, main, deploy, hosted DB или реальных внешних эффектов.
+8. PR только в integration feature branch; скриншоты desktop/mobile и короткий UI flow recording после согласованного тестирования. Merge — после review и зелёных required checks в пределах разрешения владельца. Это не разрешение на main, deploy, hosted DB или реальные внешние эффекты.
 
 ### Продуктовый DoD для дизайна
 
