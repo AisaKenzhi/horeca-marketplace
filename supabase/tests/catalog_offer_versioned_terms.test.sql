@@ -56,9 +56,11 @@ select throws_ok(
 select throws_ok(
   $$select public.update_catalog_offer_terms_versioned('57000000-0000-4000-8000-000000000001','58000000-0000-4000-8000-000000000001',-1,'KZT','in_stock',2)$$,
   '23514',null,'non-positive price is rejected');
+select set_config('request.jwt.claim.sub','56000000-0000-4000-8000-000000000004',true);
 select throws_ok(
-  $$select public.update_catalog_offer_terms_versioned('57000000-0000-4000-8000-000000000002','58000000-0000-4000-8000-000000000002',16.0000,'KZT','in_stock',1)$$,
-  '42501',null,'foreign supplier tenant is denied');
+  $$select public.update_catalog_offer_terms_versioned('57000000-0000-4000-8000-000000000001','58000000-0000-4000-8000-000000000001',16.0000,'KZT','in_stock',2)$$,
+  '42501',null,'actor without membership in the supplier tenant is denied');
+select set_config('request.jwt.claim.sub','56000000-0000-4000-8000-000000000001',true);
 
 select set_config('request.jwt.claim.sub','56000000-0000-4000-8000-000000000002',true);
 select is(
