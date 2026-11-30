@@ -330,7 +330,13 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   const accountNav = await primaryNav(page);
   await accountNav.getByRole("link", { name: /Рабочий аккаунт/i }).click();
   await expect(page).toHaveURL(/\/account/);
-  await expect(page.getByLabel("Email")).toBeVisible();
+  if (usesLocalAuthMock) {
+    await expect(page.getByLabel("Email")).toBeVisible();
+  } else {
+    await expect(
+      page.getByRole("heading", { name: /Подключите тестовый Supabase/i }),
+    ).toBeVisible();
+  }
 });
 
 test("registration offers Я клиент / Я поставщик without preselection or auth side effects", async ({
