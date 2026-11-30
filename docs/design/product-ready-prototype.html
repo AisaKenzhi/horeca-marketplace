@@ -2618,10 +2618,10 @@
         return `${pagehead(review ? "Проверьте закупку" : "Ваша корзина", review ? "Единая заявка платформе. Каждая группа сохраняет собственные условия." : "Точка получения и условия каждой группы — до отправки.", btn(review ? "Изменить корзину" : "Продолжить покупки", review ? "basket" : "catalog", "ghost"), "Закупка · черновик")}<div class="two-col"><div class="stack"><section class="card"><div class="between"><h3>Куда получаете</h3><a href="#settings" class="textlink">Изменить</a></div><div class="location selected mt16">${icon("pin", 19)}<div><strong class="small">${locationName()}</strong><p class="muted small">${locationZone()}<br>Адрес примера, не реальное место</p></div>${badge("Выбрана")}</div></section>${groups}${review ? `<section class="card"><h3>Перед отправкой</h3><div class="mt16">${notice("Уточните покрытие выбранной точки и стоимость доставки каждой группы. Отправка недоступна, пока условия не определены.")}</div><label class="flex small mt16"><input type="checkbox" style="min-height:auto;accent-color:var(--green)"/>Я проверил товары, количество и условия по группам</label></section>` : ""}</div><aside class="card sticky"><h3>Состав закупки</h3><div class="costrow mt"><span>Позиций</span><span>${inCart.length}</span></div><div class="costrow"><span>Товары</span><strong>${money(cartTotal())}</strong></div><div class="costrow"><span>Доставка</span><span class="badge warn">Требует уточнения</span></div><div class="costrow total"><span>Товары, без доставки</span><span class="nowrap">${money(cartTotal())}</span></div><p class="muted small">Это не сумма к оплате. Доставка не включена; подтверждённого заказа ещё нет.</p><div class="mt16">${review ? `<button class="btn" disabled style="width:100%">Сначала уточните доставку</button><div class="mt8">${action("Показать успешный дизайн", "sample-submit", "ghost")}</div>` : btn("Проверить закупку", "review", "primary", "arrow")}</div><p class="footer-note">Никаких списаний, резервов и реальных заявок.</p></aside></div>`;
       }
       function orders() {
-        return `${pagehead("Ваши закупки", "История, согласование и приёмка — без потерянных изменений.", btn("Новая закупка", "catalog", "primary", "plus"))}<div class="summary">${stat("Нужно ваше решение", "1", "Новая редакция условий", true)}${stat("В работе", "2", "Группы поставщиков")}${stat("Завершены в демо", "4", "Не реальные поставки")}</div>${tabs(
+        return `${pagehead("Ваши закупки", "История, согласование и приёмка — без потерянных изменений.", btn("Новая закупка", "catalog", "primary", "plus"))}<div class="summary">${stat("Нужно ваше решение", state.decision ? "0" : "1", "Новая редакция условий", true)}${stat("В работе", "2", "Группы поставщиков")}${stat("Завершены в демо", "4", "Не реальные поставки")}</div>${tabs(
           [
             ["Все закупки", "orders"],
-            ["Требуют решения · 1", "revision"],
+            [state.decision ? "Решение записано" : "Требуют решения · 1", "revision"],
             ["Приёмка", "receiving"],
           ],
           "orders",
@@ -2639,8 +2639,15 @@
               '<strong>Закупка DEMO-024</strong><span class="sub">Кухня · точка 01</span>',
               "30.11 · 10:20",
               "Альфа + Бета",
-              badge("Требует решения", "warn"),
-              "33 900 ₸",
+              badge(
+                state.decision === "accepted"
+                  ? "Условия приняты"
+                  : state.decision === "rejected"
+                    ? "Изменения отклонены"
+                    : "Требует решения",
+                state.decision === "accepted" ? "" : "warn",
+              ),
+              state.decision === "accepted" ? "28 000 ₸" : "33 900 ₸",
               btn("Открыть", "order", "sm"),
             ],
             [
@@ -2686,7 +2693,7 @@
         return `<div class="timeline">${items.map(([t, d]) => `<div class="timeline-item"><span class="timeline-dot"></span><div><strong>${t}</strong><p class="muted">${d}</p></div></div>`).join("")}</div>`;
       }
       function revision() {
-        return `${pagehead("Поставщик предлагает изменение", "Закупка DEMO-024 / Альфа / редакция 2", btn("К закупке", "order", "ghost"), "Требуется ваше решение")}<div class="two-col"><section class="card"><div class="between wrap"><h3>Масло подсолнечное · 5 л</h3>${badge("Ещё не принято", "warn")}</div><p class="muted small mt16">Причина: в примере доступно только 2 бутылки вместо 3. Упаковка, цена за единицу и остальные строки не меняются.</p><div class="revision mt"><div class="before"><div class="label">Текущая редакция 1</div><div class="big mono">3 бутылки</div><p class="small muted mt8">15 л · 5 900 ₸ / бут.</p><strong class="small">17 700 ₸</strong></div>${icon("arrow", 18)}<div class="after"><div class="label">Предложено · редакция 2</div><div class="big mono">2 бутылки</div><p class="small muted mt8">10 л · 5 900 ₸ / бут.</p><strong class="small">11 800 ₸</strong></div></div><div class="costrow total"><span>Группа Альфа</span><span>26 100 → 20 200 ₸</span></div><p class="small muted">Разница −5 900 ₸. Доставка по-прежнему не определена. Предложение не меняет группу Бета.</p><div class="mt">${notice("Согласие относится только к редакции 2. Если условия изменятся снова, потребуется новое решение. Молчание не означает согласие.", "info")}</div><div class="flex wrap mt">${action("Принять редакцию 2", "accept")}${action("Отклонить изменение", "reject", "danger")}</div></section><aside class="card"><h3>Что будет дальше</h3><div class="mt">${timeline(
+        return `${pagehead(state.decision ? "Решение по редакции 2" : "Поставщик предлагает изменение", "Закупка DEMO-024 / Альфа / редакция 2", btn("К закупке", "order", "ghost"), state.decision ? "История решения" : "Требуется ваше решение")}<div class="two-col"><section class="card"><div class="between wrap"><h3>Масло подсолнечное · 5 л</h3>${badge(state.decision === "accepted" ? "Принято" : state.decision === "rejected" ? "Отклонено" : "Ещё не принято", state.decision === "accepted" ? "" : "warn")}</div><p class="muted small mt16">Причина: в примере доступно только 2 бутылки вместо 3. Упаковка, цена за единицу и остальные строки не меняются.</p><div class="revision mt"><div class="before"><div class="label">Текущая редакция 1</div><div class="big mono">3 бутылки</div><p class="small muted mt8">15 л · 5 900 ₸ / бут.</p><strong class="small">17 700 ₸</strong></div>${icon("arrow", 18)}<div class="after"><div class="label">Предложено · редакция 2</div><div class="big mono">2 бутылки</div><p class="small muted mt8">10 л · 5 900 ₸ / бут.</p><strong class="small">11 800 ₸</strong></div></div><div class="costrow total"><span>Группа Альфа</span><span>26 100 → 20 200 ₸</span></div><p class="small muted">Разница −5 900 ₸. Доставка по-прежнему не определена. Предложение не меняет группу Бета.</p><div class="mt">${notice("Согласие относится только к редакции 2. Если условия изменятся снова, потребуется новое решение. Молчание не означает согласие.", "info")}</div><div class="flex wrap mt">${state.decision ? notice("Редакция 2 уже " + (state.decision === "accepted" ? "принята" : "отклонена") + ". Записанное решение не меняется. Новые условия потребуют новой редакции.", "info") : action("Принять редакцию 2", "accept") + action("Отклонить изменение", "reject", "danger")}</div></section><aside class="card"><h3>Что будет дальше</h3><div class="mt">${timeline(
           [
             ["При согласии", "Запишем решение по этой редакции."],
             ["При отказе", "Новые условия не применятся."],
@@ -3456,6 +3463,14 @@
         }
         const a = d.action;
         if (!a) return;
+        if (
+          state.decision &&
+          ["accept", "confirm-accept", "reject", "confirm-reject"].includes(a)
+        ) {
+          closeModal();
+          toast("Решение по редакции 2 уже записано. Нужна новая редакция.");
+          return;
+        }
         switch (a) {
           case "close-modal":
             closeModal();
