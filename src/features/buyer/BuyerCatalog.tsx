@@ -14,16 +14,17 @@ import {
 } from "@/domain/freshness";
 import { unitPrice } from "@/domain/packaging";
 import { formatMoney } from "@/domain/money";
-import type { SupplierOffer } from "@/domain/entities";
+import type { SupplierOffer, SupplierProfile } from "@/domain/entities";
+import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 
 interface CatalogRowProps {
   offer: SupplierOffer;
-  supplierName: string;
+  supplier: SupplierProfile | undefined;
   nowIso: string;
   onAdd: (offerId: string, quantity: number) => void;
 }
 
-function CatalogRow({ offer, supplierName, nowIso, onAdd }: CatalogRowProps): ReactNode {
+function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactNode {
   const { messages, config } = useApp();
   const [quantity, setQuantity] = useState<number>(offer.packaging.moq);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +53,8 @@ function CatalogRow({ offer, supplierName, nowIso, onAdd }: CatalogRowProps): Re
       <div className="catalog-row-main">
         <h3 className="offer-title">{offer.title}</h3>
         <p className="offer-seller">
-          <strong>{messages.common.supplier}:</strong> {supplierName} · SKU:{" "}
-          {offer.supplierSku}
+          <strong>{messages.common.supplier}:</strong> {supplier?.displayName ?? "—"} ·
+          SKU: {offer.supplierSku}
         </p>
         <dl className="offer-grid">
           <div>
@@ -113,6 +114,13 @@ function CatalogRow({ offer, supplierName, nowIso, onAdd }: CatalogRowProps): Re
           Возраст снимка: {relativeAge(offer.pricePerSellUnit.observedAt, nowIso)}
         </p>
         <p className="muted small">{AVAILABILITY_IS_OBSERVATION_NOTICE}</p>
+        {supplier ? (
+          <DeliveryDisclosure supplier={supplier} context="catalog" />
+        ) : (
+          <p className="warn small" role="note">
+            {messages.delivery.zoneUnknown}
+          </p>
+        )}
       </div>
 
       <div className="catalog-row-actions">
@@ -202,6 +210,7 @@ export function BuyerCatalog(): ReactNode {
           Каталог — это не обещание наличия. Цена и наличие показаны отдельно с временными
           метками; устаревшее или неизвестное значение помечено.
         </Notice>
+        <Notice tone="warn">{messages.delivery.catalogNote}</Notice>
 
         <div className="filters" role="search">
           <label className="field">
@@ -259,9 +268,7 @@ export function BuyerCatalog(): ReactNode {
               <li key={offer.id}>
                 <CatalogRow
                   offer={offer}
-                  supplierName={
-                    suppliersById.get(offer.supplierId as string)?.displayName ?? "—"
-                  }
+                  supplier={suppliersById.get(offer.supplierId as string)}
                   nowIso={config.demoNow}
                   onAdd={handleAdd}
                 />

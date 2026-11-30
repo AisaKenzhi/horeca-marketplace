@@ -22,6 +22,7 @@ import {
 import { describeFlaggedReason } from "@/domain/reorder";
 import { toSafeError } from "@/domain/errors";
 import type { DiscrepancyReason, SupplierSuborder } from "@/domain/entities";
+import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 
 const DISCREPANCY_LABELS: Record<DiscrepancyReason, string> = {
   shortage: "Недостача",
@@ -260,6 +261,17 @@ export function BuyerProcurementDetail(): ReactNode {
           {location ? ` · зона ${location.deliveryZone}` : ""}. Продавец:{" "}
           {supplier?.displayName ?? "—"}.
         </p>
+        {supplier ? (
+          <DeliveryDisclosure
+            supplier={supplier}
+            selectedZone={location?.deliveryZone ?? null}
+            context="review"
+          />
+        ) : (
+          <p className="warn small" role="note">
+            {messages.delivery.zoneUnknown} · {messages.delivery.feeUnknown}
+          </p>
+        )}
         <div className="pill-row">
           <StatusPill
             label={`${messages.statuses.agreement}: ${SUBORDER_STATUS_LABELS[activeSub.status]}`}

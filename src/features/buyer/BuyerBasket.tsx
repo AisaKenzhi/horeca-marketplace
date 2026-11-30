@@ -7,6 +7,7 @@ import { formatMoney } from "@/domain/money";
 import { toSafeError } from "@/domain/errors";
 import { describePackaging } from "@/components/format";
 import { EmptyState, MoneyText, Notice, Section } from "@/components/primitives";
+import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 
 export function BuyerBasket(): ReactNode {
   const { repo, session, membership, messages } = useApp();
@@ -76,10 +77,16 @@ export function BuyerBasket(): ReactNode {
               ))}
             </select>
           </label>
-          <p className="muted small">
-            Доставка проверяется поставщиком по зоне выбранной точки. Пока точка не
-            выбрана или зона не подтверждена, отправка заблокирована.
-          </p>
+          {location ? (
+            <p className="muted small">
+              Доставка проверяется поставщиком по зоне выбранной точки. Пока зона не
+              подтверждена, группа не отправляется.
+            </p>
+          ) : (
+            <p className="warn small" role="note">
+              {messages.delivery.locationUnknown}
+            </p>
+          )}
         </div>
 
         {basket.lines.length === 0 ? (
@@ -97,15 +104,15 @@ export function BuyerBasket(): ReactNode {
               >
                 <header className="suborder-preview-header">
                   <h3>{group.supplier.displayName}</h3>
-                  <span className="muted small">
-                    {group.supplier.coverageDemo} · покрытие зоны:{" "}
-                    {group.zoneCoverage.state === "covered"
-                      ? "подтверждено"
-                      : group.zoneCoverage.state === "not_covered"
-                        ? "не покрывает"
-                        : "неизвестно"}
-                  </span>
+                  <span className="muted small">{group.supplier.coverageDemo}</span>
                 </header>
+
+                <DeliveryDisclosure
+                  supplier={group.supplier}
+                  selectedZone={location?.deliveryZone ?? null}
+                  context="basket"
+                  showFee={false}
+                />
 
                 <table className="table">
                   <caption className="sr-only">Позиции подзаказа</caption>
@@ -250,6 +257,13 @@ export function BuyerBasket(): ReactNode {
               </section>
             ))}
 
+            {computation.groups.some((g) => g.zoneCoverage.state === "unknown") ? (
+              <Notice tone="warn">{messages.delivery.blockedUnknownZone}</Notice>
+            ) : null}
+            {computation.groups.some((g) => g.zoneCoverage.state === "not_covered") ? (
+              <Notice tone="warn">{messages.delivery.blockedNotCovered}</Notice>
+            ) : null}
+
             {computation.anyUnknownDelivery ? (
               <Notice tone="warn">
                 По одному или нескольким поставщикам стоимость доставки неизвестна. Итог
@@ -273,7 +287,9 @@ export function BuyerBasket(): ReactNode {
                     ? "Недостаточно прав (демо-роль)"
                     : location === undefined
                       ? "Сначала выберите точку доставки"
-                      : undefined
+                      : !anyReady
+                        ? messages.basket.submitDisabledReason
+                        : undefined
                 }
               >
                 {messages.common.submitDemo}
