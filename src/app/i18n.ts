@@ -101,6 +101,28 @@ export interface Messages {
     readonly amountToMinimumPrefix: string;
     readonly submitDisabledReason: string;
   };
+  /** RECEIVE-01 local slice: passive observation, never a refund or legal act. */
+  readonly receiving: {
+    readonly title: string;
+    readonly note: string;
+    readonly noLines: string;
+    readonly readOnly: string;
+    readonly wrongStage: string;
+    readonly recorded: string;
+    readonly historyLabel: string;
+    readonly correctionNote: string;
+    readonly evidenceNote: string;
+    readonly noRefundNote: string;
+    readonly submit: string;
+    readonly recordedBy: string;
+    readonly expected: string;
+    readonly received: string;
+    readonly reasonsLegend: string;
+    readonly accepted: string;
+    readonly missing: string;
+    readonly mismatch: string;
+    readonly noReasons: string;
+  };
   readonly procurement: {
     readonly heading: string;
     readonly parentLabel: string;
@@ -240,6 +262,30 @@ const ru: Messages = {
     blockers: "Проблемы, мешающие отправке",
     amountToMinimumPrefix: "До минимума поставщика осталось",
     submitDisabledReason: "Отправка недоступна, пока есть проблемы.",
+  },
+  receiving: {
+    title: "Приёмка и расхождения (демо)",
+    note: "Локальная фиксация наблюдения. Это не возврат, не оплата и не юридический акт приёмки; реальные данные не собираются.",
+    noLines: "Нет подтверждённых позиций: фиксировать приёмку нечего.",
+    readOnly: "Ваша демо-роль не может фиксировать приёмку (только просмотр).",
+    wrongStage: "Фиксация приёмки доступна только на этапе «Приёмка».",
+    recorded: "Приёмка записана локально (демо).",
+    historyLabel: "Записи приёмки (только добавление)",
+    correctionNote:
+      "Записи не переписываются: исправление добавляется новой записью с причиной.",
+    evidenceNote:
+      "Доказательства не прикрепляются: в демо сохраняются только количества и коды расхождений.",
+    noRefundNote:
+      "Фиксация не создаёт возврат, счёт, спор, выплату или подтверждение заказа. Сроки и процедура претензий не выбраны.",
+    submit: "Записать приёмку (демо)",
+    recordedBy: "Кто записал",
+    expected: "Ожидалось",
+    received: "Получено",
+    reasonsLegend: "Отмеченные расхождения (демо)",
+    accepted: "принято (наблюдение)",
+    missing: "недостача",
+    mismatch: "несоответствие количества",
+    noReasons: "расхождения не отмечены",
   },
   procurement: {
     heading: "Закупки",

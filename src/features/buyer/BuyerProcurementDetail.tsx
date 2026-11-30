@@ -14,133 +14,11 @@ import {
   SUBORDER_STATUS_LABELS,
 } from "@/domain/orderLifecycle";
 import { describeRevisionLine } from "@/domain/revisions";
-import {
-  canCancelSuborder,
-  canManageProcurement,
-  canRecordReceiving,
-} from "@/domain/authorization";
+import { canCancelSuborder, canManageProcurement } from "@/domain/authorization";
 import { describeFlaggedReason } from "@/domain/reorder";
 import { toSafeError } from "@/domain/errors";
-import type { DiscrepancyReason, SupplierSuborder } from "@/domain/entities";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
-
-const DISCREPANCY_LABELS: Record<DiscrepancyReason, string> = {
-  shortage: "Недостача",
-  wrong_item: "Неверная позиция",
-  unapproved_substitution: "Несогласованная замена",
-  damaged: "Повреждение",
-  expired: "Просрочка",
-  temperature: "Проблема температуры",
-  delay: "Задержка",
-};
-
-function ReceivingForm({ suborder }: { suborder: SupplierSuborder }): ReactNode {
-  const { repo, session } = useApp();
-  const [received, setReceived] = useState<Record<string, number>>({});
-  const [reasons, setReasons] = useState<DiscrepancyReason[]>([]);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const lines = suborder.confirmedLines ?? [];
-
-  if (done) {
-    return (
-      <p className="ok" role="status">
-        Приёмка записана (демо). Это наблюдение, а не решение спора.
-      </p>
-    );
-  }
-
-  return (
-    <form
-      className="receiving-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setError(null);
-        try {
-          repo.recordReceipt(
-            session,
-            suborder.id,
-            lines.map((l) => ({
-              offerId: l.offerId,
-              expectedQuantity: l.quantity,
-              receivedQuantity: received[l.offerId] ?? l.quantity,
-            })),
-            reasons,
-            suborder.version,
-          );
-          setDone(true);
-        } catch (err) {
-          setError(toSafeError(err).message);
-        }
-      }}
-    >
-      <table className="table">
-        <caption className="sr-only">Приёмка</caption>
-        <thead>
-          <tr>
-            <th scope="col">Позиция</th>
-            <th scope="col">Ожидалось</th>
-            <th scope="col">Получено</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((l) => (
-            <tr key={l.offerId}>
-              <td data-label="Позиция">{l.title}</td>
-              <td data-label="Ожидалось">{l.quantity}</td>
-              <td data-label="Получено">
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={received[l.offerId] ?? l.quantity}
-                  onChange={(e) =>
-                    setReceived((r) => ({ ...r, [l.offerId]: Number(e.target.value) }))
-                  }
-                  aria-label={`Получено: ${l.title}`}
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <fieldset className="fieldset">
-        <legend>Отмеченные расхождения (демо)</legend>
-        {Object.entries(DISCREPANCY_LABELS).map(([key, label]) => (
-          <label key={key} className="field field-checkbox">
-            <input
-              type="checkbox"
-              checked={reasons.includes(key as DiscrepancyReason)}
-              onChange={(e) =>
-                setReasons((r) =>
-                  e.target.checked
-                    ? [...r, key as DiscrepancyReason]
-                    : r.filter((x) => x !== key),
-                )
-              }
-            />
-            <span>{label}</span>
-          </label>
-        ))}
-      </fieldset>
-
-      <p className="muted small">
-        Приёмка фиксирует наблюдение. Она не решает спор, не обещает возврат или
-        компенсацию.
-      </p>
-      {error ? (
-        <p className="error small" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button type="submit" className="btn btn-primary">
-        Записать приёмку (демо)
-      </button>
-    </form>
-  );
-}
+import { ReceivingRecord } from "@/features/buyer/ReceivingRecord";
 
 export function BuyerProcurementDetail(): ReactNode {
   const { id } = useParams<{ id: string }>();
@@ -176,7 +54,6 @@ export function BuyerProcurementDetail(): ReactNode {
     (r) => r.id === activeSub.currentRevisionId,
   );
   const decisions = state.decisions.filter((d) => d.suborderId === activeSub.id);
-  const receiptDone = state.receipts.some((r) => r.suborderId === activeSub.id);
   const canDecide = canManageProcurement(membership, activeSub.orgId);
   // The buyer may cancel a branch that is not already in a terminal outcome.
   const cancellable =
@@ -421,12 +298,7 @@ export function BuyerProcurementDetail(): ReactNode {
           label={FULFILLMENT_STATUS_LABELS[activeSub.fulfillmentStatus]}
           tone="neutral"
         />
-        {activeSub.fulfillmentStatus === "receiving" &&
-        canRecordReceiving(membership, activeSub.orgId) &&
-        !receiptDone ? (
-          <ReceivingForm suborder={activeSub} />
-        ) : null}
-        {receiptDone ? <p className="ok small">Приёмка уже записана (демо).</p> : null}
+        <ReceivingRecord suborder={activeSub} />
       </Section>
 
       <Section heading={messages.procurement.subordersLabel} headingId="siblings-heading">
