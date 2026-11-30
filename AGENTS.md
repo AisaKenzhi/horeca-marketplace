@@ -36,9 +36,11 @@ supplier, buyer, partner, government, bank, or payment provider.
 - Do **not** put real personal, banking, tax, commercial, or food data into
   code, fixtures, logs, screenshots, or tests.
 
-If a task seems to require any of the above, stop and ask for explicit
-permission on that one action. Otherwise proceed with a safe, reversible default
-and record the assumption in `docs/`.
+For Product Ready, do not ask the owner to decide these items. Leave prohibited
+actions out of scope, use the safe local equivalent in the
+[decision log](docs/blocker-decision-briefs.md), and continue with the next
+independent task when needed. Record any new reversible default in `docs/`.
+This rule does not grant permission to bypass any hard limit.
 
 ## Sources of truth
 
@@ -107,7 +109,15 @@ authorise staging or production use.
 
 ## Mandatory roadmap workflow
 
-Before any task, read this file and [`docs/product-roadmap.md`](docs/product-roadmap.md), verify the remote integration HEAD and required checks, and take only a task marked `NEXT` after confirming dependencies and permissions. Mark it `IN PROGRESS` at start and keep actual progress, tests, SHA, and blockers current. Work on a separate branch and PR targeting the current integration feature branch; mark `DONE` only after merge there with green required checks. Never touch `main`, production/live DB, deploy, or real-world side effects without explicit owner approval.
+Before any roadmap task, read [`docs/product-roadmap.md`](docs/product-roadmap.md)
+and verify the remote integration HEAD and required checks. Promote the first
+eligible queued task to `NEXT` yourself if necessary, then mark it
+`IN PROGRESS`. Keep progress, tests, SHA and technical dependencies current.
+Use a separate branch and PR targeting the integration feature branch; mark
+`READY FOR REVIEW` once the PR is ready and `DONE` only after owner merge
+with green required checks. Keep working on independent tasks instead of
+waiting for merge, design handoff, or approval of a local default. Never touch
+`main`, live systems or real-world side effects under this plan.
 
 ## Verification before you finish
 

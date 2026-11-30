@@ -1,5 +1,9 @@
 # Deploy readiness and launch gates (P0)
 
+> **Product Ready is a separate milestone:** Use the [current roadmap](product-roadmap.md)
+> for local / ephemeral CI acceptance. The historical publishing and live
+> launch gates below are not prerequisites for that milestone.
+
 > **Snapshot scope:** The launch gates, release-candidate details, deployment
 > claims, and verification results below describe `da8f42a` on post-hardening
 > `main`; they are historical, not a current assessment of

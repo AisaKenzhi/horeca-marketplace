@@ -51,16 +51,13 @@ The prototype domain includes organizations, memberships, buyer locations, suppl
 
 In the Supabase workspace, `buyer_procurement_requests` and their immutable lines are buyer-facing and RLS-filtered by buyer tenant. Internal supplier suborders and their lines are in the non-exposed `private` schema, have no client grants, and are created only by the atomic request RPC.
 
-## Decisions still open
+## Decisions for Product Ready
 
-The selected platform-as-seller model is for the pilot data and request flow; these decisions remain open and are not silently assumed:
-
-- Legal operator/company entity and whether one is required.
-- Applicable tax rules, invoicing and seller-of-record legal details.
-- Payment collection, settlement, commission and monetisation.
-- Delivery workflow, coverage, tariffs and responsibility.
-- First city and target segment; priority product categories.
-- Real suppliers, real tariffs, launch timeline, and data-retention/deletion policy.
+The [decision log](blocker-decision-briefs.md) records the chosen reversible,
+synthetic defaults for implementing and testing the platform-as-seller flow.
+Follow the [Product Ready roadmap](product-roadmap.md) for current work. The
+defaults do not establish a real legal, commercial, or privacy policy; the
+roadmap separates real-world actions from its local gates.
 
 ## Reversible demo assumptions
 

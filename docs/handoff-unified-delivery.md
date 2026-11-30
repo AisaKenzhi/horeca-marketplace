@@ -1,6 +1,6 @@
-# Handoff — unified delivery, PR #29–#32 и текущие блокеры
+# Handoff — исторический снимок unified delivery, PR #29–#32
 
-**Сверено с remote GitHub:** 2026-11-25. Этот handoff фиксирует текущий GitHub статус и заменяет более ранние строки ниже по истории, в которых PR #29/#30 ещё были открыты. Для очередности работ и статусов задач см. [`product-roadmap.md`](product-roadmap.md).
+**Исторический снимок на 2026-11-25.** Для текущей очереди работ и статусов используйте [`product-roadmap.md`](product-roadmap.md).
 
 ## Текущий статус integration branch
 
@@ -11,7 +11,7 @@
 - Отдельный test-only PR [#32](https://github.com/AisaKenzhi/horeca-marketplace/pull/32) изменил только эти test fixtures и merged в integration с SHA `fa6578dc72b4642676aa4e4f568cf99235f887af`; PR checks были зелёными. На merge SHA успешно завершились post-merge [CI run 45520660167](https://github.com/AisaKenzhi/horeca-marketplace/actions/runs/45520660167) и [ephemeral Supabase run 45520660132](https://github.com/AisaKenzhi/horeca-marketplace/actions/runs/45520660132). Это закрывает CI-BASE-01 и SUP-INBOX-01; изменения buyer UI/доменной логики не вносились.
 - Docs-only PR [#31](https://github.com/AisaKenzhi/horeca-marketplace/pull/31) merged в integration как `6025e4dd895a203964954cfb0d2660ae1aa4edcf` после 6/6 successful required checks на PR head; его diff содержал только `AGENTS.md`, roadmap и этот handoff. На merge SHA успешно прошли post-merge CI run 45522142097 (format/lint/typecheck/unit/build и desktop/mobile E2E) и ephemeral Supabase/pgTAP/PostgREST run 45522142029. На этих checks integration полностью green; остаются только неблокирующие Node.js deprecation и прежние Fast Refresh warnings.
 - На момент проверки `main` был `1980bcf2ef3aa97d9351697d01f2401547d36e17`; PR #29–#32 не направлялись туда. Production, hosted/live DB, deploy и реальные операции не затрагивались.
-- Следующий запланированный buyer task — Buyer proposal/current-terms UI. Он остановлен по просьбе Айсы: implementation commit и PR отсутствуют. Не возобновлять без отдельного явного разрешения владельца.
+- На дату снимка Buyer proposal/current-terms UI был на паузе. Позднее BUY-TERMS-01 завершена в PR #34; актуальные критерии покупательского кабинета находятся в roadmap.
 - Docs-only PR [#31](https://github.com/AisaKenzhi/horeca-marketplace/pull/31) содержал только `AGENTS.md`, `docs/product-roadmap.md` и этот handoff и был merged исключительно в integration feature branch. Фактический PR state и HEAD перед дальнейшей работой всегда перепроверять по live GitHub; `main` не менять.
 
 ## Scope и ограничения PR #29
