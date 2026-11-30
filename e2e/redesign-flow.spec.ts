@@ -310,10 +310,12 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   page,
 }) => {
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  await expect(page.getByText(/приватный P0-прототип/i)).toBeVisible();
-  await expect(page.getByText(/синтетические данные/i)).toBeVisible();
-  await expect(page.getByText(/не живой маркетплейс|не публичная оферта/i)).toBeVisible();
-  await expect(page.locator(".notice-demo")).toContainText(/Демонстрационный режим/);
+  await expect(page.getByText(/приватный P0-прототип/i).first()).toBeVisible();
+  await expect(page.getByText(/синтетические данные/i).first()).toBeVisible();
+  await expect(page.getByText(/не работающий маркетплейс/i)).toBeVisible();
+  await expect(page.locator(".notice-demo").first()).toContainText(
+    /Демонстрационный режим/,
+  );
 
   for (const falsePromise of [/оплачено/i, /заказ принят/i, /доставка включена/i]) {
     await expect(page.getByText(falsePromise)).toHaveCount(0);
@@ -324,10 +326,10 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   await expect(
     page.getByRole("heading", { name: /Каталог \(демо-данные\)/ }),
   ).toBeVisible();
-  await expect(page.locator(".notice-demo")).toBeVisible();
+  await expect(page.locator(".notice-demo").first()).toBeVisible();
 
   await page.goto("/");
-  await (await findCta(page, /Создать локальный аккаунт/i)).click();
+  await (await findCta(page, /Рабочий аккаунт/i)).click();
   await expect(page).toHaveURL(/\/account/);
   await expect(page.getByLabel("Email")).toBeVisible();
 });
@@ -365,7 +367,7 @@ test("registration offers Я клиент / Я поставщик without presel
 
   await page.goto("/account");
   await page.getByRole("button", { name: "Создать аккаунт" }).click();
-  await expect(page.getByText(/локальная тестовая организация/i)).toBeVisible();
+  await expect(page.getByText(/не меняет права/i)).toBeVisible();
 
   const client = await roleOption(page, "Я клиент");
   const supplier = await roleOption(page, "Я поставщик");
@@ -524,7 +526,7 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
     }
     return { status: 401, body: { message: "Missing authorization header" } };
   });
-  await (await findCta(page, /Создать локальный аккаунт/i)).click();
+  await (await findCta(page, /Рабочий аккаунт/i)).click();
   await expect(
     page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
   ).toBeVisible();
@@ -602,8 +604,11 @@ test("demo marking stays visible on landing, /demo alias and admin zone", async 
 }) => {
   for (const path of ["/", "/demo", "/operator"]) {
     await page.goto(path);
-    await expect(page.locator(".notice-demo"), `demo marking on ${path}`).toBeVisible();
+    await expect(
+      page.locator(".notice-demo").first(),
+      `demo marking on ${path}`,
+    ).toBeVisible();
   }
-  await expect(page.getByText(/приватный P0-прототип/i)).toBeVisible();
-  await expect(page.getByText(/синтетические данные/i)).toBeVisible();
+  await expect(page.getByText(/приватный P0-прототип/i).first()).toBeVisible();
+  await expect(page.getByText(/синтетические данные/i).first()).toBeVisible();
 });

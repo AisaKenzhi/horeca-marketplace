@@ -480,6 +480,12 @@
 
 Итог командной интеграции 30.11.2026: `docs/team-lead-plan.md`, `docs/decision-register.md`, `docs/qa-report.md`, `docs/design/ui-states.md`, `docs/design/localization-checklist.md`. Все срезов — локальные, обратимые, с уровнем local/ephemeral.
 
+## Локальный testing-срез редизайна
+
+Команда агентов под управлением тимлида собрала публичный лендинг, UX-выбор «Я клиент / Я поставщик» (не серверная авторизация), раздельные меню buyer/supplier, админ-зону на доверенной модераторской роли и современную дизайн-систему. См. `docs/redesign-plan.md`, `docs/design/redesign-system.md`, `docs/qa-redesign-report.md`.
+
+Gate после интеграции: `verify:full` — 394 теста, coverage 84.82/77.57/92.11/88.25, lint 0 ошибок, build OK; `e2e:ci` — 92 passed / 4 skipped (desktop + mobile, axe). Уровень доказательств: local/ephemeral. Полный NO-GO для живого запуска сохраняется.
+
 ## Сквозные Definition of Done
 
 Каждое code изменение сохраняет применимые правила из [`AGENTS.md`](../AGENTS.md), [`security.md`](security.md), [`product-scope.md`](product-scope.md), [`tenant-foundation.md`](tenant-foundation.md) и [`supplier-suborder-workflow.md`](supplier-suborder-workflow.md):

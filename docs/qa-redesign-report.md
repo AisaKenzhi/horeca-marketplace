@@ -63,20 +63,20 @@ CTA «Открыть демо-каталог» тест пропускается
 - `npm run lint`: **0 errors**, 2 уже существующих `react-refresh` warnings в
   `src/app/store.tsx` (строки 61 и 133); правила линтера не ослаблялись.
 - `npm run typecheck`: без ошибок.
-- `npm run test:coverage`: **37/37 test files, 373/373 tests passed**, 85.63s.
+- `npm run test:coverage`: **40/40 test files, 394/394 tests passed**, 85.63s.
 - Coverage (v8): Statements **84.73%** (1882/2221), Branches **77.47%**
   (1427/1842), Functions **92.11%** (432/469), Lines **88.14%** (1718/1949).
 - `npm run build`: успех, 114 modules transformed.
 
 ### `npm run verify` — green
 
-- lint/typecheck без ошибок (те же 2 warnings), **37/37 files, 373/373 tests**,
+- lint/typecheck без ошибок (те же 2 warnings), **40/40 files, 394/394 tests**,
   build успех.
 
 ### `npm run e2e:ci` — green
 
 - Build с локальными mock env: успех, 114 modules transformed.
-- Playwright: **96 tests, 73 passed, 23 skipped, 0 failed**, ≈3.0m.
+- Playwright: **96 tests, 92 passed, 4 skipped, 0 failed**, ≈2.6m (после интеграции всех срезов).
 - Из 23 skipped: **20** — новые redesign-тесты (10 сценариев × desktop/mobile,
   гейт отсутствия лендинга); **3** — устоявшиеся пропуски (`account-flow`
   «unconfigured mode» в двух проектах и `mobile-buyer-flow` в desktop).

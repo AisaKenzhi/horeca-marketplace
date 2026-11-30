@@ -12,12 +12,18 @@ import { OperatorCockpit } from "@/features/operator/OperatorCockpit";
 import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
 import { Landing } from "@/features/landing/Landing";
+import { getSupabaseClient } from "@/data/supabase/client";
 import { PersonaSwitcher } from "@/features/session/PersonaSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
 
 const AccountWorkspace = lazy(async () => {
   const module = await import("@/features/account/AccountWorkspace");
   return { default: module.AccountWorkspace };
+});
+
+const AdminWorkspace = lazy(async () => {
+  const module = await import("@/features/admin/AdminWorkspace");
+  return { default: module.AdminWorkspace };
 });
 
 function BuyerNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): ReactNode {
@@ -59,6 +65,9 @@ function OperatorNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): React
       <NavLink to="/operator/audit" className="nav-link">
         {m.nav.audit}
       </NavLink>
+      <NavLink to="/admin" className="nav-link">
+        Админ
+      </NavLink>
     </>
   );
 }
@@ -67,6 +76,7 @@ function DemoApp(): ReactNode {
   const { messages } = useApp();
   const { membership } = useApp();
   const [navOpen, setNavOpen] = useState(false);
+  const adminClient = getSupabaseClient();
 
   const nav = useMemo(() => {
     if (isSupplierSide(membership)) return <SupplierNav m={messages} />;
@@ -117,6 +127,28 @@ function DemoApp(): ReactNode {
       <main id="main" className="app-main">
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/demo" element={<Landing />} />
+          <Route
+            path="/admin"
+            element={
+              adminClient ? (
+                <Suspense
+                  fallback={
+                    <p className="loading" role="status">
+                      Открываем админ-зону…
+                    </p>
+                  }
+                >
+                  <AdminWorkspace client={adminClient} />
+                </Suspense>
+              ) : (
+                <Notice tone="warn">
+                  Админ-зона доступна только с локальным Supabase-контуром. Демо-данные
+                  здесь не показывают чужие организации.
+                </Notice>
+              )
+            }
+          />
           <Route path="/catalog" element={<BuyerCatalog />} />
           <Route path="/basket" element={<BuyerBasket />} />
           <Route path="/lists" element={<BuyerLists />} />

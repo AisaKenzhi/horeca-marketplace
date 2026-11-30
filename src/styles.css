@@ -1645,6 +1645,14 @@ p {
   .app-main {
     padding: 0.75rem;
   }
+  .persona-switcher {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .persona-switcher select {
+    max-width: 100%;
+    min-width: 0;
+  }
   .card,
   .account-card,
   .suborder-preview,
