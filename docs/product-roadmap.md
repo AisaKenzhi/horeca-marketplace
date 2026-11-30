@@ -486,6 +486,15 @@
 
 Gate после интеграции: `verify:full` — 396 тестов, coverage 84.82/77.57/92.11/88.25, lint 0 ошибок, build OK; `e2e:ci` — 92 passed / 4 skipped (desktop + mobile, axe). Уровень доказательств: local/ephemeral. Полный NO-GO для живого запуска сохраняется.
 
+## Дизайн-пакет для реализации — IN PROGRESS
+
+Прямая задача владельца от 30.11.2026: готовый визуальный дизайн главного сайта и кабинетов покупателя, поставщика и администратора; продуктовый код реализует другой агент.
+
+- **Исполнитель:** Devin, ветка `devin/1796072000-horeca-design-handoff`; исходная integration-база `fd40410a2639b4a97ce40c002f915169275d13c1`; [PR #56](https://github.com/AisaKenzhi/horeca-marketplace/pull/56) только в `feat/horeca-unified-delivery-2026-11-24`.
+- **Артефакты:** [38 экранов кликабельного макета](design/product-ready-prototype.html) и [дизайн-контракт для реализации](design/product-ready-design.md): токены, адаптивность, роли, состояния, копия и приёмка. Только синтетические данные; нет изменений `src/`, миграций, Notion или деплоя.
+- **Проверки:** local `verify:full` и `verify` — 396 тестов; `e2e:ci` — 92 passed / 4 skipped; local pgTAP — 447 passed. Результат финальной проверки макета, запись и свежий CI закрепляются в PR.
+- **Граница статуса:** handoff не означает реализацию продукта или launch readiness. `DONE` — только после отдельного одобрения владельца, merge в integration и зелёных required checks.
+
 ## Сквозные Definition of Done
 
 Каждое code изменение сохраняет применимые правила из [`AGENTS.md`](../AGENTS.md), [`security.md`](security.md), [`product-scope.md`](product-scope.md), [`tenant-foundation.md`](tenant-foundation.md) и [`supplier-suborder-workflow.md`](supplier-suborder-workflow.md):
