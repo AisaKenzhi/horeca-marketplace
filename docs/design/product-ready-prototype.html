@@ -2273,6 +2273,9 @@
         cart: { rice: 2, oil: 3 },
         filter: "Все товары",
         query: "",
+        suppliers: new Set(),
+        freshOnly: false,
+        sort: "fresh",
         favorites: new Set(),
         role: "buyer",
         decision: null,
@@ -2592,15 +2595,28 @@
       const cartCount = () => Object.values(state.cart).reduce((n, q) => n + q, 0);
       const cartTotal = () =>
         products.reduce((n, p) => n + (state.cart[p.id] || 0) * p.price, 0);
+      function catalogItems() {
+        const query = state.query.toLowerCase();
+        return products
+          .filter(
+            (p) =>
+              (state.filter === "Все товары" ||
+                p.cat === state.filter ||
+                (state.filter === "В списке" && state.favorites.has(p.id))) &&
+              (p.name + " " + p.cat + " " + p.supplier).toLowerCase().includes(query) &&
+              (!state.suppliers.size ||
+                [...state.suppliers].some((name) => p.supplier.startsWith(name))) &&
+              (!state.freshOnly || p.fresh),
+          )
+          .sort((a, b) =>
+            state.sort === "price"
+              ? a.price - b.price
+              : Number(b.fresh) - Number(a.fresh),
+          );
+      }
       function catalog() {
-        const filtered = products.filter(
-          (p) =>
-            (state.filter === "Все товары" ||
-              p.cat === state.filter ||
-              (state.filter === "В списке" && state.favorites.has(p.id))) &&
-            (!state.query || p.name.toLowerCase().includes(state.query.toLowerCase())),
-        );
-        return `${pagehead("Всё для вашей кухни", "Выберите товары. Условия каждой группы будут видны до отправки.", btn("Корзина · " + cartCount(), "basket", "", "basket"), "Каталог · Алматы")}<div class="filters"><div class="search">${icon("search", 17)}<input id="catalog-search" aria-label="Поиск по каталогу" placeholder="Товар, категория или поставщик" value="${esc(state.query)}"/></div><label class="sr" for="catalog-sort">Сортировка</label><select id="catalog-sort"><option>Сначала актуальные</option><option>Цена по возрастанию</option></select><button class="btn mobile-only" data-action="filters">${icon("settings", 15)}Фильтры</button></div><div class="chips" aria-label="Категории">${["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"].map((s) => `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`).join("")}</div><div class="catalog-layout"><aside class="filter-panel"><h4>Поставщик</h4><label><input type="checkbox" data-supplier="Альфа"/>Альфа (демо)</label><label><input type="checkbox" data-supplier="Бета"/>Бета (демо)</label><div class="divider"></div><h4>Актуальность</h4><label><input type="checkbox" id="fresh-only"/>Только актуальные</label><p class="muted small" style="font-size:10px">Цена и наличие обновляются отдельно. Время показано в карточке.</p><div class="divider"></div><h4>Точка получения</h4><a href="#settings" class="textlink">${locationName()}</a><p class="muted small" style="font-size:10px">Покрытие и стоимость доставки проверяются в корзине.</p></aside><div><div class="between mb" style="margin-bottom:13px"><span class="muted small">${filtered.length} предложений · примеры</span><span class="badge gray">₸ · KZT</span></div><div class="products" id="product-grid">${filtered.length ? filtered.map(productCard).join("") : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Попробуйте другое название или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`}</div></div></div>`;
+        const filtered = catalogItems();
+        return `${pagehead("Всё для вашей кухни", "Выберите товары. Условия каждой группы будут видны до отправки.", btn("Корзина · " + cartCount(), "basket", "", "basket"), "Каталог · Алматы")}<div class="filters"><div class="search">${icon("search", 17)}<input id="catalog-search" aria-label="Поиск по каталогу" placeholder="Товар, категория или поставщик" value="${esc(state.query)}"/></div><label class="sr" for="catalog-sort">Сортировка</label><select id="catalog-sort"><option value="fresh" ${state.sort === "fresh" ? "selected" : ""}>Сначала актуальные</option><option value="price" ${state.sort === "price" ? "selected" : ""}>Цена по возрастанию</option></select><button class="btn mobile-only" data-action="filters">${icon("settings", 15)}Фильтры</button></div><div class="chips" aria-label="Категории">${["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"].map((s) => `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`).join("")}</div><div class="catalog-layout"><aside class="filter-panel"><h4>Поставщик</h4><label><input type="checkbox" data-supplier="Альфа" ${state.suppliers.has("Альфа") ? "checked" : ""}/>Альфа (демо)</label><label><input type="checkbox" data-supplier="Бета" ${state.suppliers.has("Бета") ? "checked" : ""}/>Бета (демо)</label><div class="divider"></div><h4>Актуальность</h4><label><input type="checkbox" id="fresh-only" ${state.freshOnly ? "checked" : ""}/>Только актуальные</label><p class="muted small" style="font-size:10px">Цена и наличие обновляются отдельно. Время показано в карточке.</p><div class="divider"></div><h4>Точка получения</h4><a href="#settings" class="textlink">${locationName()}</a><p class="muted small" style="font-size:10px">Покрытие и стоимость доставки проверяются в корзине.</p></aside><div><div class="between mb" style="margin-bottom:13px"><span class="muted small">${filtered.length} предложений · примеры</span><span class="badge gray">₸ · KZT</span></div><div class="products" id="product-grid">${filtered.length ? filtered.map(productCard).join("") : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Попробуйте другое название или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`}</div></div></div>`;
       }
       function productDetail() {
         const p =
@@ -3364,21 +3380,7 @@
       });
       document.addEventListener("submit", (e) => e.preventDefault());
       function applyCatalogFilters() {
-        const checked = [...document.querySelectorAll("[data-supplier]:checked")].map(
-            (n) => n.dataset.supplier,
-          ),
-          freshOnly = document.getElementById("fresh-only")?.checked;
-        let list = products.filter(
-          (p) =>
-            (state.filter === "Все товары" ||
-              p.cat === state.filter ||
-              (state.filter === "В списке" && state.favorites.has(p.id))) &&
-            p.name.toLowerCase().includes(state.query.toLowerCase()) &&
-            (!checked.length || checked.some((s) => p.supplier.startsWith(s))) &&
-            (!freshOnly || p.fresh),
-        );
-        if (document.getElementById("catalog-sort")?.selectedIndex === 1)
-          list.sort((a, b) => a.price - b.price);
+        const list = catalogItems();
         const grid = document.getElementById("product-grid");
         if (grid)
           grid.innerHTML = list.length
@@ -3405,8 +3407,20 @@
         if (e.target.matches("[data-search-table]")) applyTableFilters();
       });
       document.addEventListener("change", (e) => {
-        if (e.target.matches("[data-supplier],#fresh-only,#catalog-sort"))
+        if (e.target.matches("[data-supplier]")) {
+          e.target.checked
+            ? state.suppliers.add(e.target.dataset.supplier)
+            : state.suppliers.delete(e.target.dataset.supplier);
           applyCatalogFilters();
+        }
+        if (e.target.id === "fresh-only") {
+          state.freshOnly = e.target.checked;
+          applyCatalogFilters();
+        }
+        if (e.target.id === "catalog-sort") {
+          state.sort = e.target.value;
+          applyCatalogFilters();
+        }
         if (e.target.matches("[data-filter-table]")) applyTableFilters();
       });
       document.addEventListener("click", (e) => {
@@ -3453,8 +3467,12 @@
           return;
         }
         if (d.filter) {
+          const wasModal = !!document.querySelector(".modal");
           state.filter = d.filter;
+          closeModal();
           render();
+          if (wasModal) document.querySelector('[data-action="filters"]')?.focus();
+          else document.querySelector(".chip.active")?.focus();
           return;
         }
         if (d.qty) {
@@ -3528,6 +3546,9 @@
           case "reset-filter":
             state.query = "";
             state.filter = "Все товары";
+            state.suppliers.clear();
+            state.freshOnly = false;
+            state.sort = "fresh";
             render();
             break;
           case "sample-submit":
