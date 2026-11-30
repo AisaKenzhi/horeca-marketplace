@@ -48,4 +48,4 @@ PR #30 source head CI был green; после merge выявилась ошиб
 - Исходный `/workspace/horeca-marketplace` не использовался для этой правки; его незакоммиченный `docs/task-master-unified-delivery.md` сохранён.
 - Не переписывать и не отправлять повторно уже merged PR #29/#30. Перед любой дальнейшей работой заново проверить remote integration HEAD и PR status.
 - Все новые изменения — отдельная ветка и PR в текущую integration feature branch; после review и green required checks слить туда без накопления готовых branches.
-- `main`, live/hosted DB, deploy и любые реальные внешние side effects требуют отдельного разрешения Айсы.
+- Для окружений, внешних операций и продвижения релиза применять текущий [roadmap](product-roadmap.md).

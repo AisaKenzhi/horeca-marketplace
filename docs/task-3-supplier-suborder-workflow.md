@@ -66,7 +66,7 @@
 - Сохраняй отдельные suborders: supplier не видит buyer cart/личные сведения или другие supplier branches сверх минимально необходимого workflow-контекста. Buyer читает только branches собственного parent request.
 - Используй типизированные ошибки; наружу не отдавай SQL, stack traces, секреты, лишние IDs или чужие данные. Кандидатные SQLSTATE из spec: `42501` unauthorized, `P0002` not found in accessible tenant, `23514` invalid input, `40001` version conflict, `55000` invalid transition, `P0001` idempotency conflict — сверить с текущими conventions.
 - Не меняй parent request `submitted`, исходные snapshots, supplier catalog offers или buyer cart logic. Ответ поставщика/покупателя на workflow не равен заказу платформы или подтверждённой закупке.
-- Документируй доказательства как local; hosted и production не подключать.
+- Документируй local, staging и production доказательства раздельно.
 
 ## Критерии приёмки
 
@@ -106,8 +106,8 @@ npx supabase test db
 - Email/SMS/push/WhatsApp/Telegram и любые реальные уведомления/контакты.
 - Запас/резервирование, внешнее размещение supplier order, исполнение/отмена/приёмка/доставка.
 - Оплата, расчёты, счета, налоги, возвраты, комиссия и юридическая трактовка принятия.
-- Реальные buyer/supplier данные, live database, staging/production, deploy или внешние side effects.
-- Самостоятельный commit/push/PR/merge или изменение чужих/shared branches.
+- Staging, production и внешние операции по подзаказам ведутся в [текущем roadmap](product-roadmap.md); тестовые сценарии используют синтетические данные.
+- Git-процесс описан в [AGENTS.md](../AGENTS.md).
 
 ## Что передать по завершении
 

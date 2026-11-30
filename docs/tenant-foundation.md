@@ -32,7 +32,7 @@ npx supabase test db
 npx supabase status
 ```
 
-`supabase/seed.sql` is intentionally empty. pgTAP fixtures use synthetic identities and records inside transactions and roll them back. Never link the local project to a hosted database or run these tests against production data.
+`supabase/seed.sql` is intentionally empty. pgTAP uses synthetic fixtures in rollback transactions against a disposable database. Hosted migrations follow the environment-specific [rollout plan](product-roadmap.md).
 
 The SQL suites cover tenant/catalog RLS, invitations, procurement lists, persisted draft carts, supplier catalog imports and the platform-seller request flow. The request suite exercises success and snapshots, replay and conflicting idempotency keys, stale-price/version and other blockers, immutable triggers, transaction rollback after a simulated supplier-routing failure, cart freezing, buyer-role authorization, and cross-tenant/supplier/anonymous denial. `.github/workflows/supabase-db.yml` applies migrations and runs the database suites against a fresh local PostgreSQL service on feature-branch pushes and pull requests; it uses no hosted project or secrets. Local Supabase database tests require Docker, so a successful application test run alone does not verify SQL. Check the feature branch's database CI before claiming that the database suites passed.
 

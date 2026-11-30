@@ -25,7 +25,7 @@ npx supabase status
 
 These commands target the local stack by default. `db reset` rebuilds the local database from the checked-in migrations and discards its current local database state. `--no-seed` is intentional: the configured `supabase/seed.sql` is deliberately empty, and the pgTAP suites create synthetic identities and rows inside transactions. Do not assume there is application seed data. The CLI's `test db` command runs all pgTAP suites against the local stack.
 
-Do not add `--remote`/`--db-url`, run `supabase link` or `supabase db push`, or point this workflow at a hosted or production project. This runbook does not configure or migrate a hosted database.
+These reset commands are for the disposable local database. For hosted staging or production, use the target-specific deployment and migration workflow in the [roadmap](product-roadmap.md), with separate access, migration verification and recovery.
 
 ## Configure and open `/account`
 
