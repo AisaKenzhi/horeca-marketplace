@@ -5,9 +5,15 @@ import {
   AVAILABILITY_IS_OBSERVATION_NOTICE,
   evaluateFreshness,
 } from "@/domain/freshness";
+import {
+  AccountNextStep,
+  AccountRoleChoice,
+  type AccountIntent,
+} from "@/features/account/AccountRoleChoice";
 import { BuyerProcurementListsPanel } from "@/features/account/BuyerProcurementListsPanel";
 import { BuyerTermsReviewPanel } from "@/features/account/BuyerTermsReviewPanel";
 import { membershipRoleLabel } from "@/features/account/roleLabels";
+import { WorkspaceNav } from "@/features/account/WorkspaceNav";
 import { CatalogOfferTermsForm } from "@/features/account/CatalogOfferTermsForm";
 import { OrganizationAccess } from "@/features/account/OrganizationAccess";
 import { OperatorModerationPanel } from "@/features/account/OperatorModerationPanel";
@@ -118,9 +124,13 @@ function AccountFreshnessNotice({
 function AccountAuth({
   client,
   inviteToken,
+  intent,
+  onIntentChange,
 }: {
   client: WorkspaceClient;
   inviteToken: string | null;
+  intent: AccountIntent;
+  onIntentChange: (intent: AccountIntent) => void;
 }): ReactNode {
   const [mode, setMode] = useState<"sign_in" | "sign_up" | "recover">("sign_in");
   const [email, setEmail] = useState("");
@@ -196,6 +206,7 @@ function AccountAuth({
           Настоящая Supabase Auth-сессия. Демо-персоны не используются для определения
           доступа.
         </p>
+        <AccountRoleChoice value={intent} onChange={onIntentChange} />
         {mode !== "recover" ? (
           <div className="account-tabs" role="group" aria-label="Действие с аккаунтом">
             <button
@@ -260,6 +271,7 @@ function AccountAuth({
                   : "Войти"}
           </button>
         </form>
+        <AccountNextStep intent={intent} />
         {mode === "recover" ? (
           <button
             className="btn btn-ghost"
@@ -393,10 +405,12 @@ export function AccountWorkspaceReady({
   client,
   user,
   inviteToken,
+  intent = null,
 }: {
   client: WorkspaceClient;
   user: User;
   inviteToken: string | null;
+  intent?: AccountIntent;
 }): ReactNode {
   const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(EMPTY_WORKSPACE);
   const [loading, setLoading] = useState(true);
@@ -535,6 +549,13 @@ export function AccountWorkspaceReady({
         </button>
       </header>
 
+      {activeOrganization ? (
+        <WorkspaceNav
+          organizationType={activeOrganization.organization_type}
+          role={activeOrganization.role}
+        />
+      ) : null}
+
       {inviteNotice ? (
         <Notice tone={inviteNotice.startsWith("Приглашение принято") ? "info" : "danger"}>
           {inviteNotice}
@@ -573,6 +594,10 @@ export function AccountWorkspaceReady({
       ) : null}
 
       {snapshot.organizations.length === 0 && !loadError ? (
+        <AccountNextStep intent={intent} context="workspace" />
+      ) : null}
+
+      {snapshot.organizations.length === 0 && !loadError ? (
         <section className="card account-section">
           <h2 className="card-title">Создайте организацию</h2>
           <p>
@@ -593,7 +618,7 @@ export function AccountWorkspaceReady({
 
       {snapshot.organizations.length > 0 ? (
         <>
-          <section className="card account-section">
+          <section id="workspace-organization" className="card account-section">
             <div className="account-section-heading">
               <div>
                 <h2 className="card-title">Организация</h2>
@@ -641,7 +666,7 @@ export function AccountWorkspaceReady({
           ) : null}
 
           {activeOrganization?.organization_type === "buyer" ? (
-            <section className="card account-section">
+            <section id="workspace-locations" className="card account-section">
               <h2 className="card-title">Точки покупателя</h2>
               {activeLocations.length > 0 ? (
                 <ul className="account-list">
@@ -731,27 +756,31 @@ export function AccountWorkspaceReady({
           ) : null}
 
           {activeOrganization?.organization_type === "buyer" ? (
-            <BuyerProcurementListsPanel
-              client={client}
-              organizationId={activeOrganization.id}
-              role={activeOrganization.role}
-              locations={activeLocations}
-              offers={snapshot.catalog}
-              supplierProfiles={snapshot.supplierProfiles}
-            />
+            <div id="workspace-lists">
+              <BuyerProcurementListsPanel
+                client={client}
+                organizationId={activeOrganization.id}
+                role={activeOrganization.role}
+                locations={activeLocations}
+                offers={snapshot.catalog}
+                supplierProfiles={snapshot.supplierProfiles}
+              />
+            </div>
           ) : null}
 
           {activeOrganization?.organization_type === "buyer" ? (
-            <BuyerTermsReviewPanel
-              client={client}
-              organizationId={activeOrganization.id}
-              organizationType="buyer"
-              role={activeOrganization.role}
-            />
+            <div id="workspace-terms">
+              <BuyerTermsReviewPanel
+                client={client}
+                organizationId={activeOrganization.id}
+                organizationType="buyer"
+                role={activeOrganization.role}
+              />
+            </div>
           ) : null}
 
           {activeOrganization?.organization_type === "supplier" ? (
-            <section className="card account-section">
+            <section id="workspace-profile" className="card account-section">
               <h2 className="card-title">Профиль поставщика</h2>
               {!activeProfile ? (
                 <SupplierProfileForm
@@ -811,7 +840,9 @@ export function AccountWorkspaceReady({
                       Профиль одобрен: можно публиковать подготовленные предложения.
                     </Notice>
                   )}
-                  <h3 className="subsection-title">Предложения организации</h3>
+                  <h3 id="workspace-offers" className="subsection-title">
+                    Предложения организации
+                  </h3>
                   {activeOffers.length > 0 ? (
                     <ul className="account-offer-list">
                       {activeOffers.map((offer) => (
@@ -908,29 +939,37 @@ export function AccountWorkspaceReady({
           ) : null}
 
           {activeOrganization?.organization_type === "supplier" ? (
-            <SupplierSuborderInboxPanel
-              client={client}
-              organizationId={activeOrganization.id}
-              organizationType="supplier"
-              role={activeOrganization.role}
-            />
+            <div id="workspace-inbox">
+              <SupplierSuborderInboxPanel
+                client={client}
+                organizationId={activeOrganization.id}
+                organizationType="supplier"
+                role={activeOrganization.role}
+              />
+            </div>
           ) : null}
 
           {activeOrganization?.organization_type === "supplier" &&
           activeProfile &&
           canManageSupplierCatalog(activeOrganization.role) ? (
-            <SupplierCatalogImportPanel
-              client={client}
-              organizationId={activeOrganization.id}
-              role={activeOrganization.role}
-              verificationStatus={activeProfile.verification_status}
-              onApplied={() => setRefreshKey((value) => value + 1)}
-            />
+            <div id="workspace-import">
+              <SupplierCatalogImportPanel
+                client={client}
+                organizationId={activeOrganization.id}
+                role={activeOrganization.role}
+                verificationStatus={activeProfile.verification_status}
+                onApplied={() => setRefreshKey((value) => value + 1)}
+              />
+            </div>
           ) : null}
         </>
       ) : null}
 
-      <section className="card account-section" aria-labelledby="buyer-catalog-title">
+      <section
+        id="workspace-catalog"
+        className="card account-section"
+        aria-labelledby="buyer-catalog-title"
+      >
         <h2 id="buyer-catalog-title" className="card-title">
           Каталог для покупателей
         </h2>
@@ -1014,7 +1053,10 @@ export function AccountWorkspaceReady({
 
       <OperatorModerationPanel client={client} />
 
-      <section className="card account-section account-boundary-note">
+      <section
+        id="workspace-boundary"
+        className="card account-section account-boundary-note"
+      >
         <h2 className="card-title">Граница этого среза</h2>
         <p>
           Здесь есть Auth, организации, членства, точки покупателя, базовые SKU и
@@ -1593,6 +1635,7 @@ function AccountWorkspaceWithClient({
   inviteToken: string | null;
   recoveryLink: boolean;
 }): ReactNode {
+  const [intent, setIntent] = useState<AccountIntent>(null);
   const [recoveryMode, setRecoveryMode] = useState(recoveryLink);
   const { user, loading } = useAuthenticatedUser(client, () => setRecoveryMode(true));
   if (loading) {
@@ -1621,8 +1664,14 @@ function AccountWorkspaceWithClient({
       client={client}
       user={user}
       inviteToken={inviteToken}
+      intent={intent}
     />
   ) : (
-    <AccountAuth client={client} inviteToken={inviteToken} />
+    <AccountAuth
+      client={client}
+      inviteToken={inviteToken}
+      intent={intent}
+      onIntentChange={setIntent}
+    />
   );
 }
