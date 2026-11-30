@@ -2250,6 +2250,7 @@
         screen: "home",
         selectedProduct: "rice",
         editedOffer: "rice",
+        reorderSource: "order024",
         cart: { rice: 2, oil: 3 },
         filter: "Все товары",
         query: "",
@@ -2646,14 +2647,14 @@
               "24.11 · 11:05",
               "Бета",
               badge("Завершена в демо"),
-              "17 800 ₸",
-              action("Повторить", "reorder", "sm"),
+              "14 200 ₸",
+              '<button class="btn sm" data-action="reorder" data-reorder="order019">Повторить</button>',
             ],
           ],
         )}`;
       }
       function orderDetail() {
-        return `${pagehead("Закупка DEMO-024", "30 ноября · 10:20 · Кухня, точка 01 · редакция 2", action("Повторить закупку", "reorder", "", "refresh"), "Закупки / детали")}<div class="mb">${notice(state.decision === "accepted" ? "Дизайн: редакция 2 принята явным решением покупателя. Это не оплата и не подтверждение реальной поставки." : state.decision === "rejected" ? "Дизайн: редакция 2 отклонена. Новые условия не применены." : "Альфа предлагает изменить количество. Проверьте редакцию 2: новые условия ещё не приняты.", state.decision === "accepted" ? "success" : "warn")}</div><div class="two-col"><div class="stack"><section class="card"><div class="between wrap"><div><h3>Альфа · группа 01</h3><p class="muted small mt8">Источник: поставщик Альфа · условия независимы от Бета</p></div>${badge(state.decision === "accepted" ? "Условия приняты" : state.decision === "rejected" ? "Изменения отклонены" : "Решение покупателя", "warn")}</div><div class="divider"></div>${table(
+        return `${pagehead("Закупка DEMO-024", "30 ноября · 10:20 · Кухня, точка 01 · редакция 2", '<button class="btn" data-action="reorder" data-reorder="order024">Повторить закупку</button>', "Закупки / детали")}<div class="mb">${notice(state.decision === "accepted" ? "Дизайн: редакция 2 принята явным решением покупателя. Это не оплата и не подтверждение реальной поставки." : state.decision === "rejected" ? "Дизайн: редакция 2 отклонена. Новые условия не применены." : "Альфа предлагает изменить количество. Проверьте редакцию 2: новые условия ещё не приняты.", state.decision === "accepted" ? "success" : "warn")}</div><div class="two-col"><div class="stack"><section class="card"><div class="between wrap"><div><h3>Альфа · группа 01</h3><p class="muted small mt8">Источник: поставщик Альфа · условия независимы от Бета</p></div>${badge(state.decision === "accepted" ? "Условия приняты" : state.decision === "rejected" ? "Изменения отклонены" : "Решение покупателя", "warn")}</div><div class="divider"></div>${table(
           ["Товар", "Количество", "Цена за упаковку", "Товары"],
           [
             ["Рис круглозёрный · 5 кг", "2 мешка", "4 200 ₸", "8 400 ₸"],
@@ -2711,7 +2712,7 @@
         ]
           .map(
             ([t, d, s, p]) =>
-              `<section class="card"><div class="thumb mb">${pack(p)}</div><h3>${t}</h3><p class="muted small mt8">${d}<br>${s}</p><div class="divider"></div>${action("Добавить с перепроверкой", "reorder", "", "refresh")}<p class="footer-note">Список не фиксирует цену и остаток.</p></section>`,
+              `<section class="card"><div class="thumb mb">${pack(p)}</div><h3>${t}</h3><p class="muted small mt8">${d}<br>${s}</p><div class="divider"></div><button class="btn" data-action="reorder" data-reorder="${p}">Добавить с перепроверкой</button><p class="footer-note">Список не фиксирует цену и остаток.</p></section>`,
           )
           .join("")}</div>`;
       }
@@ -3514,6 +3515,7 @@
             toast("Редакция отклонена только в макете");
             break;
           case "reorder":
+            state.reorderSource = d.reorder;
             modal(
               "Проверить состав заново",
               "<p>Повтор создаёт новый черновик. Пропавшие позиции отмечаются отдельно, цена, фасовка, минимум, шаг и наличие перепроверяются.</p>",
@@ -3521,7 +3523,18 @@
             );
             break;
           case "repeat-confirm":
-            state.cart = { rice: 2, oil: 3 };
+            const sources = {
+              rice: { rice: 2, oil: 3, flour: 1 },
+              coffee: { coffee: 1, napkins: 1 },
+              pasta: { pasta: 1, flour: 1 },
+              order019: { coffee: 1, napkins: 1 },
+              order024: {
+                rice: 2,
+                oil: state.decision === "accepted" ? 2 : 3,
+                coffee: 1,
+              },
+            };
+            state.cart = { ...sources[state.reorderSource] };
             route("basket");
             toast("Новый черновик макета. Доставка требует уточнения.");
             break;
