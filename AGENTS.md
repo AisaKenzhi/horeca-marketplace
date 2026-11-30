@@ -140,5 +140,7 @@ PostgREST/concurrency smoke scripts against an ephemeral local Postgres.
 Local unit/component/E2E and local Supabase/pgTAP tests on synthetic data prove
 the **local** implementation. They do **not** prove real demand, legal validity,
 food safety, payment viability, or that any hosted/external service works. Never
-claim otherwise. State clearly which of the three levels (local / staging /
-production) a result belongs to; pgTAP passing locally is a **local** result.
+claim otherwise. State the environment for each result: **local**, **staging**,
+**pilot**, or **production**. A local pgTAP pass is a local result. Smoke and
+restore checks in the separate `pilot` environment are pilot evidence, not a
+substitute for staging or production checks.
