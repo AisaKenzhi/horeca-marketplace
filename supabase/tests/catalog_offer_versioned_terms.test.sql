@@ -10,7 +10,7 @@ insert into auth.users (id,instance_id,aud,role,email,encrypted_password,email_c
 select set_config('request.jwt.claim.sub','56000000-0000-4000-8000-000000000001',true);
 insert into public.organizations(id,name,organization_type,created_by) values
  ('57000000-0000-4000-8000-000000000001','Catalog Version Test','supplier','56000000-0000-4000-8000-000000000001'),
- ('57000000-0000-4000-8000-000000000002','Foreign Catalog Test','supplier','56000000-0000-4000-8000-000000000004');
+ ('57000000-0000-4000-8000-000000000002','Foreign Catalog Test','supplier','56000000-0000-4000-8000-000000000001');
 insert into public.organization_memberships(organization_id,user_id,role) values
  ('57000000-0000-4000-8000-000000000001','56000000-0000-4000-8000-000000000002','catalog_operator'),
  ('57000000-0000-4000-8000-000000000001','56000000-0000-4000-8000-000000000003','order_operator');
