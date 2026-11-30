@@ -6,10 +6,7 @@ import { AppProvider } from "@/app/store";
 import { suppliers } from "@/data/seed";
 import type { SupplierProfile } from "@/domain/entities";
 import { money } from "@/domain/money";
-import {
-  DeliveryDisclosure,
-  type DeliveryDisclosureProps,
-} from "./DeliveryDisclosure";
+import { DeliveryDisclosure, type DeliveryDisclosureProps } from "./DeliveryDisclosure";
 
 const baseSupplier: SupplierProfile = suppliers[0]!;
 

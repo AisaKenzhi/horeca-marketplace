@@ -101,9 +101,7 @@ describe("BuyerBasket delivery boundary — FUL-01 local slice", () => {
     renderBasket(makeRepo(supplierAlpha, [line], ""));
 
     expect(
-      screen.getByText(
-        /Точка доставки не выбрана: зона и стоимость доставки неизвестны/,
-      ),
+      screen.getByText(/Точка доставки не выбрана: зона и стоимость доставки неизвестны/),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeDisabled();
   });

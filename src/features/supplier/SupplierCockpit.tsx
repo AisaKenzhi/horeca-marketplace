@@ -494,10 +494,12 @@ export function SupplierCockpit(): ReactNode {
         </p>
         {supplier ? <DeliveryDisclosure supplier={supplier} context="profile" /> : null}
         {supplier &&
-        (supplier.deliveryDaysDemo.length > 0 || supplier.deliveryWindowsDemo.length > 0) ? (
+        (supplier.deliveryDaysDemo.length > 0 ||
+          supplier.deliveryWindowsDemo.length > 0) ? (
           <p className="muted small">
-            {messages.delivery.profileDays}: {supplier.deliveryDaysDemo.join(", ") || "—"} ·{" "}
-            {messages.delivery.profileWindows}: {supplier.deliveryWindowsDemo.join(", ") || "—"}
+            {messages.delivery.profileDays}: {supplier.deliveryDaysDemo.join(", ") || "—"}{" "}
+            · {messages.delivery.profileWindows}:{" "}
+            {supplier.deliveryWindowsDemo.join(", ") || "—"}
           </p>
         ) : null}
       </Section>

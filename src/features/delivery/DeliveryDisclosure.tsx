@@ -75,8 +75,7 @@ export function DeliveryDisclosure({
                   {supplier.freeDeliveryThreshold ? (
                     <span className="muted small">
                       {" "}
-                      · {m.freeFrom}:{" "}
-                      <MoneyText value={supplier.freeDeliveryThreshold} />
+                      · {m.freeFrom}: <MoneyText value={supplier.freeDeliveryThreshold} />
                     </span>
                   ) : null}
                 </>
@@ -106,9 +105,7 @@ export function DeliveryDisclosure({
       <p className="muted small">
         {isProfile ? m.profileNote : isCatalog ? m.catalogNote : m.declarationNote}
       </p>
-      {context === "review" ? (
-        <p className="muted small">{m.reviewNote}</p>
-      ) : null}
+      {context === "review" ? <p className="muted small">{m.reviewNote}</p> : null}
     </div>
   );
 }
