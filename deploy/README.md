@@ -53,7 +53,7 @@ Then publish `dist/` (e.g. to a `gh-pages` branch). Add a `404.html` copy of
 **dedicated port** (default `8080`), reversibly:
 
 ```bash
-./deploy/serve-local-demo.sh          # serves on 127.0.0.1:8080
+./deploy/serve-local-demo.sh          # listens on port 8080; local check at 127.0.0.1:8080
 ./deploy/serve-local-demo.sh 8090     # a different port
 ```
 
@@ -65,16 +65,12 @@ sudo rm /etc/nginx/sites-enabled/horeca-demo && sudo systemctl reload nginx
 sudo rm -rf /var/www/horeca-demo
 ```
 
-**Exposing it to the internet** is a separate, deliberate step that needs one of
-(and is intentionally NOT done by the script):
-
-- open the chosen port in the host/cloud firewall; and/or
-- point a hostname at the host and add a matching `server_name`.
-
-On this particular host only ports 22/80/443 are reachable from the internet, and
-80/443 already serve an unrelated production site, so a public demo here would
-require a firewall change or DNS record. The local script serves the demo on
-loopback; use the appropriate network configuration for a public deployment.
+Nginx listens on all IPv4 and IPv6 interfaces on the chosen port. The script's
+request to `127.0.0.1` is a local smoke check, not an access restriction.
+Reachability from other hosts depends on the firewall and network; the script
+does not change firewall rules or DNS. On this host, only ports 22/80/443 are
+reachable from the internet, and 80/443 already serve an unrelated production
+site. Keep the chosen port blocked from networks that should not reach the demo.
 
 ## Option F — publish under a hostname with free TLS (this host)
 
