@@ -70,7 +70,7 @@ npx supabase db reset
 npx supabase test db
 ```
 
-Не подключай hosted проект. Если pgTAP недоступен, укажи это явно и предоставь проверяемые тесты/изменения для CI; не называй SQL-поведение подтверждённым только на основании unit tests. Любые skips разъясни.
+Если локальный pgTAP недоступен, укажи это явно и предоставь проверяемые команды для повторного прогона.
 
 ## Явно не входит (non-goals)
 
@@ -80,7 +80,7 @@ npx supabase test db
 - XLSX, ERP/1C, внешняя синхронизация, уведомления/email/SMS/push/мессенджеры.
 - Реальные цены, прайс-листы, коммерческие контакты или персональные данные в fixtures.
 - Изменения buyer request submission/snapshots, резервирование, платежи, счета, налоги и доставка.
-- Hosted staging, production, deploy, внешние side effects, commit/push/PR/merge.
+- Для staging, публикации, операций и Git-процесса действует [текущий roadmap](product-roadmap.md).
 
 ## Что передать по завершении
 

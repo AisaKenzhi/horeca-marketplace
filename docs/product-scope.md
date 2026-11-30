@@ -53,11 +53,10 @@ In the Supabase workspace, `buyer_procurement_requests` and their immutable line
 
 ## Decisions for Product Ready
 
-The [decision log](blocker-decision-briefs.md) records the chosen reversible,
-synthetic defaults for implementing and testing the platform-as-seller flow.
-Follow the [Product Ready roadmap](product-roadmap.md) for current work. The
-defaults do not establish a real legal, commercial, or privacy policy; the
-roadmap separates real-world actions from its local gates.
+The [decision log](blocker-decision-briefs.md) records reversible test defaults
+and the operational rollout. The [roadmap](product-roadmap.md) covers hosted
+staging, provider integrations, the live pilot, and production release. Local
+test assumptions do not establish commercial, legal, or privacy policy.
 
 ## Reversible demo assumptions
 

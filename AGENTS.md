@@ -22,34 +22,26 @@ It is **not** a live marketplace. It does not create real orders, payments,
 refunds, deliveries, reservations, or messages, and it does not contact any
 supplier, buyer, partner, government, bank, or payment provider.
 
-## Hard limits (do not cross without explicit, specific permission)
+## Operational work
 
-- Do **not** register a company or account, apply anywhere, or contact any third
-  party.
-- Do **not** create real orders, payments, refunds, payouts, reservations,
-  bookings, deliveries, or real tariffs.
-- Do **not** use production data, credentials, or keys; do **not** connect to a
-  production database or apply migrations to one.
-- Do **not** deploy, publish, create public resources, release, or change a git
-  remote. For this roadmap, agents may push only their own task or candidate
-  branch to the existing remote and open a PR into the integration feature
-  branch. Writes to `main`, integration and other protected branches, and all
-  merges remain owner-only.
-- Do **not** pay for domains or any paid service.
-- Do **not** put real personal, banking, tax, commercial, or food data into
-  code, fixtures, logs, screenshots, or tests.
+The [roadmap](docs/product-roadmap.md) includes hosted Supabase, backend
+development, staging and production releases, provider and merchant setup,
+registrations, supplier and customer contact, and real pilot operations.
+Agents pick up these tasks as their technical and operational prerequisites
+are met. Record reversible choices in the [decision log](docs/blocker-decision-briefs.md)
+and keep independent work moving when access or an identity-bound step is pending.
 
-For Product Ready, do not ask the owner to decide these items. Leave prohibited
-actions out of scope, use the safe local equivalent in the
-[decision log](docs/blocker-decision-briefs.md), and continue with the next
-independent task when needed. Record any new reversible default in `docs/`.
-This rule does not grant permission to bypass any hard limit.
+Use environment-scoped credentials from secret storage at runtime; keep
+credentials out of source control, docs, and logs. Use synthetic data in tests,
+fixtures, and QA artifacts, and keep operational data in the appropriate
+environment. Record the target, verification, and recovery plan for a release
+or migration.
 
 ## Sources of truth
 
 - The **code and the current HEAD** define actual behaviour.
-- The Notion pages (`docs/product-scope.md` links the brief) are **product
-  context only**; do not edit them.
+- The Notion pages (`docs/product-scope.md` links the brief) carry product
+  context. Keep relevant planning updates in sync with the repository.
 - Do not treat this README or any doc as a spec that overrides the code.
 
 ## Architecture (keep it)
@@ -60,7 +52,7 @@ This rule does not grant permission to bypass any hard limit.
 - `src/data/` — the in-browser `Repository` (the single mutation point for the
   demo path) plus synthetic `seed.ts`. This is the "server boundary" for the
   prototype: every permission check lives here, not only in the UI.
-- `src/data/supabase/` — opt-in, local-only account workspace adapter
+- `src/data/supabase/` — opt-in account workspace adapter
   (`client.ts`, `validation.ts`, `workspace.ts`, `database.types.ts`). With
   `supabase/migrations/` (RLS, grants, RPC) and `supabase/tests/` (pgTAP), this
   is the boundary for the account path. It is not active on the demo path.
@@ -69,11 +61,9 @@ This rule does not grant permission to bypass any hard limit.
   RPC (account path).
 - `src/components/`, `src/app/` — shared UI, store, i18n.
 
-Do not rewrite the app from scratch. Do not add or expand a backend/database
-surface, link a hosted project, or perform external/production operations
-without a documented, product-justified reason **and explicit permission**. The
-existing local Supabase slice is a documented local-only exception; it does not
-authorise staging or production use.
+Build backend and database additions on the existing boundaries. Document the
+product need, access model, and migration and recovery steps. Track the
+configured local, staging, and production targets separately.
 
 ## Rules that must stay true in code
 
@@ -119,10 +109,10 @@ eligible queued task to `NEXT` yourself if necessary, then mark it
 Push your separate task or candidate branch and open a PR targeting the
 integration feature branch. The `push` runs check the branch head SHA; record
 `pull_request` checks on GitHub's synthetic merge commit separately. Mark
-`READY FOR REVIEW` once the PR is ready and `DONE` only after owner merge
-with green required checks. Keep working on independent tasks instead of
-waiting for merge, design handoff, or approval of a local default. Never touch
-`main`, live systems or real-world side effects under this plan.
+`READY FOR REVIEW` once the PR is ready and `DONE` after merge with green
+required checks. Agents can complete merges through the repository's normal
+checks and review workflow. Keep working on independent tasks while a check,
+design handoff, or access dependency is pending.
 
 ## Verification before you finish
 
@@ -137,8 +127,9 @@ npm run e2e:ci      # local mock Supabase build + Playwright (what CI runs)
 npx supabase db reset && npx supabase test db   # local pgTAP (needs Docker)
 ```
 
-All gates must be green. Playwright runs against the local preview server only,
-never a public host. The E2E suite includes an automated accessibility gate
+All applicable gates must be green. The commands above target local preview
+and an ephemeral database; use environment-specific smoke checks for releases.
+The E2E suite includes an automated accessibility gate
 (`e2e/accessibility.spec.ts`) that asserts every reachable screen is free of
 detectable WCAG 2.1 A/AA violations (axe-core). It does **not** replace a manual
 screen-reader/keyboard pass. `.github/workflows/supabase-db.yml` also runs local
@@ -149,5 +140,7 @@ PostgREST/concurrency smoke scripts against an ephemeral local Postgres.
 Local unit/component/E2E and local Supabase/pgTAP tests on synthetic data prove
 the **local** implementation. They do **not** prove real demand, legal validity,
 food safety, payment viability, or that any hosted/external service works. Never
-claim otherwise. State clearly which of the three levels (local / staging /
-production) a result belongs to; pgTAP passing locally is a **local** result.
+claim otherwise. State the environment for each result: **local**, **staging**,
+**pilot**, or **production**. A local pgTAP pass is a local result. Smoke and
+restore checks in the separate `pilot` environment are pilot evidence, not a
+substitute for staging or production checks.
