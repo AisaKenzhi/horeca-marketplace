@@ -8,10 +8,22 @@
   --muted: #5b6675;
   --primary: #0f6fb5;
   --primary-ink: #ffffff;
-  --ok: #1a7f4b;
-  --warn: #9a6b00;
+  /* Status inks are darkened so they also pass on their tinted backgrounds. */
+  --ok: #146b3f;
+  --warn: #875c00;
   --bad: #b3261e;
   --demo: #6a4fb6;
+  /* State surfaces: ink on tint is always >= 4.5:1. */
+  --info-bg: #eef6fc;
+  --info-border: #bfdcf0;
+  --ok-bg: #e8f5ee;
+  --ok-border: #b7e0c8;
+  --warn-bg: #fff8e6;
+  --warn-border: #f0dca6;
+  --bad-bg: #fdeceb;
+  --bad-border: #f3c2bf;
+  /* Stronger outline for interactive controls and state boundaries (>= 3:1). */
+  --control-border: #6b7887;
   --radius: 10px;
   --gap: 1rem;
   color-scheme: light;
@@ -39,6 +51,8 @@ body {
 :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
+  /* Inner ring keeps the indicator visible on tinted or coloured controls. */
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .sr-only {
@@ -186,20 +200,25 @@ body {
   padding: 0.6rem 0.8rem;
   margin: 0.5rem 0;
   border: 1px solid transparent;
+  border-left-width: 4px;
   font-size: 0.9rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 .notice-info {
-  background: #eef6fc;
-  border-color: #bfdcf0;
+  background: var(--info-bg);
+  border-color: var(--info-border);
 }
+/* Warn is the visual language for "blocked / needs attention", not a passed check. */
 .notice-warn {
-  background: #fff8e6;
-  border-color: #f0dca6;
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
 }
 .notice-danger {
-  background: #fdeceb;
-  border-color: #f3c2bf;
+  background: var(--bad-bg);
+  border-color: var(--bad-border);
 }
+/* Demo banner keeps its distinct purple language; it is not a live-marketplace status. */
 .notice-demo {
   background: #f1ecfb;
   border-color: #d5c8f3;
@@ -225,8 +244,25 @@ body {
   font: inherit;
   padding: 0.45rem;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--surface);
+}
+/* Read-only values stay legible and do not look like editable inputs. */
+input:read-only,
+textarea:read-only,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--bg);
+  color: var(--text);
+  border-style: dashed;
+  cursor: default;
+}
+select:disabled,
+input:disabled,
+textarea:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
 }
 .field-checkbox {
   flex-direction: row;
@@ -299,6 +335,7 @@ body {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   border: 1px solid transparent;
+  font-weight: 600;
 }
 .badge-fresh {
   background: #e8f5ee;
@@ -327,6 +364,7 @@ body {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   border: 1px solid var(--border);
+  font-weight: 600;
 }
 .pill-neutral {
   background: #f0f1f3;
@@ -357,8 +395,12 @@ body {
   background: var(--surface);
   cursor: pointer;
 }
+/* Disabled means "not available yet", shown by shape/colour rather than low opacity. */
 .btn:disabled {
-  opacity: 0.55;
+  background: var(--bg);
+  color: var(--muted);
+  border-color: var(--control-border);
+  border-style: dashed;
   cursor: not-allowed;
 }
 .btn-primary {
@@ -408,7 +450,7 @@ body {
   font: inherit;
   padding: 0.3rem;
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
 }
 
 .conditions {
@@ -497,17 +539,94 @@ body {
 }
 .ok {
   color: var(--ok);
+  font-weight: 600;
 }
 .warn {
   color: var(--warn);
+  font-weight: 600;
 }
 .error {
   color: var(--bad);
+  font-weight: 600;
+  border-left: 3px solid var(--bad);
+  padding-left: 0.6rem;
+  overflow-wrap: anywhere;
 }
 .empty,
 .loading {
   color: var(--muted);
-  padding: 1rem 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px dashed var(--control-border);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.loading {
+  color: var(--text);
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  border-left: 4px solid var(--primary);
+}
+
+/* Opt-in hooks for card/form states. CSS only: no markup or logic changes.
+   Wired today: loading, empty, error, notice tones, pills, badges,
+   read-only inputs, disabled controls and the quantity read-only block.
+   The state and is- hooks are available for a future markup change. */
+.state-blocked,
+.state-success,
+.state-error,
+.state-loading,
+.state-empty,
+.state-readonly,
+.card.is-blocked,
+.card.is-success,
+.card.is-error,
+.card.is-loading,
+.card.is-empty,
+.card.is-readonly {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+  overflow-wrap: anywhere;
+}
+.state-blocked,
+.card.is-blocked {
+  border-left-color: var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.state-success,
+.card.is-success {
+  border-left-color: var(--ok);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.state-error,
+.card.is-error {
+  border-left-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.state-loading,
+.card.is-loading {
+  border-left-color: var(--primary);
+  background: var(--info-bg);
+  color: var(--text);
+}
+.state-empty,
+.card.is-empty,
+.state-readonly,
+.card.is-readonly {
+  border-left-color: var(--control-border);
+  background: var(--bg);
+  color: var(--muted);
+}
+.state-empty,
+.card.is-empty,
+.state-readonly,
+.card.is-readonly {
+  border-left-style: dashed;
 }
 
 /* Mobile-first: stack table cells as label/value blocks under 640px. */
@@ -874,6 +993,11 @@ body {
   flex-direction: column;
   gap: 0.15rem;
   margin: 0;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px dashed var(--control-border);
+  border-radius: var(--radius);
+  background: var(--bg);
 }
 .draft-cart-preview {
   border-top: 1px solid var(--border);
@@ -976,10 +1100,7 @@ body {
   border-color: var(--primary);
   background: #f5f9fc;
 }
-.supplier-suborder-list-item:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
+/* Focus indicator for this control comes from the single global :focus-visible rule. */
 .supplier-suborder-list-id {
   font-weight: 700;
 }
@@ -1061,5 +1182,61 @@ body {
   }
   .supplier-suborder-proposal-line {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow reflow: state messages and controls stay readable at 320px. */
+@media (max-width: 360px) {
+  .app-main {
+    padding: 0.75rem;
+  }
+  .card,
+  .account-card,
+  .suborder-preview,
+  .offer-editor,
+  .supplier-import-mapping,
+  .buyer-request-card,
+  .procurement-list-card {
+    padding: 0.75rem;
+  }
+  .notice,
+  .empty,
+  .loading,
+  .state-blocked,
+  .state-success,
+  .state-error,
+  .state-loading,
+  .state-empty,
+  .state-readonly {
+    padding: 0.6rem;
+  }
+  .field,
+  .account-form .field,
+  .procurement-list-item-controls .field,
+  .supplier-suborder-form .field {
+    width: 100%;
+    min-width: 0;
+  }
+  .account-form-grid,
+  .supplier-import-mapping-grid,
+  .supplier-suborder-proposal-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .action-row,
+  .decision-bar,
+  .submit-bar,
+  .account-offer-actions,
+  .procurement-list-actions,
+  .supplier-import-actions {
+    justify-content: flex-start;
+  }
+  .table td,
+  .supplier-import-row,
+  .account-offer {
+    overflow-wrap: anywhere;
   }
 }
