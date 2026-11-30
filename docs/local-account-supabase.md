@@ -12,6 +12,18 @@ This runbook complements [the tenant foundation overview](tenant-foundation.md).
 npm ci
 ```
 
+## Local-only guard
+
+The account workspace is configured for a **local Supabase stack only**. No hosted project, remote database URL, service-role key or production credential may be placed in `.env.local` or any checked-in file. A separate owner decision and environment runbook would be required before that changes.
+
+Run the read-only guard before starting the stack:
+
+```bash
+./scripts/verify-local-only.sh
+```
+
+It checks `.env.example`, an optional `.env.local`, the checked-in Supabase `project_id` and tracked env files. If the CLI and local stack are available it also prints `supabase status`; otherwise it reports a SKIP rather than contacting anything remote.
+
 ## Start the local backend
 
 The repository's Supabase configuration uses local API, database, and Studio ports `54321`, `54322`, and `54323`. The local Auth site and redirect URL are `http://127.0.0.1:5173`.
