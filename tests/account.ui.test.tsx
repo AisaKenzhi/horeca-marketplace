@@ -40,12 +40,13 @@ describe("authenticated account vertical", () => {
         priceAmount={12}
         currency="EUR"
         availability="unknown"
+        version={1}
         busy={false}
         onUpdate={onUpdate}
       />,
     );
 
-    await user.click(screen.getByText("Изменить цену и наличие"));
+    await user.click(screen.getByText(/Изменить цену и наличие/));
     await user.clear(screen.getByLabelText("Цена за продаваемую единицу"));
     await user.type(screen.getByLabelText("Цена за продаваемую единицу"), "18.75");
     await user.clear(screen.getByLabelText("Код валюты"));
@@ -54,11 +55,14 @@ describe("authenticated account vertical", () => {
     await user.click(screen.getByRole("button", { name: "Сохранить изменения" }));
 
     await waitFor(() =>
-      expect(onUpdate).toHaveBeenCalledWith({
-        priceAmount: 18.75,
-        currency: "KZT",
-        availability: "low_stock",
-      }),
+      expect(onUpdate).toHaveBeenCalledWith(
+        {
+          priceAmount: 18.75,
+          currency: "KZT",
+          availability: "low_stock",
+        },
+        1,
+      ),
     );
   });
 
@@ -71,12 +75,13 @@ describe("authenticated account vertical", () => {
         priceAmount={12}
         currency="EUR"
         availability="in_stock"
+        version={1}
         busy={false}
         onUpdate={onUpdate}
       />,
     );
 
-    await user.click(screen.getByText("Изменить цену и наличие"));
+    await user.click(screen.getByText(/Изменить цену и наличие/));
     await user.clear(screen.getByLabelText("Код валюты"));
     await user.click(screen.getByRole("button", { name: "Сохранить изменения" }));
 

@@ -870,8 +870,9 @@ export function AccountWorkspaceReady({
                               priceAmount={offer.price_amount}
                               currency={offer.currency}
                               availability={offer.availability}
+                              version={offer.version}
                               busy={actionBusy}
-                              onUpdate={(terms) =>
+                              onUpdate={(terms, expectedVersion) =>
                                 runAction(
                                   () =>
                                     updateCatalogOfferTerms(
@@ -879,6 +880,7 @@ export function AccountWorkspaceReady({
                                       activeOrganization.id,
                                       offer.id,
                                       terms,
+                                      expectedVersion,
                                     ),
                                   "Цена и наличие предложения обновлены.",
                                 ).then(() => undefined)

@@ -646,22 +646,28 @@ export async function updateCatalogOfferTerms(
   organizationId: string,
   offerId: string,
   input: CatalogOfferTerms,
+  expectedVersion: number,
 ): Promise<CatalogOfferRow> {
   if (validateCatalogOfferTerms(input)) throw new WorkspaceError("invalid");
+  if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
+    throw new WorkspaceError("invalid");
+  }
   await assertSupplierCatalogEditAccess(client, organizationId);
 
-  const { data, error } = await client
-    .from("catalog_offers")
-    .update({
-      price_amount: input.priceAmount,
-      currency: input.currency,
-      availability: input.availability,
-    })
-    .eq("id", offerId)
-    .eq("supplier_organization_id", organizationId)
-    .select(OFFER_COLUMNS)
-    .single();
-  return unwrap(data, error);
+  // Clients have no UPDATE grant for price/currency/availability. The narrow
+  // version-guarded RPC performs the write after server-side role checks.
+  const { data, error } = await client.rpc("update_catalog_offer_terms_versioned", {
+    p_organization_id: organizationId,
+    p_offer_id: offerId,
+    p_price_amount: input.priceAmount,
+    p_currency: input.currency ?? "",
+    p_availability: input.availability,
+    p_expected_version: expectedVersion,
+  });
+  if (error) throw mapError(error);
+  const row = data?.[0];
+  if (!row) throw new WorkspaceError("unavailable");
+  return row;
 }
 
 export interface OrganizationMember {

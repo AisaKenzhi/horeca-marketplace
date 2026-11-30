@@ -152,13 +152,18 @@ class QueryBuilder {
   }
 }
 
-function createClient(options: MockOptions = {}) {
+function createClient(
+  options: MockOptions = {},
+  rpcResult: { data: unknown; error: unknown } = { data: [updatedOffer], error: null },
+) {
   const updates: unknown[] = [];
   const filters: { table: string; column: string; value: unknown }[] = [];
+  const rpc = vi.fn(() => Promise.resolve(rpcResult));
   const client = {
     from: (table: string) => new QueryBuilder(table, options, updates, filters),
+    rpc,
   } as unknown as WorkspaceClient;
-  return { client, updates, filters };
+  return { client, updates, filters, rpc };
 }
 
 const terms = {
@@ -176,95 +181,66 @@ describe("supplier catalog edit access", () => {
     expect(canManageSupplierCatalog("viewer")).toBe(false);
   });
 
-  it("persists only price, currency, and availability for an approved own-tenant offer", async () => {
-    const { client, updates, filters } = createClient({
+  it("sends only editable terms plus the expected version through the narrow RPC", async () => {
+    const { client, rpc } = createClient({
       role: "catalog_operator",
       organizationType: "supplier",
       verificationStatus: "approved",
     });
 
     await expect(
-      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms),
+      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms, 7),
     ).resolves.toEqual(updatedOffer);
 
-    expect(updates).toEqual([
-      {
-        table: "catalog_offers",
-        values: {
-          price_amount: 17.25,
-          currency: "KZT",
-          availability: "low_stock",
-        },
-      },
-    ]);
-    expect(filters).toContainEqual({
-      table: "catalog_offers",
-      column: "id",
-      value: "offer-1",
-    });
-    expect(filters).toContainEqual({
-      table: "catalog_offers",
-      column: "supplier_organization_id",
-      value: "supplier-1",
+    expect(rpc).toHaveBeenCalledWith("update_catalog_offer_terms_versioned", {
+      p_organization_id: "supplier-1",
+      p_offer_id: "offer-1",
+      p_price_amount: 17.25,
+      p_currency: "KZT",
+      p_availability: "low_stock",
+      p_expected_version: 7,
     });
   });
 
-  it("blocks an order-only member in the data layer before attempting the update", async () => {
-    const { client, updates } = createClient({
-      role: "order_operator",
+  it("rejects an invalid expected version before any RPC", async () => {
+    const { client, rpc } = createClient({
+      role: "owner",
       organizationType: "supplier",
       verificationStatus: "approved",
     });
-
     await expect(
-      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms),
-    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "permission" });
-    expect(updates).toEqual([]);
+      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms, 0),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "invalid" });
+    expect(rpc).not.toHaveBeenCalled();
   });
 
-  it("blocks a privileged member while the supplier profile is still pending", async () => {
-    const { client, updates } = createClient({
-      role: "catalog_operator",
-      organizationType: "supplier",
-      verificationStatus: "pending",
-    });
+  it.each([
+    ["order_operator", "supplier", "approved"],
+    ["catalog_operator", "supplier", "pending"],
+    ["catalog_operator", "buyer", "approved"],
+  ] as const)(
+    "blocks role=%s org=%s status=%s in the data layer before RPC",
+    async (role, organizationType, verificationStatus) => {
+      const { client, rpc } = createClient({
+        role,
+        organizationType,
+        verificationStatus,
+      });
+      await expect(
+        updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms, 1),
+      ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "permission" });
+      expect(rpc).not.toHaveBeenCalled();
+    },
+  );
 
+  it("maps a stale-version RPC conflict to stale_preview", async () => {
+    const { client } = createClient(
+      { role: "owner", organizationType: "supplier", verificationStatus: "approved" },
+      { data: null, error: { code: "40001", message: "version changed" } },
+    );
     await expect(
-      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms),
-    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "permission" });
-    expect(updates).toEqual([]);
-  });
-
-  it("blocks an organization that is not a supplier", async () => {
-    const { client, updates } = createClient({
-      role: "catalog_operator",
-      organizationType: "buyer",
-      verificationStatus: "approved",
-    });
-
-    await expect(
-      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms),
-    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "permission" });
-    expect(updates).toEqual([]);
-  });
-
-  it("scopes the update to the selected supplier and maps an invisible foreign offer to not-found", async () => {
-    const { client, filters } = createClient({
-      role: "catalog_operator",
-      organizationType: "supplier",
-      verificationStatus: "approved",
-      updateData: null,
-      updateError: { code: "PGRST116" },
-    });
-
-    await expect(
-      updateCatalogOfferTerms(client, "supplier-1", "offer-from-supplier-2", terms),
-    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "not_found" });
-    expect(filters).toContainEqual({
-      table: "catalog_offers",
-      column: "supplier_organization_id",
-      value: "supplier-1",
-    });
+      updateCatalogOfferTerms(client, "supplier-1", "offer-1", terms, 1),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "stale_preview" });
   });
 });
 
