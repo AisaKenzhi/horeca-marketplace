@@ -11,6 +11,7 @@ import { SupplierCockpit } from "@/features/supplier/SupplierCockpit";
 import { OperatorCockpit } from "@/features/operator/OperatorCockpit";
 import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
+import { Landing } from "@/features/landing/Landing";
 import { PersonaSwitcher } from "@/features/session/PersonaSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
 
@@ -59,21 +60,6 @@ function OperatorNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): React
         {m.nav.audit}
       </NavLink>
     </>
-  );
-}
-
-function Home(): ReactNode {
-  const { membership, messages } = useApp();
-  return (
-    <section className="card">
-      <h2 className="card-title">{messages.app.title}</h2>
-      <p>{messages.app.subtitle}</p>
-      <Notice tone="demo">{messages.app.demoBanner}</Notice>
-      <p>
-        Текущая демо-роль: <strong>{membership.displayName}</strong>. Это переключение
-        демонстрационной персоны, а не реальная авторизация.
-      </p>
-    </section>
   );
 }
 
@@ -130,7 +116,7 @@ function DemoApp(): ReactNode {
 
       <main id="main" className="app-main">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Landing />} />
           <Route path="/catalog" element={<BuyerCatalog />} />
           <Route path="/basket" element={<BuyerBasket />} />
           <Route path="/lists" element={<BuyerLists />} />
