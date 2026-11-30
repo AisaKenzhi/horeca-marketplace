@@ -37,6 +37,20 @@
       * {
         box-sizing: border-box;
       }
+      .skip-link {
+        position: fixed;
+        z-index: 10000;
+        top: 8px;
+        left: 8px;
+        padding: 12px 18px;
+        background: var(--green);
+        color: white;
+        border-radius: 8px;
+        transform: translateY(-180%);
+      }
+      .skip-link:focus {
+        transform: translateY(0);
+      }
       [hidden] {
         display: none !important;
       }
@@ -2193,7 +2207,7 @@
     </style>
   </head>
   <body>
-    <a href="#main" class="sr">К содержимому</a>
+    <a href="#main" class="skip-link">К содержимому</a>
     <div class="designbar">
       <div class="flex gap8">
         <span class="dot"></span><span class="brandtext">Дизайн-прототип · не сервис</span
@@ -3396,6 +3410,14 @@
         if (e.target.matches("[data-filter-table]")) applyTableFilters();
       });
       document.addEventListener("click", (e) => {
+        if (e.target.closest(".skip-link")) {
+          e.preventDefault();
+          const main = document.getElementById("main") || document.getElementById("app");
+          main.setAttribute("tabindex", "-1");
+          main.focus();
+          main.scrollIntoView({ block: "start" });
+          return;
+        }
         const target = e.target.closest(
           "button,[data-action],[data-product],[data-edit-offer]",
         );
