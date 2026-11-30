@@ -13,6 +13,7 @@ import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
 import { Landing } from "@/features/landing/Landing";
 import { AboutPage } from "@/features/landing/AboutPage";
+import { ForSuppliers } from "@/features/landing/ForSuppliers";
 import { getSupabaseClient } from "@/data/supabase/client";
 import { PersonaSwitcher } from "@/features/session/PersonaSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
@@ -115,6 +116,12 @@ function DemoApp(): ReactNode {
           <NavLink to="/" className="nav-link" end>
             Главная
           </NavLink>
+          <NavLink to="/for-suppliers" className="nav-link">
+            Поставщикам
+          </NavLink>
+          <NavLink to="/about" className="nav-link">
+            Как это работает
+          </NavLink>
           <NavLink to="/account" className="nav-link">
             Рабочий аккаунт
           </NavLink>
@@ -131,6 +138,7 @@ function DemoApp(): ReactNode {
           <Route path="/" element={<Landing />} />
           <Route path="/demo" element={<Landing />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/for-suppliers" element={<ForSuppliers />} />
           <Route
             path="/admin"
             element={

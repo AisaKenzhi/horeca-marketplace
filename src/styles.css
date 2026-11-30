@@ -1855,3 +1855,59 @@ p {
     box-shadow: none;
   }
 }
+
+/* --- SITE-01: public marketing pages per design handoff ------------------ */
+.site-page {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.site-hero {
+  --site-ink: #243e32;
+  --site-green: #284e3a;
+  --site-orange: #af4628;
+  background: #f5f4ef;
+  border: 1px solid #dce1d8;
+  border-radius: 16px;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.site-hero .eyebrow {
+  color: var(--site-orange);
+  font-weight: 700;
+}
+.site-hero h1 {
+  color: var(--site-ink);
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0.5rem 0;
+}
+.site-lead {
+  max-width: 48rem;
+  color: #283b32;
+  line-height: 1.6;
+}
+.site-hero .btn-primary {
+  min-height: 44px;
+  background: var(--site-green);
+  color: #ffffff;
+}
+.site-section {
+  background: #ffffff;
+  border: 1px solid #dce1d8;
+  border-radius: 16px;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+.site-section .card-title {
+  color: #243e32;
+}
+.site-section .list-simple h3 {
+  color: #243e32;
+}
+@media (max-width: 360px) {
+  .site-hero,
+  .site-section {
+    padding: 1rem;
+  }
+}

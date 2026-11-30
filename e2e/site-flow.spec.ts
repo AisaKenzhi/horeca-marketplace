@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+test("public supplier page is reachable and keeps honest boundaries", async ({
+  page,
+}) => {
+  await page.goto("/for-suppliers");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Поставщикам" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Войти как поставщик" })).toHaveAttribute(
+    "href",
+    /\/account\?intent=supplier/,
+  );
+  await expect(page.getByText(/Регистрация не означает одобрения/)).toBeVisible();
+  await expect(
+    page.getByText(/Оплата, счета, возвраты и реальная доставка/),
+  ).toBeVisible();
+
+  const { documentWidth, viewportWidth } = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth,
+  }));
+  expect(documentWidth).toBeLessThanOrEqual(viewportWidth);
+});
+
+test("guest navigation exposes supplier entry and how-it-works", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Основная навигация" });
+  const toggle = page.getByRole("button", { name: "Меню" });
+  if ((await toggle.isVisible()) && !(await nav.isVisible())) await toggle.click();
+  await expect(nav.getByRole("link", { name: "Поставщикам" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Как это работает" })).toBeVisible();
+  await nav.getByRole("link", { name: "Как это работает" }).click();
+  await expect(page.getByRole("heading", { name: "О проекте" })).toBeVisible();
+});

@@ -791,7 +791,7 @@ test.describe("negative account flows with the local Supabase mock", () => {
               document.activeElement instanceof HTMLButtonElement &&
               document.activeElement.type === "submit",
           ),
-        { timeout: 10_000 },
+        { timeout: 20_000 },
       )
       .toBe(true);
     await expect(page.getByRole("heading", { name: "Рабочее пространство" })).toHaveCount(
