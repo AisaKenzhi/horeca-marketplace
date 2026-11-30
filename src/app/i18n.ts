@@ -158,6 +158,48 @@ export interface Messages {
     readonly agreement: string;
     readonly payment: string;
   };
+  /**
+   * Public buyer landing. Every claim is about a local, synthetic prototype;
+   * nothing here advertises a live marketplace or a real transaction.
+   */
+  readonly landing: {
+    readonly heroEyebrow: string;
+    readonly heroTitle: string;
+    readonly heroLead: string;
+    readonly ctaCatalog: string;
+    readonly ctaAccount: string;
+    readonly solvesTitle: string;
+    readonly solvesIntro: string;
+    readonly solves: readonly { readonly title: string; readonly body: string }[];
+    readonly categoriesTitle: string;
+    readonly categoriesIntro: string;
+    readonly categoryNames: readonly string[];
+    readonly categoriesNote: string;
+    readonly stepsTitle: string;
+    readonly stepsIntro: string;
+    readonly steps: readonly { readonly title: string; readonly body: string }[];
+    readonly limitsTitle: string;
+    readonly limitsIntro: string;
+    readonly limits: readonly string[];
+  };
+  /**
+   * The "I am a buyer / I am a supplier" choice is an interface hint for the
+   * next step only. It is never sent to the server and never grants a role.
+   */
+  readonly accountIntent: {
+    readonly legend: string;
+    readonly buyer: string;
+    readonly supplier: string;
+    readonly note: string;
+    readonly uiOnlyNote: string;
+    readonly nextStepTitle: string;
+    readonly buyerNextStep: string;
+    readonly supplierNextStep: string;
+    readonly neutralNextStep: string;
+    readonly workspaceBuyerNextStep: string;
+    readonly workspaceSupplierNextStep: string;
+    readonly workspaceNeutralNextStep: string;
+  };
   readonly a11y: {
     readonly skipToContent: string;
     readonly liveRegion: string;
@@ -322,6 +364,89 @@ const ru: Messages = {
     fulfillment: "Исполнение",
     agreement: "Согласование",
     payment: "Оплата",
+  },
+  landing: {
+    heroEyebrow: "Приватный P0-прототип · локальная среда",
+    heroTitle: "Закупки для HoReCa — честно о том, что проверяемо",
+    heroLead:
+      "Демонстрационный контур для покупателей: каталог, корзина по поставщикам и независимые подзаказы. Все данные синтетические; заказы, оплата и сообщения не создаются.",
+    ctaCatalog: "Открыть демо-каталог",
+    ctaAccount: "Рабочий аккаунт",
+    solvesTitle: "Что решает прототип",
+    solvesIntro:
+      "Не обещаем закупку под ключ — показываем, как выглядят проверяемые данные на каждом шаге.",
+    solves: [
+      {
+        title: "Сопоставимые единицы",
+        body: "Продаваемая единица, упаковка, MOQ и шаг заказа разделены. Несопоставимые предложения не смешиваются.",
+      },
+      {
+        title: "Цена и наличие — наблюдения",
+        body: "У каждого значения есть время наблюдения. Устарелая или неизвестная цена блокирует отправку и требует явного подтверждения.",
+      },
+      {
+        title: "Один запрос — много веток",
+        body: "Родительская закупка объединяет независимые подзаказы поставщиков. Все состояния видны, ни одна ветка не скрывается.",
+      },
+      {
+        title: "Честные границы доставки",
+        body: "Неизвестная зона или стоимость остаётся причиной, а не «бесплатно». Заявление поставщика не выдаётся за тариф.",
+      },
+    ],
+    categoriesTitle: "Категории демо-каталога",
+    categoriesIntro:
+      "Примеры из синтетического набора данных, а не ассортимент реальных компаний.",
+    categoryNames: ["Бакалея", "Масла", "Консервация", "Мясо"],
+    categoriesNote: "Товары, цены и поставщики вымышлены; внешних данных нет.",
+    stepsTitle: "Как это работает",
+    stepsIntro: "Четыре шага в демо-контуре. Ни один из них не создаёт реальную сделку.",
+    steps: [
+      {
+        title: "1. Выберите точку",
+        body: "Точка покупателя задаёт зону. Покрытие и стоимость доставки — заявление поставщика в демо, а не подтверждённый тариф.",
+      },
+      {
+        title: "2. Соберите корзину",
+        body: "Корзина делится по поставщикам; минимум, шаг и свежесть проверяются до отправки.",
+      },
+      {
+        title: "3. Отправьте запрос",
+        body: "Создаётся запрос закупки со статусом «отправлено». Это не заказ, не оплата и не резервирование.",
+      },
+      {
+        title: "4. Согласуйте и зафиксируйте",
+        body: "Поставщик предлагает новые условия, покупатель явно принимает или отклоняет версию. Приёмка фиксируется только локально.",
+      },
+    ],
+    limitsTitle: "Честные оговорки",
+    limitsIntro: "Прототип проверен только локально, на синтетических данных.",
+    limits: [
+      "Это приватный P0-прототип, а не работающий маркетплейс: реальные заказы, платежи, доставки и уведомления не создаются.",
+      "Организации, товары, цены и точки вымышлены; данные не берутся из внешних источников.",
+      "Проверки проходят в локальной или эпизодической среде; hosted, staging и production не подключены и не проверены.",
+      "Выбор «Я клиент / Я поставщик» в форме — только подсказка интерфейса. Права определяются членством в организации на стороне базы, а не этим выбором.",
+      "Прототип не обращается к поставщикам, банкам, государственным или сторонним сервисам.",
+    ],
+  },
+  accountIntent: {
+    legend: "Кто вы?",
+    buyer: "Я клиент (покупатель)",
+    supplier: "Я поставщик",
+    note: "Нужно только для подсказки следующего шага. Значение не передаётся на сервер и не меняет права: тип и роль появятся после создания организации и членства.",
+    uiOnlyNote: "Этот выбор не является серверной авторизацией.",
+    nextStepTitle: "Следующий шаг",
+    buyerNextStep:
+      "После входа создайте организацию покупателя, добавьте точку доставки и соберите демо-корзину. Запрос закупки останется запросом, а не заказом.",
+    supplierNextStep:
+      "После входа создайте организацию поставщика и профиль. Он начнётся со статуса «На проверке»; публикация предложений управляется серверными правилами.",
+    neutralNextStep:
+      "После входа создайте или выберите организацию: её тип и вашу роль назначит база, а не выбор на этой форме.",
+    workspaceBuyerNextStep:
+      "Следующий шаг: создайте организацию покупателя и добавьте точку доставки.",
+    workspaceSupplierNextStep:
+      "Следующий шаг: создайте организацию поставщика и профиль; статус проверки назначается базой.",
+    workspaceNeutralNextStep:
+      "Следующий шаг: создайте организацию — её тип и вашу роль назначит база.",
   },
   a11y: {
     skipToContent: "Перейти к содержимому",
