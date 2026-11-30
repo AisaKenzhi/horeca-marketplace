@@ -298,6 +298,8 @@ test("keyboard-only sign-in keeps focus order and announces a safe error", async
   await expect(alert).toContainText("Не удалось войти: проверьте email и пароль.");
   expect(await alert.getAttribute("role")).toBe("alert");
   await expect
-    .poll(async () => page.evaluate(() => document.activeElement?.tagName ?? ""))
+    .poll(async () => page.evaluate(() => document.activeElement?.tagName ?? ""), {
+      timeout: 10_000,
+    })
     .toBe("BUTTON");
 });

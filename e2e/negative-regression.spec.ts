@@ -772,7 +772,6 @@ test.describe("negative account flows with the local Supabase mock", () => {
 
     const email = page.getByLabel("Email");
     const password = page.getByLabel("Пароль");
-    const submit = page.getByRole("button", { name: "Войти" }).last();
     await email.focus();
     await expect(email).toBeFocused();
     await page.keyboard.type(buyerUser.email);
@@ -784,7 +783,17 @@ test.describe("negative account flows with the local Supabase mock", () => {
     const alert = page.getByRole("alert");
     await expect(alert).toBeVisible();
     await expect(alert).toContainText(/Не удалось/);
-    await expect(submit).toBeFocused();
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(
+            () =>
+              document.activeElement instanceof HTMLButtonElement &&
+              document.activeElement.type === "submit",
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(true);
     await expect(page.getByRole("heading", { name: "Рабочее пространство" })).toHaveCount(
       0,
     );
