@@ -958,13 +958,15 @@
         font-size: 12px;
         margin-bottom: 13px;
       }
-      .filter-panel label {
+      .filter-panel label,
+      .filter-controls label {
         display: flex;
         align-items: center;
         gap: 8px;
         margin: 11px 0;
       }
-      .filter-panel input[type="checkbox"] {
+      .filter-panel input[type="checkbox"],
+      .filter-controls input[type="checkbox"] {
         min-height: auto;
         accent-color: var(--green);
         width: 14px;
@@ -2614,9 +2616,12 @@
               : Number(b.fresh) - Number(a.fresh),
           );
       }
+      function catalogFilterControls() {
+        return `<div class="filter-controls"><h4>Поставщик</h4><label><input type="checkbox" data-supplier="Альфа" ${state.suppliers.has("Альфа") ? "checked" : ""}/>Альфа (демо)</label><label><input type="checkbox" data-supplier="Бета" ${state.suppliers.has("Бета") ? "checked" : ""}/>Бета (демо)</label><div class="divider"></div><h4>Актуальность</h4><label><input type="checkbox" data-fresh-only ${state.freshOnly ? "checked" : ""}/>Только актуальные</label><p class="muted small" style="font-size:10px">Цена и наличие обновляются отдельно. Время показано в карточке.</p></div>`;
+      }
       function catalog() {
         const filtered = catalogItems();
-        return `${pagehead("Всё для вашей кухни", "Выберите товары. Условия каждой группы будут видны до отправки.", btn("Корзина · " + cartCount(), "basket", "", "basket"), "Каталог · Алматы")}<div class="filters"><div class="search">${icon("search", 17)}<input id="catalog-search" aria-label="Поиск по каталогу" placeholder="Товар, категория или поставщик" value="${esc(state.query)}"/></div><label class="sr" for="catalog-sort">Сортировка</label><select id="catalog-sort"><option value="fresh" ${state.sort === "fresh" ? "selected" : ""}>Сначала актуальные</option><option value="price" ${state.sort === "price" ? "selected" : ""}>Цена по возрастанию</option></select><button class="btn mobile-only" data-action="filters">${icon("settings", 15)}Фильтры</button></div><div class="chips" aria-label="Категории">${["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"].map((s) => `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`).join("")}</div><div class="catalog-layout"><aside class="filter-panel"><h4>Поставщик</h4><label><input type="checkbox" data-supplier="Альфа" ${state.suppliers.has("Альфа") ? "checked" : ""}/>Альфа (демо)</label><label><input type="checkbox" data-supplier="Бета" ${state.suppliers.has("Бета") ? "checked" : ""}/>Бета (демо)</label><div class="divider"></div><h4>Актуальность</h4><label><input type="checkbox" id="fresh-only" ${state.freshOnly ? "checked" : ""}/>Только актуальные</label><p class="muted small" style="font-size:10px">Цена и наличие обновляются отдельно. Время показано в карточке.</p><div class="divider"></div><h4>Точка получения</h4><a href="#settings" class="textlink">${locationName()}</a><p class="muted small" style="font-size:10px">Покрытие и стоимость доставки проверяются в корзине.</p></aside><div><div class="between mb" style="margin-bottom:13px"><span class="muted small">${filtered.length} предложений · примеры</span><span class="badge gray">₸ · KZT</span></div><div class="products" id="product-grid">${filtered.length ? filtered.map(productCard).join("") : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Попробуйте другое название или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`}</div></div></div>`;
+        return `${pagehead("Всё для вашей кухни", "Выберите товары. Условия каждой группы будут видны до отправки.", btn("Корзина · " + cartCount(), "basket", "", "basket"), "Каталог · Алматы")}<div class="filters"><div class="search">${icon("search", 17)}<input id="catalog-search" aria-label="Поиск по каталогу" placeholder="Товар, категория или поставщик" value="${esc(state.query)}"/></div><label class="sr" for="catalog-sort">Сортировка</label><select id="catalog-sort"><option value="fresh" ${state.sort === "fresh" ? "selected" : ""}>Сначала актуальные</option><option value="price" ${state.sort === "price" ? "selected" : ""}>Цена по возрастанию</option></select><button class="btn mobile-only" data-action="filters">${icon("settings", 15)}Фильтры</button></div><div class="chips" aria-label="Категории">${["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"].map((s) => `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`).join("")}</div><div class="catalog-layout"><aside class="filter-panel">${catalogFilterControls()}<div class="divider"></div><h4>Точка получения</h4><a href="#settings" class="textlink">${locationName()}</a><p class="muted small" style="font-size:10px">Покрытие и стоимость доставки проверяются в корзине.</p></aside><div><div class="between mb" style="margin-bottom:13px"><span class="muted small">${filtered.length} предложений · примеры</span><span class="badge gray">₸ · KZT</span></div><div class="products" id="product-grid">${filtered.length ? filtered.map(productCard).join("") : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Попробуйте другое название или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`}</div></div></div>`;
       }
       function productDetail() {
         const p =
@@ -3440,10 +3445,16 @@
           e.target.checked
             ? state.suppliers.add(e.target.dataset.supplier)
             : state.suppliers.delete(e.target.dataset.supplier);
+          document.querySelectorAll("[data-supplier]").forEach((input) => {
+            input.checked = state.suppliers.has(input.dataset.supplier);
+          });
           applyCatalogFilters();
         }
-        if (e.target.id === "fresh-only") {
+        if (e.target.matches("[data-fresh-only]")) {
           state.freshOnly = e.target.checked;
+          document.querySelectorAll("[data-fresh-only]").forEach((input) => {
+            input.checked = state.freshOnly;
+          });
           applyCatalogFilters();
         }
         if (e.target.id === "catalog-sort") {
@@ -3561,11 +3572,17 @@
           case "filters":
             modal(
               "Фильтры каталога",
-              '<p>Выберите категорию. Остальные фильтры показаны в настольной версии.</p><div class="flex wrap">' +
-                ["Все товары", "Бакалея", "Напитки", "Для зала"]
-                  .map((s) => `<button class="chip" data-filter="${s}">${s}</button>`)
+              '<p>Категория, поставщики и актуальность — те же условия на любом экране.</p><div class="flex wrap">' +
+                ["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"]
+                  .map(
+                    (s) =>
+                      `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`,
+                  )
                   .join("") +
-                "</div>",
+                '</div><div class="divider"></div>' +
+                catalogFilterControls(),
+              action("Показать предложения", "close-modal") +
+                action("Сбросить все фильтры", "reset-filter", "ghost"),
             );
             break;
           case "fixture-unavailable":
@@ -3574,14 +3591,20 @@
               "<p>В дизайн-галерее показаны детали только DEMO-024, сборка DEMO-023 и профиль Альфа. Другая запись не подменяется ими.</p>",
             );
             break;
-          case "reset-filter":
+          case "reset-filter": {
+            const fromModal = !!document.querySelector(".modal");
+            closeModal();
             state.query = "";
             state.filter = "Все товары";
             state.suppliers.clear();
             state.freshOnly = false;
             state.sort = "fresh";
             render();
+            document
+              .querySelector(fromModal ? '[data-action="filters"]' : ".chip.active")
+              ?.focus();
             break;
+          }
           case "sample-submit":
             modal(
               "Пример успешной отправки",
