@@ -2621,7 +2621,7 @@
       function productDetail() {
         const p =
           products.find((item) => item.id === state.selectedProduct) || products[0];
-        return `${pagehead(p.name, "Каталог / " + p.cat, btn("Назад в каталог", "catalog", "ghost"))}<div class="two-even"><div class="detail-art">${pack(p.type)}</div><section class="card"><div class="flex wrap">${badge(p.fresh ? "Цена актуальна" : "Цена устарела", p.fresh ? "" : "warn")}${badge("Наличие: отдельное наблюдение", "info")}</div><h2 class="mt">${p.name}</h2><p class="muted small mt8">Источник: ${p.supplier} · SKU DEMO-${String(products.indexOf(p) + 1).padStart(3, "0")}</p><div class="divider"></div><div style="font-size:34px;letter-spacing:-1px">${money(p.price)} <span class="small muted">/ ${p.pack}</span></div><p class="muted small">${p.base} · минимум ${p.min} уп. · шаг ${p.step}</p><div class="mt">${p.fresh ? `<button class="btn primary" data-add="${p.id}">Добавить ${p.min} уп. · ${money(p.price * p.min)}</button>` : action("Запросить уточнение", "clarify", "", "clock")}</div><div class="divider"></div><div class="costrow"><span class="muted">Цена обновлена</span><strong>${p.fresh ? "30.11 · 09:40" : "27.11 · устарела"}</strong></div><div class="costrow"><span class="muted">Наличие обновлено</span><strong>30.11 · 09:45</strong></div><div class="costrow"><span class="muted">Минимум группы</span><strong>${p.supplier.startsWith("Альфа") ? "20 000" : "10 000"} ₸</strong></div>${notice("Доставка и доступность для вашей точки проверяются в корзине. Наличие не означает резерв.", "info")}</section></div><section class="card mt"><h3>О предложении</h3><p class="muted small mt16">Синтетическое описание товара длительного хранения. Условия хранения и документы качества не подтверждены: реальные характеристики здесь не публикуются.</p></section>`;
+        return `${pagehead(p.name, "Каталог / " + p.cat, btn("Назад в каталог", "catalog", "ghost"))}<div class="two-even"><div class="detail-art">${pack(p.type)}</div><section class="card"><div class="flex wrap">${badge(p.fresh ? "Цена актуальна" : "Цена устарела", p.fresh ? "" : "warn")}${badge("Наличие: отдельное наблюдение", "info")}</div><h2 class="mt">${p.name}</h2><p class="muted small mt8">Источник: ${p.supplier} · SKU DEMO-${String(products.indexOf(p) + 1).padStart(3, "0")}</p><div class="divider"></div><div style="font-size:34px;letter-spacing:-1px">${money(p.price)} <span class="small muted">/ ${p.pack}</span></div><p class="muted small">${p.base} · минимум ${p.min} уп. · шаг ${p.step}</p><div class="mt">${p.fresh ? `<button class="btn primary" data-add="${p.id}" data-add-quantity="${p.min}">Добавить ${p.min} уп. · ${money(p.price * p.min)}</button>` : action("Запросить уточнение", "clarify", "", "clock")}</div><div class="divider"></div><div class="costrow"><span class="muted">Цена обновлена</span><strong>${p.fresh ? "30.11 · 09:40" : "27.11 · устарела"}</strong></div><div class="costrow"><span class="muted">Наличие обновлено</span><strong>30.11 · 09:45</strong></div><div class="costrow"><span class="muted">Минимум группы</span><strong>${p.supplier.startsWith("Альфа") ? "20 000" : "10 000"} ₸</strong></div>${notice("Доставка и доступность для вашей точки проверяются в корзине. Наличие не означает резерв.", "info")}</section></div><section class="card mt"><h3>О предложении</h3><p class="muted small mt16">Синтетическое описание товара длительного хранения. Условия хранения и документы качества не подтверждены: реальные характеристики здесь не публикуются.</p></section>`;
       }
       function lineitem(p, q) {
         return `<div class="lineitem"><div class="thumb">${pack(p.type)}</div><div class="grow"><h4>${p.name}</h4><p class="muted">${p.pack} · ${money(p.price)} / уп.</p><p class="muted">Мин. ${p.min} · шаг ${p.step}</p></div><div class="qty"><button data-qty="${p.id}:-1" aria-label="Уменьшить количество ${p.name}">−</button><output aria-label="Количество">${q}</output><button data-qty="${p.id}:1" aria-label="Увеличить количество ${p.name}">+</button></div><div class="lineprice right"><strong class="mono">${money(q * p.price)}</strong><button class="textlink" style="font-size:10px;display:block;margin-left:auto" data-remove="${p.id}">Удалить</button></div></div>`;
@@ -3032,7 +3032,7 @@
         )}`;
       }
       function moderation() {
-        return `${pagehead("Проверка · поставщик Альфа", "Организация DEMO-SUP-01 · заявка профиля, редакция 3", btn("Все организации", "organizations", "ghost"), "Модерация / профиль")}<div class="two-col"><section class="card"><div class="between"><h3>Данные на рассмотрении</h3>${badge("На рассмотрении", "warn")}</div><div class="costrow mt"><span>Тип</span><strong>Поставщик</strong></div><div class="costrow"><span>Город</span><strong>Алматы · пример</strong></div><div class="costrow"><span>Категории</span><strong>Бакалея</strong></div><div class="costrow"><span>Документы</span><span class="muted">Не загружались</span></div><div class="divider"></div><h4>Основание решения</h4><p class="small muted mt8">В прототипе нет реальной бизнес-проверки или документов. Ни одно действие не удостоверяет качество товара.</p><label class="field mt16">Комментарий оператора<textarea id="moderation-reason" placeholder="Причина обязательна для отказа или запроса сведений"></textarea></label><div class="flex wrap mt16">${action("Решение по профилю", "approve-profile")}${action("Запросить сведения", "request-info", "")}${action("Отклонить", "reject-profile", "danger")}</div></section><aside class="card"><h3 class="mb">История проверки</h3>${timeline(
+        return `${pagehead("Проверка · поставщик Альфа", "Организация DEMO-SUP-01 · заявка профиля, редакция 3", btn("Все организации", "organizations", "ghost"), "Модерация / профиль")}<div class="two-col"><section class="card"><div class="between"><h3>Данные на рассмотрении</h3>${badge("На рассмотрении", "warn")}</div><div class="costrow mt"><span>Тип</span><strong>Поставщик</strong></div><div class="costrow"><span>Город</span><strong>Алматы · пример</strong></div><div class="costrow"><span>Категории</span><strong>Бакалея</strong></div><div class="costrow"><span>Документы</span><span class="muted">Не загружались</span></div><div class="divider"></div><h4>Основание решения</h4><p class="small muted mt8">В прототипе нет реальной бизнес-проверки или документов. Ни одно действие не удостоверяет качество товара.</p><label class="field mt16">Комментарий оператора<textarea id="moderation-reason" placeholder="Причина обязательна для отказа или запроса сведений" aria-describedby="moderation-error"></textarea><span id="moderation-error" class="error" hidden>Укажите причину решения.</span></label><div class="flex wrap mt16">${action("Решение по профилю", "approve-profile")}${action("Запросить сведения", "request-info", "")}${action("Отклонить", "reject-profile", "danger")}</div></section><aside class="card"><h3 class="mb">История проверки</h3>${timeline(
           [
             ["Редакция 3 на рассмотрении", "30.11 · 09:20 · поставщик"],
             ["Запрошены сведения", "29.11 · 15:10 · оператор"],
@@ -3400,6 +3400,10 @@
         });
       }
       document.addEventListener("input", (e) => {
+        if (e.target.id === "moderation-reason" && e.target.value.trim()) {
+          e.target.removeAttribute("aria-invalid");
+          document.getElementById("moderation-error").hidden = true;
+        }
         if (e.target.id === "catalog-search") {
           state.query = e.target.value;
           applyCatalogFilters();
@@ -3448,7 +3452,8 @@
         if (d.add) {
           const p = products.find((p) => p.id === d.add);
           state.cart[p.id] =
-            (state.cart[p.id] || 0) + (state.cart[p.id] ? p.step : p.min);
+            (state.cart[p.id] || 0) +
+            (d.addQuantity ? Number(d.addQuantity) : state.cart[p.id] ? p.step : p.min);
           render();
           toast("Добавлено в корзину макета");
           return;
@@ -3464,6 +3469,7 @@
               ? "Убрать из списка: "
               : "Добавить в список: ") + products.find((p) => p.id === d.favorite).name,
           );
+          if (state.screen === "catalog") applyCatalogFilters();
           return;
         }
         if (d.filter) {
@@ -3672,12 +3678,18 @@
             if (!document.getElementById("moderation-reason").value.trim()) {
               const el = document.getElementById("moderation-reason");
               el.setAttribute("aria-invalid", "true");
+              document.getElementById("moderation-error").hidden = false;
               el.focus();
               toast("Укажите причину решения");
-            } else
+            } else {
+              document
+                .getElementById("moderation-reason")
+                .removeAttribute("aria-invalid");
+              document.getElementById("moderation-error").hidden = true;
               toast(
                 "Дизайн: причина записана в локальном примере; сообщения не отправлены",
               );
+            }
             break;
           case "login":
             route("catalog");
