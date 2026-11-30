@@ -117,8 +117,9 @@ and verify the remote integration HEAD and required checks. Promote the first
 eligible queued task to `NEXT` yourself if necessary, then mark it
 `IN PROGRESS`. Keep progress, tests, SHA and technical dependencies current.
 Push your separate task or candidate branch and open a PR targeting the
-integration feature branch to run GitHub CI and ephemeral DB checks on the
-PR head. Mark `READY FOR REVIEW` once the PR is ready and `DONE` only after owner merge
+integration feature branch. The `push` runs check the branch head SHA; record
+`pull_request` checks on GitHub's synthetic merge commit separately. Mark
+`READY FOR REVIEW` once the PR is ready and `DONE` only after owner merge
 with green required checks. Keep working on independent tasks instead of
 waiting for merge, design handoff, or approval of a local default. Never touch
 `main`, live systems or real-world side effects under this plan.
