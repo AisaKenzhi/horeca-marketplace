@@ -3395,10 +3395,22 @@
       function applyCatalogFilters() {
         const list = catalogItems();
         const grid = document.getElementById("product-grid");
+        const oldFavorites = [...(grid?.querySelectorAll("[data-favorite]") || [])];
+        const focusIndex = oldFavorites.indexOf(document.activeElement);
+        const focusedId = oldFavorites[focusIndex]?.dataset.favorite;
         if (grid)
           grid.innerHTML = list.length
             ? list.map(productCard).join("")
             : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Измените поиск или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`;
+        if (focusIndex >= 0) {
+          const favorites = [...grid.querySelectorAll("[data-favorite]")];
+          (
+            favorites.find((button) => button.dataset.favorite === focusedId) ||
+            favorites[Math.min(focusIndex, favorites.length - 1)] ||
+            grid.querySelector('[data-action="reset-filter"]') ||
+            document.querySelector(".chip.active")
+          )?.focus();
+        }
         const count = document.querySelector(".catalog-layout .between .muted");
         if (count) count.textContent = list.length + " предложений · примеры";
       }
