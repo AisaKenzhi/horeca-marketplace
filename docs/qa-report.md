@@ -117,5 +117,5 @@ worktree на синтетических данных, без сети, без h
   roadmap.
 - CI для этой ветки: не запускался (нет push/PR по инструкции).
 
-Commit: `c2b9ddc8bc216c1b745ce6725df853e1822967ee` в ветке `test/team-qa-2026-11-30`
-(base `930cdb7`). Push и merge не выполнялись.
+Commit: актуальный HEAD ветки `test/team-qa-2026-11-30` (см. `git log -1 --oneline`),
+base `930cdb7`. Push и merge не выполнялись.
