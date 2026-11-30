@@ -58,6 +58,10 @@ async function expectNoA11yViolations(page: Page, screen: string): Promise<void>
   expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
 }
 
+// A full axe pass over every reachable screen is CPU-heavy; on a loaded local
+// runner it can exceed the shared 30s default. Keep the gate, give it room.
+test.setTimeout(90_000);
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
