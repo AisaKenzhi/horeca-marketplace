@@ -16,7 +16,7 @@
 
 - **Исполнитель / база:** Devin, `devin/1796072000-horeca-design-handoff`, исходный integration SHA `fd40410a2639b4a97ce40c002f915169275d13c1`; [PR #56](https://github.com/AisaKenzhi/horeca-marketplace/pull/56).
 - **Готовые артефакты:** 38 экранов [макета](design/product-ready-prototype.html) и [визуальный контракт](design/product-ready-design.md); токены, адаптивность, состояния, тексты и порядок реализации. Нет изменений `src/`, зависимостей, миграций, Notion или деплоя.
-- **Доказательства:** local `verify:full` / `verify` — 396 passed; mocked desktop/mobile `e2e:ci` — 92 passed / 4 skipped; local pgTAP — 447 passed. Финальная UI-запись и свежие required checks — в PR.
+- **Доказательства:** local `verify:full` / `verify` — 396 passed; mocked desktop/mobile `e2e:ci` — 92 passed / 4 skipped; local pgTAP — 447 passed. Эта сводка не подтверждает завершение финального UI-прогона: его результат, запись и required checks актуального merge-кандидата подтверждаются только материалами и статусами PR.
 - **Статус:** не Product Ready и не разрешение на live. Дизайн-поставка станет `DONE` после merge в integration и зелёных required checks; владелец разрешил этот merge после проверок.
 
 ## Как исполнять план
