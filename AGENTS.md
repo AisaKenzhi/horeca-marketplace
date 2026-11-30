@@ -30,8 +30,11 @@ supplier, buyer, partner, government, bank, or payment provider.
   bookings, deliveries, or real tariffs.
 - Do **not** use production data, credentials, or keys; do **not** connect to a
   production database or apply migrations to one.
-- Do **not** deploy, publish, or create public resources; do **not** push, merge,
-  release, or change a git remote without a separate instruction.
+- Do **not** deploy, publish, create public resources, release, or change a git
+  remote. For this roadmap, agents may push only their own task or candidate
+  branch to the existing remote and open a PR into the integration feature
+  branch. Writes to `main`, integration and other protected branches, and all
+  merges remain owner-only.
 - Do **not** pay for domains or any paid service.
 - Do **not** put real personal, banking, tax, commercial, or food data into
   code, fixtures, logs, screenshots, or tests.
@@ -113,8 +116,9 @@ Before any roadmap task, read [`docs/product-roadmap.md`](docs/product-roadmap.m
 and verify the remote integration HEAD and required checks. Promote the first
 eligible queued task to `NEXT` yourself if necessary, then mark it
 `IN PROGRESS`. Keep progress, tests, SHA and technical dependencies current.
-Use a separate branch and PR targeting the integration feature branch; mark
-`READY FOR REVIEW` once the PR is ready and `DONE` only after owner merge
+Push your separate task or candidate branch and open a PR targeting the
+integration feature branch to run GitHub CI and ephemeral DB checks on the
+PR head. Mark `READY FOR REVIEW` once the PR is ready and `DONE` only after owner merge
 with green required checks. Keep working on independent tasks instead of
 waiting for merge, design handoff, or approval of a local default. Never touch
 `main`, live systems or real-world side effects under this plan.
