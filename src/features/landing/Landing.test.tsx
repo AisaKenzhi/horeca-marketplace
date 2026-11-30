@@ -61,18 +61,32 @@ describe("public buyer landing", () => {
     expect(m.categoryNames).toEqual(["Бакалея", "Масла", "Консервация", "Мясо"]);
   });
 
-  it("states the honest boundaries: local testing, synthetic data, no real orders", () => {
+  it("keeps the working screen clean and links the full disclosure from /about", () => {
     renderLanding();
 
-    const limits = screen.getByRole("region", { name: m.limitsTitle });
-    for (const limit of m.limits) {
-      expect(within(limits).getByText(limit)).toBeInTheDocument();
-    }
-    expect(
-      within(limits).getByText(
-        /реальные заказы, платежи, доставки и уведомления не создаются/,
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Данные вымышленные/)).toBeInTheDocument();
+    expect(screen.queryByText(/Данные вымышленные/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: m.aboutLink })).toHaveAttribute(
+      "href",
+      "/about",
+    );
+  });
+
+  it("offers a corner login for clients and suppliers without granting rights", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    renderLanding();
+
+    const login = screen.getByRole("button", { name: m.authLabel });
+    expect(login).toHaveAttribute("aria-expanded", "false");
+    await user.click(login);
+    expect(login).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: m.loginClient })).toHaveAttribute(
+      "href",
+      "/account?intent=buyer",
+    );
+    expect(screen.getByRole("link", { name: m.loginSupplier })).toHaveAttribute(
+      "href",
+      "/account?intent=supplier",
+    );
   });
 });

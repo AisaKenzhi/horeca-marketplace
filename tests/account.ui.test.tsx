@@ -154,7 +154,10 @@ describe("authenticated account vertical", () => {
 
   it("keeps synthetic demo routes available alongside /account", () => {
     renderDemoRoute();
-    expect(screen.getByText(/Демонстрационный режим/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "О проекте" })).toHaveAttribute(
+      "href",
+      "/about",
+    );
     expect(screen.getByRole("link", { name: "Рабочий аккаунт" })).toHaveAttribute(
       "href",
       "/account",

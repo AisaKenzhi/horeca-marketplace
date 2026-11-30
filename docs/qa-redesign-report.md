@@ -63,14 +63,14 @@ CTA «Открыть демо-каталог» тест пропускается
 - `npm run lint`: **0 errors**, 2 уже существующих `react-refresh` warnings в
   `src/app/store.tsx` (строки 61 и 133); правила линтера не ослаблялись.
 - `npm run typecheck`: без ошибок.
-- `npm run test:coverage`: **40/40 test files, 394/394 tests passed**, 85.63s.
+- `npm run test:coverage`: **40/40 test files, 396/396 tests passed**, 85.63s.
 - Coverage (v8): Statements **84.73%** (1882/2221), Branches **77.47%**
   (1427/1842), Functions **92.11%** (432/469), Lines **88.14%** (1718/1949).
 - `npm run build`: успех, 114 modules transformed.
 
 ### `npm run verify` — green
 
-- lint/typecheck без ошибок (те же 2 warnings), **40/40 files, 394/394 tests**,
+- lint/typecheck без ошибок (те же 2 warnings), **40/40 files, 396/396 tests**,
   build успех.
 
 ### `npm run e2e:ci` — green

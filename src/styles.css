@@ -1680,3 +1680,178 @@ p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* --- Beta landing: modern entry screen ---------------------------------- */
+.landing-modern {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.landing-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(22rem, 52vh, 34rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(12rem, 0.75fr);
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.35), transparent 42%),
+    radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.24), transparent 45%),
+    linear-gradient(145deg, #101a2e 0%, #17233d 55%, #1d2b4a 100%);
+  color: #f8fafc;
+}
+.landing-hero-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.landing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(248, 250, 252, 0.35);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(248, 250, 252, 0.08);
+}
+.landing-auth {
+  position: relative;
+}
+.landing-auth-button {
+  min-height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 250, 252, 0.45);
+  background: rgba(248, 250, 252, 0.1);
+  color: #f8fafc;
+  padding: 0.4rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.landing-auth-button:hover,
+.landing-auth-button:focus-visible {
+  background: rgba(248, 250, 252, 0.2);
+}
+.landing-auth-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 5;
+  min-width: 14rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #16223a;
+  box-shadow: 0 18px 40px rgba(8, 15, 30, 0.35);
+}
+.landing-auth-menu a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.landing-auth-menu a:hover,
+.landing-auth-menu a:focus-visible {
+  background: #e8edf7;
+}
+.landing-hero-body {
+  align-self: center;
+  max-width: 42rem;
+}
+.landing-hero-body .eyebrow {
+  color: rgba(248, 250, 252, 0.75);
+}
+.landing-hero h1 {
+  margin: 0.4rem 0 0.9rem;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.landing-hero .landing-lead {
+  color: rgba(248, 250, 252, 0.85);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.6;
+}
+.landing-hero .btn-ghost {
+  border-color: rgba(248, 250, 252, 0.5);
+  color: #f8fafc;
+  background: rgba(248, 250, 252, 0.08);
+}
+.landing-hero-art {
+  align-self: center;
+  position: relative;
+  min-height: 16rem;
+}
+.landing-art-card {
+  position: absolute;
+  border-radius: 18px;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.92),
+    rgba(210, 220, 240, 0.85)
+  );
+  box-shadow: 0 20px 50px rgba(4, 10, 25, 0.35);
+}
+.landing-art-card-a {
+  inset: 14% 18% 30% 8%;
+  transform: rotate(-5deg);
+}
+.landing-art-card-b {
+  inset: 32% 6% 16% 30%;
+  transform: rotate(6deg);
+  background: linear-gradient(
+    150deg,
+    rgba(190, 242, 220, 0.94),
+    rgba(226, 232, 240, 0.9)
+  );
+}
+.landing-art-card-c {
+  inset: 52% 26% 2% 12%;
+  transform: rotate(-2deg);
+  background: linear-gradient(
+    150deg,
+    rgba(224, 231, 255, 0.94),
+    rgba(248, 250, 252, 0.9)
+  );
+}
+.landing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.landing-about-link {
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-hero-art {
+    min-height: 11rem;
+  }
+}
+@media (max-width: 360px) {
+  .landing-hero {
+    padding: 1rem;
+    min-height: 20rem;
+  }
+  .landing-auth-menu {
+    right: auto;
+    left: 0;
+    min-width: min(14rem, 88vw);
+  }
+  .landing-art-card {
+    box-shadow: none;
+  }
+}

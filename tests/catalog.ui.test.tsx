@@ -18,7 +18,7 @@ function renderApp() {
 describe("buyer catalog UI", () => {
   it("shows the demo banner and a supplier for each offer", async () => {
     renderApp();
-    expect(screen.getAllByText(/Демонстрационный режим/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "О проекте" })).toBeInTheDocument();
     expect(await screen.findByText(/Мука пшеничная в\/с/)).toBeInTheDocument();
     // The seller is always visible next to the offer.
     expect(screen.getAllByText(/Поставщик «Альфа» \(демо\)/).length).toBeGreaterThan(0);

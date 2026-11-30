@@ -163,6 +163,11 @@ export interface Messages {
    * nothing here advertises a live marketplace or a real transaction.
    */
   readonly landing: {
+    readonly heroBadge: string;
+    readonly authLabel: string;
+    readonly loginClient: string;
+    readonly loginSupplier: string;
+    readonly aboutLink: string;
     readonly heroEyebrow: string;
     readonly heroTitle: string;
     readonly heroLead: string;
@@ -181,6 +186,12 @@ export interface Messages {
     readonly limitsTitle: string;
     readonly limitsIntro: string;
     readonly limits: readonly string[];
+  };
+  readonly about: {
+    readonly title: string;
+    readonly intro: string;
+    readonly points: readonly string[];
+    readonly back: string;
   };
   /**
    * The "I am a buyer / I am a supplier" choice is an interface hint for the
@@ -366,12 +377,17 @@ const ru: Messages = {
     payment: "Оплата",
   },
   landing: {
-    heroEyebrow: "Приватный P0-прототип · локальная среда",
-    heroTitle: "Закупки для HoReCa — честно о том, что проверяемо",
+    heroBadge: "Beta",
+    authLabel: "Вход",
+    loginClient: "Войти как клиент",
+    loginSupplier: "Войти как поставщик",
+    aboutLink: "О проекте",
+    heroEyebrow: "HoReCa Marketplace · Beta",
+    heroTitle: "Закупки для HoReCa — без хаоса и лишних обещаний",
     heroLead:
-      "Демонстрационный контур для покупателей: каталог, корзина по поставщикам и независимые подзаказы. Все данные синтетические; заказы, оплата и сообщения не создаются.",
-    ctaCatalog: "Открыть демо-каталог",
-    ctaAccount: "Рабочий аккаунт",
+      "Каталог, корзина по поставщикам и независимые подзаказы. Проверяемые условия, понятные причины блокировок и честный путь от запроса до решения.",
+    ctaCatalog: "Открыть каталог",
+    ctaAccount: "Рабочий контур",
     solvesTitle: "Что решает прототип",
     solvesIntro:
       "Не обещаем закупку под ключ — показываем, как выглядят проверяемые данные на каждом шаге.",
@@ -427,6 +443,20 @@ const ru: Messages = {
       "Выбор «Я клиент / Я поставщик» в форме — только подсказка интерфейса. Права определяются членством в организации на стороне базы, а не этим выбором.",
       "Прототип не обращается к поставщикам, банкам, государственным или сторонним сервисам.",
     ],
+  },
+  about: {
+    title: "О проекте",
+    intro:
+      "HoReCa Marketplace — локальная Beta-среда для проверки продуктовых сценариев. Полномасштабный disclosure собран на этой странице, чтобы не загромождать рабочие экраны.",
+    points: [
+      "Это приватный прототип, а не работающий маркетплейс: реальные заказы, платежи, доставки и уведомления не создаются.",
+      "Организации, товары, цены, точки доставки и поставщики вымышлены; данные не берутся из внешних источников.",
+      "Проверки проходят в локальной или эпизодической среде; hosted, staging и production не подключены и не проверены.",
+      "Выбор «Я клиент / Я поставщик» — только подсказка интерфейса. Права определяются членством в организации на стороне базы.",
+      "Отправка запроса не означает принятого заказа, резервирования наличия, оплаты, счёта или доставки.",
+      "Проект не обращается к поставщикам, банкам, государственным или сторонним сервисам.",
+    ],
+    back: "На главную",
   },
   accountIntent: {
     legend: "Кто вы?",

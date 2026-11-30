@@ -12,6 +12,7 @@ import { OperatorCockpit } from "@/features/operator/OperatorCockpit";
 import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
 import { Landing } from "@/features/landing/Landing";
+import { AboutPage } from "@/features/landing/AboutPage";
 import { getSupabaseClient } from "@/data/supabase/client";
 import { PersonaSwitcher } from "@/features/session/PersonaSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
@@ -117,17 +118,19 @@ function DemoApp(): ReactNode {
           <NavLink to="/account" className="nav-link">
             Рабочий аккаунт
           </NavLink>
+          <NavLink to="/about" className="nav-link">
+            О проекте
+          </NavLink>
           {nav}
         </nav>
         <PersonaSwitcher />
       </header>
 
-      <Notice tone="demo">{messages.app.demoBanner}</Notice>
-
       <main id="main" className="app-main">
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/demo" element={<Landing />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route
             path="/admin"
             element={
@@ -166,10 +169,7 @@ function DemoApp(): ReactNode {
       </main>
 
       <footer className="app-footer">
-        <p>
-          HoReCa Marketplace — приватный P0-прототип. Синтетические данные. Не для
-          продакшена.
-        </p>
+        <p>HoReCa Marketplace · Beta. Подробности — на странице «О проекте».</p>
         {isBuyerSide(membership) ? null : null}
       </footer>
     </div>
