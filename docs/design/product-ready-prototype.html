@@ -2248,6 +2248,8 @@
       };
       const state = {
         screen: "home",
+        selectedProduct: "rice",
+        editedOffer: "rice",
         cart: { rice: 2, oil: 3 },
         filter: "Все товары",
         query: "",
@@ -2425,7 +2427,7 @@
         return `<div class="tabs" role="navigation" aria-label="Разделы">${items.map(([s, id]) => `<a class="tab ${active === id ? "active" : ""}" href="#${id}">${s}</a>`).join("")}</div>`;
       }
       function productCard(p) {
-        return `<article class="product"><div class="product-art">${pack(p.type)}${badge(p.pack)}<button class="favorite ${state.favorites.has(p.id) ? "selected" : ""}" data-favorite="${p.id}" aria-label="${state.favorites.has(p.id) ? "Убрать из списка" : "Добавить в список"}: ${p.name}">${icon("heart", 16)}</button></div><div class="product-body"><a href="#product"><h3>${p.name}</h3></a><div class="supplier">${p.supplier}</div><div class="price mono">${money(p.price)} <small>/ ${p.type === "oil" ? "бут." : p.type === "pasta" || p.type === "napkins" ? "кор." : "уп."}</small></div><div class="terms">${p.base}<br>Мин. ${p.min} ${p.type === "oil" ? "бут." : "уп."} · шаг ${p.step}</div><div class="fresh ${p.fresh ? "" : "warn"}">${p.fresh ? "Цена: 30.11, 09:40 · наличие: 09:45" : "Цена устарела · обновлена 27.11"}</div>${p.fresh ? `<button class="btn ${state.cart[p.id] ? "" : "primary"}" data-add="${p.id}">${state.cart[p.id] ? `В корзине · ${state.cart[p.id]} +` : "В корзину"}${icon("plus", 13)}</button>` : action("Запросить уточнение", "clarify", "", "clock")}</div></article>`;
+        return `<article class="product"><div class="product-art">${pack(p.type)}${badge(p.pack)}<button class="favorite ${state.favorites.has(p.id) ? "selected" : ""}" data-favorite="${p.id}" aria-label="${state.favorites.has(p.id) ? "Убрать из списка" : "Добавить в список"}: ${p.name}">${icon("heart", 16)}</button></div><div class="product-body"><a href="#product" data-product="${p.id}"><h3>${p.name}</h3></a><div class="supplier">${p.supplier}</div><div class="price mono">${money(p.price)} <small>/ ${p.type === "oil" ? "бут." : p.type === "pasta" || p.type === "napkins" ? "кор." : "уп."}</small></div><div class="terms">${p.base}<br>Мин. ${p.min} ${p.type === "oil" ? "бут." : "уп."} · шаг ${p.step}</div><div class="fresh ${p.fresh ? "" : "warn"}">${p.fresh ? "Цена: 30.11, 09:40 · наличие: 09:45" : "Цена устарела · обновлена 27.11"}</div>${p.fresh ? `<button class="btn ${state.cart[p.id] ? "" : "primary"}" data-add="${p.id}">${state.cart[p.id] ? `В корзине · ${state.cart[p.id]} +` : "В корзину"}${icon("plus", 13)}</button>` : action("Запросить уточнение", "clarify", "", "clock")}</div></article>`;
       }
       function publicNav() {
         return `<nav class="public-nav" aria-label="Основная навигация">${brand()}<div class="public-links"><a class="navlink" href="#catalog">Каталог</a><a class="navlink" href="#for-suppliers">Поставщикам</a><a class="navlink minor" href="#about">Как это работает</a>${btn("Войти", "login", "ghost")}${btn("Начать закупку", "register")}</div></nav>`;
@@ -2575,8 +2577,9 @@
         return `${pagehead("Всё для вашей кухни", "Выберите товары. Условия каждой группы будут видны до отправки.", btn("Корзина · " + cartCount(), "basket", "", "basket"), "Каталог · Алматы")}<div class="filters"><div class="search">${icon("search", 17)}<input id="catalog-search" aria-label="Поиск по каталогу" placeholder="Товар, категория или поставщик" value="${esc(state.query)}"/></div><label class="sr" for="catalog-sort">Сортировка</label><select id="catalog-sort"><option>Сначала актуальные</option><option>Цена по возрастанию</option></select><button class="btn mobile-only" data-action="filters">${icon("settings", 15)}Фильтры</button></div><div class="chips" aria-label="Категории">${["Все товары", "Бакалея", "Напитки", "Для зала", "В списке"].map((s) => `<button class="chip ${state.filter === s ? "active" : ""}" data-filter="${s}" aria-pressed="${state.filter === s}">${s}</button>`).join("")}</div><div class="catalog-layout"><aside class="filter-panel"><h4>Поставщик</h4><label><input type="checkbox" data-supplier="Альфа"/>Альфа (демо)</label><label><input type="checkbox" data-supplier="Бета"/>Бета (демо)</label><div class="divider"></div><h4>Актуальность</h4><label><input type="checkbox" id="fresh-only"/>Только актуальные</label><p class="muted small" style="font-size:10px">Цена и наличие обновляются отдельно. Время показано в карточке.</p><div class="divider"></div><h4>Точка получения</h4><a href="#settings" class="textlink">Кухня · точка 01</a><p class="muted small" style="font-size:10px">Покрытие и стоимость доставки проверяются в корзине.</p></aside><div><div class="between mb" style="margin-bottom:13px"><span class="muted small">${filtered.length} предложений · примеры</span><span class="badge gray">₸ · KZT</span></div><div class="products" id="product-grid">${filtered.length ? filtered.map(productCard).join("") : `<div style="grid-column:1/-1">${empty("Ничего не нашли", "Попробуйте другое название или сбросьте фильтры.", action("Сбросить фильтры", "reset-filter"))}</div>`}</div></div></div>`;
       }
       function productDetail() {
-        const p = products[0];
-        return `${pagehead("Рис круглозёрный", "Каталог / Бакалея / Рис", btn("Назад в каталог", "catalog", "ghost"))}<div class="two-even"><div class="detail-art">${pack("rice")}</div><section class="card"><div class="flex wrap">${badge("Цена актуальна")}${badge("Наличие: заявлено поставщиком", "info")}</div><h2 class="mt">Рис круглозёрный</h2><p class="muted small mt8">Источник: Альфа · демо-поставщик · SKU DEMO-001</p><div class="divider"></div><div style="font-size:34px;letter-spacing:-1px">4 200 ₸ <span class="small muted">/ мешок 5 кг</span></div><p class="muted small">840 ₸ / кг · минимум 2 мешка · шаг 1 мешок</p><div class="mt">${action("Добавить 2 мешка · 8 400 ₸", "add-rice", "primary", "plus")}</div><div class="divider"></div><div class="costrow"><span class="muted">Цена обновлена</span><strong>30.11 · 09:40</strong></div><div class="costrow"><span class="muted">Наличие обновлено</span><strong>30.11 · 09:45</strong></div><div class="costrow"><span class="muted">Минимум группы Альфа</span><strong>20 000 ₸</strong></div>${notice("Доставка и доступность для вашей точки проверяются в корзине. Наличие не означает резерв.", "info")}</section></div><section class="card mt"><h3>О предложении</h3><p class="muted small mt16">Синтетическое описание товара длительного хранения. Условия хранения и документы качества не подтверждены: реальные характеристики здесь не публикуются.</p></section>`;
+        const p =
+          products.find((item) => item.id === state.selectedProduct) || products[0];
+        return `${pagehead(p.name, "Каталог / " + p.cat, btn("Назад в каталог", "catalog", "ghost"))}<div class="two-even"><div class="detail-art">${pack(p.type)}</div><section class="card"><div class="flex wrap">${badge(p.fresh ? "Цена актуальна" : "Цена устарела", p.fresh ? "" : "warn")}${badge("Наличие: отдельное наблюдение", "info")}</div><h2 class="mt">${p.name}</h2><p class="muted small mt8">Источник: ${p.supplier} · SKU DEMO-${String(products.indexOf(p) + 1).padStart(3, "0")}</p><div class="divider"></div><div style="font-size:34px;letter-spacing:-1px">${money(p.price)} <span class="small muted">/ ${p.pack}</span></div><p class="muted small">${p.base} · минимум ${p.min} уп. · шаг ${p.step}</p><div class="mt">${p.fresh ? `<button class="btn primary" data-add="${p.id}">Добавить ${p.min} уп. · ${money(p.price * p.min)}</button>` : action("Запросить уточнение", "clarify", "", "clock")}</div><div class="divider"></div><div class="costrow"><span class="muted">Цена обновлена</span><strong>${p.fresh ? "30.11 · 09:40" : "27.11 · устарела"}</strong></div><div class="costrow"><span class="muted">Наличие обновлено</span><strong>30.11 · 09:45</strong></div><div class="costrow"><span class="muted">Минимум группы</span><strong>${p.supplier.startsWith("Альфа") ? "20 000" : "10 000"} ₸</strong></div>${notice("Доставка и доступность для вашей точки проверяются в корзине. Наличие не означает резерв.", "info")}</section></div><section class="card mt"><h3>О предложении</h3><p class="muted small mt16">Синтетическое описание товара длительного хранения. Условия хранения и документы качества не подтверждены: реальные характеристики здесь не публикуются.</p></section>`;
       }
       function lineitem(p, q) {
         return `<div class="lineitem"><div class="thumb">${pack(p.type)}</div><div class="grow"><h4>${p.name}</h4><p class="muted">${p.pack} · ${money(p.price)} / уп.</p><p class="muted">Мин. ${p.min} · шаг ${p.step}</p></div><div class="qty"><button data-qty="${p.id}:-1" aria-label="Уменьшить количество ${p.name}">−</button><output aria-label="Количество">${q}</output><button data-qty="${p.id}:1" aria-label="Увеличить количество ${p.name}">+</button></div><div class="lineprice right"><strong class="mono">${money(q * p.price)}</strong><button class="textlink" style="font-size:10px;display:block;margin-left:auto" data-remove="${p.id}">Удалить</button></div></div>`;
@@ -2811,7 +2814,7 @@
                     "27.11 · 16:40",
                     "1 строка · 13 000 ₸",
                     badge("Покрытие не определено", "warn"),
-                    btn("Рассмотреть", "supplier-order", "sm"),
+                    action("Нет экрана этой записи", "fixture-unavailable", "sm"),
                   ],
                 ]
               : []),
@@ -2856,7 +2859,7 @@
         )}</section></aside></div>`;
       }
       function supplierCatalog() {
-        return `${pagehead("Мой каталог", "Цена, наличие и публикация — отдельные состояния предложения.", btn("Добавить предложение", "offer-edit", "primary", "plus"))}<div class="filters"><div class="search">${icon("search", 17)}<input placeholder="Название или SKU" aria-label="Поиск в каталоге поставщика" data-search-table/></div>${btn("Импорт CSV", "import", "", "upload")}</div>${table(
+        return `${pagehead("Мой каталог", "Цена, наличие и публикация — отдельные состояния предложения.", '<button class="btn primary" data-edit-offer="new">Добавить предложение</button>')}<div class="filters"><div class="search">${icon("search", 17)}<input placeholder="Название или SKU" aria-label="Поиск в каталоге поставщика" data-search-table/></div>${btn("Импорт CSV", "import", "", "upload")}</div>${table(
           [
             "Предложение",
             "Цена за упаковку",
@@ -2871,12 +2874,17 @@
               money(p.price) + '<span class="sub">30.11 · 09:40</span>',
               "30.11 · 09:45",
               badge("Опубликовано в демо"),
-              btn("Изменить", "offer-edit", "sm"),
+              `<button class="btn sm" data-edit-offer="${p.id}">Изменить</button>`,
             ]),
         )}<div class="mt">${notice("Редактирование опубликованной строки создаёт новую версию. Изменения уже отправленной заявки проходят отдельное согласование.", "info")}</div>`;
       }
       function offerEdit() {
-        return `${pagehead("Предложение · DEMO-001", "Изменяйте данные явно. Единицу продажи нельзя смешивать с базовой единицей.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><section class="card"><h3 class="mb">Основные данные</h3><form class="formgrid" data-form="offer">${field("Название товара", "Рис круглозёрный", "", "text", true)}${field("SKU", "DEMO-001")}${field("Категория", "Бакалея")}${field("Единица продажи", "мешок")}${field("Вес упаковки, кг", "5", "Точный коэффициент к базовой единице", "number")}${field("Цена за мешок, ₸", "4200", "", "number")}${field("Цена за кг", "840 ₸", "Вычисляется: цена / вес")}${field("Минимум, мешков", "2", "", "number")}${field("Шаг заказа, мешков", "1", "", "number")}<label class="field">Наличие<select><option>Заявлено в наличии</option><option>Нет в наличии</option><option>Неизвестно</option></select></label>${field("Цена действует до", "2026-12-01", "", "date")}<div class="field full"><div class="flex wrap">${action("Сохранить черновик", "save-offer")}${action("Отправить на проверку", "publish", "")}</div></div></form></section><aside class="stack"><section class="card"><div class="thumb mb">${pack("rice")}</div><h3>Рис круглозёрный</h3><div class="mt16" style="font-size:25px">4 200 ₸ <span class="small muted">/ мешок</span></div><p class="muted small">5 кг · 840 ₸ / кг<br>Мин. 2 мешка · шаг 1</p></section>${notice("Подтверждение бизнес-профиля не подтверждает характеристики, качество или пищевую безопасность товара.", "info")}</aside></div>`;
+        const p = products.find((item) => item.id === state.editedOffer);
+        const title = p ? p.name : "Новое предложение";
+        const sku = p ? "DEMO-" + String(products.indexOf(p) + 1).padStart(3, "0") : "";
+        const oil = p?.id === "oil";
+        const size = p ? (p.id === "rice" ? 5 : oil ? 5 : 10) : "";
+        return `${pagehead(p ? "Предложение · " + sku : title, "Изменяйте данные явно. Единицу продажи нельзя смешивать с базовой единицей.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><section class="card"><h3 class="mb">Основные данные</h3><form class="formgrid" data-form="offer">${field("Название товара", p?.name || "", "", "text", true)}${field("SKU", sku)}${field("Категория", p?.cat || "")}${field("Единица продажи", p ? (oil ? "бутылка" : "мешок") : "")}${field(oil ? "Объём упаковки, л" : "Вес упаковки, кг", size, "Точный коэффициент к базовой единице", "number")}${field("Цена за упаковку, ₸", p?.price || "", "", "number")}${field(oil ? "Цена за л" : "Цена за кг", p?.base || "", "Вычисляется из цены и точного размера упаковки")}${field("Минимум, упаковок", p?.min || "", "", "number")}${field("Шаг заказа, упаковок", p?.step || "", "", "number")}<label class="field">Наличие<select><option>Заявлено в наличии</option><option>Нет в наличии</option><option>Неизвестно</option></select></label>${field("Цена действует до", "2026-12-01", "", "date")}<div class="field full"><div class="flex wrap">${action("Сохранить черновик", "save-offer")}${action("Отправить на проверку", "publish", "")}</div></div></form></section><aside class="stack"><section class="card"><div class="thumb mb">${pack(p?.type || "rice")}</div><h3>${title}</h3><div class="mt16" style="font-size:25px">${p ? money(p.price) : "Цена не задана"}</div><p class="muted small">${p ? p.pack + " · " + p.base + "<br>Мин. " + p.min + " уп. · шаг " + p.step : "Заполните обязательные поля перед отправкой."}</p></section>${notice("Подтверждение бизнес-профиля не подтверждает характеристики, качество или пищевую безопасность товара.", "info")}</aside></div>`;
       }
       function importPage() {
         return `${pagehead("Импорт каталога", "CSV → проверка → сравнение → применение. Никаких молчаливых исправлений.", btn("Мой каталог", "supplier-catalog", "ghost"))}<div class="two-col"><div class="stack"><section class="card"><div class="eyebrow muted">Шаг 1 / 3</div><h3 class="mt8">Выберите файл</h3><div class="upload mt16">${icon("upload", 30)}<strong>Каталог в формате CSV</strong><p>В этом макете файл не читается. Кнопка открывает заранее подготовленный синтетический результат проверки.</p>${action("Показать пример проверки", "preview-import", "", "upload")}</div><div class="mt16 small muted">Колонки: SKU, название, цена, единица продажи, вес/объём упаковки, минимум, шаг, наличие.</div></section><section class="card"><div class="between wrap"><h3>Предпросмотр изменений</h3>${badge(state.imported ? "Применено в макете" : "Ничего не применено", state.imported ? "" : "info")}</div><div class="flex wrap mt16 mb">${badge("1 новая")}${badge("1 обновлена", "info")}${badge("1 без изменений", "gray")}${badge("1 ошибка", "danger")}</div>${table(
@@ -2952,14 +2960,14 @@
               "Поставщик",
               badge("Нужны сведения", "info"),
               "Ограничен",
-              btn("Открыть", "moderation", "sm"),
+              action("Нет экрана этой записи", "fixture-unavailable", "sm"),
             ],
             [
               "Кафе «Демо»",
               "Покупатель",
               badge("Не заявлена", "gray"),
               "Локальный пример",
-              btn("Подробнее", "settings", "sm"),
+              action("Нет экрана этой записи", "fixture-unavailable", "sm"),
             ],
           ],
         )}`;
@@ -2982,7 +2990,7 @@
               "Альфа",
               "3",
               badge("На рассмотрении", "warn"),
-              btn("Проверить данные", "offer-edit", "sm"),
+              '<button class="btn sm" data-edit-offer="rice">Проверить данные</button>',
             ],
             [
               "Паста пенне · 6 × 1 кг",
@@ -2996,7 +3004,7 @@
               "Бета",
               "1",
               badge("Черновик", "gray"),
-              btn("Открыть", "product", "sm"),
+              '<button class="btn sm" data-product="coffee">Открыть</button>',
             ],
           ],
         )}`;
@@ -3363,9 +3371,19 @@
             );
       });
       document.addEventListener("click", (e) => {
-        const target = e.target.closest("button,[data-action]");
+        const target = e.target.closest(
+          "button,[data-action],[data-product],[data-edit-offer]",
+        );
         if (!target) return;
         const d = target.dataset;
+        if (d.product || d.editOffer) {
+          e.preventDefault();
+          if (d.product) state.selectedProduct = d.product;
+          else state.editedOffer = d.editOffer;
+          route(d.product ? "product" : "offer-edit");
+          render();
+          return;
+        }
         if (d.add) {
           const p = products.find((p) => p.id === d.add);
           state.cart[p.id] =
@@ -3444,6 +3462,12 @@
                   .map((s) => `<button class="chip" data-filter="${s}">${s}</button>`)
                   .join("") +
                 "</div>",
+            );
+            break;
+          case "fixture-unavailable":
+            modal(
+              "Нет экрана этой записи",
+              "<p>В дизайн-галерее показаны детали только DEMO-024, сборка DEMO-023 и профиль Альфа. Другая запись не подменяется ими.</p>",
             );
             break;
           case "reset-filter":
