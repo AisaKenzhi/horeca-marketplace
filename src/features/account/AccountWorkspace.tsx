@@ -139,13 +139,25 @@ function AccountAuth({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const submitRef = useRef<HTMLButtonElement | null>(null);
+  /** Set after a failed submit so a single effect can return focus. */
+  const [refocusAfterError, setRefocusAfterError] = useState(false);
+
+  // Focus must return to the submit control after a failed submit. Focusing
+  // from a requestAnimationFrame inside the handler races React's commit: the
+  // button can still be `disabled` (busy) at frame time, making focus() a
+  // silent no-op. This effect runs after the commit that clears `busy`, so the
+  // button is enabled and the focus return is deterministic.
+  useEffect(() => {
+    if (!refocusAfterError || busy) return;
+    setRefocusAfterError(false);
+    submitRef.current?.focus();
+  }, [refocusAfterError, busy]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
     setMessage("");
-    let refocusOnError = false;
     try {
       if (mode === "recover") {
         const { error: authError } = await client.auth.resetPasswordForEmail(
@@ -176,12 +188,9 @@ function AccountAuth({
       }
     } catch (caught) {
       setError(workspaceErrorMessage(caught));
-      refocusOnError = true;
+      setRefocusAfterError(true);
     } finally {
       setBusy(false);
-      if (refocusOnError) {
-        requestAnimationFrame(() => submitRef.current?.focus());
-      }
     }
   }
 
