@@ -42,7 +42,9 @@ or migration.
 - The **code and the current HEAD** define actual behaviour.
 - The Notion pages (`docs/product-scope.md` links the brief) carry product
   context. Keep relevant planning updates in sync with the repository.
-- Do not treat this README or any doc as a spec that overrides the code.
+- The target UI is defined by the [Product Ready design](docs/design/product-ready-design.md)
+  and [clickable prototype](docs/design/product-ready-prototype.html). They
+  supersede older UI docs and theme locks, not business rules or access checks.
 
 ## Architecture (keep it)
 
@@ -109,10 +111,12 @@ eligible queued task to `NEXT` yourself if necessary, then mark it
 Push your separate task or candidate branch and open a PR targeting the
 integration feature branch. The `push` runs check the branch head SHA; record
 `pull_request` checks on GitHub's synthetic merge commit separately. Mark
-`READY FOR REVIEW` once the PR is ready and `DONE` after merge with green
-required checks. Agents can complete merges through the repository's normal
-checks and review workflow. Keep working on independent tasks while a check,
-design handoff, or access dependency is pending.
+`READY FOR REVIEW` once the PR is ready. Merge only after required checks pass
+and every Devin Review or other reviewer finding is handled: link the fix
+commit or explain the rejection in the review thread. Open bug findings block
+merge even when CI is green. Mark `DONE` only after a merge that meets both
+conditions. Keep working on independent tasks while a check, review, or access
+dependency is pending, in the roadmap's priority order.
 
 ## Verification before you finish
 
