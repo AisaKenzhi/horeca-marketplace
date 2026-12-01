@@ -60,7 +60,7 @@ async function expectNoA11yViolations(page: Page, screen: string): Promise<void>
 
 // A full axe pass over every reachable screen is CPU-heavy; on a loaded local
 // runner it can exceed the shared 30s default. Keep the gate, give it room.
-test.setTimeout(90_000);
+test.setTimeout(180_000);
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -69,12 +69,26 @@ test.beforeEach(async ({ page }) => {
 test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA violations", async ({
   page,
 }) => {
-  // Buyer screens.
+  // Buyer screens. "/" is the public landing; scan it explicitly first,
+  // then enter the catalog through the primary nav like a user would.
+  await expectNoA11yViolations(page, "landing");
+  await navTo(page, "Каталог");
   await expectNoA11yViolations(page, "catalog");
 
+  // Product detail (BUY-SCREENS-01): independent price/availability badges.
+  await page.locator(".catalog-row h3 a").first().click();
+  await expectNoA11yViolations(page, "offer detail");
   await navTo(page, "Корзина");
   await expectNoA11yViolations(page, "basket");
 
+  // Review step with exact-version consent before the request is created.
+  await page.getByRole("button", { name: "Проверить закупку" }).click();
+  await expectNoA11yViolations(page, "basket review");
+  await page
+    .getByRole("checkbox", {
+      name: "Я проверил товары, количество и условия по группам",
+    })
+    .check();
   await page.getByRole("button", { name: "Отправить (демо)" }).click();
   await page.waitForURL(/\/procurement\//);
   await expectNoA11yViolations(page, "procurement confirmation");
@@ -85,8 +99,19 @@ test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA 
   await navTo(page, "Списки");
   await expectNoA11yViolations(page, "saved lists");
 
+  await navTo(page, "Документы");
+  await expectNoA11yViolations(page, "documents");
+
   await navTo(page, "Уведомления");
   await expectNoA11yViolations(page, "notifications");
+
+  // Mobile project only: the buyer bottom bar's "more" sheet must also pass.
+  const moreButton = page.getByRole("button", { name: "Ещё" });
+  if (await moreButton.isVisible()) {
+    await moreButton.click();
+    await expectNoA11yViolations(page, "buyer more sheet");
+    await page.getByRole("button", { name: "Закрыть" }).click();
+  }
 
   // Platform operator screens.
   await switchPersona(page, /Модератор платформы/);

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useApp } from "@/app/store";
 import {
   EmptyState,
@@ -51,7 +52,9 @@ function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactN
   return (
     <article className="catalog-row" aria-label={offer.title}>
       <div className="catalog-row-main">
-        <h3 className="offer-title">{offer.title}</h3>
+        <h3 className="offer-title">
+          <Link to={`/catalog/${offer.id as string}`}>{offer.title}</Link>
+        </h3>
         <p className="offer-seller">
           <strong>{messages.common.supplier}:</strong> {supplier?.displayName ?? "—"} ·
           SKU: {offer.supplierSku}

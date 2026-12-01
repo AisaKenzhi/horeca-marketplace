@@ -11,6 +11,10 @@ import { SupplierCockpit } from "@/features/supplier/SupplierCockpit";
 import { OperatorCockpit } from "@/features/operator/OperatorCockpit";
 import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
+import { BuyerOfferDetail } from "@/features/buyer/BuyerOfferDetail";
+import { BasketReview } from "@/features/buyer/BasketReview";
+import { DocumentsPage } from "@/features/buyer/DocumentsPage";
+import { BuyerMobileNav } from "@/features/buyer/BuyerMobileNav";
 import { Landing } from "@/features/landing/Landing";
 import { AboutPage } from "@/features/landing/AboutPage";
 import { ForSuppliers } from "@/features/landing/ForSuppliers";
@@ -37,11 +41,14 @@ function BuyerNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): ReactNod
       <NavLink to="/basket" className="nav-link">
         {m.nav.basket}
       </NavLink>
+      <NavLink to="/procurement" className="nav-link">
+        {m.nav.procurement}
+      </NavLink>
       <NavLink to="/lists" className="nav-link">
         {m.nav.lists}
       </NavLink>
-      <NavLink to="/procurement" className="nav-link">
-        {m.nav.procurement}
+      <NavLink to="/documents" className="nav-link">
+        {m.nav.documents}
       </NavLink>
       <NavLink to="/notifications" className="nav-link">
         {m.nav.notifications}
@@ -125,9 +132,6 @@ function DemoApp(): ReactNode {
           <NavLink to="/account" className="nav-link">
             Рабочий аккаунт
           </NavLink>
-          <NavLink to="/about" className="nav-link">
-            О проекте
-          </NavLink>
           {nav}
         </nav>
         <PersonaSwitcher />
@@ -161,8 +165,11 @@ function DemoApp(): ReactNode {
             }
           />
           <Route path="/catalog" element={<BuyerCatalog />} />
+          <Route path="/catalog/:offerId" element={<BuyerOfferDetail />} />
           <Route path="/basket" element={<BuyerBasket />} />
+          <Route path="/basket/review" element={<BasketReview />} />
           <Route path="/lists" element={<BuyerLists />} />
+          <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/procurement" element={<BuyerProcurement />} />
           <Route path="/procurement/:id" element={<BuyerProcurementDetail />} />
           <Route path="/notifications" element={<NotificationsPage />} />
@@ -175,6 +182,8 @@ function DemoApp(): ReactNode {
           />
         </Routes>
       </main>
+
+      {isBuyerSide(membership) ? <BuyerMobileNav /> : null}
 
       <footer className="app-footer">
         <p>HoReCa Marketplace · Beta. Подробности — на странице «О проекте».</p>

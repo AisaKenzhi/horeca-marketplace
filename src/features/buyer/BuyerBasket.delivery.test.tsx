@@ -76,7 +76,7 @@ describe("BuyerBasket delivery boundary — FUL-01 local slice", () => {
     expect(
       screen.getByText(/Зона доставки не подтверждена — такие группы остаются в корзине/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Проверить закупку" })).toBeDisabled();
     // The old silent "покрытие зоны: подтверждено" promise must not come back.
     expect(screen.queryByText(/покрытие зоны: подтверждено/)).not.toBeInTheDocument();
   });
@@ -85,7 +85,7 @@ describe("BuyerBasket delivery boundary — FUL-01 local slice", () => {
     renderBasket(makeRepo(supplierAlpha, [line]));
 
     expect(screen.getByText(/совпадает с заявленной зоной/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Проверить закупку" })).toBeEnabled();
   });
 
   it("shows an empty basket with no submit action", () => {
@@ -93,7 +93,7 @@ describe("BuyerBasket delivery boundary — FUL-01 local slice", () => {
 
     expect(screen.getByText(/Корзина пуста/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Отправить (демо)" }),
+      screen.queryByRole("button", { name: "Проверить закупку" }),
     ).not.toBeInTheDocument();
   });
 
@@ -103,6 +103,6 @@ describe("BuyerBasket delivery boundary — FUL-01 local slice", () => {
     expect(
       screen.getByText(/Точка доставки не выбрана: зона и стоимость доставки неизвестны/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Проверить закупку" })).toBeDisabled();
   });
 });

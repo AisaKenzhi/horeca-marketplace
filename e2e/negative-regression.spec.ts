@@ -479,6 +479,17 @@ async function installSupplierMocks(
   };
 }
 
+/** Basket -> review -> consent -> submit (demo), mirroring the product flow. */
+async function submitViaReview(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Проверить закупку" }).click();
+  await page
+    .getByRole("checkbox", {
+      name: "Я проверил товары, количество и условия по группам",
+    })
+    .check();
+  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+}
+
 test.describe("tenant isolation in the client-only demo path", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
@@ -490,8 +501,8 @@ test.describe("tenant isolation in the client-only demo path", () => {
     const cafe = /владелец кафе/i;
     await switchPersona(page, cafe);
     await navTo(page, "Корзина");
-    await expect(page.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
-    await page.getByRole("button", { name: "Отправить (демо)" }).click();
+    await expect(page.getByRole("button", { name: "Проверить закупку" })).toBeEnabled();
+    await submitViaReview(page);
     await navTo(page, "Закупки");
     const parentHeading = page
       .locator("main#main h2")
@@ -527,7 +538,7 @@ test.describe("tenant isolation in the client-only demo path", () => {
   test("supplier workspace shows only its own suborder id", async ({ page }) => {
     await switchPersona(page, /владелец кафе/i);
     await navTo(page, "Корзина");
-    await page.getByRole("button", { name: "Отправить (демо)" }).click();
+    await submitViaReview(page);
     await navTo(page, "Закупки");
     await page.getByRole("link", { name: "Открыть" }).first().click();
     const heading = page.locator("#suborder-heading");
