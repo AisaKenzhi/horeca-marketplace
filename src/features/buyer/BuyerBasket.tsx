@@ -13,7 +13,6 @@ export function BuyerBasket(): ReactNode {
   const { repo, session, membership, messages } = useApp();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const basket = repo.getBasketForOrg(session);
   const location = repo.getBasketLocation(session);
@@ -30,22 +29,6 @@ export function BuyerBasket(): ReactNode {
   const canEditBasket = canManageBasket(membership, basket.orgId);
   const canSubmit =
     canManageProcurement(membership, basket.orgId) && location !== undefined;
-
-  function handleSubmit(): void {
-    if (submitting) return;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const { procurementId } = repo.submitBasket({
-        ...session,
-        idempotencyKey: `submit-${session.membership.id}-${session.nowIso}`,
-      });
-      void navigate(`/procurement/${procurementId}`);
-    } catch (e) {
-      setError(toSafeError(e).message);
-      setSubmitting(false);
-    }
-  }
 
   function handleSetLocation(locationId: string): void {
     setError(null);
@@ -280,19 +263,19 @@ export function BuyerBasket(): ReactNode {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={!canSubmit || !anyReady || submitting}
-                onClick={handleSubmit}
+                disabled={!canSubmit || !anyReady}
+                onClick={() => void navigate("/basket/review")}
                 title={
                   !canManageProcurement(membership, basket.orgId)
                     ? "Недостаточно прав (демо-роль)"
                     : location === undefined
                       ? "Сначала выберите точку доставки"
                       : !anyReady
-                        ? messages.basket.submitDisabledReason
+                        ? messages.basket.reviewDisabledReason
                         : undefined
                 }
               >
-                {messages.common.submitDemo}
+                {messages.basket.reviewCta}
               </button>
             </div>
             {!canManageProcurement(membership, basket.orgId) ? (

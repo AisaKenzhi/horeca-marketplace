@@ -324,7 +324,7 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
     page.getByRole("heading", { name: /Каталог \(демо-данные\)/ }),
   ).toBeVisible();
   const nav = await primaryNav(page);
-  await expect(nav.getByRole("link", { name: "О проекте" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Как это работает" })).toBeVisible();
 
   await page.goto("/");
   const accountNav = await primaryNav(page);
@@ -414,7 +414,14 @@ test("registration offers Я клиент / Я поставщик without presel
 test("buyer and supplier menus expose only their own demo sections", async ({ page }) => {
   await switchPersona(page, /Айдос — владелец кафе/i);
   const buyerNav = await primaryNav(page);
-  for (const name of ["Каталог", "Корзина", "Списки", "Закупки", "Уведомления"]) {
+  for (const name of [
+    "Каталог",
+    "Корзина",
+    "Закупки",
+    "Списки",
+    "Документы",
+    "Уведомления",
+  ]) {
     await expect(buyerNav.getByRole("link", { name })).toBeVisible();
   }
   await expect(buyerNav.getByRole("link", { name: /Кабинет поставщика/ })).toHaveCount(0);
@@ -426,7 +433,7 @@ test("buyer and supplier menus expose only their own demo sections", async ({ pa
   await expect(
     supplierNav.getByRole("link", { name: /Кабинет поставщика/ }),
   ).toBeVisible();
-  for (const name of ["Корзина", "Списки", "Закупки", "Уведомления"]) {
+  for (const name of ["Корзина", "Списки", "Закупки", "Документы", "Уведомления"]) {
     await expect(supplierNav.getByRole("link", { name })).toHaveCount(0);
   }
   await expect(supplierNav.getByRole("link", { name: /Кабинет оператора/ })).toHaveCount(

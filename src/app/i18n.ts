@@ -25,6 +25,7 @@ export interface Messages {
     readonly operator: string;
     readonly audit: string;
     readonly notifications: string;
+    readonly documents: string;
   };
   readonly common: {
     readonly addToBasket: string;
@@ -100,6 +101,63 @@ export interface Messages {
     readonly blockers: string;
     readonly amountToMinimumPrefix: string;
     readonly submitDisabledReason: string;
+    readonly reviewCta: string;
+    readonly reviewDisabledReason: string;
+  };
+  /** BUY-SCREENS-01: final review step with exact-version consent. */
+  readonly review: {
+    readonly heading: string;
+    readonly lead: string;
+    readonly backToBasket: string;
+    readonly locationHeading: string;
+    readonly change: string;
+    readonly consentTitle: string;
+    readonly consentNotice: string;
+    readonly consentLabel: string;
+    readonly summaryHeading: string;
+    readonly positions: string;
+    readonly goods: string;
+    readonly delivery: string;
+    readonly totalWithoutDelivery: string;
+    readonly notAPayment: string;
+    readonly staleConsent: string;
+    readonly noLocation: string;
+    readonly noReady: string;
+    readonly footerNote: string;
+    readonly ready: string;
+    readonly needsClarification: string;
+    readonly openCatalog: string;
+  };
+  /** BUY-SCREENS-01: product detail per design handoff. */
+  readonly offerDetail: {
+    readonly backToCatalog: string;
+    readonly availabilityNote: string;
+    readonly addDisabledUnknownPrice: string;
+    readonly aboutTitle: string;
+    readonly aboutBody: string;
+    readonly priceUnknown: string;
+    readonly perPack: string;
+    readonly updatedPrice: string;
+    readonly updatedAvailability: string;
+    readonly freeThreshold: string;
+    readonly notDefined: string;
+    readonly notFound: string;
+  };
+  /** BUY-SCREENS-01: honest empty documents surface. */
+  readonly documents: {
+    readonly title: string;
+    readonly lead: string;
+    readonly emptyTitle: string;
+    readonly emptyBody: string;
+    readonly toOrders: string;
+    readonly futureNote: string;
+  };
+  /** BUY-SCREENS-01: mobile buyer bottom bar + "more" sheet. */
+  readonly mobileNav: {
+    readonly more: string;
+    readonly sheetLabel: string;
+    readonly close: string;
+    readonly ariaLabel: string;
   };
   /** RECEIVE-01 local slice: passive observation, never a refund or legal act. */
   readonly receiving: {
@@ -243,6 +301,7 @@ const ru: Messages = {
     operator: "Кабинет оператора",
     audit: "Журнал",
     notifications: "Уведомления",
+    documents: "Документы",
   },
   common: {
     addToBasket: "В корзину",
@@ -325,6 +384,67 @@ const ru: Messages = {
     blockers: "Проблемы, мешающие отправке",
     amountToMinimumPrefix: "До минимума поставщика осталось",
     submitDisabledReason: "Отправка недоступна, пока есть проблемы.",
+    reviewCta: "Проверить закупку",
+    reviewDisabledReason: "Нет готовых групп для проверки",
+  },
+  review: {
+    heading: "Проверьте закупку",
+    lead: "Единая заявка платформе. Каждая группа сохраняет собственные условия.",
+    backToBasket: "Изменить корзину",
+    locationHeading: "Куда получаете",
+    change: "Изменить",
+    consentTitle: "Перед отправкой",
+    consentNotice:
+      "Уточните покрытие выбранной точки и стоимость доставки каждой группы. Отправка недоступна, пока условия не определены.",
+    consentLabel: "Я проверил товары, количество и условия по группам",
+    summaryHeading: "Состав закупки",
+    positions: "Позиций",
+    goods: "Товары",
+    delivery: "Доставка",
+    totalWithoutDelivery: "Товары, без доставки",
+    notAPayment:
+      "Это не сумма к оплате. Доставка не включена; подтверждённого заказа ещё нет.",
+    staleConsent: "Условия изменились после вашей проверки. Подтвердите их заново.",
+    noLocation:
+      "Точка доставки не выбрана. Вернитесь в корзину и выберите точку своей организации.",
+    noReady:
+      "Нет ни одной готовой группы. Устраните причины в корзине и вернитесь к проверке.",
+    footerNote: "Никаких списаний, резервов и реальных заявок.",
+    ready: "Готово к проверке",
+    needsClarification: "Нужны уточнения",
+    openCatalog: "Открыть каталог",
+  },
+  offerDetail: {
+    backToCatalog: "Назад в каталог",
+    availabilityNote: "Наличие: отдельное наблюдение",
+    addDisabledUnknownPrice:
+      "Цена по запросу. Уточните условия у поставщика — добавление недоступно.",
+    aboutTitle: "О предложении",
+    aboutBody:
+      "Синтетическое описание товара длительного хранения. Условия хранения и документы качества не подтверждены: реальные характеристики здесь не публикуются.",
+    priceUnknown: "Цена по запросу",
+    perPack: "за упаковку",
+    updatedPrice: "Цена обновлена",
+    updatedAvailability: "Наличие обновлено",
+    freeThreshold: "Порог бесплатной доставки",
+    notDefined: "Не определён",
+    notFound: "Предложение не найдено или снято с продажи (демо).",
+  },
+  documents: {
+    title: "Документы",
+    lead: "Только документы, относящиеся к вашей организации.",
+    emptyTitle: "Документов пока нет",
+    emptyBody:
+      "В локальном прототипе счета, накладные и реальные файлы не создаются. Завершённая приёмка сама по себе не создаёт документ.",
+    toOrders: "К закупкам",
+    futureNote:
+      "Будущий документ должен показывать тип, номер, дату, сторону и закупку. Пока нет подтверждённого файла, не показывать «Скачать».",
+  },
+  mobileNav: {
+    more: "Ещё",
+    sheetLabel: "Остальные разделы",
+    close: "Закрыть",
+    ariaLabel: "Разделы покупателя",
   },
   receiving: {
     title: "Приёмка и расхождения (демо)",

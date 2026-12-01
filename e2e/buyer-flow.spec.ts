@@ -46,7 +46,19 @@ async function navTo(page: Page, name: string): Promise<void> {
  */
 async function ensureBasketReady(page: Page): Promise<void> {
   await navTo(page, "Корзина");
-  await expect(page.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Проверить закупку" })).toBeEnabled();
+}
+
+/** Basket -> review step -> exact-version consent -> submit (demo). */
+async function submitViaReview(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Проверить закупку" }).click();
+  await expect(page.getByRole("heading", { name: "Проверьте закупку" })).toBeVisible();
+  await page
+    .getByRole("checkbox", {
+      name: "Я проверил товары, количество и условия по группам",
+    })
+    .check();
+  await page.getByRole("button", { name: "Отправить (демо)" }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -68,12 +80,12 @@ test("buyer sees per-supplier grouping in the basket, not one bill", async ({ pa
 test("full negotiation flow: submit, supplier change, buyer acceptance", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   const user = /владелец кафе/i;
 
   await switchPersona(page, user);
   await ensureBasketReady(page);
-
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   await navTo(page, "Закупки");
   await expect(page.getByText(/Родительская закупка/)).toBeVisible();
 
@@ -101,7 +113,7 @@ test("full negotiation flow: submit, supplier change, buyer acceptance", async (
 test("supplier cannot see another supplier's suborders", async ({ page }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
 
   await switchPersona(page, /Альфа — оператор заказов/i);
   await navTo(page, "Кабинет поставщика");
@@ -147,7 +159,7 @@ test("reorder creates a new editable draft and never auto-submits", async ({ pag
   const user = /владелец кафе/i;
   await switchPersona(page, user);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   await navTo(page, "Закупки");
   await page.getByRole("link", { name: "Открыть" }).first().click();
   await page
@@ -164,7 +176,7 @@ test("reorder creates a new editable draft and never auto-submits", async ({ pag
 test("a foreign persona cannot open a guessed procurement id", async ({ page }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   // A freshly loaded app (no in-memory suborders) must not resolve a guessed id.
   await page.goto("/procurement/proc-does-not-exist");
   await expect(page.getByText(/не найдена|недоступна/i).first()).toBeVisible();
@@ -175,7 +187,7 @@ test("a buyer can cancel one suborder branch without touching the others", async
 }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   await navTo(page, "Закупки");
   await page.getByRole("link", { name: "Открыть" }).first().click();
   // The branch cancel control is offered and clearly scoped to one branch.
