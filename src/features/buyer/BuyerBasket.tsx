@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { computeCart } from "@/domain/cart";
+import { stepOrderQuantity } from "@/domain/packaging";
 import { canManageBasket, canManageProcurement } from "@/domain/authorization";
 import { formatMoney, sumMoney } from "@/domain/money";
 import { toSafeError } from "@/domain/errors";
@@ -170,6 +171,16 @@ export function BuyerBasket(): ReactNode {
                 <div className="lineitem-list">
                   {group.lines.map(({ line, offer, subtotal, problem }) => {
                     const product = productsById.get(offer.productId);
+                    const previousQuantity = stepOrderQuantity(
+                      line.quantity,
+                      offer.packaging,
+                      "down",
+                    );
+                    const nextQuantity = stepOrderQuantity(
+                      line.quantity,
+                      offer.packaging,
+                      "up",
+                    );
                     return (
                       <div className="lineitem" key={line.id}>
                         <div className="thumb">
@@ -197,13 +208,12 @@ export function BuyerBasket(): ReactNode {
                           <button
                             type="button"
                             aria-label={`Уменьшить: ${offer.title}`}
-                            disabled={!canEditBasket || line.quantity <= 1}
-                            onClick={() =>
-                              handleQuantity(
-                                line.id,
-                                Math.max(1, line.quantity - offer.packaging.orderStep),
-                              )
-                            }
+                            disabled={!canEditBasket || previousQuantity === null}
+                            onClick={() => {
+                              if (previousQuantity !== null) {
+                                handleQuantity(line.id, previousQuantity);
+                              }
+                            }}
                           >
                             −
                           </button>
@@ -221,13 +231,12 @@ export function BuyerBasket(): ReactNode {
                           <button
                             type="button"
                             aria-label={`Увеличить: ${offer.title}`}
-                            disabled={!canEditBasket}
-                            onClick={() =>
-                              handleQuantity(
-                                line.id,
-                                line.quantity + offer.packaging.orderStep,
-                              )
-                            }
+                            disabled={!canEditBasket || nextQuantity === null}
+                            onClick={() => {
+                              if (nextQuantity !== null) {
+                                handleQuantity(line.id, nextQuantity);
+                              }
+                            }}
                           >
                             +
                           </button>

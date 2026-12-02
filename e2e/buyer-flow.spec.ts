@@ -97,6 +97,38 @@ test("full negotiation flow: submit, supplier change, buyer acceptance", async (
   await expect(page.getByText(/Согласование: Подтверждено/).first()).toBeVisible();
 });
 
+test("supplier confirmation without changes is not attributed to the buyer", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const user = /владелец кафе/i;
+
+  await switchPersona(page, user);
+  await ensureBasketReady(page);
+  await submitViaReview(page);
+
+  await switchPersona(page, /оператор заказов/i);
+  await navTo(page, "Кабинет поставщика");
+  await page.getByRole("button", { name: "Подтвердить без изменений" }).first().click();
+
+  await switchPersona(page, user);
+  await navTo(page, "Закупки");
+  const confirmedRow = page
+    .locator(".suborder-item")
+    .filter({ hasText: "Согласование: Подтверждено" })
+    .first();
+  await expect(confirmedRow).toBeVisible();
+  await confirmedRow.getByRole("link", { name: "Открыть" }).click();
+
+  await expect(
+    page.getByText(/Поставщик подтвердил исходный запрос без изменений/),
+  ).toBeVisible();
+  // The supplier's confirmation must never be described as a buyer decision.
+  await expect(page.getByText(/Редакция принята явным решением покупателя/)).toHaveCount(
+    0,
+  );
+});
+
 test("supplier cannot see another supplier's suborders", async ({ page }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);

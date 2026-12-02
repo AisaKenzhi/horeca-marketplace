@@ -145,6 +145,44 @@ test("registration shows email-confirmation guidance and does not enter a worksp
   );
 });
 
+test("role intent never forces registration and recovery returns to sign-in", async ({
+  page,
+}) => {
+  test.skip(
+    !usesLocalAuthMock,
+    "Build with the local Playwright Supabase URL and the non-secret test key to exercise mocked auth.",
+  );
+
+  await mockAuthEndpoint(page, () => ({
+    status: 401,
+    body: { code: "missing_authorization", message: "Missing authorization header" },
+  }));
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Вход" }).click();
+  await page.getByRole("link", { name: "Войти как поставщик" }).click();
+  await expect(page).toHaveURL(/\/account\?intent=supplier/);
+  await expect(
+    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
+  ).toBeVisible();
+
+  // Recovery keeps the intent in memory but must still return to sign-in.
+  await page.getByRole("button", { name: "Забыли пароль?" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Восстановление доступа" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Вернуться ко входу" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
+  ).toBeVisible();
+
+  // Only the explicit registration CTA opens the registration form.
+  await page.goto("/for-suppliers");
+  await page.getByRole("link", { name: "Стать поставщиком" }).click();
+  await expect(page).toHaveURL(/mode=sign_up/);
+  await expect(page.getByRole("heading", { name: "Начнём с вашей роли" })).toBeVisible();
+});
+
 test("sign-in failure is reported in safe, user-facing language", async ({ page }) => {
   test.skip(
     !usesLocalAuthMock,

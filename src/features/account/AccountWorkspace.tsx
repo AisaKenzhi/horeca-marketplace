@@ -1696,12 +1696,14 @@ function AccountWorkspaceWithClient({
   const [recoveryMode, setRecoveryMode] = useState(recoveryLink);
   // /account/recovery is the dedicated recovery screen from the Product Ready
   // design; /account (optionally with an ?intent preselect) signs in or
-  // registers.
+  // registers. Role intent and form mode are separate: a landing sign-in link
+  // must never fall through to registration just because it carries a role.
   const location = useLocation();
   const isRecoveryRoute = location.pathname.replace(/\/+$/, "") === "/account/recovery";
+  const requestedMode = new URLSearchParams(location.search).get("mode");
   const initialAuthMode: AuthMode = isRecoveryRoute
     ? "recover"
-    : intent !== null
+    : requestedMode === "sign_up"
       ? "sign_up"
       : "sign_in";
   const { user, loading } = useAuthenticatedUser(client, () => setRecoveryMode(true));

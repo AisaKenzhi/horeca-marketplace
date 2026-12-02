@@ -9,6 +9,7 @@ import {
 } from "@/components/primitives";
 import { ProductArt } from "@/components/ProductArt";
 import { packKindForCategory } from "@/components/packKind";
+import { describePackaging } from "@/components/format";
 import { defaultOrderQuantity } from "@/domain/packaging";
 import { canManageBasket } from "@/domain/authorization";
 import { toSafeError } from "@/domain/errors";
@@ -108,9 +109,11 @@ export function BuyerLists(): ReactNode {
       ) : (
         <div className="three-col">
           {lists.map((list) => {
-            const offers = list.offerIds
-              .map((offerId) => state.offers.find((o) => o.id === offerId))
-              .filter((offer): offer is NonNullable<typeof offer> => Boolean(offer));
+            const items = list.offerIds.map((offerId) => ({
+              offerId,
+              offer: state.offers.find((o) => o.id === offerId),
+            }));
+            const offers = items.flatMap((item) => (item.offer ? [item.offer] : []));
             const supplierCount = new Set(offers.map((offer) => offer.supplierId)).size;
             const positions = list.offerIds.length;
             const firstOffer = offers[0];
@@ -140,6 +143,22 @@ export function BuyerLists(): ReactNode {
                       tone="warn"
                     />
                   ) : null}
+                  <ul className="list-simple list-card-items" aria-label={m.itemsCaption}>
+                    {items.map((item, index) =>
+                      item.offer ? (
+                        <li key={`${item.offerId}-${index}`}>
+                          <span className="small">{item.offer.title}</span>
+                          <span className="muted small">
+                            {describePackaging(item.offer)}
+                          </span>
+                        </li>
+                      ) : (
+                        <li key={`${item.offerId}-${index}`}>
+                          <span className="muted small">{m.positionUnavailable}</span>
+                        </li>
+                      ),
+                    )}
+                  </ul>
                   <div className="divider" />
                   <Button
                     variant="outline"

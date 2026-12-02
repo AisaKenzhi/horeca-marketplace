@@ -9,7 +9,7 @@ test("public supplier page is reachable and keeps honest boundaries", async ({
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Стать поставщиком" })).toHaveAttribute(
     "href",
-    /\/account\?intent=supplier/,
+    /\/account\?intent=supplier&mode=sign_up/,
   );
   await expect(page.getByText(/Регистрация не означает одобрения/)).toBeVisible();
   await expect(

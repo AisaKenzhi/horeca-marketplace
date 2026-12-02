@@ -20,7 +20,11 @@ import { toSafeError } from "@/domain/errors";
 import { formatMoney, multiplyMoney } from "@/domain/money";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 import { ReceivingRecord } from "@/features/buyer/ReceivingRecord";
-import { formatProcurementDate, suborderGoods } from "@/features/buyer/procurementGoods";
+import {
+  formatProcurementDate,
+  suborderGoods,
+  suborderProposedGoods,
+} from "@/features/buyer/procurementGoods";
 
 type StatusTone = "neutral" | "info" | "warn" | "ok" | "bad";
 
@@ -144,6 +148,10 @@ export function BuyerProcurementDetail(): ReactNode {
   timeline.sort((a, b) => b.at.localeCompare(a.at));
 
   const activeGoods = suborderGoods(activeSub, state.revisions);
+  const activeProposedGoods =
+    activeSub.status === "awaiting_buyer_decision"
+      ? suborderProposedGoods(activeSub, state.revisions)
+      : null;
   const allGoods = suborders.map((s) => suborderGoods(s, state.revisions));
   const anyUnknownGoods = allGoods.some((value) => value === null);
 
@@ -242,7 +250,9 @@ export function BuyerProcurementDetail(): ReactNode {
         {activeSub.status === "awaiting_buyer_decision"
           ? "Поставщик предложил изменение. Оно НЕ применяется автоматически. Примите или отклоните именно эту версию."
           : activeSub.status === "confirmed"
-            ? "Редакция принята явным решением покупателя. Это не оплата и не подтверждение реальной поставки."
+            ? decision?.outcome === "accepted"
+              ? "Редакция принята явным решением покупателя. Это не оплата и не подтверждение реальной поставки."
+              : "Поставщик подтвердил исходный запрос без изменений. Это не оплата и не подтверждение реальной поставки."
             : activeSub.status === "rejected"
               ? "Изменение отклонено. Новые условия не применены."
               : m.parentNotice}
@@ -552,6 +562,14 @@ export function BuyerProcurementDetail(): ReactNode {
                 {activeGoods ? <MoneyText value={activeGoods} /> : m.goodsUnknown}
               </strong>
             </div>
+            {activeProposedGoods ? (
+              <div className="costrow">
+                <span className="muted">{m.proposedGoods}</span>
+                <span className="muted">
+                  <MoneyText value={activeProposedGoods} />
+                </span>
+              </div>
+            ) : null}
             <div className="costrow">
               <span className="muted">{m.summaryDelivery}</span>
               <span className="muted">{m.summaryNotDefined}</span>

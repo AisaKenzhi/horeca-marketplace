@@ -5,6 +5,7 @@ import {
   compareUnitPrices,
   defaultOrderQuantity,
   isValidPackaging,
+  stepOrderQuantity,
   unitPrice,
   type PackagingSpec,
 } from "@/domain/packaging";
@@ -110,6 +111,45 @@ describe("packaging", () => {
           expect(increment).toBeGreaterThan(0);
           expect(Number.isInteger(increment)).toBe(true);
           expect(checkOrderQuantity(existing + increment, spec).ok).toBe(true);
+        }
+      }
+    });
+  });
+
+  describe("stepOrderQuantity", () => {
+    const moq2Step2: PackagingSpec = { ...box12x05, moq: 2, orderStep: 2 };
+
+    it("steps between valid multiples and disables below the minimum", () => {
+      expect(stepOrderQuantity(6, moq2Step2, "up")).toBe(8);
+      expect(stepOrderQuantity(6, moq2Step2, "down")).toBe(4);
+      expect(stepOrderQuantity(2, moq2Step2, "up")).toBe(4);
+      // Two is the lowest valid quantity: there is no lower one to step to.
+      expect(stepOrderQuantity(2, moq2Step2, "down")).toBeNull();
+    });
+
+    it("repairs an off-step manual quantity in the requested direction", () => {
+      expect(stepOrderQuantity(3, moq2Step2, "down")).toBe(2);
+      expect(stepOrderQuantity(3, moq2Step2, "up")).toBe(4);
+      expect(stepOrderQuantity(1, moq2Step2, "down")).toBeNull();
+      expect(stepOrderQuantity(1, moq2Step2, "up")).toBe(2);
+    });
+
+    it("always returns a quantity accepted by checkOrderQuantity", () => {
+      const specs: PackagingSpec[] = [
+        moq2Step2,
+        { ...box12x05, moq: 5, orderStep: 5 },
+        { ...box12x05, moq: 1, orderStep: 1 },
+        { ...box12x05, moq: 4, orderStep: 3 },
+      ];
+      for (const spec of specs) {
+        for (const current of [1, 2, 3, 4, 6, 7, 12]) {
+          for (const direction of ["up", "down"] as const) {
+            const next = stepOrderQuantity(current, spec, direction);
+            if (next !== null) {
+              expect(checkOrderQuantity(next, spec).ok).toBe(true);
+            }
+            if (direction === "up") expect(next).not.toBeNull();
+          }
         }
       }
     });

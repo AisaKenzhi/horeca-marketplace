@@ -27,7 +27,7 @@ describe("public supplier page (Product Ready layout)", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: new RegExp(m.ctaRegister) })).toHaveAttribute(
       "href",
-      "/account?intent=supplier",
+      "/account?intent=supplier&mode=sign_up",
     );
     // The secondary CTA opens the supplier workspace, honest for guests.
     expect(screen.getByRole("link", { name: new RegExp(m.ctaCabinet) })).toHaveAttribute(

@@ -128,6 +128,10 @@ describe("BuyerLists — add with a fresh price/stock check", () => {
     const lines = repo.getState().baskets[0]?.lines ?? [];
     expect(lines.find((line) => line.offerId === offerAlphaFlour.id)?.quantity).toBe(2);
     expect(lines.find((line) => line.offerId === offerBetaOil.id)?.quantity).toBe(6);
+    // The list shows its composition, so a read-only buyer can inspect it
+    // without adding anything to the basket.
+    expect(screen.getByText(offerAlphaFlour.title)).toBeVisible();
+    expect(screen.getByText(offerBetaOil.title)).toBeVisible();
     // A list is never a frozen price: the card states that explicitly.
     expect(screen.getByText(/Список не фиксирует цену и остаток/)).toBeVisible();
   });

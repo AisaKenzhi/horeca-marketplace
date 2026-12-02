@@ -53,6 +53,15 @@ describe("DocumentsPage — BUY-SCREENS-01 honest empty surface", () => {
       "href",
       "/procurement",
     );
+    // Buyers arrive from the organization tabs; keep the way back visible.
+    expect(screen.getByRole("link", { name: "Организация и точки" })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
+    expect(screen.getByRole("link", { name: "Команда и доступ" })).toHaveAttribute(
+      "href",
+      "/team",
+    );
   });
 });
 

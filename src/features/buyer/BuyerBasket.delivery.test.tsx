@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -104,5 +105,38 @@ describe("BuyerBasket delivery boundary — FUL-01 local slice", () => {
       screen.getByText(/Точка доставки не выбрана: зона и стоимость доставки неизвестны/),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Проверить закупку" })).toBeDisabled();
+  });
+
+  it("steps between valid multiples and disables decrement at the MOQ", async () => {
+    const user = userEvent.setup();
+    const atMinimum = makeBasketLine("line-step-min", offerAlphaFlour, 2);
+    const repo = makeRepo(supplierAlpha, [atMinimum]);
+    renderBasket(repo);
+
+    expect(
+      screen.getByRole("button", { name: `Уменьшить: ${offerAlphaFlour.title}` }),
+    ).toBeDisabled();
+
+    await user.click(
+      screen.getByRole("button", { name: `Увеличить: ${offerAlphaFlour.title}` }),
+    );
+    expect(repo.getState().baskets[0]?.lines[0]?.quantity).toBe(4);
+  });
+
+  it("moves an off-step manual quantity to the nearest valid value", async () => {
+    const user = userEvent.setup();
+    const offStep = makeBasketLine("line-step-off", offerAlphaFlour, 3);
+    const repo = makeRepo(supplierAlpha, [offStep]);
+    renderBasket(repo);
+
+    await user.click(
+      screen.getByRole("button", { name: `Увеличить: ${offerAlphaFlour.title}` }),
+    );
+    expect(repo.getState().baskets[0]?.lines[0]?.quantity).toBe(4);
+
+    await user.click(
+      screen.getByRole("button", { name: `Уменьшить: ${offerAlphaFlour.title}` }),
+    );
+    expect(repo.getState().baskets[0]?.lines[0]?.quantity).toBe(2);
   });
 });

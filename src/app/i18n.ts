@@ -176,6 +176,8 @@ export interface Messages {
     readonly addedPrefix: string;
     readonly notAddedPrefix: string;
     readonly recheckNote: string;
+    readonly itemsCaption: string;
+    readonly positionUnavailable: string;
   };
   /** Local-only inbox. External channels are unavailable. */
   readonly notifications: {
@@ -306,6 +308,7 @@ export interface Messages {
     readonly colAction: string;
     readonly goodsUnknown: string;
     readonly goodsTotalLabel: string;
+    readonly proposedGoods: string;
     readonly noneInFilter: string;
     readonly summaryNotOneBill: string;
     readonly detailEyebrow: string;
@@ -605,6 +608,8 @@ const ru: Messages = {
     addedPrefix: "Добавлено позиций:",
     notAddedPrefix: "Не добавлено:",
     recheckNote: "Цены и наличие перепроверяются в корзине.",
+    itemsCaption: "Состав списка",
+    positionUnavailable: "Позиция недоступна — удалена из демо-каталога.",
   },
   notifications: {
     eyebrow: "Локальные события",
@@ -741,6 +746,7 @@ const ru: Messages = {
     colAction: "Действие",
     goodsUnknown: "Не определено",
     goodsTotalLabel: "Товары по группам",
+    proposedGoods: "Предложено поставщиком, не применено",
     noneInFilter: "В этом фильтре закупок нет.",
     summaryNotOneBill: "Суммы по группам не являются единым счётом.",
     detailEyebrow: "Закупки / детали",

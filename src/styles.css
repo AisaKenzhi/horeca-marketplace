@@ -2006,6 +2006,20 @@ tr.suborder-item .pill-row {
 .list-card .divider {
   margin: 4px 0;
 }
+.list-card-items {
+  margin: 2px 0 0;
+  gap: 0;
+}
+.list-card-items li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.list-card-items li:last-child {
+  border-bottom: 0;
+}
 .footer-note {
   margin: 10px 0 0;
   color: var(--muted);

@@ -29,7 +29,7 @@ export function ForSuppliers(): ReactNode {
           </h1>
           <p className="hero-lead">{m.heroLead}</p>
           <div className="hero-actions">
-            <ButtonLink to="/account?intent=supplier" variant="primary">
+            <ButtonLink to="/account?intent=supplier&mode=sign_up" variant="primary">
               {m.ctaRegister}
               <Icon name="arrow" size={15} />
             </ButtonLink>
