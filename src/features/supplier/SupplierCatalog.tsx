@@ -22,6 +22,11 @@ import {
 import { Icon } from "@/components/icons";
 import { availabilityLabel, describePackaging } from "@/components/format";
 import { canEditSupplierCatalog } from "@/domain/authorization";
+import type {
+  AvailabilityStatus,
+  FreshnessState,
+  TimestampedValue,
+} from "@/domain/freshness";
 import {
   actingSupplierId,
   formatObservedAt,
@@ -34,6 +39,27 @@ function freshnessLabel(state: "fresh" | "stale" | "unknown"): string {
   if (state === "fresh") return "Цена актуальна";
   if (state === "stale") return "Цена устарела";
   return "Время обновления неизвестно";
+}
+
+/**
+ * Availability is an observation, so a stale or unknown value is never
+ * printed as if it were current: the screen says what it was and that it
+ * needs checking.
+ */
+function availabilityText(
+  state: FreshnessState,
+  availability: TimestampedValue<AvailabilityStatus>,
+): string {
+  const label = availabilityLabel(availability);
+  if (state === "unknown") return "Наличие не подтверждено";
+  if (state === "stale") return `Требует проверки: было «${label}»`;
+  return label;
+}
+
+function availabilityFreshnessLabel(state: FreshnessState): string {
+  if (state === "fresh") return "актуально";
+  if (state === "stale") return "устарело — нужно подтвердить";
+  return "время обновления неизвестно";
 }
 
 export function SupplierCatalog(): ReactNode {
@@ -142,9 +168,10 @@ export function SupplierCatalog(): ReactNode {
                     </span>
                   </td>
                   <td data-label="Наличие обновлено">
-                    {availabilityLabel(offer.availability)}
+                    {availabilityText(freshness.availability.state, offer.availability)}
                     <span className="sub">
-                      {formatObservedAt(offer.availability.observedAt)}
+                      {formatObservedAt(offer.availability.observedAt)} ·{" "}
+                      {availabilityFreshnessLabel(freshness.availability.state)}
                     </span>
                   </td>
                   <td data-label="Публикация">

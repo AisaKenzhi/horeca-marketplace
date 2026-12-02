@@ -44,6 +44,10 @@ interface DraftLine {
   readonly sellUnitLabel: string;
   readonly quantityBefore: number;
   readonly priceBefore: number | null;
+  /** Proposed values from a pending revision, shown read-only. */
+  readonly proposedQuantity: number | null;
+  readonly proposedPrice: number | null;
+  readonly changeLabel: string;
   quantity: string;
   price: string;
 }
@@ -57,6 +61,9 @@ function draftsFromLines(
     sellUnitLabel: line.sellUnitLabel,
     quantityBefore: line.quantity,
     priceBefore: line.price?.amount ?? null,
+    proposedQuantity: line.proposedQuantity,
+    proposedPrice: line.proposedPrice?.amount ?? null,
+    changeLabel: line.changeLabel,
     quantity: String(line.quantity),
     price: line.price ? String(line.price.amount) : "",
   }));
@@ -238,76 +245,96 @@ export function SupplierOrderDetail(): ReactNode {
               В этой группе нет сохранённых строк. Ответить нельзя.
             </Notice>
           ) : (
-            <div className="table-wrap mt16" role="region" aria-label="Строки заявки">
-              <table className="table">
-                <caption className="sr-only">Строки заявки поставщика</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Товар</th>
-                    <th scope="col">Запрошено</th>
-                    <th scope="col">Доступно (предложение)</th>
-                    <th scope="col">Цена за упаковку, ₸</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.offerId}>
-                      <td data-label="Товар">
-                        <strong>{row.title}</strong>
-                        <span className="sub">{row.sellUnitLabel}</span>
-                      </td>
-                      <td data-label="Запрошено">{row.quantityBefore}</td>
-                      <td data-label="Доступно (предложение)">
-                        {editable ? (
-                          <>
-                            <label className="sr-only" htmlFor={`qty-${row.offerId}`}>
-                              Доступное количество: {row.title}
-                            </label>
-                            <input
-                              id={`qty-${row.offerId}`}
-                              type="number"
-                              min={1}
-                              step={1}
-                              inputMode="numeric"
-                              value={row.quantity}
-                              onChange={(e) =>
-                                updateRow(row.offerId, "quantity", e.target.value)
-                              }
-                            />
-                          </>
-                        ) : (
-                          row.quantityBefore
-                        )}
-                      </td>
-                      <td data-label="Цена за упаковку, ₸">
-                        {editable ? (
-                          <>
-                            <label className="sr-only" htmlFor={`price-${row.offerId}`}>
-                              Цена за упаковку: {row.title}
-                            </label>
-                            <input
-                              id={`price-${row.offerId}`}
-                              type="number"
-                              min={1}
-                              step={1}
-                              inputMode="numeric"
-                              value={row.price}
-                              onChange={(e) =>
-                                updateRow(row.offerId, "price", e.target.value)
-                              }
-                            />
-                          </>
-                        ) : row.priceBefore === null ? (
-                          "Не определена"
-                        ) : (
-                          row.priceBefore
-                        )}
-                      </td>
+            <>
+              {activeSuborder.status === "awaiting_buyer_decision" ? (
+                <Notice tone="info">
+                  Отправленная редакция ждёт решения покупателя. Ниже показаны
+                  предложенные значения, но действуют прежние условия — до принятия новой
+                  редакции.
+                </Notice>
+              ) : null}
+              <div className="table-wrap mt16" role="region" aria-label="Строки заявки">
+                <table className="table">
+                  <caption className="sr-only">Строки заявки поставщика</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Товар</th>
+                      <th scope="col">Запрошено</th>
+                      <th scope="col">Доступно (предложение)</th>
+                      <th scope="col">Цена за упаковку, ₸</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr key={row.offerId}>
+                        <td data-label="Товар">
+                          <strong>{row.title}</strong>
+                          <span className="sub">{row.sellUnitLabel}</span>
+                        </td>
+                        <td data-label="Запрошено">{row.quantityBefore}</td>
+                        <td data-label="Доступно (предложение)">
+                          {editable ? (
+                            <>
+                              <label className="sr-only" htmlFor={`qty-${row.offerId}`}>
+                                Доступное количество: {row.title}
+                              </label>
+                              <input
+                                id={`qty-${row.offerId}`}
+                                type="number"
+                                min={1}
+                                step={1}
+                                inputMode="numeric"
+                                value={row.quantity}
+                                onChange={(e) =>
+                                  updateRow(row.offerId, "quantity", e.target.value)
+                                }
+                              />
+                            </>
+                          ) : (
+                            <>
+                              {row.proposedQuantity ?? row.quantityBefore}
+                              <span className="sub">{row.changeLabel}</span>
+                            </>
+                          )}
+                        </td>
+                        <td data-label="Цена за упаковку, ₸">
+                          {editable ? (
+                            <>
+                              <label className="sr-only" htmlFor={`price-${row.offerId}`}>
+                                Цена за упаковку: {row.title}
+                              </label>
+                              <input
+                                id={`price-${row.offerId}`}
+                                type="number"
+                                min={1}
+                                step={1}
+                                inputMode="numeric"
+                                value={row.price}
+                                onChange={(e) =>
+                                  updateRow(row.offerId, "price", e.target.value)
+                                }
+                              />
+                            </>
+                          ) : row.proposedPrice !== null ? (
+                            <>
+                              {row.proposedPrice}
+                              {row.priceBefore !== null &&
+                              row.priceBefore !== row.proposedPrice ? (
+                                <span className="sub">было {row.priceBefore} ₸</span>
+                              ) : null}
+                            </>
+                          ) : row.priceBefore === null ? (
+                            "Не определена"
+                          ) : (
+                            row.priceBefore
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {editable ? (

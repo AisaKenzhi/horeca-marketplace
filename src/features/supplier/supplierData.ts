@@ -86,17 +86,41 @@ export function currentRevision(
 export interface SupplierOrderLine {
   readonly offerId: string;
   readonly title: string;
-  /** Requested quantity in sell units. */
+  /** Requested/agreed quantity in sell units. */
   readonly quantity: number;
   readonly price: { readonly amount: number; readonly currency: "KZT" } | null;
   readonly sellUnitLabel: string;
+  /** Proposed values from a pending change; null when nothing is pending. */
+  readonly proposedQuantity: number | null;
+  readonly proposedPrice: { readonly amount: number; readonly currency: "KZT" } | null;
+  /** What the supplier is waiting for, e.g. the proposed numbers. */
   readonly changeLabel: string;
+}
+
+function proposalLabel(line: SuborderRevision["lines"][number]): string {
+  const beforeQuantity = line.quantityBefore ?? 0;
+  const afterQuantity = line.quantityAfter ?? beforeQuantity;
+  const beforeAmount = line.priceBefore?.amount ?? null;
+  const afterAmount = line.priceAfter?.amount ?? beforeAmount;
+  const quantityChanged = afterQuantity !== beforeQuantity;
+  const priceChanged = afterAmount !== beforeAmount;
+  if (line.changeKind === "unchanged" || (!quantityChanged && !priceChanged)) {
+    return "Без изменений";
+  }
+  const parts: string[] = [];
+  if (quantityChanged) parts.push(`кол-во ${afterQuantity}`);
+  if (priceChanged && line.priceAfter) parts.push(`цена ${line.priceAfter.amount} ₸`);
+  return parts.length > 0
+    ? `Предложено: ${parts.join(" · ")} · ждёт решения покупателя`
+    : "Изменение ждёт решения покупателя";
 }
 
 /**
  * Human line rows for one suborder. Confirmed snapshots are used when they
  * exist (the binding terms); before that the current revision is shown with its
- * requested values. A proposal's "after" values are never presented as agreed.
+ * requested values plus, separately, the proposed values a buyer must decide
+ * on. A proposal's "after" numbers are never presented as agreed: they are
+ * labelled as awaiting the buyer's decision.
  */
 export function supplierOrderLines(
   state: RepositoryState,
@@ -110,6 +134,8 @@ export function supplierOrderLines(
       quantity: line.quantity,
       price: line.pricePerSellUnit,
       sellUnitLabel: line.sellUnitLabel,
+      proposedQuantity: null,
+      proposedPrice: null,
       changeLabel: "Подтверждено покупателем",
     }));
   }
@@ -119,18 +145,19 @@ export function supplierOrderLines(
     const product = offer
       ? state.products.find((item) => item.id === offer.productId)
       : null;
+    const quantityBefore = line.quantityBefore ?? 0;
+    const priceBefore = line.priceBefore;
+    const changeLabel = proposalLabel(line);
+    const pending = line.changeKind !== "unchanged";
     return {
       offerId: line.offerId,
       title: product?.name ?? offer?.title ?? "Позиция",
-      quantity: line.quantityBefore ?? 0,
-      price: line.priceBefore,
+      quantity: quantityBefore,
+      price: priceBefore,
       sellUnitLabel: line.sellUnitLabelBefore ?? "—",
-      changeLabel:
-        line.changeKind === "unchanged"
-          ? "Без изменений"
-          : line.priceAfter
-            ? `Предложено: ${line.priceAfter.amount} ₸`
-            : "Ожидает решения покупателя",
+      proposedQuantity: pending ? (line.quantityAfter ?? quantityBefore) : null,
+      proposedPrice: pending ? (line.priceAfter ?? priceBefore) : null,
+      changeLabel,
     };
   });
 }

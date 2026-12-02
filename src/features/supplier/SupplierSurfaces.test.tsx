@@ -10,6 +10,7 @@ import { DEMO_NOW, memberships } from "@/data/seed";
 import type { Repository } from "@/data/repository";
 import { asSuborderId, type SuborderId } from "@/domain/ids";
 import { CSV_TEMPLATE } from "@/domain/catalogImport";
+import { money } from "@/domain/money";
 import { SupplierOverview } from "@/features/supplier/SupplierOverview";
 import { SupplierOrders } from "@/features/supplier/SupplierOrders";
 import { SupplierOrderDetail } from "@/features/supplier/SupplierOrderDetail";
@@ -187,6 +188,75 @@ describe("SupplierOrderDetail — tenant boundary and revision flow", () => {
     expect(repo.getState().decisions).toHaveLength(0);
   });
 
+  it("keeps the product name on the confirmed packing list, not the pack label", async () => {
+    const { repo, suborderId } = submittedSeed();
+    const alpha = memberships.find((m) => m.id === ALPHA_ORDER)!;
+    repo.confirmSuborderNoChange(
+      { membership: alpha, nowIso: DEMO_NOW },
+      suborderId,
+      repo.getState().suborders[0]!.version,
+    );
+
+    const confirmed = repo.getState().suborders[0]!.confirmedLines!;
+    expect(confirmed.length).toBeGreaterThan(0);
+    for (const line of confirmed) {
+      const offer = repo.getState().offers.find((o) => o.id === line.offerId)!;
+      const product = repo.getState().products.find((p) => p.id === offer.productId)!;
+      expect(line.title).toBe(product.name);
+      expect(line.title).not.toBe(line.sellUnitLabel);
+    }
+
+    renderAt(`/supplier/orders/${suborderId}`, ALPHA_ORDER, repo);
+    const table = await screen.findByRole("region", { name: "Строки заявки" });
+    expect(within(table).getByText(confirmed[0]!.title)).toBeVisible();
+  });
+
+  it("shows the proposed values while a revision waits for the buyer", async () => {
+    const { repo, suborderId } = submittedSeed();
+    const alpha = memberships.find((m) => m.id === ALPHA_ORDER)!;
+    const suborder = repo.getState().suborders[0]!;
+    const revision = repo
+      .getState()
+      .revisions.find((r) => r.id === suborder.currentRevisionId)!;
+    const line = revision.lines[0]!;
+    const beforeAmount = line.priceBefore!.amount;
+    const proposedAmount = beforeAmount + 300;
+    repo.proposeChange(
+      { membership: alpha, nowIso: DEMO_NOW },
+      suborderId,
+      [
+        {
+          offerId: line.offerId,
+          changeKind: "price_changed",
+          quantityBefore: line.quantityBefore,
+          quantityAfter: line.quantityBefore,
+          priceBefore: line.priceBefore,
+          priceAfter: money(proposedAmount),
+          sellUnitLabelBefore: line.sellUnitLabelBefore,
+          sellUnitLabelAfter: line.sellUnitLabelBefore,
+          substitutedFromOfferId: null,
+          substitutedToOfferId: null,
+          reasonDemo: "Проверка предложенной цены",
+        },
+      ],
+      null,
+      suborder.version,
+    );
+    renderAt(`/supplier/orders/${suborderId}`, ALPHA_ORDER, repo);
+
+    expect(
+      await screen.findByText(/Отправленная редакция ждёт решения покупателя/),
+    ).toBeVisible();
+    const table = screen.getByRole("region", { name: "Строки заявки" });
+    expect(within(table).getByText(String(proposedAmount))).toBeVisible();
+    expect(
+      within(table).getByText(
+        `Предложено: цена ${proposedAmount} ₸ · ждёт решения покупателя`,
+      ),
+    ).toBeVisible();
+    expect(within(table).getByText(`было ${beforeAmount} ₸`)).toBeVisible();
+  });
+
   it("does not let a catalog-only role answer the request", async () => {
     const { repo, suborderId } = submittedSeed();
     renderAt(`/supplier/orders/${suborderId}`, ALPHA_CATALOG, repo);
@@ -264,6 +334,19 @@ describe("SupplierCatalog and offer edit — separate states and role gates", ()
     );
     expect(within(table).getAllByText("Черновик (демо)").length).toBeGreaterThan(0);
     expect(within(table).queryByText(/Бета/)).not.toBeInTheDocument();
+  });
+
+  it("marks a stale availability observation instead of calling it current", async () => {
+    renderAt("/supplier/catalog", ALPHA_CATALOG);
+
+    const table = await screen.findByRole("region", { name: "Каталог поставщика" });
+    // The seeded sugar row is 72 hours old: it must not read as current stock.
+    expect(
+      within(table).getAllByText("Требует проверки: было «В наличии»").length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(table).getAllByText(/устарело — нужно подтвердить/).length,
+    ).toBeGreaterThan(0);
   });
 
   it("shows the catalog-only role a read-only list", async () => {
@@ -359,6 +442,44 @@ describe("SupplierImport, conditions and profile — honest states", () => {
     await user.click(
       screen.getByRole("button", { name: /Импорт CSV \(локально\): применить/ }),
     );
+    expect(repo.getState().importJobs).toHaveLength(2);
+    expect(
+      repo
+        .getState()
+        .offers.some(
+          (offer) =>
+            offer.supplierSku === "DEMO-SKU-1" &&
+            offer.pricePerSellUnit.value?.amount === 3300,
+        ),
+    ).toBe(true);
+  });
+
+  it("does not replay an earlier import after leaving and returning", async () => {
+    const user = userEvent.setup();
+    const repo = createRepository();
+    renderAt("/supplier/import", ALPHA_CATALOG, repo);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Предпросмотр и проверка" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Импорт CSV \(локально\): применить/ }),
+    );
+    expect(repo.getState().importJobs).toHaveLength(1);
+
+    // Leaving the screen unmounts it; the demo clock stays frozen, so the new
+    // preview must still get its own key instead of replaying the first job.
+    cleanup();
+    renderAt("/supplier/import", ALPHA_CATALOG, repo);
+    await screen.findByLabelText(/CSV \(шаблон/);
+    fireEvent.change(screen.getByLabelText(/CSV \(шаблон/), {
+      target: { value: CSV_TEMPLATE.replace(",3200,", ",3300,") },
+    });
+    await user.click(screen.getByRole("button", { name: "Предпросмотр и проверка" }));
+    await user.click(
+      screen.getByRole("button", { name: /Импорт CSV \(локально\): применить/ }),
+    );
+
     expect(repo.getState().importJobs).toHaveLength(2);
     expect(
       repo

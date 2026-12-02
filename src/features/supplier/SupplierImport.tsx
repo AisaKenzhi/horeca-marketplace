@@ -22,6 +22,14 @@ import { canEditSupplierCatalog } from "@/domain/authorization";
 import { actingSupplierId, ownOffers } from "@/features/supplier/supplierData";
 import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
 
+/**
+ * A preview id must be unique for the whole browser session, not just for one
+ * mount: leaving the screen and coming back resets component state, and the
+ * demo clock is frozen, so a per-mount counter would re-use an earlier
+ * preview's idempotency key and silently replay its job for a different file.
+ */
+let previewSequence = 0;
+
 export function SupplierImport(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
   const supplierId = actingSupplierId(membership);
@@ -74,8 +82,9 @@ export function SupplierImport(): ReactNode {
     });
     setResult(resolveImportRows(parsed, existingSnapshots));
     // One idempotency key per preview: retrying the same apply is a no-op,
-    // while a new preview may apply a different file.
-    setPreviewVersion((version) => version + 1);
+    // while a new preview — even after a remount — may apply a changed file.
+    previewSequence += 1;
+    setPreviewVersion(previewSequence);
   }
 
   function apply(): void {
