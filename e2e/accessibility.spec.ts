@@ -59,6 +59,12 @@ test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA 
   // Buyer screens. "/" is the public landing; scan it explicitly first,
   // then enter the catalog through the primary nav like a user would.
   await expectNoA11yViolations(page, "landing");
+
+  // Public supplier landing is a reachable guest screen too.
+  await page.goto("/for-suppliers");
+  await expectNoA11yViolations(page, "for suppliers");
+  await page.goto("/");
+
   await navTo(page, "Каталог");
   await expectNoA11yViolations(page, "catalog");
 

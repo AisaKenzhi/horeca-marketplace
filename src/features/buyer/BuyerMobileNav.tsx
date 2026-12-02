@@ -5,10 +5,17 @@
  * sections — the sheet lists them instead of hiding Списки/Документы/Уведомления
  * behind an unrelated screen. Desktop hides the bar; the header nav remains
  * the full navigation there. Pure navigation, no permissions implied.
+ *
+ * The sheet is a real modal surface for keyboard and screen-reader users:
+ * focus moves into it after mount, Tab stays inside, Escape works from
+ * anywhere on the page, and closing returns focus to the "Ещё" trigger.
  */
-import { useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useApp } from "@/app/store";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function BuyerMobileNav(): ReactNode {
   const { messages } = useApp();
@@ -16,15 +23,54 @@ export function BuyerMobileNav(): ReactNode {
   const [open, setOpen] = useState(false);
   const moreButton = useRef<HTMLButtonElement | null>(null);
   const firstSheetLink = useRef<HTMLAnchorElement | null>(null);
+  const sheet = useRef<HTMLDivElement | null>(null);
+
+  const closeSheet = useCallback((focusBack = true): void => {
+    setOpen(false);
+    if (focusBack) moreButton.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    // The sheet is mounted only while open, so the first link exists now.
+    firstSheetLink.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSheet();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const container = sheet.current;
+      if (!container) return;
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const inside = active !== null && container.contains(active);
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    // Listen on the document: Escape must also work when focus is on the
+    // backdrop or an element outside the sheet.
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, closeSheet]);
 
   function openSheet(): void {
     setOpen(true);
-    firstSheetLink.current?.focus();
-  }
-
-  function closeSheet(focusBack = true): void {
-    setOpen(false);
-    if (focusBack) moreButton.current?.focus();
   }
 
   return (
@@ -39,13 +85,11 @@ export function BuyerMobileNav(): ReactNode {
       {open ? (
         <div
           id="buyer-more-sheet"
+          ref={sheet}
           className="bottom-sheet"
           role="dialog"
           aria-modal="true"
           aria-label={m.sheetLabel}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") closeSheet();
-          }}
         >
           <div className="bottom-sheet-header">
             <h2 className="card-title">{m.sheetLabel}</h2>

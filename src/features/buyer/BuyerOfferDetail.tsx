@@ -13,7 +13,12 @@ import { useApp } from "@/app/store";
 import { canManageBasket } from "@/domain/authorization";
 import { evaluateFreshness } from "@/domain/freshness";
 import { formatMoney, multiplyMoney } from "@/domain/money";
-import { unitPrice } from "@/domain/packaging";
+import {
+  checkOrderQuantity,
+  defaultOrderQuantity,
+  unitPrice,
+  type QuantityCheck,
+} from "@/domain/packaging";
 import { availabilityLabel, describePackaging } from "@/components/format";
 import {
   EmptyState,
@@ -33,11 +38,21 @@ function observedAtLabel(observedAt: string | null): string {
 export function BuyerOfferDetail(): ReactNode {
   const { repo, session, membership, messages, config } = useApp();
   const { offerId = "" } = useParams();
-  const [quantity, setQuantity] = useState<number>(1);
+  const offer = repo.offersById().get(offerId);
+
+  const existingQuantity =
+    offer === undefined
+      ? 0
+      : (repo.getBasketForOrg(session).lines.find((l) => l.offerId === offer.id)
+          ?.quantity ?? 0);
+  // The default keeps the resulting line valid; a partial number is never
+  // silently turned into a float that `multiplyMoney` would reject.
+  const [quantityInput, setQuantityInput] = useState<string>(() =>
+    offer ? String(defaultOrderQuantity(offer.packaging, existingQuantity)) : "1",
+  );
   const [error, setError] = useState<string | null>(null);
   const [addedNote, setAddedNote] = useState(false);
 
-  const offer = repo.offersById().get(offerId);
   const m = messages.offerDetail;
 
   if (!offer || offer.archived) {
@@ -67,18 +82,53 @@ export function BuyerOfferDetail(): ReactNode {
   const price = offer.pricePerSellUnit.value;
   const up = price ? unitPrice(price.amount, offer.packaging.sellUnit) : null;
   const canEditBasket = canManageBasket(membership, membership.orgId);
-  const lineTotal = price ? multiplyMoney(price, quantity) : null;
+
+  // The field holds an INCREMENT on top of the quantity already in the basket.
+  // The increment itself must only be a positive integer; MOQ and step rules
+  // apply to the combined line, so a valid repair increment (e.g. one unit on
+  // top of five, or one unit that rounds an off-step seven up to eight) is
+  // never rejected as if it were the whole line.
+  const parsedIncrement = quantityInput.trim() === "" ? NaN : Number(quantityInput);
+  const incrementCheck: QuantityCheck =
+    !Number.isInteger(parsedIncrement) || parsedIncrement <= 0
+      ? {
+          ok: false,
+          reason: "not_positive_integer",
+          message: "Количество должно быть целым положительным числом.",
+        }
+      : checkOrderQuantity(existingQuantity + parsedIncrement, offer.packaging);
+  const lineTotal =
+    price && incrementCheck.ok ? multiplyMoney(price, parsedIncrement) : null;
 
   const handleAdd = (): void => {
     if (!canEditBasket) return;
+    if (!incrementCheck.ok) {
+      setError(incrementCheck.message);
+      setAddedNote(false);
+      return;
+    }
     try {
-      repo.addToBasket(session, offer.id, quantity);
+      repo.addToBasket(session, offer.id, parsedIncrement);
       setError(null);
       setAddedNote(true);
     } catch (e) {
       setError(toSafeError(e).message);
       setAddedNote(false);
     }
+  };
+
+  /**
+   * Arrow keys move between ORDERABLE increments, not between raw integers:
+   * a native number stepper steps by 1 (or snaps to a min-anchored lattice),
+   * which selects amounts the buyer cannot add. The floor is the smallest
+   * valid increment for the current basket line.
+   */
+  const stepIncrement = (direction: 1 | -1): void => {
+    const current = Number(quantityInput);
+    if (!Number.isInteger(current) || current <= 0) return;
+    const smallestValid = defaultOrderQuantity(offer.packaging, existingQuantity);
+    const next = current + direction * offer.packaging.orderStep;
+    setQuantityInput(String(Math.max(next, smallestValid)));
   };
 
   return (
@@ -139,32 +189,51 @@ export function BuyerOfferDetail(): ReactNode {
             <label className="field offer-qty">
               <span>{messages.common.quantity}</span>
               <input
-                type="number"
-                min={1}
-                step={1}
-                value={quantity}
+                type="text"
+                inputMode="numeric"
+                value={quantityInput}
                 disabled={!canEditBasket}
-                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                aria-invalid={!incrementCheck.ok}
+                aria-describedby={!incrementCheck.ok ? "offer-quantity-error" : undefined}
+                onChange={(e) => setQuantityInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    stepIncrement(1);
+                  } else if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    stepIncrement(-1);
+                  }
+                }}
               />
             </label>
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!canEditBasket || price === null}
+              disabled={!canEditBasket || price === null || !incrementCheck.ok}
               onClick={handleAdd}
               title={
                 !canEditBasket
                   ? "Недостаточно прав (демо-роль)"
                   : price === null
                     ? m.addDisabledUnknownPrice
-                    : undefined
+                    : !incrementCheck.ok
+                      ? incrementCheck.message
+                      : undefined
               }
             >
-              {lineTotal
-                ? `${messages.common.addToBasket} · ${formatMoney(lineTotal)}`
-                : m.priceUnknown}
+              {price === null
+                ? m.priceUnknown
+                : lineTotal
+                  ? `${messages.common.addToBasket} · ${formatMoney(lineTotal)}`
+                  : messages.common.addToBasket}
             </button>
           </div>
+          {!incrementCheck.ok ? (
+            <p id="offer-quantity-error" className="warn small" role="alert">
+              {incrementCheck.message}
+            </p>
+          ) : null}
           {price === null ? (
             <Notice tone="warn">{m.addDisabledUnknownPrice}</Notice>
           ) : null}

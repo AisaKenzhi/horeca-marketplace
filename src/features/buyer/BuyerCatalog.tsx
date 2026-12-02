@@ -18,7 +18,7 @@ import {
   AVAILABILITY_IS_OBSERVATION_NOTICE,
   evaluateFreshness,
 } from "@/domain/freshness";
-import { unitPrice } from "@/domain/packaging";
+import { defaultOrderQuantity, unitPrice } from "@/domain/packaging";
 import { formatMoney } from "@/domain/money";
 import { compareCatalogOffers, type CatalogSort } from "@/domain/catalog-sort";
 import type { SupplierOffer, SupplierProfile } from "@/domain/entities";
@@ -53,7 +53,11 @@ function CatalogCard({
   onAdd,
 }: CatalogCardProps): ReactNode {
   const { messages, config } = useApp();
-  const [quantity, setQuantity] = useState<number>(offer.packaging.moq);
+  // Same rule as the detail page: the untouched default must already satisfy
+  // MOQ and the order step, so one click never creates an invalid line.
+  const [quantity, setQuantity] = useState<number>(() =>
+    defaultOrderQuantity(offer.packaging),
+  );
   const [error, setError] = useState<string | null>(null);
 
   const priceFreshness = evaluateFreshness(
