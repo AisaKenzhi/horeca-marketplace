@@ -6,6 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   BuyerLocationRow,
+  CatalogOfferRow,
   MembershipRole,
   OrganizationType,
   SupplierProfileRow,
@@ -86,6 +87,31 @@ function renderWorkspace(organizationType: OrganizationType, role: MembershipRol
   vi.mocked(loadWorkspace).mockResolvedValue(workspaceSnapshot(organizationType, role));
   return render(<AccountWorkspaceReady client={client} user={user} inviteToken={null} />);
 }
+
+const draftOffer: CatalogOfferRow = {
+  id: "offer-1",
+  supplier_organization_id: organizationId,
+  product_id: null,
+  supplier_sku: "SKU-1",
+  title: "Synthetic draft rice",
+  category: "Крупы",
+  sell_unit_label: "мешок",
+  units_per_sell_unit: 1,
+  pack_amount: 25,
+  pack_base_unit: "kg",
+  price_amount: 12_500,
+  currency: "KZT",
+  moq: 1,
+  order_step: 1,
+  availability: "in_stock",
+  price_valid_until: null,
+  is_published: false,
+  price_observed_at: createdAt,
+  availability_observed_at: createdAt,
+  version: 1,
+  created_at: createdAt,
+  updated_at: createdAt,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -193,5 +219,27 @@ describe("AccountWorkspaceReady management controls", () => {
       screen.queryByRole("button", { name: "Изменить название" }),
     ).not.toBeInTheDocument();
     expect(updateSupplierProfileDisplayName).not.toHaveBeenCalled();
+  });
+
+  it("keeps draft terms editable for an archived supplier but blocks publication", async () => {
+    const snapshot = workspaceSnapshot("supplier", "owner");
+    snapshot.organizations[0]!.archived_at = createdAt;
+    vi.mocked(loadWorkspace).mockResolvedValue({
+      ...snapshot,
+      offers: [draftOffer],
+    });
+    render(<AccountWorkspaceReady client={client} user={user} inviteToken={null} />);
+
+    expect(await screen.findByText("Архив")).toBeVisible();
+    expect(screen.getByText("Synthetic draft rice")).toBeVisible();
+    // The unpublished draft stays correctable: price and availability editor only.
+    expect(
+      screen.getByRole("button", { name: "Сохранить изменения" }),
+    ).toBeInTheDocument();
+    // Publication is the one control an archived organization loses.
+    expect(
+      screen.queryByRole("button", { name: "Опубликовать" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Снять" })).not.toBeInTheDocument();
   });
 });
