@@ -1,16 +1,21 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { computeCart } from "@/domain/cart";
+import { stepOrderQuantity } from "@/domain/packaging";
 import { canManageBasket, canManageProcurement } from "@/domain/authorization";
-import { formatMoney } from "@/domain/money";
+import { formatMoney, sumMoney } from "@/domain/money";
 import { toSafeError } from "@/domain/errors";
 import { describePackaging } from "@/components/format";
-import { EmptyState, MoneyText, Notice, Section } from "@/components/primitives";
+import { Icon } from "@/components/icons";
+import { ProductArt } from "@/components/ProductArt";
+import { packKindForCategory } from "@/components/packKind";
+import { EmptyState, MoneyText, Notice, StatusPill } from "@/components/primitives";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
+import type { BasketLineId } from "@/domain/ids";
 
 export function BuyerBasket(): ReactNode {
-  const { repo, session, membership, messages } = useApp();
+  const { state, repo, session, membership, messages } = useApp();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
@@ -24,6 +29,10 @@ export function BuyerBasket(): ReactNode {
         locationZone: location?.deliveryZone ?? null,
       }),
     [basket, repo, session.nowIso, location?.deliveryZone],
+  );
+  const productsById = useMemo(
+    () => new Map(state.products.map((product) => [product.id as string, product])),
+    [state.products],
   );
 
   const canEditBasket = canManageBasket(membership, basket.orgId);
@@ -39,43 +48,96 @@ export function BuyerBasket(): ReactNode {
     }
   }
 
+  function handleQuantity(lineId: BasketLineId, quantity: number): void {
+    setError(null);
+    try {
+      repo.setBasketLineQuantity(session, lineId, quantity);
+    } catch (e) {
+      setError(toSafeError(e).message);
+    }
+  }
+
   const anyReady = computation.groups.some((g) => g.readyToSubmit);
+  const totalPositions = computation.groups.reduce((n, g) => n + g.lines.length, 0);
+  const goods = sumMoney(computation.groups.map((g) => g.subtotal));
+  const knownDelivery = sumMoney(
+    computation.groups.flatMap((g) => (g.delivery.known ? [g.delivery.fee] : [])),
+  );
+  const anyUnknownDelivery = computation.anyUnknownDelivery;
 
   return (
     <div className="stack">
-      <Section heading={messages.basket.heading} headingId="basket-heading">
-        <div className="field">
-          <label className="field">
-            <span>Точка доставки (ваша организация)</span>
-            <select
-              value={location?.id ?? ""}
-              onChange={(e) => handleSetLocation(e.target.value)}
-              disabled={!canEditBasket}
-            >
-              {location ? null : <option value="">— выберите точку —</option>}
-              {orgLocations.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name} · зона {l.deliveryZone}
-                </option>
-              ))}
-            </select>
-          </label>
-          {location ? (
-            <p className="muted small">
-              Доставка проверяется поставщиком по зоне выбранной точки. Пока зона не
-              подтверждена, группа не отправляется.
-            </p>
-          ) : (
-            <p className="warn small" role="note">
-              {messages.delivery.locationUnknown}
-            </p>
-          )}
+      <div className="pagehead">
+        <div className="pagehead-text">
+          <p className="eyebrow">Закупка · черновик</p>
+          <h1>{messages.basket.title}</h1>
+          <p className="pagehead-lead">{messages.basket.lead}</p>
         </div>
+        <div className="pagehead-actions">
+          <Link className="btn btn-ghost" to="/catalog">
+            {messages.basket.continueShopping}
+          </Link>
+        </div>
+      </div>
 
-        {basket.lines.length === 0 ? (
+      {basket.lines.length === 0 ? (
+        <section className="card">
           <EmptyState message="Корзина пуста (демо). Добавьте позиции из каталога." />
-        ) : (
-          <>
+          <Link className="btn btn-primary" to="/catalog">
+            {messages.review.openCatalog}
+          </Link>
+        </section>
+      ) : (
+        <div className="two-col">
+          <div className="stack">
+            <section className="card" aria-labelledby="basket-location-title">
+              <div className="between">
+                <h2 id="basket-location-title" className="card-title">
+                  {messages.review.locationHeading}
+                </h2>
+                <Link className="textlink" to="/settings">
+                  {messages.review.change}
+                </Link>
+              </div>
+              <div className="field">
+                <label className="field">
+                  <span>Точка доставки (ваша организация)</span>
+                  <select
+                    value={location?.id ?? ""}
+                    onChange={(e) => handleSetLocation(e.target.value)}
+                    disabled={!canEditBasket}
+                  >
+                    {location ? null : <option value="">— выберите точку —</option>}
+                    {orgLocations.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name} · зона {l.deliveryZone}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {location ? (
+                  <div className="location selected">
+                    <Icon name="pin" size={19} />
+                    <div>
+                      <strong className="small">{location.name}</strong>
+                      <p className="muted small">
+                        зона {location.deliveryZone} · адрес примера, не реальное место
+                      </p>
+                    </div>
+                    <StatusPill label="Выбрана" tone="ok" />
+                  </div>
+                ) : (
+                  <p className="warn small" role="note">
+                    {messages.delivery.locationUnknown}
+                  </p>
+                )}
+                <p className="muted small">
+                  Доставка проверяется поставщиком по зоне выбранной точки. Пока зона не
+                  подтверждена, группа не отправляется.
+                </p>
+              </div>
+            </section>
+
             <Notice tone="info">{messages.basket.groupBySupplierIntro}</Notice>
             <Notice tone="warn">{messages.basket.notOneBill}</Notice>
 
@@ -86,34 +148,50 @@ export function BuyerBasket(): ReactNode {
                 aria-label={`Подзаказ: ${group.supplier.displayName}`}
               >
                 <header className="suborder-preview-header">
-                  <h3>{group.supplier.displayName}</h3>
-                  <span className="muted small">{group.supplier.coverageDemo}</span>
+                  <div>
+                    <h3>
+                      {group.supplier.displayName}{" "}
+                      <span className="muted small">· источник поставки</span>
+                    </h3>
+                    <p className="muted small">
+                      {messages.common.minimumOrderValue}:{" "}
+                      <MoneyText value={group.minimumOrderValue} />
+                    </p>
+                  </div>
+                  <StatusPill
+                    label={
+                      group.readyToSubmit
+                        ? messages.review.ready
+                        : messages.review.needsClarification
+                    }
+                    tone={group.readyToSubmit ? "ok" : "warn"}
+                  />
                 </header>
 
-                <DeliveryDisclosure
-                  supplier={group.supplier}
-                  selectedZone={location?.deliveryZone ?? null}
-                  context="basket"
-                  showFee={false}
-                />
-
-                <table className="table">
-                  <caption className="sr-only">Позиции подзаказа</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Позиция</th>
-                      <th scope="col">Фасовка</th>
-                      <th scope="col">Кол-во</th>
-                      <th scope="col">Цена</th>
-                      <th scope="col">{messages.common.subtotal}</th>
-                      <th scope="col">Действие</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {group.lines.map(({ line, offer, subtotal, problem }) => (
-                      <tr key={line.id}>
-                        <td data-label="Позиция">
-                          {offer.title}
+                <div className="lineitem-list">
+                  {group.lines.map(({ line, offer, subtotal, problem }) => {
+                    const product = productsById.get(offer.productId);
+                    const previousQuantity = stepOrderQuantity(
+                      line.quantity,
+                      offer.packaging,
+                      "down",
+                    );
+                    const nextQuantity = stepOrderQuantity(
+                      line.quantity,
+                      offer.packaging,
+                      "up",
+                    );
+                    return (
+                      <div className="lineitem" key={line.id}>
+                        <div className="thumb">
+                          <ProductArt kind={packKindForCategory(product?.category)} />
+                        </div>
+                        <div className="lineitem-main">
+                          <h3>{offer.title}</h3>
+                          <p className="muted small">
+                            {describePackaging(offer)} ·{" "}
+                            <MoneyText value={offer.pricePerSellUnit.value} />
+                          </p>
                           {problem ? (
                             <span className="error small block">
                               {problem.kind === "quantity"
@@ -125,9 +203,20 @@ export function BuyerBasket(): ReactNode {
                                     : "Цена не указана"}
                             </span>
                           ) : null}
-                        </td>
-                        <td data-label="Фасовка">{describePackaging(offer)}</td>
-                        <td data-label="Кол-во">
+                        </div>
+                        <div className="qty">
+                          <button
+                            type="button"
+                            aria-label={`Уменьшить: ${offer.title}`}
+                            disabled={!canEditBasket || previousQuantity === null}
+                            onClick={() => {
+                              if (previousQuantity !== null) {
+                                handleQuantity(line.id, previousQuantity);
+                              }
+                            }}
+                          >
+                            −
+                          </button>
                           <input
                             type="number"
                             min={1}
@@ -135,35 +224,58 @@ export function BuyerBasket(): ReactNode {
                             value={line.quantity}
                             disabled={!canEditBasket}
                             onChange={(e) =>
-                              repo.setBasketLineQuantity(
-                                session,
-                                line.id,
-                                Math.max(1, Number(e.target.value)),
-                              )
+                              handleQuantity(line.id, Math.max(1, Number(e.target.value)))
                             }
                             aria-label={`Количество: ${offer.title}`}
                           />
-                        </td>
-                        <td data-label="Цена">
-                          <MoneyText value={offer.pricePerSellUnit.value} />
-                        </td>
-                        <td data-label="Подытог">
-                          <MoneyText value={subtotal} />
-                        </td>
-                        <td data-label="Действие">
                           <button
                             type="button"
-                            className="btn btn-ghost"
+                            aria-label={`Увеличить: ${offer.title}`}
+                            disabled={!canEditBasket || nextQuantity === null}
+                            onClick={() => {
+                              if (nextQuantity !== null) {
+                                handleQuantity(line.id, nextQuantity);
+                              }
+                            }}
+                          >
+                            +
+                          </button>
+                        </div>
+                        <div className="lineitem-sum">
+                          <strong>
+                            <MoneyText value={subtotal} />
+                          </strong>
+                          <button
+                            type="button"
+                            className="textlink textlink-button"
                             disabled={!canEditBasket}
                             onClick={() => repo.removeBasketLine(session, line.id)}
                           >
                             {messages.common.remove}
                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <DeliveryDisclosure
+                  supplier={group.supplier}
+                  selectedZone={location?.deliveryZone ?? null}
+                  context="basket"
+                  showFee={false}
+                />
+
+                {group.blockers.length > 0 ? (
+                  <div>
+                    <h3 className="blockers-title">{messages.basket.blockers}</h3>
+                    <ul className="blockers">
+                      {group.blockers.map((b, i) => (
+                        <li key={i}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
 
                 <dl className="conditions">
                   <div>
@@ -227,16 +339,16 @@ export function BuyerBasket(): ReactNode {
                   </div>
                 </dl>
 
-                {group.blockers.length > 0 ? (
-                  <div>
-                    <h4 className="blockers-title">{messages.basket.blockers}</h4>
-                    <ul className="blockers">
-                      {group.blockers.map((b, i) => (
-                        <li key={i}>{b}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
+                <div className="between group-total">
+                  <span className="small muted">
+                    {group.minimumMet
+                      ? "Минимум группы набран"
+                      : `${messages.basket.amountToMinimumPrefix} ${formatMoney(group.amountToMinimum)}`}
+                  </span>
+                  <strong>
+                    {messages.basket.goodsLabel}: <MoneyText value={group.subtotal} />
+                  </strong>
+                </div>
               </section>
             ))}
 
@@ -247,37 +359,69 @@ export function BuyerBasket(): ReactNode {
               <Notice tone="warn">{messages.delivery.blockedNotCovered}</Notice>
             ) : null}
 
-            {computation.anyUnknownDelivery ? (
+            {anyUnknownDelivery ? (
               <Notice tone="warn">
                 По одному или нескольким поставщикам стоимость доставки неизвестна. Итог
                 показан без неё и не считается как «бесплатно».
               </Notice>
             ) : null}
+          </div>
 
-            <div className="submit-bar">
-              <p className="muted small">
-                Отправляются только готовые группы поставщиков. Группы, где не достигнут
-                минимум, есть проблема с ценой или не подтверждена зона, остаются в
-                корзине. Реальные заказы не создаются.
-              </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={!canSubmit || !anyReady}
-                onClick={() => void navigate("/basket/review")}
-                title={
-                  !canManageProcurement(membership, basket.orgId)
-                    ? "Недостаточно прав (демо-роль)"
-                    : location === undefined
-                      ? "Сначала выберите точку доставки"
-                      : !anyReady
-                        ? messages.basket.reviewDisabledReason
-                        : undefined
-                }
-              >
-                {messages.basket.reviewCta}
-              </button>
+          <aside className="card sticky" aria-labelledby="basket-summary">
+            <h2 id="basket-summary" className="card-title">
+              {messages.review.summaryHeading}
+            </h2>
+            <div className="costrow">
+              <span className="muted">{messages.review.positions}</span>
+              <span>{totalPositions}</span>
             </div>
+            <div className="costrow">
+              <span className="muted">{messages.review.goods}</span>
+              <strong>
+                <MoneyText value={goods} />
+              </strong>
+            </div>
+            <div className="costrow">
+              <span className="muted">{messages.review.delivery}</span>
+              <span>
+                {anyUnknownDelivery ? (
+                  <StatusPill label="Требует уточнения" tone="warn" />
+                ) : (
+                  <MoneyText value={knownDelivery} />
+                )}
+              </span>
+            </div>
+            <div className="costrow total">
+              <span>{messages.review.totalWithoutDelivery}</span>
+              <span className="nowrap">
+                <MoneyText value={goods} />
+              </span>
+            </div>
+            <p className="muted small">
+              Это не сумма к оплате. Доставка не включена; подтверждённого заказа ещё нет.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary btn-block"
+              disabled={!canSubmit || !anyReady}
+              onClick={() => void navigate("/basket/review")}
+              title={
+                !canManageProcurement(membership, basket.orgId)
+                  ? "Недостаточно прав (демо-роль)"
+                  : location === undefined
+                    ? "Сначала выберите точку доставки"
+                    : !anyReady
+                      ? messages.basket.reviewDisabledReason
+                      : undefined
+              }
+            >
+              {messages.basket.reviewCta}
+            </button>
+            <p className="muted small">
+              Отправляются только готовые группы поставщиков. Группы, где не достигнут
+              минимум, есть проблема с ценой или не подтверждена зона, остаются в корзине.
+              Реальные заказы не создаются.
+            </p>
             {!canManageProcurement(membership, basket.orgId) ? (
               <p className="muted small">
                 Ваша демо-роль не может отправлять закупки (только просмотр/приёмка).
@@ -288,9 +432,9 @@ export function BuyerBasket(): ReactNode {
                 {error}
               </p>
             ) : null}
-          </>
-        )}
-      </Section>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }

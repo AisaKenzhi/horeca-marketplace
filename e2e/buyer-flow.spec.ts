@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 
 test("buyer sees per-supplier grouping in the basket, not one bill", async ({ page }) => {
   await navTo(page, "Корзина");
-  await expect(page.getByRole("heading", { name: /Корзина/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Поставщик «Альфа» \(демо\)/ }),
   ).toBeVisible();
@@ -95,6 +95,38 @@ test("full negotiation flow: submit, supplier change, buyer acceptance", async (
   await expect(page.getByText(/Поставщик предложил изменение/)).toBeVisible();
   await page.getByRole("button", { name: "Принять изменение" }).first().click();
   await expect(page.getByText(/Согласование: Подтверждено/).first()).toBeVisible();
+});
+
+test("supplier confirmation without changes is not attributed to the buyer", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const user = /владелец кафе/i;
+
+  await switchPersona(page, user);
+  await ensureBasketReady(page);
+  await submitViaReview(page);
+
+  await switchPersona(page, /оператор заказов/i);
+  await navTo(page, "Кабинет поставщика");
+  await page.getByRole("button", { name: "Подтвердить без изменений" }).first().click();
+
+  await switchPersona(page, user);
+  await navTo(page, "Закупки");
+  const confirmedRow = page
+    .locator(".suborder-item")
+    .filter({ hasText: "Согласование: Подтверждено" })
+    .first();
+  await expect(confirmedRow).toBeVisible();
+  await confirmedRow.getByRole("link", { name: "Открыть" }).click();
+
+  await expect(
+    page.getByText(/Поставщик подтвердил исходный запрос без изменений/),
+  ).toBeVisible();
+  // The supplier's confirmation must never be described as a buyer decision.
+  await expect(page.getByText(/Редакция принята явным решением покупателя/)).toHaveCount(
+    0,
+  );
 });
 
 test("supplier cannot see another supplier's suborders", async ({ page }) => {
@@ -156,7 +188,7 @@ test("reorder creates a new editable draft and never auto-submits", async ({ pag
   await expect(page.getByText(/Черновик создан|черновик/i).first()).toBeVisible();
   // Going to the basket shows the re-created draft lines (still a draft).
   await navTo(page, "Корзина");
-  await expect(page.getByRole("heading", { name: /Корзина/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
   await expect(page.locator(".suborder-preview").first()).toBeVisible();
 });
 

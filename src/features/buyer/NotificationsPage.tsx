@@ -1,46 +1,76 @@
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useApp } from "@/app/store";
-import { EmptyState, Notice, Section } from "@/components/primitives";
+import { Button, EmptyState, Notice, PageHeader } from "@/components/primitives";
+import { Icon } from "@/components/icons";
 
 export function NotificationsPage(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
+  const m = messages.notifications;
   const mine = state.notifications.filter((n) => n.audienceUserId === membership.userId);
+  const unread = mine.filter((n) => !n.read);
+
+  function markAllRead(): void {
+    // Read state is local only. It is never a business decision about an order.
+    for (const notification of unread) {
+      repo.markNotificationRead(session, notification.id);
+    }
+  }
 
   return (
-    <Section heading={messages.nav.notifications} headingId="notifications-heading">
-      <Notice tone="demo">
-        Это локальная демонстрационная панель. Email, SMS, push и мессенджеры не
-        подключены и ничего не отправляется.
-      </Notice>
+    <div className="stack">
+      <PageHeader
+        eyebrow={m.eyebrow}
+        title={m.title}
+        description={m.lead}
+        actions={
+          <Button variant="outline" disabled={unread.length === 0} onClick={markAllRead}>
+            {m.markAll}
+          </Button>
+        }
+      />
+
       {mine.length === 0 ? (
-        <EmptyState message="Демо-уведомлений нет." />
+        <section className="card">
+          <EmptyState message={m.empty} />
+        </section>
       ) : (
-        <ul className="list-simple">
-          {mine.map((n) => (
-            <li key={n.id}>
-              <div>
-                <strong>{n.titleDemo}</strong>
-                <p className="muted small">{n.bodyDemo}</p>
-                <span className="muted small">
-                  {new Date(n.createdAt).toLocaleString("ru-KZ")} · канал: {n.channel}{" "}
-                  (демо)
+        <section className="card">
+          <ul className="listcard-list">
+            {mine.map((n) => (
+              <li className="listcard" key={n.id}>
+                <span className="circle-icon" aria-hidden="true">
+                  <Icon name={n.read ? "bell" : "clock"} size={17} />
                 </span>
-              </div>
-              {!n.read ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => repo.markNotificationRead(session, n.id)}
-                >
-                  Прочитано
-                </button>
-              ) : (
-                <span className="muted small">прочитано</span>
-              )}
-            </li>
-          ))}
-        </ul>
+                <div className="grow">
+                  <p className="listcard-title">
+                    <strong>{n.titleDemo}</strong>
+                  </p>
+                  <p>{n.bodyDemo}</p>
+                  <span className="small muted">
+                    {new Date(n.createdAt).toLocaleString("ru-KZ")} · {m.channel}:{" "}
+                    {n.channel}
+                    {n.read ? ` · ${m.read}` : ""}
+                  </span>
+                </div>
+                {!n.read ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => repo.markNotificationRead(session, n.id)}
+                  >
+                    {m.readAction}
+                  </Button>
+                ) : (
+                  <span className="muted small">{m.read}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-    </Section>
+
+      <Notice tone="info">{m.unavailable}</Notice>
+      <Notice tone="info">{m.notice}</Notice>
+      <p className="footer-note">{m.readStateNote}</p>
+    </div>
   );
 }

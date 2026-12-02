@@ -122,6 +122,34 @@ export function defaultOrderQuantity(spec: PackagingSpec, alreadyInBasket = 0): 
 }
 
 /**
+ * Nearest valid quantity in a direction, for a +/- stepper.
+ *
+ * A valid quantity is a positive multiple of `orderStep` that is at least
+ * `moq` — exactly what `checkOrderQuantity` accepts. The stepper must use this
+ * helper instead of `current ± orderStep`: stepping down at the minimum (or
+ * from a manually entered off-step value) could otherwise write a quantity that
+ * the cart immediately blocks. Returns `null` when no valid quantity exists in
+ * that direction, so the control can be disabled instead of guessing.
+ */
+export function stepOrderQuantity(
+  current: number,
+  spec: PackagingSpec,
+  direction: "up" | "down",
+): number | null {
+  const step =
+    Number.isInteger(spec.orderStep) && spec.orderStep > 0 ? spec.orderStep : 1;
+  const moq = Number.isInteger(spec.moq) && spec.moq > 0 ? spec.moq : 1;
+  const firstValid = Math.ceil(moq / step) * step;
+  const safeCurrent = Number.isFinite(current) && current > 0 ? current : 0;
+  if (direction === "up") {
+    const next = (Math.floor(safeCurrent / step) + 1) * step;
+    return Math.max(firstValid, next);
+  }
+  const previous = (Math.ceil(safeCurrent / step) - 1) * step;
+  return previous >= firstValid ? previous : null;
+}
+
+/**
  * Unit price comparison.
  *
  * We only expose a per-base-unit price when the conversion factor is exact and

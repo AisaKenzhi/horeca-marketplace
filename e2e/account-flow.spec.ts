@@ -1,4 +1,19 @@
 import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+/** Assert the current screen has no detectable WCAG 2.1 A/AA violation. */
+async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const summary = violations
+    .map(
+      (v) =>
+        `[${v.impact}] ${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+    )
+    .join("\n");
+  expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
+}
 
 const LOCAL_SUPABASE_URL = "http://127.0.0.1:4173";
 const MOCK_PUBLISHABLE_KEY = "sb_publishable_playwright-test-key";
@@ -128,6 +143,44 @@ test("registration shows email-confirmation guidance and does not enter a worksp
   await expect(page.getByRole("heading", { name: "Рабочее пространство" })).toHaveCount(
     0,
   );
+});
+
+test("role intent never forces registration and recovery returns to sign-in", async ({
+  page,
+}) => {
+  test.skip(
+    !usesLocalAuthMock,
+    "Build with the local Playwright Supabase URL and the non-secret test key to exercise mocked auth.",
+  );
+
+  await mockAuthEndpoint(page, () => ({
+    status: 401,
+    body: { code: "missing_authorization", message: "Missing authorization header" },
+  }));
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Вход" }).click();
+  await page.getByRole("link", { name: "Войти как поставщик" }).click();
+  await expect(page).toHaveURL(/\/account\?intent=supplier/);
+  await expect(
+    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
+  ).toBeVisible();
+
+  // Recovery keeps the intent in memory but must still return to sign-in.
+  await page.getByRole("button", { name: "Забыли пароль?" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Восстановление доступа" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Вернуться ко входу" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
+  ).toBeVisible();
+
+  // Only the explicit registration CTA opens the registration form.
+  await page.goto("/for-suppliers");
+  await page.getByRole("link", { name: "Стать поставщиком" }).click();
+  await expect(page).toHaveURL(/mode=sign_up/);
+  await expect(page.getByRole("heading", { name: "Начнём с вашей роли" })).toBeVisible();
 });
 
 test("sign-in failure is reported in safe, user-facing language", async ({ page }) => {
@@ -302,4 +355,30 @@ test("keyboard-only sign-in keeps focus order and announces a safe error", async
       timeout: 20_000,
     })
     .toBe("BUTTON");
+});
+
+test("auth screens stay free of detectable WCAG A/AA violations", async ({ page }) => {
+  test.skip(
+    !usesLocalAuthMock,
+    "Auth layouts render only with the local mocked Supabase build.",
+  );
+  await mockAuthEndpoint(page, () => ({
+    status: 401,
+    body: { code: "missing_authorization", message: "Missing authorization header" },
+  }));
+
+  await page.goto("/account");
+  await expect(
+    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
+  ).toBeVisible();
+  await expectNoA11yViolations(page, "auth sign-in");
+
+  await page.getByRole("button", { name: "Создать аккаунт" }).click();
+  await expectNoA11yViolations(page, "auth register");
+
+  await page.goto("/account/recovery");
+  await expect(
+    page.getByRole("heading", { name: "Восстановление доступа" }),
+  ).toBeVisible();
+  await expectNoA11yViolations(page, "auth recovery");
 });

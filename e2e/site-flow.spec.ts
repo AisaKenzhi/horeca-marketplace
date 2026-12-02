@@ -5,11 +5,11 @@ test("public supplier page is reachable and keeps honest boundaries", async ({
 }) => {
   await page.goto("/for-suppliers");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Поставщикам" }),
+    page.getByRole("heading", { level: 1, name: "Понятный процесс." }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Войти как поставщик" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Стать поставщиком" })).toHaveAttribute(
     "href",
-    /\/account\?intent=supplier/,
+    /\/account\?intent=supplier&mode=sign_up/,
   );
   await expect(page.getByText(/Регистрация не означает одобрения/)).toBeVisible();
   await expect(
@@ -35,10 +35,12 @@ test("guest navigation exposes supplier entry and how-it-works", async ({ page }
   await expect(footer.getByRole("link", { name: "О проекте" })).toBeVisible();
   await footer.getByRole("link", { name: "Поставщикам" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Поставщикам" }),
+    page.getByRole("heading", { level: 1, name: "Понятный процесс." }),
   ).toBeVisible();
 
   await page.goto("/");
   await page.locator(".public-footer").getByRole("link", { name: "О проекте" }).click();
-  await expect(page.getByRole("heading", { name: "О проекте" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Закупки — рабочий процесс." }),
+  ).toBeVisible();
 });

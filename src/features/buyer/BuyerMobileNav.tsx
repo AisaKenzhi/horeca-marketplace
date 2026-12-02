@@ -107,6 +107,9 @@ export function BuyerMobileNav(): ReactNode {
             <NavLink to="/notifications" onClick={() => setOpen(false)}>
               {messages.nav.notifications}
             </NavLink>
+            <NavLink to="/settings" onClick={() => setOpen(false)}>
+              {messages.nav.organization}
+            </NavLink>
           </nav>
         </div>
       ) : null}

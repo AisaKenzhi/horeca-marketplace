@@ -15,6 +15,9 @@ import { canManageProcurement } from "@/domain/authorization";
 import { createAttemptNonce, submitIdempotencyKey } from "@/domain/idempotency";
 import { sumMoney } from "@/domain/money";
 import { describePackaging } from "@/components/format";
+import { Icon } from "@/components/icons";
+import { ProductArt } from "@/components/ProductArt";
+import { packKindForCategory } from "@/components/packKind";
 import {
   EmptyState,
   MoneyText,
@@ -52,7 +55,7 @@ function reviewSignature(input: {
 }
 
 export function BasketReview(): ReactNode {
-  const { repo, session, membership, messages } = useApp();
+  const { state, repo, session, membership, messages } = useApp();
   const navigate = useNavigate();
   const m = messages.review;
   const [consentedSignature, setConsentedSignature] = useState<string | null>(null);
@@ -72,6 +75,10 @@ export function BasketReview(): ReactNode {
         locationZone: location?.deliveryZone ?? null,
       }),
     [basket, repo, session.nowIso, location?.deliveryZone],
+  );
+  const productsById = useMemo(
+    () => new Map(state.products.map((product) => [product.id as string, product])),
+    [state.products],
   );
 
   const canSubmit =
@@ -148,25 +155,35 @@ export function BasketReview(): ReactNode {
 
   return (
     <div className="stack">
-      <Section heading={m.heading} headingId="review-heading">
-        <p className="muted">{m.lead}</p>
-        <div className="offer-detail-top">
+      <div className="pagehead">
+        <div className="pagehead-text">
+          <p className="eyebrow">Закупка · проверка</p>
+          <h1>{m.heading}</h1>
+          <p className="pagehead-lead">{m.lead}</p>
+        </div>
+        <div className="pagehead-actions">
           <Link className="btn btn-ghost" to="/basket">
             {m.backToBasket}
           </Link>
         </div>
-      </Section>
+      </div>
 
-      <div className="review-layout">
+      <div className="two-col">
         <div className="stack">
           <section className="card" aria-labelledby="review-location">
-            <h2 id="review-location" className="card-title">
-              {m.locationHeading}
-            </h2>
+            <div className="between">
+              <h2 id="review-location" className="card-title">
+                {m.locationHeading}
+              </h2>
+              <Link className="textlink" to="/basket">
+                {m.change}
+              </Link>
+            </div>
             {location ? (
-              <div className="review-location">
+              <div className="location selected">
+                <Icon name="pin" size={19} />
                 <div>
-                  <strong>{location.name}</strong>
+                  <strong className="small">{location.name}</strong>
                   <p className="muted small">
                     зона {location.deliveryZone} · адрес примера, не реальное место
                   </p>
@@ -185,36 +202,36 @@ export function BasketReview(): ReactNode {
               aria-label={`Подзаказ: ${group.supplier.displayName}`}
             >
               <header className="suborder-preview-header">
-                <h3>{group.supplier.displayName}</h3>
+                <div>
+                  <h3>
+                    {group.supplier.displayName}{" "}
+                    <span className="muted small">· источник поставки</span>
+                  </h3>
+                  <p className="muted small">
+                    {messages.common.minimumOrderValue}:{" "}
+                    <MoneyText value={group.minimumOrderValue} />
+                  </p>
+                </div>
                 <StatusPill
                   label={group.readyToSubmit ? m.ready : m.needsClarification}
                   tone={group.readyToSubmit ? "ok" : "warn"}
                 />
               </header>
 
-              <DeliveryDisclosure
-                supplier={group.supplier}
-                selectedZone={location?.deliveryZone ?? null}
-                context="basket"
-                showFee={false}
-              />
-
-              <table className="table">
-                <caption className="sr-only">Позиции подзаказа</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Позиция</th>
-                    <th scope="col">Фасовка</th>
-                    <th scope="col">Кол-во</th>
-                    <th scope="col">Цена</th>
-                    <th scope="col">{messages.common.subtotal}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {group.lines.map(({ line, offer, subtotal, problem }) => (
-                    <tr key={line.id}>
-                      <td data-label="Позиция">
-                        {offer.title}
+              <div className="lineitem-list">
+                {group.lines.map(({ line, offer, subtotal, problem }) => {
+                  const product = productsById.get(offer.productId);
+                  return (
+                    <div className="lineitem" key={line.id}>
+                      <div className="thumb">
+                        <ProductArt kind={packKindForCategory(product?.category)} />
+                      </div>
+                      <div className="lineitem-main">
+                        <h3>{offer.title}</h3>
+                        <p className="muted small">
+                          {describePackaging(offer)} ·{" "}
+                          <MoneyText value={offer.pricePerSellUnit.value} />
+                        </p>
                         {problem ? (
                           <span className="error small block">
                             {problem.kind === "quantity"
@@ -226,19 +243,39 @@ export function BasketReview(): ReactNode {
                                   : "Цена не указана"}
                           </span>
                         ) : null}
-                      </td>
-                      <td data-label="Фасовка">{describePackaging(offer)}</td>
-                      <td data-label="Кол-во">{line.quantity}</td>
-                      <td data-label="Цена">
-                        <MoneyText value={offer.pricePerSellUnit.value} />
-                      </td>
-                      <td data-label="Подытог">
-                        <MoneyText value={subtotal} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                      <div className="qty qty-readonly">
+                        <span aria-label={`Количество: ${offer.title}`}>
+                          {line.quantity}
+                        </span>
+                      </div>
+                      <div className="lineitem-sum">
+                        <strong>
+                          <MoneyText value={subtotal} />
+                        </strong>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <DeliveryDisclosure
+                supplier={group.supplier}
+                selectedZone={location?.deliveryZone ?? null}
+                context="basket"
+                showFee={false}
+              />
+
+              {group.blockers.length > 0 ? (
+                <div>
+                  <h3 className="blockers-title">{messages.basket.blockers}</h3>
+                  <ul className="blockers">
+                    {group.blockers.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
 
               <dl className="conditions">
                 <div>
@@ -268,17 +305,6 @@ export function BasketReview(): ReactNode {
                   </dd>
                 </div>
               </dl>
-
-              {group.blockers.length > 0 ? (
-                <div>
-                  <h4 className="blockers-title">{messages.basket.blockers}</h4>
-                  <ul className="blockers">
-                    {group.blockers.map((b, i) => (
-                      <li key={i}>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
             </section>
           ))}
 
@@ -307,38 +333,36 @@ export function BasketReview(): ReactNode {
           </section>
         </div>
 
-        <aside className="card review-aside" aria-labelledby="review-summary">
+        <aside className="card review-aside sticky" aria-labelledby="review-summary">
           <h2 id="review-summary" className="card-title">
             {m.summaryHeading}
           </h2>
-          <dl className="conditions">
-            <div>
-              <dt>{m.positions}</dt>
-              <dd>{sentPositions}</dd>
-            </div>
-            <div>
-              <dt>{m.goods}</dt>
-              <dd>
-                <MoneyText value={sentGoods} />
-              </dd>
-            </div>
-            <div>
-              <dt>{m.delivery}</dt>
-              <dd>
-                {sentHasUnknownDelivery ? (
-                  <StatusPill label={m.deliveryUnknown} tone="warn" />
-                ) : (
-                  <MoneyText value={sentDelivery} />
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>{m.totalWithoutDelivery}</dt>
-              <dd>
-                <MoneyText value={sentGoods} />
-              </dd>
-            </div>
-          </dl>
+          <div className="costrow">
+            <span className="muted">{m.positions}</span>
+            <span>{sentPositions}</span>
+          </div>
+          <div className="costrow">
+            <span className="muted">{m.goods}</span>
+            <strong>
+              <MoneyText value={sentGoods} />
+            </strong>
+          </div>
+          <div className="costrow">
+            <span className="muted">{m.delivery}</span>
+            <span>
+              {sentHasUnknownDelivery ? (
+                <StatusPill label={m.deliveryUnknown} tone="warn" />
+              ) : (
+                <MoneyText value={sentDelivery} />
+              )}
+            </span>
+          </div>
+          <div className="costrow total">
+            <span>{m.totalWithoutDelivery}</span>
+            <span className="nowrap">
+              <MoneyText value={sentGoods} />
+            </span>
+          </div>
           {sentHasUnknownDelivery ? (
             <p className="muted small">{m.deliveryUnknownNote}</p>
           ) : null}

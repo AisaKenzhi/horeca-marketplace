@@ -26,6 +26,7 @@ export interface Messages {
     readonly audit: string;
     readonly notifications: string;
     readonly documents: string;
+    readonly organization: string;
   };
   readonly common: {
     readonly addToBasket: string;
@@ -95,6 +96,10 @@ export interface Messages {
   };
   readonly basket: {
     readonly heading: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly continueShopping: string;
+    readonly goodsLabel: string;
     readonly groupBySupplierIntro: string;
     readonly noDeliveryKnown: string;
     readonly notOneBill: string;
@@ -155,6 +160,92 @@ export interface Messages {
     readonly toOrders: string;
     readonly futureNote: string;
   };
+  /** Saved lists: a draft composition, never a frozen price. */
+  readonly lists: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly newList: string;
+    readonly newListUnavailable: string;
+    readonly empty: string;
+    readonly emptyPositions: string;
+    readonly addWithRecheck: string;
+    readonly cardNote: string;
+    readonly note: string;
+    readonly permission: string;
+    readonly addedPrefix: string;
+    readonly notAddedPrefix: string;
+    readonly recheckNote: string;
+    readonly itemsCaption: string;
+    readonly positionUnavailable: string;
+  };
+  /** Local-only inbox. External channels are unavailable. */
+  readonly notifications: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly markAll: string;
+    readonly empty: string;
+    readonly read: string;
+    readonly readAction: string;
+    readonly channel: string;
+    readonly notice: string;
+    readonly unavailable: string;
+    readonly readStateNote: string;
+  };
+  /** Organisation basics and explicit location selection (tenant scoped). */
+  readonly settings: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly tabsLabel: string;
+    readonly tabOrg: string;
+    readonly tabTeam: string;
+    readonly tabDocuments: string;
+    readonly orgHeading: string;
+    readonly nameLabel: string;
+    readonly cityLabel: string;
+    readonly typeLabel: string;
+    readonly requisitesLabel: string;
+    readonly requisitesValue: string;
+    readonly requisitesHint: string;
+    readonly notStated: string;
+    readonly save: string;
+    readonly saveUnavailable: string;
+    readonly locationsHeading: string;
+    readonly addLocation: string;
+    readonly addLocationUnavailable: string;
+    readonly locationsEmpty: string;
+    readonly selected: string;
+    readonly choose: string;
+    readonly chooseLabel: string;
+    readonly locationNote: string;
+    readonly exactLocationNote: string;
+    readonly readOnly: string;
+    readonly buyerOnly: string;
+    readonly selectedStatus: string;
+  };
+  /** Organisation team roster. Roles/invites are unavailable in the demo. */
+  readonly team: {
+    readonly title: string;
+    readonly lead: string;
+    readonly notice: string;
+    readonly caption: string;
+    readonly colMember: string;
+    readonly colRole: string;
+    readonly colStatus: string;
+    readonly colAction: string;
+    readonly you: string;
+    readonly active: string;
+    readonly lastOwner: string;
+    readonly changeRole: string;
+    readonly invite: string;
+    readonly inviteNote: string;
+    readonly unavailableNote: string;
+    readonly nonOwner: string;
+    readonly empty: string;
+    readonly buyerOnly: string;
+  };
   /** BUY-SCREENS-01: mobile buyer bottom bar + "more" sheet. */
   readonly mobileNav: {
     readonly more: string;
@@ -186,8 +277,12 @@ export interface Messages {
   };
   readonly procurement: {
     readonly heading: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly newProcurement: string;
     readonly parentLabel: string;
     readonly subordersLabel: string;
+    readonly groupLabel: string;
     readonly open: string;
     readonly reorder: string;
     readonly timeline: string;
@@ -196,6 +291,40 @@ export interface Messages {
     readonly accept: string;
     readonly reject: string;
     readonly decisionRecorded: string;
+    readonly statsLabel: string;
+    readonly statsDecision: string;
+    readonly statsDecisionHint: string;
+    readonly statsActive: string;
+    readonly statsActiveHint: string;
+    readonly statsDone: string;
+    readonly statsDoneHint: string;
+    readonly tabsLabel: string;
+    readonly tabAll: string;
+    readonly tabDecision: string;
+    readonly tabReceiving: string;
+    readonly colSupplier: string;
+    readonly colState: string;
+    readonly colGoods: string;
+    readonly colAction: string;
+    readonly goodsUnknown: string;
+    readonly goodsTotalLabel: string;
+    readonly proposedGoods: string;
+    readonly noneInFilter: string;
+    readonly summaryNotOneBill: string;
+    readonly detailEyebrow: string;
+    readonly summaryHeading: string;
+    readonly summaryDelivery: string;
+    readonly summaryNotDefined: string;
+    readonly events: string;
+    readonly revisionBefore: string;
+    readonly revisionAfter: string;
+    readonly revisionFuture: string;
+    readonly revisionConsent: string;
+    readonly revisionDifference: string;
+    readonly cancelBranch: string;
+    readonly cancelBranchNote: string;
+    readonly readOnlyNote: string;
+    readonly parentNotice: string;
   };
   readonly supplier: {
     readonly heading: string;
@@ -248,20 +377,30 @@ export interface Messages {
     readonly supplierCtaAction: string;
   };
   readonly forSuppliers: {
-    readonly title: string;
-    readonly lead: string;
+    readonly heroEyebrow: string;
+    readonly heroTitle: string;
+    readonly heroTitleAccent: string;
+    readonly heroLead: string;
+    readonly ctaRegister: string;
+    readonly ctaCabinet: string;
+    readonly heroNote: string;
+    readonly valuesTitle: string;
     readonly values: readonly { readonly title: string; readonly body: string }[];
     readonly stepsTitle: string;
     readonly steps: readonly string[];
-    readonly cta: string;
     readonly limitsTitle: string;
     readonly limits: readonly string[];
+    readonly ctaEyebrow: string;
+    readonly ctaTitle: string;
+    readonly ctaBody: string;
+    readonly ctaAction: string;
   };
   readonly about: {
+    readonly eyebrow: string;
     readonly title: string;
-    readonly intro: string;
-    readonly points: readonly string[];
-    readonly back: string;
+    readonly titleAccent: string;
+    readonly lead: string;
+    readonly faq: readonly { readonly q: string; readonly a: string }[];
   };
   /**
    * The "I am a buyer / I am a supplier" choice is an interface hint for the
@@ -270,7 +409,9 @@ export interface Messages {
   readonly accountIntent: {
     readonly legend: string;
     readonly buyer: string;
+    readonly buyerHint: string;
     readonly supplier: string;
+    readonly supplierHint: string;
     readonly note: string;
     readonly uiOnlyNote: string;
     readonly nextStepTitle: string;
@@ -304,6 +445,7 @@ const ru: Messages = {
     audit: "Журнал",
     notifications: "Уведомления",
     documents: "Документы",
+    organization: "Организация",
   },
   common: {
     addToBasket: "В корзину",
@@ -379,6 +521,10 @@ const ru: Messages = {
   },
   basket: {
     heading: "Корзина (разбивается по поставщикам)",
+    title: "Ваша корзина",
+    lead: "Точка получения и условия каждой группы — до отправки.",
+    continueShopping: "Продолжить покупки",
+    goodsLabel: "Товары",
     groupBySupplierIntro:
       "Корзина объединяет позиции для удобства, но перед отправкой делится на независимые подзаказы по поставщикам.",
     noDeliveryKnown: "Итог указан без доставки: стоимость доставки не известна.",
@@ -446,6 +592,97 @@ const ru: Messages = {
     futureNote:
       "Будущий документ должен показывать тип, номер, дату, сторону и закупку. Пока нет подтверждённого файла, не показывать «Скачать».",
   },
+  lists: {
+    eyebrow: "Списки · локальный пример",
+    title: "Ваши списки закупок",
+    lead: "Сохраните привычный состав. При добавлении цены и наличие проверяются заново.",
+    newList: "Новый список",
+    newListUnavailable:
+      "Создание списков станет доступно через серверный контракт. В локальном прототипе действие неактивно.",
+    empty: "Списков закупок нет (демо).",
+    emptyPositions: "Список пуст (демо).",
+    addWithRecheck: "Добавить с перепроверкой",
+    cardNote: "Список не фиксирует цену и остаток.",
+    note: "Списки — черновые наборы для планирования, а не заказы. Ничего не отправляется.",
+    permission: "Эта демо-роль не может менять корзину.",
+    addedPrefix: "Добавлено позиций:",
+    notAddedPrefix: "Не добавлено:",
+    recheckNote: "Цены и наличие перепроверяются в корзине.",
+    itemsCaption: "Состав списка",
+    positionUnavailable: "Позиция недоступна — удалена из демо-каталога.",
+  },
+  notifications: {
+    eyebrow: "Локальные события",
+    title: "Уведомления",
+    lead: "Только локальные события. Внешние сообщения не отправляются.",
+    markAll: "Отметить прочитанными",
+    empty: "Демо-уведомлений нет.",
+    read: "прочитано",
+    readAction: "Прочитано",
+    channel: "канал",
+    notice: "Наличие уведомления не означает подтверждение, оплату или доставку.",
+    unavailable: "Email, SMS, push и мессенджеры не подключены.",
+    readStateNote: "Отметка «прочитано» не является решением по закупке.",
+  },
+  settings: {
+    eyebrow: "Организация · локальный пример",
+    title: "Организация и точки",
+    lead: "Общие данные заведения и явно выбранные точки получения.",
+    tabsLabel: "Разделы организации",
+    tabOrg: "Организация и точки",
+    tabTeam: "Команда и доступ",
+    tabDocuments: "Документы",
+    orgHeading: "Данные организации",
+    nameLabel: "Название",
+    cityLabel: "Город",
+    typeLabel: "Тип заведения",
+    requisitesLabel: "Реквизиты",
+    requisitesValue: "Не заполняются в прототипе",
+    requisitesHint: "Реальные налоговые и банковские данные не собираем.",
+    notStated: "Не указано в демо",
+    save: "Сохранить пример",
+    saveUnavailable:
+      "Редактирование профиля в локальном прототипе недоступно: изменение станет возможным только через серверный контракт.",
+    locationsHeading: "Точки получения",
+    addLocation: "Добавить",
+    addLocationUnavailable:
+      "Добавление точек в локальном прототипе недоступно: список синтетический.",
+    locationsEmpty: "Точек получения нет (демо).",
+    selected: "Выбрана для текущей закупки",
+    choose: "Выбрать",
+    chooseLabel: "Выбрать точку",
+    locationNote: "Смена точки перепроверяет покрытие всех групп в корзине.",
+    exactLocationNote:
+      "Точка не выбирается автоматически: выберите её явно для текущей закупки.",
+    readOnly: "Эта демо-роль не может менять точку доставки (только просмотр).",
+    buyerOnly: "Настройки организации доступны в кабинете покупателя (демо).",
+    selectedStatus:
+      "Точка выбрана. Откройте корзину, чтобы увидеть покрытие и условия доставки.",
+  },
+  team: {
+    title: "Команда и доступ",
+    lead: "Роли задают доступ. Переключатель макета не выдаёт полномочий.",
+    notice:
+      "Владелец может управлять участниками; закупщик — закупать, приёмщик — фиксировать приёмку, наблюдатель — только смотреть.",
+    caption: "Участники организации",
+    colMember: "Участник",
+    colRole: "Роль",
+    colStatus: "Состояние",
+    colAction: "Действие",
+    you: "Вы · синтетический профиль",
+    active: "Активен",
+    lastOwner: "Последний владелец защищён",
+    changeRole: "Изменить роль",
+    invite: "Пригласить участника",
+    inviteNote:
+      "В локальном продукте приглашение — ручная ссылка; email не отправляется, действие недоступно.",
+    unavailableNote:
+      "Роли и приглашения меняются только серверным контрактом; в локальном прототипе действия неактивны.",
+    nonOwner:
+      "Управление участниками доступно владельцу организации. Здесь только просмотр.",
+    empty: "Участников не найдено (демо).",
+    buyerOnly: "Команда доступна в кабинете покупателя (демо).",
+  },
   mobileNav: {
     more: "Ещё",
     sheetLabel: "Остальные разделы",
@@ -478,8 +715,12 @@ const ru: Messages = {
   },
   procurement: {
     heading: "Закупки",
+    title: "Ваши закупки",
+    lead: "История, согласование и приёмка — без потерянных изменений.",
+    newProcurement: "Новая закупка",
     parentLabel: "Родительская закупка",
     subordersLabel: "Подзаказы по поставщикам",
+    groupLabel: "Группа",
     open: "Открыть",
     reorder: "Повторить закупку",
     timeline: "История статусов",
@@ -488,6 +729,43 @@ const ru: Messages = {
     accept: "Принять изменение",
     reject: "Отклонить изменение",
     decisionRecorded: "Решение записано",
+    statsLabel: "Сводка по закупкам",
+    statsDecision: "Нужно ваше решение",
+    statsDecisionHint: "Новая редакция условий",
+    statsActive: "В работе",
+    statsActiveHint: "Группы поставщиков",
+    statsDone: "Завершены в демо",
+    statsDoneHint: "Не реальные поставки",
+    tabsLabel: "Фильтр закупок",
+    tabAll: "Все закупки",
+    tabDecision: "Требуют решения",
+    tabReceiving: "Приёмка",
+    colSupplier: "Состав",
+    colState: "Состояние",
+    colGoods: "Товары без доставки",
+    colAction: "Действие",
+    goodsUnknown: "Не определено",
+    goodsTotalLabel: "Товары по группам",
+    proposedGoods: "Предложено поставщиком, не применено",
+    noneInFilter: "В этом фильтре закупок нет.",
+    summaryNotOneBill: "Суммы по группам не являются единым счётом.",
+    detailEyebrow: "Закупки / детали",
+    summaryHeading: "Сводка",
+    summaryDelivery: "Доставка",
+    summaryNotDefined: "Не определена",
+    events: "События",
+    revisionBefore: "Текущая редакция",
+    revisionAfter: "Предложено · редакция",
+    revisionFuture: "Что будет дальше",
+    revisionConsent:
+      "Согласие относится только к этой редакции. Если условия изменятся снова, потребуется новое решение. Молчание не означает согласие.",
+    revisionDifference: "Разница",
+    cancelBranch: "Отменить этот подзаказ",
+    cancelBranchNote:
+      "Отмена затрагивает только этот подзаказ. Соседние подзаказы поставщиков не меняются; это не отмена всей закупки.",
+    readOnlyNote: "Эта демо-роль в режиме просмотра. Действия по закупке недоступны.",
+    parentNotice:
+      "Это не единый договор, счёт или доставка. Одна родительская закупка содержит независимые подзаказы.",
   },
   supplier: {
     heading: "Кабинет поставщика (демо)",
@@ -571,8 +849,15 @@ const ru: Messages = {
     supplierCtaAction: "Для поставщиков",
   },
   forSuppliers: {
-    title: "Поставщикам",
-    lead: "Рабочее место для поставщика: профиль, каталог, заявки и согласование условий. Вход и регистрация не равны модерации или публикации.",
+    heroEyebrow: "Для поставщиков HoReCa",
+    heroTitle: "Ваш продукт. Новые партнёры. ",
+    heroTitleAccent: "Понятный процесс.",
+    heroLead:
+      "Каталог, заявки и согласование условий — в одном рабочем пространстве. Без потерянных изменений.",
+    ctaRegister: "Стать поставщиком",
+    ctaCabinet: "Посмотреть кабинет",
+    heroNote: "Концепт · синтетические данные · реальные заявки не создаются",
+    valuesTitle: "Что получает поставщик",
     values: [
       {
         title: "Свои условия",
@@ -594,31 +879,59 @@ const ru: Messages = {
       "Подготовьте предложения и опубликуйте их через разрешённый серверный контракт.",
       "Отвечайте на свои suborders; срок ответа информационный, молчание не меняет условия.",
     ],
-    cta: "Войти как поставщик",
     limitsTitle: "Ограничения",
     limits: [
       "Регистрация не означает одобрения: публикация доступна только после модерации.",
       "Оплата, счета, возвраты и реальная доставка в этом среде не выполняются.",
     ],
+    ctaEyebrow: "Работа без лишнего шума",
+    ctaTitle: "Важная заявка не потеряется в переписке.",
+    ctaBody:
+      "Загрузите каталог, укажите условия и обрабатывайте заявки в своём кабинете. Публикация — после проверки профиля.",
+    ctaAction: "Открыть кабинет",
   },
   about: {
-    title: "О проекте",
-    intro:
-      "HoReCa Marketplace — локальная Beta-среда для проверки продуктовых сценариев. Полномасштабный disclosure собран на этой странице, чтобы не загромождать рабочие экраны.",
-    points: [
-      "Это приватный прототип, а не работающий маркетплейс: реальные заказы, платежи, доставки и уведомления не создаются.",
-      "Организации, товары, цены, точки доставки и поставщики вымышлены; данные не берутся из внешних источников.",
-      "Проверки проходят в локальной или эпизодической среде; hosted, staging и production не подключены и не проверены.",
-      "Выбор «Я клиент / Я поставщик» — только подсказка интерфейса. Права определяются членством в организации на стороне базы.",
-      "Отправка запроса не означает принятого заказа, резервирования наличия, оплаты, счёта или доставки.",
-      "Проект не обращается к поставщикам, банкам, государственным или сторонним сервисам.",
+    eyebrow: "Сначала ясность",
+    title: "Закупки — рабочий процесс. ",
+    titleAccent: "Не набор обещаний.",
+    lead: "HoReCa помогает собрать потребность заведения, сравнить предложения и явно согласовать изменения. Сейчас перед вами дизайн-прототип, не действующая площадка.",
+    faq: [
+      {
+        q: "Кто продаёт и кто поставляет?",
+        a: "В рабочем потоке планируется единая заявка платформе, распределённая на поставщиков. Это не подтверждает юридического продавца. Источник товара и условия каждой группы остаются видимыми; реальные сделки недоступны.",
+      },
+      {
+        q: "Можно ли оплатить или заказать доставку?",
+        a: "Нет. В этом прототипе нет оплат, реальных заявок, сообщений и доставки. Неизвестная стоимость не показывается как нулевая.",
+      },
+      {
+        q: "Что происходит, если меняется цена?",
+        a: "Покупатель видит прежние и новые значения, причину и номер редакции. Ни молчание, ни истечение времени не означают согласие.",
+      },
+      {
+        q: "Какие товары доступны?",
+        a: "Показаны только вымышленные примеры товаров длительного хранения. Категории с холодовой цепью не обещаются.",
+      },
+      {
+        q: "Как обрабатываются данные?",
+        a: "Этот прототип не отправляет и не сохраняет данные. Не вводите личные данные. Правила обработки данных и договоры для будущего продукта подготавливаются отдельно; их отсутствие блокирует реальную регистрацию.",
+      },
+      {
+        q: "Насколько надёжны проверки?",
+        a: "Локальные и CI-проверки доказывают поведение только в этой среде на синтетических данных. Hosted, staging и production не подключены и не проверены.",
+      },
+      {
+        q: "Даёт ли выбор роли доступ?",
+        a: "Выбор «Я покупатель / Я поставщик» — только подсказка интерфейса для следующего шага. Права определяются членством в организации и проверяются на границе данных, а не в интерфейсе.",
+      },
     ],
-    back: "На главную",
   },
   accountIntent: {
     legend: "Кто вы?",
     buyer: "Я клиент (покупатель)",
+    buyerHint: "Закупаю для своего заведения",
     supplier: "Я поставщик",
+    supplierHint: "Размещаю каталог и обрабатываю заявки",
     note: "Нужно только для подсказки следующего шага. Значение не передаётся на сервер и не меняет права: тип и роль появятся после создания организации и членства.",
     uiOnlyNote: "Этот выбор не является серверной авторизацией.",
     nextStepTitle: "Следующий шаг",

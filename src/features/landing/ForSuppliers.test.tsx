@@ -8,8 +8,8 @@ import { ForSuppliers } from "./ForSuppliers";
 
 afterEach(() => cleanup());
 
-describe("public supplier page", () => {
-  it("shows honest value, steps and limits with a role-intent CTA", () => {
+describe("public supplier page (Product Ready layout)", () => {
+  it("shows the supplier hero with a role-intent registration CTA", () => {
     const m = getMessages(defaultLocale()).forSuppliers;
     render(
       <MemoryRouter>
@@ -17,20 +17,43 @@ describe("public supplier page", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { level: 1, name: m.title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: m.cta })).toHaveAttribute(
+    // The hero states the supplier value; the primary CTA is registration
+    // with the UI-only supplier intent.
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: new RegExp(`${escapeRe(m.heroTitle)}${escapeRe(m.heroTitleAccent)}`),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: new RegExp(m.ctaRegister) })).toHaveAttribute(
       "href",
-      "/account?intent=supplier",
+      "/account?intent=supplier&mode=sign_up",
     );
+    // The secondary CTA opens the supplier workspace, honest for guests.
+    expect(screen.getByRole("link", { name: new RegExp(m.ctaCabinet) })).toHaveAttribute(
+      "href",
+      "/supplier",
+    );
+  });
+
+  it("keeps the honest steps and limits: registration is not moderation", () => {
+    const m = getMessages(defaultLocale()).forSuppliers;
+    render(
+      <MemoryRouter>
+        <ForSuppliers />
+      </MemoryRouter>,
+    );
+
     const steps = screen.getByRole("region", { name: m.stepsTitle });
-    const items = within(steps).getAllByRole("listitem");
-    expect(items).toHaveLength(m.steps.length);
+    const stepItems = steps.querySelectorAll("ol.steps > li");
+    expect(stepItems).toHaveLength(m.steps.length);
     for (const step of m.steps) {
       expect(within(steps).getByText(step)).toBeInTheDocument();
     }
-    const limits = screen.getByRole("region", { name: m.limitsTitle });
-    expect(
-      within(limits).getByText(/Регистрация не означает одобрения/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Регистрация не означает одобрения/)).toBeInTheDocument();
   });
 });
+
+function escapeRe(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
