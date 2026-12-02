@@ -118,6 +118,8 @@ export interface Messages {
     readonly positions: string;
     readonly goods: string;
     readonly delivery: string;
+    readonly deliveryUnknown: string;
+    readonly deliveryUnknownNote: string;
     readonly totalWithoutDelivery: string;
     readonly notAPayment: string;
     readonly staleConsent: string;
@@ -126,6 +128,7 @@ export interface Messages {
     readonly footerNote: string;
     readonly ready: string;
     readonly needsClarification: string;
+    readonly heldInBasket: string;
     readonly openCatalog: string;
   };
   /** BUY-SCREENS-01: product detail per design handoff. */
@@ -394,12 +397,15 @@ const ru: Messages = {
     change: "Изменить",
     consentTitle: "Перед отправкой",
     consentNotice:
-      "Уточните покрытие выбранной точки и стоимость доставки каждой группы. Отправка недоступна, пока условия не определены.",
+      "Проверьте позиции и выбранную точку. Пока поставщик не подтвердил зону доставки, его группа остаётся в корзине. Неизвестная стоимость доставки отправку не блокирует: она уточняется у поставщика и не считается нулевой.",
     consentLabel: "Я проверил товары, количество и условия по группам",
     summaryHeading: "Состав закупки",
     positions: "Позиций",
     goods: "Товары",
     delivery: "Доставка",
+    deliveryUnknown: "Уточняется у поставщика",
+    deliveryUnknownNote:
+      "Стоимость доставки уточняется у поставщика. Это не ноль и не блокирует отправку.",
     totalWithoutDelivery: "Товары, без доставки",
     notAPayment:
       "Это не сумма к оплате. Доставка не включена; подтверждённого заказа ещё нет.",
@@ -411,6 +417,7 @@ const ru: Messages = {
     footerNote: "Никаких списаний, резервов и реальных заявок.",
     ready: "Готово к проверке",
     needsClarification: "Нужны уточнения",
+    heldInBasket: "Остаются в корзине",
     openCatalog: "Открыть каталог",
   },
   offerDetail: {

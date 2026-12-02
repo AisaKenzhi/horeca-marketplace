@@ -248,6 +248,38 @@ describe("cart -> supplier suborders", () => {
     expect(beta.readyToSubmit).toBe(false);
   });
 
+  it("blocks unknown coverage but not an unknown delivery fee", () => {
+    const inStockOil = {
+      ...offerBetaOil,
+      availability: { value: "in_stock" as const, observedAt: NOW },
+    };
+    const inStockOffers = new Map([[inStockOil.id, inStockOil]]);
+    const line = makeBasketLine("l2", inStockOil, 12); // 12 x 900 >= Beta minimum
+
+    // Covered zone, fee genuinely unknown: the group is ready to send. The
+    // cost is disclosed as unknown, not fabricated as zero.
+    const covered = computeCart(makeBasket([line]), inStockOffers, suppliersById, {
+      nowIso: NOW,
+      locationZone: DEMO_ZONE,
+    }).groups[0]!;
+    expect(covered.zoneCoverage.state).toBe("covered");
+    expect(covered.hasUnknownDelivery).toBe(true);
+    expect(covered.readyToSubmit).toBe(true);
+    expect(covered.blockers).toHaveLength(0);
+
+    // Unknown zone coverage is the blocker, and it is named exactly.
+    const uncovered = computeCart(makeBasket([line]), inStockOffers, suppliersById, {
+      nowIso: NOW,
+      locationZone: null,
+    }).groups[0]!;
+    expect(uncovered.hasUnknownDelivery).toBe(true);
+    expect(uncovered.zoneCoverage.state).toBe("unknown");
+    expect(uncovered.readyToSubmit).toBe(false);
+    expect(uncovered.blockers.some((blocker) => blocker.includes("Зона доставки"))).toBe(
+      true,
+    );
+  });
+
   it("blocks a supplier whose zones exclude the selected zone", () => {
     // Beta only covers almaty-center.
     const result = cart([makeBasketLine("l2", offerBetaOil, 12)], {
