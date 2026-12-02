@@ -1,19 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-
-/** Assert the current screen has no detectable WCAG 2.1 A/AA violation. */
-async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  const summary = violations
-    .map(
-      (v) =>
-        `[${v.impact}] ${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-    )
-    .join("\n");
-  expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
-}
+import { expectNoA11yViolations } from "./helpers/a11y";
 
 const LOCAL_SUPABASE_URL = "http://127.0.0.1:4173";
 const MOCK_PUBLISHABLE_KEY = "sb_publishable_playwright-test-key";

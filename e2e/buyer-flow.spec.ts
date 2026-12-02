@@ -76,12 +76,18 @@ test("full negotiation flow: submit, supplier change, buyer acceptance", async (
   await navTo(page, "Закупки");
   await expect(page.getByText(/Родительская закупка/)).toBeVisible();
 
-  // Switch to the Alpha order operator and propose a change.
+  // Switch to the Alpha order operator and propose a change from the order
+  // itself: the supplier detail screen sends a new revision, never a silent
+  // overwrite of the buyer's conditions.
   await switchPersona(page, /оператор заказов/i);
-  await navTo(page, "Кабинет поставщика");
-  const propose = page.getByRole("button", { name: "Предложить изменение" }).first();
-  await expect(propose).toBeVisible();
-  await propose.click();
+  await navTo(page, "Заявки");
+  await page.getByRole("link", { name: "Рассмотреть" }).first().click();
+  const priceField = page.getByLabel(/Цена за упаковку:/).first();
+  const currentPrice = Number(await priceField.inputValue());
+  await priceField.fill(String(currentPrice + 100));
+  await page.getByLabel("Причина изменения").fill("Изменение цены поставщиком (демо)");
+  await page.getByRole("button", { name: /Предложить редакцию/ }).click();
+  await expect(page.getByText(/Редакция отправлена покупателю/)).toBeVisible();
 
   // Back as the buyer: nothing is auto-applied; an explicit decision is required.
   await switchPersona(page, user);
@@ -108,8 +114,10 @@ test("supplier confirmation without changes is not attributed to the buyer", asy
   await submitViaReview(page);
 
   await switchPersona(page, /оператор заказов/i);
-  await navTo(page, "Кабинет поставщика");
-  await page.getByRole("button", { name: "Подтвердить без изменений" }).first().click();
+  await navTo(page, "Заявки");
+  await page.getByRole("link", { name: "Рассмотреть" }).first().click();
+  await page.getByRole("button", { name: "Подтвердить без изменений" }).click();
+  await expect(page.getByText("Заявка подтверждена без изменений.")).toBeVisible();
 
   await switchPersona(page, user);
   await navTo(page, "Закупки");
@@ -135,9 +143,9 @@ test("supplier cannot see another supplier's suborders", async ({ page }) => {
   await submitViaReview(page);
 
   await switchPersona(page, /Альфа — оператор заказов/i);
-  await navTo(page, "Кабинет поставщика");
+  await navTo(page, "Заявки");
   const main = page.locator("main#main");
-  await expect(main.locator(".suborder-list").first()).toBeVisible();
+  await expect(main.locator(".suborder-item").first()).toBeVisible();
   // Beta's name must never appear in Alpha's workspace main area.
   await expect(main.getByText(/Бета/)).toHaveCount(0);
 });

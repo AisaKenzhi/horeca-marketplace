@@ -337,6 +337,14 @@ export interface Messages {
     readonly updateAvailability: string;
     readonly importCsv: string;
     readonly draftStorefront: string;
+    readonly navOverview: string;
+    readonly navOrders: string;
+    readonly navCatalog: string;
+    readonly navImport: string;
+    readonly navConditions: string;
+    readonly navProfile: string;
+    readonly mobileSheet: string;
+    readonly mobileAria: string;
   };
   readonly operator: {
     readonly heading: string;
@@ -778,6 +786,14 @@ const ru: Messages = {
     updateAvailability: "Обновить наличие",
     importCsv: "Импорт CSV (локально)",
     draftStorefront: "Витрина: черновик (демо), не публикуется",
+    navOverview: "Обзор",
+    navOrders: "Заявки",
+    navCatalog: "Мой каталог",
+    navImport: "Импорт",
+    navConditions: "Условия и зоны",
+    navProfile: "Профиль",
+    mobileSheet: "Разделы поставщика",
+    mobileAria: "Разделы поставщика",
   },
   operator: {
     heading: "Кабинет оператора (демо)",

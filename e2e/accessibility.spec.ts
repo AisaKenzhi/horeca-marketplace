@@ -1,6 +1,6 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { navTo } from "./helpers/nav";
-import AxeBuilder from "@axe-core/playwright";
+import { expectNoA11yViolations } from "./helpers/a11y";
 
 /**
  * Automated accessibility regression gate.
@@ -13,8 +13,6 @@ import AxeBuilder from "@axe-core/playwright";
  *
  * No network calls happen; the app is client-only and the scan is hermetic.
  */
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /** Switch to a demo persona by matching its visible option text. */
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
@@ -30,19 +28,6 @@ async function switchPersona(page: Page, match: RegExp): Promise<void> {
     }
   }
   throw new Error(`Persona not found for ${match}`);
-}
-
-/** Assert the current screen has no detectable WCAG 2.1 A/AA violation. */
-async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  // Surface a readable summary when it fails.
-  const summary = violations
-    .map(
-      (v) =>
-        `[${v.impact}] ${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-    )
-    .join("\n");
-  expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
 }
 
 // A full axe pass over every reachable screen is CPU-heavy; on a loaded local
@@ -120,8 +105,40 @@ test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA 
   await navTo(page, "Журнал");
   await expectNoA11yViolations(page, "audit journal");
 
-  // Supplier screens (supplier-side persona).
+  // Supplier screens (supplier-side persona, DESIGN-SUPPLIER-01 shell).
   await switchPersona(page, /Альфа — оператор каталога/);
   await page.waitForTimeout(200);
-  await expectNoA11yViolations(page, "supplier cockpit");
+  await navTo(page, "Обзор");
+  await expectNoA11yViolations(page, "supplier overview");
+
+  // The earlier submit gave this supplier one own suborder.
+  await navTo(page, "Заявки");
+  await expectNoA11yViolations(page, "supplier orders");
+  const reviewLink = page.getByRole("link", { name: "Рассмотреть" }).first();
+  if (await reviewLink.isVisible()) {
+    await reviewLink.click();
+    await expectNoA11yViolations(page, "supplier order detail");
+  }
+
+  await navTo(page, "Мой каталог");
+  await expectNoA11yViolations(page, "supplier catalog");
+  await page.getByRole("link", { name: "Изменить" }).first().click();
+  await expectNoA11yViolations(page, "supplier offer edit");
+
+  await navTo(page, "Импорт");
+  await expectNoA11yViolations(page, "supplier import");
+
+  await navTo(page, "Условия и зоны");
+  await expectNoA11yViolations(page, "supplier conditions");
+
+  await navTo(page, "Профиль");
+  await expectNoA11yViolations(page, "supplier profile");
+
+  // Mobile project only: the supplier bottom bar's "more" sheet must pass too.
+  const supplierMore = page.getByRole("button", { name: "Ещё" });
+  if (await supplierMore.isVisible()) {
+    await supplierMore.click();
+    await expectNoA11yViolations(page, "supplier more sheet");
+    await page.getByRole("button", { name: "Закрыть" }).click();
+  }
 });

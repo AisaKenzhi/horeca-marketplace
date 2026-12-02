@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { navTo } from "./helpers/nav";
+import { expectNoA11yViolations } from "./helpers/a11y";
 
 /**
  * QA slice for the local redesign (see docs/team-lead-plan.md §4 and the
@@ -24,8 +24,6 @@ const usesLocalAuthMock =
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY === MOCK_PUBLISHABLE_KEY;
 const SKIP_REASON =
   "Redesign slice is not integrated into this build: public landing CTA is absent.";
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const ACCOUNT_USER_ID = "00000000-0000-4000-8000-000000000401";
 const ACCOUNT_ORG_ID = "00000000-0000-4000-8000-000000000402";
@@ -132,37 +130,6 @@ async function expectNoHorizontalOverflow(page: Page, screen: string): Promise<v
     documentWidth,
     `horizontal overflow on ${screen}: document ${documentWidth}px, viewport ${viewportWidth}px`,
   ).toBeLessThanOrEqual(viewportWidth);
-}
-
-/**
- * axe reads computed colours at one instant. While a 120 ms colour transition
- * runs it can catch an intermediate blend (e.g. right after a tab click) that
- * never exists as a settled state, which made the contrast rule flaky on CI.
- * Wait for running CSS animations/transitions and two frames before scanning.
- */
-async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
-  await page.evaluate(async () => {
-    // Only finite transitions can settle; a looping loading pulse never
-    // finishes, so waiting on it would hang the scan instead of stabilising it.
-    const finite = document.getAnimations().filter((animation) => {
-      const endTime = animation.effect?.getComputedTiming().endTime ?? 0;
-      return Number.isFinite(endTime);
-    });
-    await Promise.all(
-      finite.map((animation) => animation.finished.catch(() => undefined)),
-    );
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
-    );
-  });
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  const summary = violations
-    .map(
-      (v) =>
-        `[${v.impact}] ${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-    )
-    .join("\n");
-  expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
 }
 
 /** Roles may be implemented as native radios or as aria-pressed buttons. */
@@ -466,15 +433,24 @@ test("buyer and supplier menus expose only their own demo sections", async ({ pa
   ]) {
     await expect(buyerNav.getByRole("link", { name })).toBeVisible();
   }
-  await expect(buyerNav.getByRole("link", { name: /Кабинет поставщика/ })).toHaveCount(0);
+  await expect(buyerNav.getByRole("link", { name: "Мой каталог" })).toHaveCount(0);
+  await expect(buyerNav.getByRole("link", { name: "Заявки" })).toHaveCount(0);
+  await expect(buyerNav.getByRole("link", { name: "Условия и зоны" })).toHaveCount(0);
   await expect(buyerNav.getByRole("link", { name: /Кабинет оператора/ })).toHaveCount(0);
   await expect(buyerNav.getByRole("link", { name: "Журнал" })).toHaveCount(0);
 
   await switchPersona(page, /Альфа — оператор каталога/i);
   const supplierNav = await primaryNav(page);
-  await expect(
-    supplierNav.getByRole("link", { name: /Кабинет поставщика/ }),
-  ).toBeVisible();
+  for (const name of [
+    "Обзор",
+    "Заявки",
+    "Мой каталог",
+    "Импорт",
+    "Условия и зоны",
+    "Профиль",
+  ]) {
+    await expect(supplierNav.getByRole("link", { name })).toBeVisible();
+  }
   for (const name of ["Корзина", "Списки", "Закупки", "Документы", "Уведомления"]) {
     await expect(supplierNav.getByRole("link", { name })).toHaveCount(0);
   }
@@ -489,7 +465,8 @@ test("admin menu is limited to the trusted platform persona", async ({ page }) =
   const nav = await primaryNav(page);
   await expect(nav.getByRole("link", { name: /Кабинет оператора/ })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Журнал" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: /Кабинет поставщика/ })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Мой каталог" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Заявки" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Корзина" })).toHaveCount(0);
   // "platform admin" is deliberately absent from the schema and the UI.
   await expect(page.getByText(/platform admin/i)).toHaveCount(0);
@@ -732,7 +709,7 @@ test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async 
   await expectNoA11yViolations(page, "buyer menu");
 
   await switchPersona(page, /Альфа — оператор каталога/i);
-  await navTo(page, "Кабинет поставщика");
+  await navTo(page, "Обзор");
   await primaryNav(page);
   await expectNoA11yViolations(page, "supplier menu");
 

@@ -294,6 +294,18 @@ export class Repository {
     return new Map(this.state.offers.map((o) => [o.id as string, o]));
   }
 
+  /**
+   * Human product name for a confirmed line snapshot. Product name first, then
+   * the offer's display title; null when the offer is no longer in the catalog,
+   * so the domain keeps its safe fallback instead of inventing a name.
+   */
+  offerTitle(offerId: string): string | null {
+    const offer = this.offersById().get(offerId);
+    if (!offer) return null;
+    const product = this.state.products.find((p) => p.id === offer.productId);
+    return product?.name ?? offer.title;
+  }
+
   suppliersById(): ReadonlyMap<string, SupplierProfile> {
     return new Map(this.state.suppliers.map((s) => [s.id as string, s]));
   }
@@ -796,6 +808,7 @@ export class Repository {
       noteDemo,
       existingDecisions: existing,
       newId: () => asDecisionId(this.nextId("decision")),
+      resolveTitle: (offerId) => this.offerTitle(offerId),
     });
 
     const next = cloneState(this.state);
@@ -979,7 +992,10 @@ export class Repository {
             ...s,
             status: "confirmed" as const,
             confirmedLines:
-              s.confirmedLines ?? (revision ? snapshotFromRevision(revision) : []),
+              s.confirmedLines ??
+              (revision
+                ? snapshotFromRevision(revision, (offerId) => this.offerTitle(offerId))
+                : []),
             updatedAt: now,
             version: s.version + 1,
           }
