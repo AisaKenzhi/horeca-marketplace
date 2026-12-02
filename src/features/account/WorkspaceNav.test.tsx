@@ -34,6 +34,21 @@ describe("workspace section navigation", () => {
     expect(within(nav).queryByText(/Списки и черновые корзины/)).not.toBeInTheDocument();
   });
 
+  it("offers the account privacy section to both roles", () => {
+    const { unmount } = render(<WorkspaceNav organizationType="buyer" role="owner" />);
+    const buyerNav = screen.getByRole("navigation", { name: "Разделы покупателя" });
+    expect(
+      within(buyerNav).getByRole("link", { name: /Данные и конфиденциальность/ }),
+    ).toHaveAttribute("href", "#workspace-privacy");
+    unmount();
+
+    render(<WorkspaceNav organizationType="supplier" role="viewer" />);
+    const supplierNav = screen.getByRole("navigation", { name: "Разделы поставщика" });
+    expect(
+      within(supplierNav).getByRole("link", { name: /Данные и конфиденциальность/ }),
+    ).toHaveAttribute("href", "#workspace-privacy");
+  });
+
   it("marks the active section and moves the marker on click", async () => {
     const user = userEvent.setup();
     render(<WorkspaceNav organizationType="buyer" role="owner" />);

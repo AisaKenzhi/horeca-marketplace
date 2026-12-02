@@ -42,6 +42,13 @@ function workspaceNavItems(
     label: "Граница среза",
     readOnly: true,
   };
+  // Account-level, not organization-level: every member can read the notice,
+  // export their own rows and close their own account.
+  const privacy: WorkspaceNavItem = {
+    id: "workspace-privacy",
+    label: "Данные и конфиденциальность",
+    readOnly: false,
+  };
 
   if (organizationType === "buyer") {
     return [
@@ -50,6 +57,7 @@ function workspaceNavItems(
       { id: "workspace-lists", label: "Списки и черновые корзины", readOnly },
       { id: "workspace-terms", label: "Текущие условия", readOnly: true },
       catalog,
+      privacy,
       boundary,
     ];
   }
@@ -61,6 +69,7 @@ function workspaceNavItems(
     { id: "workspace-import", label: "Импорт CSV", readOnly },
     { id: "workspace-inbox", label: "Входящие подзаказы", readOnly: true },
     catalog,
+    privacy,
     boundary,
   ];
 }

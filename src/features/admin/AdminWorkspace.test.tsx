@@ -42,6 +42,8 @@ const overview: AdminOverview = {
         organization_type: "buyer",
         created_by: "20000000-0000-4000-8000-000000000001",
         created_at: createdAt,
+        archived_at: null,
+        archive_reason: null,
         role: "viewer",
       },
       {
@@ -50,6 +52,8 @@ const overview: AdminOverview = {
         organization_type: "supplier",
         created_by: "20000000-0000-4000-8000-000000000001",
         created_at: createdAt,
+        archived_at: null,
+        archive_reason: null,
         role: "owner",
       },
       {
@@ -58,6 +62,8 @@ const overview: AdminOverview = {
         organization_type: "supplier",
         created_by: "20000000-0000-4000-8000-000000000001",
         created_at: createdAt,
+        archived_at: null,
+        archive_reason: null,
         role: "owner",
       },
     ],

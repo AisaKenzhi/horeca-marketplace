@@ -18,6 +18,7 @@ import { WorkspaceNav } from "@/features/account/WorkspaceNav";
 import { CatalogOfferTermsForm } from "@/features/account/CatalogOfferTermsForm";
 import { OrganizationAccess } from "@/features/account/OrganizationAccess";
 import { OperatorModerationPanel } from "@/features/account/OperatorModerationPanel";
+import { PrivacyPanel } from "@/features/account/PrivacyPanel";
 import { SupplierCatalogImportPanel } from "@/features/account/SupplierCatalogImportPanel";
 import { SupplierSuborderInboxPanel } from "@/features/account/SupplierSuborderInboxPanel";
 import {
@@ -521,10 +522,14 @@ export function AccountWorkspaceReady({
   const activeLocations = snapshot.locations.filter(
     (location) => location.organization_id === activeOrganization?.id,
   );
-  const canEditCatalogOffers =
+  const canManageCatalogTerms =
     activeOrganization !== undefined &&
     activeProfile?.verification_status === "approved" &&
     canManageSupplierCatalog(activeOrganization.role);
+  // Publication is the only catalog action an archive blocks: unpublished drafts
+  // stay correctable (the database also only rejects transitions to published).
+  const canEditCatalogOffers =
+    canManageCatalogTerms && activeOrganization?.archived_at === null;
 
   async function runAction(action: () => Promise<unknown>, successMessage: string) {
     setActionBusy(true);
@@ -704,6 +709,9 @@ export function AccountWorkspaceReady({
                   Роль: {membershipRoleLabel(activeOrganization.role)}
                   {activeOrganization.role === "viewer" ? " (только чтение)" : ""}
                 </span>
+                {activeOrganization.archived_at !== null ? (
+                  <span className="badge badge-unknown">Архив</span>
+                ) : null}
               </div>
             ) : null}
           </section>
@@ -947,7 +955,7 @@ export function AccountWorkspaceReady({
                               </button>
                             ) : null}
                           </div>
-                          {canEditCatalogOffers ? (
+                          {canManageCatalogTerms ? (
                             <CatalogOfferTermsForm
                               offerId={offer.id}
                               priceAmount={offer.price_amount}
@@ -1104,6 +1112,23 @@ export function AccountWorkspaceReady({
       </section>
 
       <OperatorModerationPanel client={client} />
+
+      <PrivacyPanel
+        client={client}
+        userId={user.id}
+        email={user.email ?? "пользователь Supabase"}
+        organization={
+          activeOrganization
+            ? {
+                id: activeOrganization.id,
+                name: activeOrganization.name,
+                role: activeOrganization.role,
+                archivedAt: activeOrganization.archived_at,
+              }
+            : null
+        }
+        onChanged={() => setRefreshKey((value) => value + 1)}
+      />
 
       <section
         id="workspace-boundary"
