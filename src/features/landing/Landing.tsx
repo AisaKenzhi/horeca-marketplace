@@ -1,13 +1,19 @@
 /**
- * Modern public entry screen for the local beta testing slice.
- *
- * The full disclosure lives on the dedicated /about page; the working screens
- * stay clean. This does NOT claim a live marketplace: no real orders, payments,
- * deliveries, notifications or external data are presented.
+ * Public entry screen for the local beta slice, laid out per the Product Ready
+ * design handoff. The full disclosure lives on /about; this screen does not
+ * claim a live marketplace, real orders, payments or external data.
  */
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { defaultLocale, getMessages } from "@/app/i18n";
+import { Button, ButtonLink } from "@/components/primitives";
+import { Icon, type IconName } from "@/components/icons";
+import { HeroArt } from "@/components/HeroArt";
+import { ProductArt, type PackKind } from "@/components/ProductArt";
+
+const CATEGORY_ART: readonly PackKind[] = ["rice", "coffee", "oil", "napkins"];
+
+const HIGHLIGHT_ICONS: readonly IconName[] = ["box", "shield", "refresh"];
 
 export function Landing(): ReactNode {
   const messages = getMessages(defaultLocale());
@@ -15,22 +21,42 @@ export function Landing(): ReactNode {
   const [authOpen, setAuthOpen] = useState(false);
 
   return (
-    <div className="landing landing-modern">
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-hero-top">
-          <span className="landing-badge">{m.heroBadge}</span>
+    <div className="landing">
+      <section className="hero" aria-labelledby="landing-title">
+        <div className="hero-copy">
+          <p className="hero-badge">{m.heroBadge}</p>
+          <p className="eyebrow">{m.heroEyebrow}</p>
+          <h1 id="landing-title">
+            {m.heroTitle}
+            <em>{m.heroTitleAccent}</em>
+          </h1>
+          <p className="hero-lead">{m.heroLead}</p>
+          <div className="hero-actions">
+            <ButtonLink to="/catalog" variant="primary">
+              {m.ctaCatalog}
+              <Icon name="arrow" size={15} />
+            </ButtonLink>
+            <ButtonLink to="/about" variant="outline">
+              {m.ctaHowItWorks}
+            </ButtonLink>
+          </div>
+
           <div className="landing-auth">
-            <button
-              type="button"
-              className="landing-auth-button"
+            <Button
+              variant="ghost"
               aria-expanded={authOpen}
               aria-controls="landing-auth-menu"
               onClick={() => setAuthOpen((open) => !open)}
             >
-              {m.authLabel}
-            </button>
+              {m.authLabel} <Icon name="user" size={15} />
+            </Button>
             {authOpen ? (
-              <div id="landing-auth-menu" className="landing-auth-menu" role="group">
+              <div
+                id="landing-auth-menu"
+                className="landing-auth-menu"
+                role="group"
+                aria-label={m.authLabel}
+              >
                 <NavLink to="/account?intent=buyer" onClick={() => setAuthOpen(false)}>
                   {m.loginClient}
                 </NavLink>
@@ -40,79 +66,115 @@ export function Landing(): ReactNode {
               </div>
             ) : null}
           </div>
+          <p className="hero-note">
+            Концепт · синтетические данные · реальные заявки не создаются
+          </p>
         </div>
 
-        <div className="landing-hero-body">
-          <p className="eyebrow">{m.heroEyebrow}</p>
-          <h1 id="landing-title">{m.heroTitle}</h1>
-          <p className="landing-lead">{m.heroLead}</p>
-          <div className="landing-actions">
-            <NavLink to="/catalog" className="btn btn-primary">
-              {m.ctaCatalog}
-            </NavLink>
-            <NavLink to="/account" className="btn btn-ghost">
-              {m.ctaAccount}
-            </NavLink>
+        <div className="hero-art" aria-hidden="true">
+          <HeroArt />
+          <div className="floatcard top">
+            <div className="topline">
+              <span className="circle-icon">
+                <Icon name="lists" size={15} />
+              </span>
+              <div>
+                <strong>Закупка на неделю</strong>
+                <p>Список для вашей кухни</p>
+              </div>
+            </div>
+            <div className="mini-row">
+              <span>Бакалея</span>
+              <span>02 позиции</span>
+            </div>
+            <div className="mini-row">
+              <span>Кофе и напитки</span>
+              <span>01 позиция</span>
+            </div>
+            <div className="progress-track" />
+            <p>Условия по каждому поставщику</p>
           </div>
-        </div>
-
-        <div className="landing-hero-art" aria-hidden="true">
-          <span className="landing-art-card landing-art-card-a" />
-          <span className="landing-art-card landing-art-card-b" />
-          <span className="landing-art-card landing-art-card-c" />
+          <div className="floatcard bottom">
+            <div className="topline">
+              <span className="circle-icon">
+                <Icon name="check" size={16} />
+              </span>
+              <div>
+                <strong>Изменения — по согласию</strong>
+                <p>Вы видите, что и почему меняется</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="landing-grid">
-        <section className="card landing-section" aria-labelledby="landing-solves">
-          <h2 id="landing-solves" className="card-title">
-            {m.solvesTitle}
-          </h2>
-          <p>{m.solvesIntro}</p>
-          <ul className="list-simple landing-list">
-            {m.solves.map((item) => (
-              <li key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="card landing-section" aria-labelledby="landing-categories">
-          <h2 id="landing-categories" className="card-title">
-            {m.categoriesTitle}
-          </h2>
-          <p>{m.categoriesIntro}</p>
-          <ul className="landing-categories">
-            {m.categoryNames.map((name) => (
-              <li key={name} className="badge">
-                {name}
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">{m.categoriesNote}</p>
-        </section>
-
-        <section className="card landing-section" aria-labelledby="landing-steps">
-          <h2 id="landing-steps" className="card-title">
-            {m.stepsTitle}
-          </h2>
-          <p>{m.stepsIntro}</p>
-          <ol className="landing-steps">
-            {m.steps.map((step) => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <div className="value-strip">
+        {m.highlights.map((point, index) => (
+          <div key={point.title}>
+            <span className="value-icon">
+              <Icon name={HIGHLIGHT_ICONS[index] ?? "box"} size={25} />
+            </span>
+            <div>
+              <strong>{point.title}</strong>
+              <p>{point.body}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
-      <p className="landing-about-link">
-        <NavLink to="/about">{m.aboutLink}</NavLink>
-      </p>
+      <section className="landing-section" aria-labelledby="landing-categories">
+        <div className="section-title">
+          <div>
+            <p className="eyebrow">То, что нужно вашему делу</p>
+            <h2 id="landing-categories">{m.categoriesTitle}</h2>
+          </div>
+          <p>{m.categoriesIntro}</p>
+        </div>
+        <div className="categories">
+          {m.categoryNames.map((name, index) => (
+            <NavLink key={name} to="/catalog" className="category">
+              <strong>{name}</strong>
+              <p>{m.categoryNotes[index] ?? ""}</p>
+              <ProductArt
+                kind={CATEGORY_ART[index % CATEGORY_ART.length] ?? "rice"}
+                className="category-pack"
+              />
+            </NavLink>
+          ))}
+        </div>
+      </section>
+
+      <section className="landing-section" aria-labelledby="landing-steps">
+        <div className="section-title">
+          <div>
+            <h2 id="landing-steps">{m.stepsTitle}</h2>
+          </div>
+          <p>{m.stepsIntro}</p>
+        </div>
+        <ol className="steps">
+          {m.steps.map((step, index) => (
+            <li key={step.title}>
+              <span className="step-number" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")} /
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="supplier-cta" aria-labelledby="landing-supplier">
+        <div>
+          <p className="eyebrow">{m.supplierCtaEyebrow}</p>
+          <h2 id="landing-supplier">{m.supplierCtaTitle}</h2>
+          <p>{m.supplierCtaBody}</p>
+        </div>
+        <ButtonLink to="/for-suppliers" variant="outline" className="btn-light">
+          {m.supplierCtaAction}
+          <Icon name="arrow" size={15} />
+        </ButtonLink>
+      </section>
     </div>
   );
 }

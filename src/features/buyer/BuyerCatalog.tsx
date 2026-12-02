@@ -2,12 +2,17 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "@/app/store";
 import {
+  Button,
+  ButtonLink,
   EmptyState,
+  Field,
   FreshnessBadge,
-  MoneyText,
   Notice,
-  Section,
+  PageHeader,
+  StatusBadge,
 } from "@/components/primitives";
+import { ProductArt, type PackKind } from "@/components/ProductArt";
+import { Icon } from "@/components/icons";
 import { availabilityLabel, describePackaging, relativeAge } from "@/components/format";
 import {
   AVAILABILITY_IS_OBSERVATION_NOTICE,
@@ -15,17 +20,38 @@ import {
 } from "@/domain/freshness";
 import { unitPrice } from "@/domain/packaging";
 import { formatMoney } from "@/domain/money";
+import { compareCatalogOffers, type CatalogSort } from "@/domain/catalog-sort";
 import type { SupplierOffer, SupplierProfile } from "@/domain/entities";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 
-interface CatalogRowProps {
+const CATEGORY_ART: readonly { readonly match: RegExp; readonly kind: PackKind }[] = [
+  { match: /бак|рис|мук|сахар|соль|круп/i, kind: "rice" },
+  { match: /кофе|напит|чай|вода|сок/i, kind: "coffee" },
+  { match: /масл|соус|уксус/i, kind: "oil" },
+  { match: /зал|салфет|посуд|убор/i, kind: "napkins" },
+  { match: /мяс|птиц|рыб/i, kind: "meat" },
+];
+
+function packKind(category: string | undefined): PackKind {
+  if (!category) return "generic";
+  return CATEGORY_ART.find((entry) => entry.match.test(category))?.kind ?? "generic";
+}
+
+interface CatalogCardProps {
   offer: SupplierOffer;
   supplier: SupplierProfile | undefined;
+  category: string | undefined;
   nowIso: string;
   onAdd: (offerId: string, quantity: number) => void;
 }
 
-function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactNode {
+function CatalogCard({
+  offer,
+  supplier,
+  category,
+  nowIso,
+  onAdd,
+}: CatalogCardProps): ReactNode {
   const { messages, config } = useApp();
   const [quantity, setQuantity] = useState<number>(offer.packaging.moq);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +62,7 @@ function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactN
     config.freshness,
   );
   const availFreshness = evaluateFreshness(offer.availability, nowIso, config.freshness);
+  const priceKnown = offer.pricePerSellUnit.value !== null;
   const up = offer.pricePerSellUnit.value
     ? unitPrice(offer.pricePerSellUnit.value.amount, offer.packaging.sellUnit)
     : null;
@@ -50,26 +77,30 @@ function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactN
   }
 
   return (
-    <article className="catalog-row" aria-label={offer.title}>
-      <div className="catalog-row-main">
+    <article className="catalog-row product-card" aria-label={offer.title}>
+      <div className="product-art">
+        <ProductArt kind={packKind(category)} />
+        <span className="badge pack-badge">{describePackaging(offer)}</span>
+      </div>
+
+      <div className="product-body">
         <h3 className="offer-title">
           <Link to={`/catalog/${offer.id as string}`}>{offer.title}</Link>
         </h3>
         <p className="offer-seller">
-          <strong>{messages.common.supplier}:</strong> {supplier?.displayName ?? "—"} ·
-          SKU: {offer.supplierSku}
+          {supplier?.displayName ?? "—"} · SKU: {offer.supplierSku}
         </p>
-        <dl className="offer-grid">
-          <div>
-            <dt>{messages.common.perSellUnit}</dt>
-            <dd>
-              <MoneyText value={offer.pricePerSellUnit.value} />
-            </dd>
-          </div>
-          <div>
-            <dt>Продаваемая единица</dt>
-            <dd>{describePackaging(offer)}</dd>
-          </div>
+
+        {priceKnown && offer.pricePerSellUnit.value ? (
+          <p className="price">
+            {formatMoney(offer.pricePerSellUnit.value)}
+            <small> / {offer.packaging.sellUnit.label}</small>
+          </p>
+        ) : (
+          <p className="price price-unknown">Цена по запросу</p>
+        )}
+
+        <dl className="terms">
           <div>
             <dt>{messages.common.unitPrice}</dt>
             <dd>
@@ -85,18 +116,17 @@ function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactN
             </dd>
           </div>
           <div>
-            <dt>{messages.common.moq}</dt>
-            <dd>{offer.packaging.moq}</dd>
-          </div>
-          <div>
-            <dt>{messages.common.orderStep}</dt>
-            <dd>{offer.packaging.orderStep}</dd>
+            <dt>Мин. / шаг</dt>
+            <dd>
+              {offer.packaging.moq} / {offer.packaging.orderStep}
+            </dd>
           </div>
           <div>
             <dt>{messages.common.availability}</dt>
             <dd>{availabilityLabel(offer.availability)}</dd>
           </div>
         </dl>
+
         <div className="badge-row">
           <FreshnessBadge
             freshness={priceFreshness}
@@ -113,34 +143,50 @@ function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactN
             labelUnknown={`${messages.common.availability}: ${messages.common.notStated}`}
           />
         </div>
-        <p className="muted small">
+        <p className="muted tiny">
           Возраст снимка: {relativeAge(offer.pricePerSellUnit.observedAt, nowIso)}
         </p>
-        <p className="muted small">{AVAILABILITY_IS_OBSERVATION_NOTICE}</p>
-        {supplier ? (
-          <DeliveryDisclosure supplier={supplier} context="catalog" />
-        ) : (
-          <p className="warn small" role="note">
-            {messages.delivery.zoneUnknown}
-          </p>
-        )}
-      </div>
 
-      <div className="catalog-row-actions">
-        <label className="field">
-          <span>{messages.common.quantity}</span>
-          <input
-            type="number"
-            min={1}
-            step={1}
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
-            inputMode="numeric"
-          />
-        </label>
-        <button type="button" className="btn btn-primary" onClick={handleAdd}>
-          {messages.common.addToBasket}
-        </button>
+        <details className="product-terms">
+          <summary>Условия доставки</summary>
+          {supplier ? (
+            <DeliveryDisclosure supplier={supplier} context="catalog" />
+          ) : (
+            <p className="warn small" role="note">
+              {messages.delivery.zoneUnknown}
+            </p>
+          )}
+          <p className="muted tiny">{AVAILABILITY_IS_OBSERVATION_NOTICE}</p>
+        </details>
+
+        <div className="product-actions">
+          <Field
+            htmlFor={`qty-${offer.id as string}`}
+            label={messages.common.quantity}
+            hideLabel
+            className="qty-field"
+          >
+            <input
+              id={`qty-${offer.id as string}`}
+              type="number"
+              min={1}
+              step={1}
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+              inputMode="numeric"
+            />
+          </Field>
+          {priceKnown ? (
+            <Button variant="primary" onClick={handleAdd}>
+              {messages.common.addToBasket}
+              <Icon name="basket" size={15} />
+            </Button>
+          ) : (
+            <ButtonLink to={`/catalog/${offer.id as string}`} variant="outline">
+              Уточнить условия
+            </ButtonLink>
+          )}
+        </div>
         {error ? (
           <p className="error small" role="alert">
             {error}
@@ -154,9 +200,10 @@ function CatalogRow({ offer, supplier, nowIso, onAdd }: CatalogRowProps): ReactN
 export function BuyerCatalog(): ReactNode {
   const { state, repo, session, config, messages } = useApp();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("__all__");
+  const [category, setCategory] = useState<string | null>(null);
   const [supplierId, setSupplierId] = useState<string>("__all__");
-  const [sortByUnitPrice, setSortByUnitPrice] = useState(false);
+  const [sort, setSort] = useState<CatalogSort>("fresh");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const suppliersById = useMemo(
@@ -174,6 +221,10 @@ export function BuyerCatalog(): ReactNode {
     [state.products],
   );
 
+  const basket = repo.getBasketForOrg(session);
+  const basketCount = basket.lines.reduce((sum, line) => sum + line.quantity, 0);
+  const location = repo.getBasketLocation(session);
+
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return repo
@@ -181,105 +232,206 @@ export function BuyerCatalog(): ReactNode {
       .filter((o) => {
         if (supplierId !== "__all__" && o.supplierId !== supplierId) return false;
         const product = productsById.get(o.productId);
-        if (category !== "__all__" && product?.category !== category) return false;
+        if (category !== null && product?.category !== category) return false;
         if (q.length === 0) return true;
-        return (
-          o.title.toLowerCase().includes(q) || o.supplierSku.toLowerCase().includes(q)
-        );
+        // The placeholder promises product, category and supplier search, so
+        // every displayed label participates in the match.
+        const supplier = suppliersById.get(o.supplierId);
+        const haystack = [
+          o.title,
+          o.supplierSku,
+          product?.category ?? "",
+          supplier?.displayName ?? "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
       })
-      .sort((a, b) => {
-        if (!sortByUnitPrice) return a.title.localeCompare(b.title, "ru");
-        const ua =
-          a.pricePerSellUnit.value &&
-          unitPrice(a.pricePerSellUnit.value.amount, a.packaging.sellUnit);
-        const ub =
-          b.pricePerSellUnit.value &&
-          unitPrice(b.pricePerSellUnit.value.amount, b.packaging.sellUnit);
-        if (!ua || !ua.comparable) return 1;
-        if (!ub || !ub.comparable) return -1;
-        return ua.perBaseUnitMinor - ub.perBaseUnitMinor;
-      });
-  }, [repo, query, category, supplierId, sortByUnitPrice, productsById]);
+      .sort(compareCatalogOffers(sort, config.demoNow, config.freshness));
+  }, [
+    repo,
+    query,
+    category,
+    supplierId,
+    sort,
+    productsById,
+    suppliersById,
+    config.demoNow,
+    config.freshness,
+  ]);
 
   function handleAdd(offerId: string, quantity: number): void {
     repo.addToBasket(session, offerId, quantity);
     setMessage("Позиция добавлена в корзину (демо).");
   }
 
-  return (
-    <div className="stack">
-      <Section heading={messages.catalog.heading} headingId="catalog-heading">
-        <Notice tone="info">
-          Каталог — это не обещание наличия. Цена и наличие показаны отдельно с временными
-          метками; устаревшее или неизвестное значение помечено.
-        </Notice>
-        <Notice tone="warn">{messages.delivery.catalogNote}</Notice>
+  function resetFilters(): void {
+    setQuery("");
+    setCategory(null);
+    setSupplierId("__all__");
+    setSort("fresh");
+    setFiltersOpen(false);
+  }
 
-        <div className="filters" role="search">
-          <label className="field">
-            <span>{messages.catalog.search}</span>
+  return (
+    <div className="catalog-page">
+      <PageHeader
+        eyebrow="Каталог · Алматы · демо"
+        title={messages.catalog.heading}
+        description="Выберите товары. Условия каждой группы будут видны до отправки."
+        actions={
+          <ButtonLink to="/basket" variant="outline">
+            {messages.nav.basket} · {basketCount}
+            <Icon name="basket" size={15} />
+          </ButtonLink>
+        }
+      />
+
+      <Notice tone="warn">{messages.delivery.catalogNote}</Notice>
+
+      <div className="catalog-filters" role="search">
+        <div className="catalog-search">
+          <Icon name="search" size={18} />
+          <Field
+            htmlFor="catalog-search"
+            label="Поиск по каталогу"
+            hideLabel
+            className="search-field"
+          >
             <input
+              id="catalog-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="например: мука"
+              placeholder="Товар, категория или поставщик"
             />
-          </label>
-          <label className="field">
-            <span>{messages.catalog.category}</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="__all__">{messages.catalog.allCategories}</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>{messages.catalog.supplierFilter}</span>
-            <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)}>
-              <option value="__all__">{messages.catalog.allSuppliers}</option>
-              {state.suppliers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field field-checkbox">
-            <input
-              type="checkbox"
-              checked={sortByUnitPrice}
-              onChange={(e) => setSortByUnitPrice(e.target.checked)}
-            />
-            <span>{messages.catalog.sortByUnitPrice}</span>
-          </label>
+          </Field>
         </div>
+        <Field htmlFor="catalog-sort" label="Сортировка" hideLabel className="sort-field">
+          <select
+            id="catalog-sort"
+            value={sort}
+            onChange={(e) =>
+              setSort(e.target.value === "unitPrice" ? "unitPrice" : "fresh")
+            }
+          >
+            <option value="fresh">Сначала актуальные</option>
+            <option value="unitPrice">Цена за кг/л</option>
+          </select>
+        </Field>
+      </div>
 
-        {message ? (
-          <p className="info small" role="status" aria-live="polite">
-            {message}
+      <div className="chips" aria-label="Категории">
+        <button
+          type="button"
+          className={`chip ${category === null ? "active" : ""}`}
+          aria-pressed={category === null}
+          onClick={() => setCategory(null)}
+        >
+          Все товары
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={`chip ${category === c ? "active" : ""}`}
+            aria-pressed={category === c}
+            onClick={() => setCategory(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      {message ? (
+        <p className="info small" role="status" aria-live="polite">
+          {message}
+        </p>
+      ) : null}
+
+      <div className="filter-toggle-row">
+        <Button
+          variant="outline"
+          className="filter-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="catalog-filter-panel"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <Icon name="filter" size={15} />
+          {filtersOpen ? "Скрыть фильтры" : "Фильтры"}
+          {supplierId !== "__all__" || category !== null ? " · выбрано" : ""}
+        </Button>
+      </div>
+
+      <div className="catalog-layout">
+        <aside
+          id="catalog-filter-panel"
+          className={`filter-panel ${filtersOpen ? "filter-panel-open" : ""}`}
+          aria-label="Фильтры каталога"
+        >
+          <h4>Поставщик</h4>
+          <label>
+            <input
+              type="radio"
+              name="supplier-filter"
+              checked={supplierId === "__all__"}
+              onChange={() => setSupplierId("__all__")}
+            />
+            Все поставщики
+          </label>
+          {state.suppliers.map((supplier) => (
+            <label key={supplier.id}>
+              <input
+                type="radio"
+                name="supplier-filter"
+                checked={supplierId === supplier.id}
+                onChange={() => setSupplierId(supplier.id)}
+              />
+              {supplier.displayName}
+            </label>
+          ))}
+
+          <div className="divider" />
+
+          <h4>Точка получения</h4>
+          <p className="filter-location">{location?.name ?? "Точка не выбрана"}</p>
+          <p className="muted tiny">
+            Покрытие и стоимость доставки проверяются в корзине.
           </p>
-        ) : null}
+        </aside>
 
-        {rows.length === 0 ? (
-          <EmptyState message="Ничего не найдено — измените фильтры (демо-каталог)." />
-        ) : (
-          <ul className="catalog-list">
-            {rows.map((offer) => (
-              <li key={offer.id}>
-                <CatalogRow
-                  offer={offer}
-                  supplier={suppliersById.get(offer.supplierId as string)}
-                  nowIso={config.demoNow}
-                  onAdd={handleAdd}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+        <div className="catalog-results">
+          <div className="results-head">
+            <span className="muted small">{rows.length} предложений · примеры</span>
+            <StatusBadge label="₸ · KZT" tone="neutral" />
+          </div>
+
+          {rows.length === 0 ? (
+            <EmptyState
+              message="Ничего не нашли — попробуйте другое название или сбросьте фильтры."
+              action={
+                <Button variant="outline" onClick={resetFilters}>
+                  Сбросить фильтры
+                </Button>
+              }
+            />
+          ) : (
+            <ul className="catalog-list">
+              {rows.map((offer) => (
+                <li key={offer.id}>
+                  <CatalogCard
+                    offer={offer}
+                    supplier={suppliersById.get(offer.supplierId as string)}
+                    category={productsById.get(offer.productId)?.category}
+                    nowIso={config.demoNow}
+                    onAdd={handleAdd}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -50,7 +50,7 @@ test("demo entry opens the isolated account route and explains missing local con
   await page.goto("/");
   const accountLink = page
     .getByRole("navigation", { name: "Основная навигация" })
-    .getByRole("link", { name: "Рабочий аккаунт" });
+    .getByRole("link", { name: "Войти" });
   if (!(await accountLink.isVisible())) {
     await page.getByRole("button", { name: "Меню" }).click();
   }

@@ -225,25 +225,24 @@ export interface Messages {
     readonly authLabel: string;
     readonly loginClient: string;
     readonly loginSupplier: string;
-    readonly aboutLink: string;
     readonly heroEyebrow: string;
     readonly heroTitle: string;
+    readonly heroTitleAccent: string;
     readonly heroLead: string;
     readonly ctaCatalog: string;
-    readonly ctaAccount: string;
-    readonly solvesTitle: string;
-    readonly solvesIntro: string;
-    readonly solves: readonly { readonly title: string; readonly body: string }[];
+    readonly ctaHowItWorks: string;
+    readonly highlights: readonly { readonly title: string; readonly body: string }[];
     readonly categoriesTitle: string;
     readonly categoriesIntro: string;
     readonly categoryNames: readonly string[];
-    readonly categoriesNote: string;
+    readonly categoryNotes: readonly string[];
     readonly stepsTitle: string;
     readonly stepsIntro: string;
     readonly steps: readonly { readonly title: string; readonly body: string }[];
-    readonly limitsTitle: string;
-    readonly limitsIntro: string;
-    readonly limits: readonly string[];
+    readonly supplierCtaEyebrow: string;
+    readonly supplierCtaTitle: string;
+    readonly supplierCtaBody: string;
+    readonly supplierCtaAction: string;
   };
   readonly forSuppliers: {
     readonly title: string;
@@ -338,7 +337,7 @@ const ru: Messages = {
     demoOnly: "Демо",
   },
   catalog: {
-    heading: "Каталог (демо-данные)",
+    heading: "Всё для вашей кухни",
     search: "Поиск по названию или SKU",
     category: "Категория",
     allCategories: "Все категории",
@@ -511,68 +510,58 @@ const ru: Messages = {
     authLabel: "Вход",
     loginClient: "Войти как клиент",
     loginSupplier: "Войти как поставщик",
-    aboutLink: "О проекте",
-    heroEyebrow: "HoReCa Marketplace · Beta",
-    heroTitle: "Закупки для HoReCa — без хаоса и лишних обещаний",
+    heroEyebrow: "Закупки для кафе, ресторанов и отелей",
+    heroTitle: "Хорошая кухня начинается ",
+    heroTitleAccent: "с закупки.",
     heroLead:
-      "Каталог, корзина по поставщикам и независимые подзаказы. Проверяемые условия, понятные причины блокировок и честный путь от запроса до решения.",
-    ctaCatalog: "Открыть каталог",
-    ctaAccount: "Рабочий контур",
-    solvesTitle: "Что решает прототип",
-    solvesIntro:
-      "Не обещаем закупку под ключ — показываем, как выглядят проверяемые данные на каждом шаге.",
-    solves: [
+      "Соберите всё нужное в одном месте. Сравните фасовки, согласуйте условия и возвращайтесь к любимым закупкам.",
+    ctaCatalog: "Перейти в каталог",
+    ctaHowItWorks: "Как это работает",
+    highlights: [
       {
-        title: "Сопоставимые единицы",
-        body: "Продаваемая единица, упаковка, MOQ и шаг заказа разделены. Несопоставимые предложения не смешиваются.",
+        title: "Фасовка без сюрпризов",
+        body: "Цена за упаковку и за кг / л — отдельно",
       },
       {
-        title: "Цена и наличие — наблюдения",
-        body: "У каждого значения есть время наблюдения. Устарелая или неизвестная цена блокирует отправку и требует явного подтверждения.",
+        title: "Условия до отправки",
+        body: "Минимумы и доставка по каждой группе",
       },
       {
-        title: "Один запрос — много веток",
-        body: "Родительская закупка объединяет независимые подзаказы поставщиков. Все состояния видны, ни одна ветка не скрывается.",
-      },
-      {
-        title: "Честные границы доставки",
-        body: "Неизвестная зона или стоимость остаётся причиной, а не «бесплатно». Заявление поставщика не выдаётся за тариф.",
+        title: "Повторить, а не собрать заново",
+        body: "С новой проверкой цен и наличия",
       },
     ],
-    categoriesTitle: "Категории демо-каталога",
+    categoriesTitle: "От кухни до зала",
     categoriesIntro:
-      "Примеры из синтетического набора данных, а не ассортимент реальных компаний.",
-    categoryNames: ["Бакалея", "Масла", "Консервация", "Мясо"],
-    categoriesNote: "Товары, цены и поставщики вымышлены; внешних данных нет.",
-    stepsTitle: "Как это работает",
-    stepsIntro: "Четыре шага в демо-контуре. Ни один из них не создаёт реальную сделку.",
+      "Начнём с товаров длительного хранения. Категории ниже — примеры ассортимента.",
+    categoryNames: ["Бакалея", "Кофе и напитки", "Масла и соусы", "Для зала"],
+    categoryNotes: [
+      "Крупы, сахар, мука и специи",
+      "Для мягкого и насыщенного вкуса",
+      "Для заправок и подачи блюд",
+      "Всё для сервиса и гостя",
+    ],
+    stepsTitle: "Меньше рутины. Больше времени для гостей.",
+    stepsIntro: "Один интерфейс для закупки. Прозрачные условия каждого поставщика.",
     steps: [
       {
-        title: "1. Выберите точку",
-        body: "Точка покупателя задаёт зону. Покрытие и стоимость доставки — заявление поставщика в демо, а не подтверждённый тариф.",
+        title: "Соберите закупку",
+        body: "Найдите товары, сравните упаковки и выберите точку получения.",
       },
       {
-        title: "2. Соберите корзину",
-        body: "Корзина делится по поставщикам; минимум, шаг и свежесть проверяются до отправки.",
+        title: "Проверьте условия",
+        body: "У каждой группы свои минимумы, наличие и условия доставки. Неизвестное не считаем нулём.",
       },
       {
-        title: "3. Отправьте запрос",
-        body: "Создаётся запрос закупки со статусом «отправлено». Это не заказ, не оплата и не резервирование.",
-      },
-      {
-        title: "4. Согласуйте и зафиксируйте",
-        body: "Поставщик предлагает новые условия, покупатель явно принимает или отклоняет версию. Приёмка фиксируется только локально.",
+        title: "Согласуйте и повторите",
+        body: "Любое изменение требует вашего решения. Удачная закупка сохраняется в список.",
       },
     ],
-    limitsTitle: "Честные оговорки",
-    limitsIntro: "Прототип проверен только локально, на синтетических данных.",
-    limits: [
-      "Это приватный P0-прототип, а не работающий маркетплейс: реальные заказы, платежи, доставки и уведомления не создаются.",
-      "Организации, товары, цены и точки вымышлены; данные не берутся из внешних источников.",
-      "Проверки проходят в локальной или эпизодической среде; hosted, staging и production не подключены и не проверены.",
-      "Выбор «Я клиент / Я поставщик» в форме — только подсказка интерфейса. Права определяются членством в организации на стороне базы, а не этим выбором.",
-      "Прототип не обращается к поставщикам, банкам, государственным или сторонним сервисам.",
-    ],
+    supplierCtaEyebrow: "Растите вместе с заведением",
+    supplierCtaTitle: "Вы поставляете. Мы помогаем организовать.",
+    supplierCtaBody:
+      "Загружайте каталог, условия и обрабатывайте заявки в своём кабинете. Публикация — только после проверки профиля. Регистрация не означает одобрения.",
+    supplierCtaAction: "Для поставщиков",
   },
   forSuppliers: {
     title: "Поставщикам",

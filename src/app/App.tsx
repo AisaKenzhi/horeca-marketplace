@@ -1,7 +1,16 @@
-import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Link, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { useApp } from "@/app/store";
-import { Notice } from "@/components/primitives";
+import { Button, Notice } from "@/components/primitives";
+import { Icon, type IconName } from "@/components/icons";
 import { BuyerCatalog } from "@/features/buyer/BuyerCatalog";
 import { BuyerBasket } from "@/features/buyer/BuyerBasket";
 import { BuyerLists } from "@/features/buyer/BuyerLists";
@@ -21,6 +30,7 @@ import { ForSuppliers } from "@/features/landing/ForSuppliers";
 import { getSupabaseClient } from "@/data/supabase/client";
 import { PersonaSwitcher } from "@/features/session/PersonaSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
+import type { Membership } from "@/domain/entities";
 
 const AccountWorkspace = lazy(async () => {
   const module = await import("@/features/account/AccountWorkspace");
@@ -32,165 +42,327 @@ const AdminWorkspace = lazy(async () => {
   return { default: module.AdminWorkspace };
 });
 
-function BuyerNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): ReactNode {
+function Brand({ compact = false }: { compact?: boolean }): ReactNode {
   return (
-    <>
-      <NavLink to="/catalog" className="nav-link">
-        {m.nav.catalog}
-      </NavLink>
-      <NavLink to="/basket" className="nav-link">
-        {m.nav.basket}
-      </NavLink>
-      <NavLink to="/procurement" className="nav-link">
-        {m.nav.procurement}
-      </NavLink>
-      <NavLink to="/lists" className="nav-link">
-        {m.nav.lists}
-      </NavLink>
-      <NavLink to="/documents" className="nav-link">
-        {m.nav.documents}
-      </NavLink>
-      <NavLink to="/notifications" className="nav-link">
-        {m.nav.notifications}
-      </NavLink>
-    </>
+    <Link to="/" className="brand">
+      <span className="brand-mark" aria-hidden="true">
+        <Icon name="leaf" size={24} />
+      </span>
+      <span className="brand-name">
+        horeca<span className="brand-dot">.</span>
+      </span>
+      {compact ? null : (
+        <small className="brand-tagline">
+          закупки
+          <br />
+          для вашего дела
+        </small>
+      )}
+    </Link>
   );
 }
 
-function SupplierNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): ReactNode {
-  return (
-    <NavLink to="/supplier" className="nav-link">
-      {m.nav.supplier}
-    </NavLink>
-  );
-}
+/* --- public site ---------------------------------------------------------- */
 
-function OperatorNav({ m }: { m: ReturnType<typeof useApp>["messages"] }): ReactNode {
-  return (
-    <>
-      <NavLink to="/operator" className="nav-link">
-        {m.nav.operator}
-      </NavLink>
-      <NavLink to="/operator/audit" className="nav-link">
-        {m.nav.audit}
-      </NavLink>
-      <NavLink to="/admin" className="nav-link">
-        Админ
-      </NavLink>
-    </>
-  );
-}
-
-function DemoApp(): ReactNode {
+function PublicLayout(): ReactNode {
   const { messages } = useApp();
-  const { membership } = useApp();
-  const [navOpen, setNavOpen] = useState(false);
-  const adminClient = getSupabaseClient();
-
-  const nav = useMemo(() => {
-    if (isSupplierSide(membership)) return <SupplierNav m={messages} />;
-    if (isPlatformSide(membership)) return <OperatorNav m={messages} />;
-    return <BuyerNav m={messages} />;
-  }, [membership, messages]);
 
   return (
-    <div className="app">
+    <div className="public-shell">
       <a className="skip-link" href="#main">
         {messages.a11y.skipToContent}
       </a>
-      <header className="app-header">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            H
-          </span>
-          <span className="brand-text">{messages.app.title}</span>
+      <header className="public-header">
+        <div className="public-nav">
+          <Brand />
+          <nav id="primary-nav" className="public-links" aria-label="Основная навигация">
+            <NavLink to="/catalog" className="navlink">
+              Каталог
+            </NavLink>
+            <NavLink to="/for-suppliers" className="navlink">
+              Поставщикам
+            </NavLink>
+            <NavLink to="/about" className="navlink">
+              Как это работает
+            </NavLink>
+            <Link to="/account" className="btn btn-ghost">
+              Войти
+            </Link>
+            <Link to="/catalog" className="btn btn-primary">
+              Начать закупку
+            </Link>
+          </nav>
         </div>
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-expanded={navOpen}
-          aria-controls="primary-nav"
-          onClick={() => setNavOpen((v) => !v)}
-        >
-          Меню
-        </button>
-        <nav
-          id="primary-nav"
-          className={`nav ${navOpen ? "nav-open" : ""}`}
-          aria-label="Основная навигация"
-          onClick={() => setNavOpen(false)}
-        >
-          <NavLink to="/" className="nav-link" end>
-            Главная
-          </NavLink>
-          <NavLink to="/for-suppliers" className="nav-link">
-            Поставщикам
-          </NavLink>
-          <NavLink to="/about" className="nav-link">
-            Как это работает
-          </NavLink>
-          <NavLink to="/account" className="nav-link">
-            Рабочий аккаунт
-          </NavLink>
-          {nav}
-        </nav>
-        <PersonaSwitcher />
+        <div className="public-demo-bar">
+          <PersonaSwitcher />
+        </div>
       </header>
 
-      <main id="main" className="app-main">
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/demo" element={<Landing />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/for-suppliers" element={<ForSuppliers />} />
-          <Route
-            path="/admin"
-            element={
-              adminClient ? (
-                <Suspense
-                  fallback={
-                    <p className="loading" role="status">
-                      Открываем админ-зону…
-                    </p>
-                  }
-                >
-                  <AdminWorkspace client={adminClient} />
-                </Suspense>
-              ) : (
-                <Notice tone="warn">
-                  Админ-зона доступна только с локальным Supabase-контуром. Демо-данные
-                  здесь не показывают чужие организации.
-                </Notice>
-              )
-            }
-          />
-          <Route path="/catalog" element={<BuyerCatalog />} />
-          <Route path="/catalog/:offerId" element={<BuyerOfferDetail />} />
-          <Route path="/basket" element={<BuyerBasket />} />
-          <Route path="/basket/review" element={<BasketReview />} />
-          <Route path="/lists" element={<BuyerLists />} />
-          <Route path="/documents" element={<DocumentsPage />} />
-          <Route path="/procurement" element={<BuyerProcurement />} />
-          <Route path="/procurement/:id" element={<BuyerProcurementDetail />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/supplier" element={<SupplierCockpit />} />
-          <Route path="/operator" element={<OperatorCockpit />} />
-          <Route path="/operator/audit" element={<AuditPage />} />
-          <Route
-            path="*"
-            element={<Notice tone="warn">Страница не найдена (демо).</Notice>}
-          />
-        </Routes>
+      <main id="main" className="public-main">
+        <Outlet />
       </main>
 
-      {isBuyerSide(membership) ? <BuyerMobileNav /> : null}
-
-      <footer className="app-footer">
-        <p>HoReCa Marketplace · Beta. Подробности — на странице «О проекте».</p>
-        {isBuyerSide(membership) ? null : null}
+      <footer className="public-footer">
+        <p>Дизайн будущего продукта. Все примеры вымышлены.</p>
+        <div className="public-footer-links">
+          <Link to="/about">О проекте</Link>
+          <Link to="/for-suppliers">Поставщикам</Link>
+          <Link to="/about">Правила и конфиденциальность</Link>
+          <span>Казахстан · RU</span>
+        </div>
       </footer>
     </div>
   );
+}
+
+/* --- workspace shell ------------------------------------------------------ */
+
+interface NavItem {
+  readonly to: string;
+  readonly label: string;
+  readonly icon: IconName;
+  readonly end?: boolean;
+  readonly count?: number;
+}
+
+function roleLabel(membership: Membership): string {
+  if (isSupplierSide(membership)) return "КАБИНЕТ ПОСТАВЩИКА";
+  if (isPlatformSide(membership)) return "КАБИНЕТ ОПЕРАТОРА";
+  return "КАБИНЕТ ПОКУПАТЕЛЯ";
+}
+
+function initials(displayName: string): string {
+  const parts = displayName
+    .replace(/\(демо\)/g, "")
+    .split(/[\s—-]+/)
+    .filter((part) => part.length > 0 && /^[A-Za-zА-Яа-яЁё]/.test(part));
+  return (parts[0]?.[0] ?? "Д") + (parts[1]?.[0] ?? "").toUpperCase();
+}
+
+function AppShell(): ReactNode {
+  const { membership, messages, repo, session, state } = useApp();
+  const [navOpen, setNavOpen] = useState(false);
+  const [isMobileNav, setIsMobileNav] = useState(false);
+  const sidebar = useRef<HTMLElement | null>(null);
+
+  // Track the drawer breakpoint so the same <aside> can be a permanent desktop
+  // sidebar and a modal drawer on mobile without keeping modal semantics when
+  // the viewport widens while it is open.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(max-width: 780px)");
+    const sync = (): void => setIsMobileNav(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  // The mobile sidebar is a modal drawer: move focus inside it, keep Tab
+  // inside, close on Escape and return focus to the trigger. The desktop
+  // sidebar is permanent and must stay non-modal.
+  useEffect(() => {
+    if (!navOpen || !isMobileNav) return;
+    const drawer = sidebar.current;
+    if (!drawer) return;
+
+    const focusables = (): HTMLElement[] =>
+      [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter(
+        (element) => element.offsetParent !== null,
+      );
+
+    focusables()[0]?.focus();
+
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setNavOpen(false);
+        document.querySelector<HTMLButtonElement>(".workspace-menu")?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [navOpen, isMobileNav]);
+
+  const basket = isBuyerSide(membership) ? repo.getBasketForOrg(session) : null;
+  const basketCount = basket?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
+  const buyerLocation = isBuyerSide(membership) ? repo.getBasketLocation(session) : null;
+  const organization = state.organizations.find((org) => org.id === membership.orgId);
+  const unread = state.notifications.filter(
+    (item) => item.audienceUserId === membership.userId && !item.read,
+  ).length;
+
+  const items = useMemo<readonly NavItem[]>(() => {
+    if (isSupplierSide(membership)) {
+      return [{ to: "/supplier", label: messages.nav.supplier, icon: "box" }];
+    }
+    if (isPlatformSide(membership)) {
+      return [
+        { to: "/operator", label: messages.nav.operator, icon: "shield", end: true },
+        { to: "/operator/audit", label: messages.nav.audit, icon: "documents" },
+        { to: "/admin", label: "Админ-панель", icon: "settings" },
+      ];
+    }
+    return [
+      { to: "/catalog", label: messages.nav.catalog, icon: "grid" },
+      { to: "/basket", label: messages.nav.basket, icon: "basket", count: basketCount },
+      { to: "/procurement", label: messages.nav.procurement, icon: "orders" },
+      { to: "/lists", label: messages.nav.lists, icon: "lists" },
+      { to: "/documents", label: messages.nav.documents, icon: "documents" },
+      {
+        to: "/notifications",
+        label: messages.nav.notifications,
+        icon: "bell",
+        count: unread,
+      },
+    ];
+  }, [membership, messages, basketCount, unread]);
+
+  const contextName = isBuyerSide(membership)
+    ? (buyerLocation?.name ?? "Точка не выбрана")
+    : (organization?.name ?? membership.displayName);
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main">
+        {messages.a11y.skipToContent}
+      </a>
+
+      {navOpen ? (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setNavOpen(false)}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <aside
+        id="workspace-sidebar"
+        ref={sidebar}
+        className={`sidebar ${navOpen ? "sidebar-open" : ""}`}
+        role={navOpen && isMobileNav ? "dialog" : undefined}
+        aria-modal={navOpen && isMobileNav ? true : undefined}
+        aria-label={roleLabel(membership)}
+      >
+        <Brand />
+        <p className="role-label">{roleLabel(membership)}</p>
+        <nav
+          id="primary-nav"
+          className="sidenav"
+          aria-label="Основная навигация"
+          onClick={() => setNavOpen(false)}
+        >
+          {items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end ?? false}
+              className={({ isActive }) => `sideitem ${isActive ? "active" : ""}`}
+            >
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+              {item.count && item.count > 0 ? (
+                <span className="count" aria-label={`${item.count}`}>
+                  {item.count}
+                </span>
+              ) : null}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="help-box">
+            <strong>Всё под рукой</strong>
+            <p>Условия, статусы и изменения — в одном месте.</p>
+            <Link to="/about" className="textlink">
+              О проекте
+            </Link>
+          </div>
+          <p className="sidebar-foot">
+            Локальный демо-концепт.
+            <br />
+            Не реальные организации.
+          </p>
+        </div>
+      </aside>
+
+      <div className="workspace">
+        <header className="workspace-header">
+          <div className="workspace-context">
+            <Button
+              variant="ghost"
+              className="nav-toggle workspace-menu"
+              aria-expanded={navOpen}
+              aria-controls="workspace-sidebar"
+              onClick={() => setNavOpen((open) => !open)}
+            >
+              <Icon name="menu" /> Меню
+            </Button>
+            <span className="workspace-pin" aria-hidden="true">
+              <Icon name="pin" />
+            </span>
+            <span className="context-name">
+              {contextName}
+              <small>
+                {organization?.name ?? membership.displayName} · демо-пространство
+              </small>
+            </span>
+          </div>
+          <div className="workspace-actions">
+            <Link
+              to="/notifications"
+              className="iconbtn"
+              aria-label={
+                unread > 0 ? `Уведомления, непрочитанных: ${unread}` : "Уведомления"
+              }
+            >
+              <Icon name="bell" />
+              {unread > 0 ? <span className="iconbtn-count">{unread}</span> : null}
+            </Link>
+            <span className="avatar" title={membership.displayName}>
+              {initials(membership.displayName)}
+            </span>
+          </div>
+          <PersonaSwitcher />
+        </header>
+
+        <main id="main" className="workspace-main">
+          <Outlet />
+        </main>
+
+        {isBuyerSide(membership) ? <BuyerMobileNav /> : null}
+
+        <footer className="workspace-footer">
+          <span>Концепт · вымышленные данные · реальные действия недоступны</span>
+          <Link to="/about">О проекте</Link>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/* --- routes --------------------------------------------------------------- */
+
+function NotFound(): ReactNode {
+  return <Notice tone="warn">Страница не найдена (демо).</Notice>;
+}
+
+function BuyerCatalogRoute(): ReactNode {
+  return <BuyerCatalog />;
 }
 
 export function App(): ReactNode {
@@ -210,7 +382,53 @@ export function App(): ReactNode {
           </Suspense>
         }
       />
-      <Route path="*" element={<DemoApp />} />
+
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/demo" element={<Landing />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/for-suppliers" element={<ForSuppliers />} />
+      </Route>
+
+      <Route element={<AppShell />}>
+        <Route path="/catalog" element={<BuyerCatalogRoute />} />
+        <Route path="/catalog/:offerId" element={<BuyerOfferDetail />} />
+        <Route path="/basket" element={<BuyerBasket />} />
+        <Route path="/basket/review" element={<BasketReview />} />
+        <Route path="/lists" element={<BuyerLists />} />
+        <Route path="/documents" element={<DocumentsPage />} />
+        <Route path="/procurement" element={<BuyerProcurement />} />
+        <Route path="/procurement/:id" element={<BuyerProcurementDetail />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/supplier" element={<SupplierCockpit />} />
+        <Route path="/operator" element={<OperatorCockpit />} />
+        <Route path="/operator/audit" element={<AuditPage />} />
+        <Route path="/admin" element={<AdminGate />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
+  );
+}
+
+function AdminGate(): ReactNode {
+  const client = getSupabaseClient();
+  if (!client) {
+    return (
+      <Notice tone="warn">
+        Админ-зона доступна только с локальным Supabase-контуром. Демо-данные здесь не
+        показывают чужие организации.
+      </Notice>
+    );
+  }
+  return (
+    <Suspense
+      fallback={
+        <p className="loading" role="status">
+          Открываем админ-зону…
+        </p>
+      }
+    >
+      <AdminWorkspace client={client} />
+    </Suspense>
   );
 }

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
+import { navTo } from "./helpers/nav";
 
 /**
  * QA slice for the local redesign (see docs/team-lead-plan.md §4 and the
@@ -69,9 +70,29 @@ async function findCta(page: Page, name: RegExp): Promise<Locator> {
 }
 
 async function primaryNav(page: Page): Promise<Locator> {
-  const toggle = page.getByRole("button", { name: "Меню" });
-  const nav = page.getByRole("navigation", { name: "Основная навигация" });
-  if ((await toggle.isVisible()) && !(await nav.isVisible())) await toggle.click();
+  // Both shells own nav#primary-nav, and after a client-side route change the
+  // outgoing guest header can stay mounted for a frame. Every menu test targets
+  // the workspace, so wait for its shell instead of trusting whichever header
+  // happens to be visible right now.
+  const workspace = page.locator(".workspace-header");
+  await expect(workspace).toBeVisible();
+  // The workspace nav lives in the sidebar, which is a sibling of the header.
+  const nav = page.locator("aside.sidebar nav#primary-nav");
+  const toggle = workspace.getByRole("button", { name: "Меню" });
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await nav.isVisible()) return nav;
+    // A navigation link inside the drawer also closes it. Wait until that close
+    // is committed, otherwise the toggle click below can be swallowed by the
+    // same React batch and the drawer stays shut.
+    await expect(toggle)
+      .toHaveAttribute("aria-expanded", "false", { timeout: 3_000 })
+      .catch(() => undefined);
+    if (await nav.isVisible()) return nav;
+    await toggle.click();
+    await page.waitForTimeout(100);
+  }
+  await expect(nav).toBeVisible();
   return nav;
 }
 
@@ -113,7 +134,27 @@ async function expectNoHorizontalOverflow(page: Page, screen: string): Promise<v
   ).toBeLessThanOrEqual(viewportWidth);
 }
 
+/**
+ * axe reads computed colours at one instant. While a 120 ms colour transition
+ * runs it can catch an intermediate blend (e.g. right after a tab click) that
+ * never exists as a settled state, which made the contrast rule flaky on CI.
+ * Wait for running CSS animations/transitions and two frames before scanning.
+ */
 async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
+  await page.evaluate(async () => {
+    // Only finite transitions can settle; a looping loading pulse never
+    // finishes, so waiting on it would hang the scan instead of stabilising it.
+    const finite = document.getAnimations().filter((animation) => {
+      const endTime = animation.effect?.getComputedTiming().endTime ?? 0;
+      return Number.isFinite(endTime);
+    });
+    await Promise.all(
+      finite.map((animation) => animation.finished.catch(() => undefined)),
+    );
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
+    );
+  });
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const summary = violations
     .map(
@@ -302,7 +343,7 @@ async function openAccountAdminSection(page: Page): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  const landingCta = await findCta(page, /Открыть каталог/i);
+  const landingCta = await findCta(page, /Перейти в каталог/i);
   test.skip((await landingCta.count()) === 0, SKIP_REASON);
 });
 
@@ -318,17 +359,17 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
     await expect(page.getByText(falsePromise)).toHaveCount(0);
   }
 
-  await (await findCta(page, /Открыть каталог/i)).click();
+  await (await findCta(page, /Перейти в каталог/i)).click();
   await expect(page).toHaveURL(/\/catalog$/);
-  await expect(
-    page.getByRole("heading", { name: /Каталог \(демо-данные\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Всё для вашей кухни/ })).toBeVisible();
   const nav = await primaryNav(page);
-  await expect(nav.getByRole("link", { name: "Как это работает" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Каталог" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Корзина" })).toBeVisible();
 
   await page.goto("/");
-  const accountNav = await primaryNav(page);
-  await accountNav.getByRole("link", { name: /Рабочий аккаунт/i }).click();
+  const guestNav = page.locator(".public-header nav#primary-nav");
+  await expect(guestNav).toBeVisible();
+  await guestNav.getByRole("link", { name: "Войти" }).click();
   await expect(page).toHaveURL(/\/account/);
   if (usesLocalAuthMock) {
     await expect(page.getByLabel("Email")).toBeVisible();
@@ -413,6 +454,7 @@ test("registration offers Я клиент / Я поставщик without presel
 
 test("buyer and supplier menus expose only their own demo sections", async ({ page }) => {
   await switchPersona(page, /Айдос — владелец кафе/i);
+  await navTo(page, "Каталог");
   const buyerNav = await primaryNav(page);
   for (const name of [
     "Каталог",
@@ -443,6 +485,7 @@ test("buyer and supplier menus expose only their own demo sections", async ({ pa
 
 test("admin menu is limited to the trusted platform persona", async ({ page }) => {
   await switchPersona(page, /Модератор платформы/i);
+  await navTo(page, "Кабинет оператора");
   const nav = await primaryNav(page);
   await expect(nav.getByRole("link", { name: /Кабинет оператора/ })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Журнал" })).toBeVisible();
@@ -512,18 +555,22 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
   await page.setViewportSize({ width: 320, height: 700 });
   await expectNoHorizontalOverflow(page, "landing 320px");
 
+  // The guest header keeps only the brand and two actions at this width; the
+  // workspace keeps its menu, which must stay keyboard operable and reflow.
+  await (await findCta(page, /Перейти в каталог/i)).click();
+  await expect(page).toHaveURL(/\/catalog$/);
   const toggle = page.getByRole("button", { name: "Меню" });
-  if (await toggle.isVisible()) {
-    await toggle.focus();
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      (await primaryNav(page)).getByRole("link", { name: "Каталог" }),
-    ).toBeVisible();
-  }
-  await expectNoHorizontalOverflow(page, "expanded mobile menu 320px");
+  await expect(toggle).toBeVisible();
+  await toggle.focus();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.locator("nav#primary-nav").getByRole("link", { name: "Каталог" }),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page, "expanded workspace menu 320px");
+  await page.goto("/");
 
   test.skip(
     !usesLocalAuthMock,
@@ -538,7 +585,7 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
     }
     return { status: 401, body: { message: "Missing authorization header" } };
   });
-  await (await findCta(page, /Рабочий аккаунт/i)).click();
+  await (await findCta(page, /Войти/)).click();
   await expect(
     page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
   ).toBeVisible();
@@ -583,6 +630,87 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
   await expectNoHorizontalOverflow(page, "login error 375px");
 });
 
+test("mobile catalog filter disclosure exposes the supplier filter", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navTo(page, "Каталог");
+
+  const toggle = page.getByRole("button", { name: "Фильтры" });
+  await expect(toggle).toBeVisible();
+  await expect(page.locator("#catalog-filter-panel")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  const panel = page.locator("#catalog-filter-panel");
+  await expect(panel).toBeVisible();
+  await panel.getByRole("radio", { name: "Поставщик «Гамма» (демо)" }).check();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("article", { name: /Мука пшеничная/ })).toHaveCount(0);
+
+  await panel.getByRole("radio", { name: "Все поставщики" }).check();
+  await expect(page.getByRole("article", { name: /Мука пшеничная/ })).toBeVisible();
+});
+
+test("mobile buyer footer stays clickable above the fixed tab bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navTo(page, "Каталог");
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const footerLink = page
+    .locator(".workspace-footer")
+    .getByRole("link", { name: "О проекте" });
+  await expect(footerLink).toBeVisible();
+  await footerLink.click();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test("workspace menu is a keyboard-safe modal drawer on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navTo(page, "Каталог");
+
+  const toggle = page.locator(".workspace-menu");
+  const drawer = page.locator("#workspace-sidebar");
+  await expect(toggle).toBeVisible();
+  await expect(drawer).toBeHidden();
+
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(drawer).toBeVisible();
+  // Screen readers must see the open overlay as a modal dialog, not as the
+  // permanent desktop sidebar.
+  await expect(drawer).toHaveAttribute("role", "dialog");
+  await expect(drawer).toHaveAttribute("aria-modal", "true");
+  await expect
+    .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+
+  for (let index = 0; index < 15; index += 1) await page.keyboard.press("Tab");
+  await expect
+    .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+
+  // Widening past the breakpoint returns the permanent sidebar: the Tab trap
+  // and modal semantics must disappear with it.
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect
+    .poll(() => drawer.evaluate((el) => el.getAttribute("aria-modal")))
+    .toBeNull();
+  await drawer.getByRole("link", { name: "О проекте" }).focus();
+  await page.keyboard.press("Tab");
+  await expect
+    .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(false);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(drawer).toHaveAttribute("aria-modal", "true");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
 test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async ({
   page,
 }) => {
@@ -599,14 +727,17 @@ test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async 
 
   await page.goto("/");
   await switchPersona(page, /Айдос — владелец кафе/i);
+  await navTo(page, "Каталог");
   await primaryNav(page);
   await expectNoA11yViolations(page, "buyer menu");
 
   await switchPersona(page, /Альфа — оператор каталога/i);
+  await navTo(page, "Кабинет поставщика");
   await primaryNav(page);
   await expectNoA11yViolations(page, "supplier menu");
 
   await switchPersona(page, /Модератор платформы/i);
+  await navTo(page, "Кабинет оператора");
   await primaryNav(page);
   await expectNoA11yViolations(page, "admin menu");
 });
@@ -621,5 +752,5 @@ test("full disclosure lives on /about, not on working screens", async ({ page })
   await expect(
     page.getByText(/реальные заказы, платежи, доставки и уведомления не создаются/),
   ).toBeVisible();
-  await expect(page.getByText(/вымышлены/)).toBeVisible();
+  await expect(page.getByText(/вымышлены/).first()).toBeVisible();
 });
