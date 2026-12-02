@@ -1,0 +1,1811 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-02T19:33:53.385Z",
+  "shots": [
+    {
+      "name": "landing",
+      "width": 1440,
+      "height": 900,
+      "file": "landing-1440.png"
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "height": 844,
+      "file": "landing-390.png"
+    },
+    {
+      "name": "landing",
+      "width": 320,
+      "height": 568,
+      "file": "landing-320.png"
+    },
+    {
+      "name": "for-suppliers",
+      "width": 1440,
+      "height": 900,
+      "file": "for-suppliers-1440.png"
+    },
+    {
+      "name": "for-suppliers",
+      "width": 390,
+      "height": 844,
+      "file": "for-suppliers-390.png"
+    },
+    {
+      "name": "catalog",
+      "width": 1440,
+      "height": 900,
+      "file": "catalog-1440.png"
+    },
+    {
+      "name": "catalog",
+      "width": 390,
+      "height": 844,
+      "file": "catalog-390.png"
+    },
+    {
+      "name": "catalog",
+      "width": 320,
+      "height": 568,
+      "file": "catalog-320.png"
+    },
+    {
+      "name": "offer-detail",
+      "width": 1440,
+      "height": 900,
+      "file": "offer-detail-1440.png"
+    },
+    {
+      "name": "offer-detail",
+      "width": 390,
+      "height": 844,
+      "file": "offer-detail-390.png"
+    },
+    {
+      "name": "basket",
+      "width": 1440,
+      "height": 900,
+      "file": "basket-1440.png"
+    },
+    {
+      "name": "basket",
+      "width": 390,
+      "height": 844,
+      "file": "basket-390.png"
+    },
+    {
+      "name": "basket",
+      "width": 320,
+      "height": 568,
+      "file": "basket-320.png"
+    },
+    {
+      "name": "basket-review",
+      "width": 1440,
+      "height": 900,
+      "file": "basket-review-1440.png"
+    },
+    {
+      "name": "basket-review",
+      "width": 390,
+      "height": 844,
+      "file": "basket-review-390.png"
+    },
+    {
+      "name": "basket-review",
+      "width": 320,
+      "height": 568,
+      "file": "basket-review-320.png"
+    },
+    {
+      "name": "procurement-detail",
+      "width": 1440,
+      "height": 900,
+      "file": "procurement-detail-1440.png"
+    },
+    {
+      "name": "procurement-detail",
+      "width": 390,
+      "height": 844,
+      "file": "procurement-detail-390.png"
+    },
+    {
+      "name": "procurement-detail",
+      "width": 320,
+      "height": 568,
+      "file": "procurement-detail-320.png"
+    },
+    {
+      "name": "procurement-list",
+      "width": 1440,
+      "height": 900,
+      "file": "procurement-list-1440.png"
+    },
+    {
+      "name": "procurement-list",
+      "width": 390,
+      "height": 844,
+      "file": "procurement-list-390.png"
+    },
+    {
+      "name": "lists",
+      "width": 1440,
+      "height": 900,
+      "file": "lists-1440.png"
+    },
+    {
+      "name": "lists",
+      "width": 390,
+      "height": 844,
+      "file": "lists-390.png"
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "height": 900,
+      "file": "settings-1440.png"
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "height": 844,
+      "file": "settings-390.png"
+    },
+    {
+      "name": "team",
+      "width": 1440,
+      "height": 900,
+      "file": "team-1440.png"
+    },
+    {
+      "name": "team",
+      "width": 390,
+      "height": 844,
+      "file": "team-390.png"
+    },
+    {
+      "name": "documents",
+      "width": 1440,
+      "height": 900,
+      "file": "documents-1440.png"
+    },
+    {
+      "name": "documents",
+      "width": 390,
+      "height": 844,
+      "file": "documents-390.png"
+    },
+    {
+      "name": "notifications",
+      "width": 1440,
+      "height": 900,
+      "file": "notifications-1440.png"
+    },
+    {
+      "name": "notifications",
+      "width": 390,
+      "height": 844,
+      "file": "notifications-390.png"
+    },
+    {
+      "name": "supplier-orders",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-orders-1440.png"
+    },
+    {
+      "name": "supplier-orders",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-orders-390.png"
+    },
+    {
+      "name": "supplier-orders",
+      "width": 320,
+      "height": 568,
+      "file": "supplier-orders-320.png"
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-order-detail-1440.png"
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-order-detail-390.png"
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-revision-sent-1440.png"
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-revision-sent-390.png"
+    },
+    {
+      "name": "revision-proposal",
+      "width": 1440,
+      "height": 900,
+      "file": "revision-proposal-1440.png"
+    },
+    {
+      "name": "revision-proposal",
+      "width": 390,
+      "height": 844,
+      "file": "revision-proposal-390.png"
+    },
+    {
+      "name": "revision-proposal",
+      "width": 320,
+      "height": 568,
+      "file": "revision-proposal-320.png"
+    },
+    {
+      "name": "revision-accepted",
+      "width": 1440,
+      "height": 900,
+      "file": "revision-accepted-1440.png"
+    },
+    {
+      "name": "revision-accepted",
+      "width": 390,
+      "height": 844,
+      "file": "revision-accepted-390.png"
+    },
+    {
+      "name": "supplier-overview",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-overview-1440.png"
+    },
+    {
+      "name": "supplier-overview",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-overview-390.png"
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-catalog-1440.png"
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-catalog-390.png"
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-offer-edit-1440.png"
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-offer-edit-390.png"
+    },
+    {
+      "name": "supplier-import",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-import-1440.png"
+    },
+    {
+      "name": "supplier-import",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-import-390.png"
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-conditions-1440.png"
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-conditions-390.png"
+    },
+    {
+      "name": "supplier-profile",
+      "width": 1440,
+      "height": 900,
+      "file": "supplier-profile-1440.png"
+    },
+    {
+      "name": "supplier-profile",
+      "width": 390,
+      "height": 844,
+      "file": "supplier-profile-390.png"
+    },
+    {
+      "name": "operator-queue",
+      "width": 1440,
+      "height": 900,
+      "file": "operator-queue-1440.png"
+    },
+    {
+      "name": "operator-queue",
+      "width": 390,
+      "height": 844,
+      "file": "operator-queue-390.png"
+    },
+    {
+      "name": "operator-queue",
+      "width": 320,
+      "height": 568,
+      "file": "operator-queue-320.png"
+    },
+    {
+      "name": "operator-audit",
+      "width": 1440,
+      "height": 900,
+      "file": "operator-audit-1440.png"
+    },
+    {
+      "name": "operator-audit",
+      "width": 390,
+      "height": 844,
+      "file": "operator-audit-390.png"
+    },
+    {
+      "name": "admin-gate",
+      "width": 1440,
+      "height": 900,
+      "file": "admin-gate-1440.png"
+    },
+    {
+      "name": "admin-gate",
+      "width": 390,
+      "height": 844,
+      "file": "admin-gate-390.png"
+    },
+    {
+      "name": "admin-gate",
+      "width": 320,
+      "height": 568,
+      "file": "admin-gate-320.png"
+    }
+  ],
+  "overflow": [
+    {
+      "name": "landing",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "landing",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "landing",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "landing",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "landing",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "landing",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "landing",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "for-suppliers",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "catalog",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "offer-detail",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "basket",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "basket-review",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "procurement-detail",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "procurement-list",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "lists",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "settings",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "team",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "documents",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "notifications",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-orders",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-order-detail",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-revision-sent",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "revision-proposal",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "revision-accepted",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-overview",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-catalog",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-offer-edit",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-import",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-conditions",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "supplier-profile",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "operator-queue",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "operator-audit",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "admin-gate",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    }
+  ],
+  "semantics": {
+    "landing": {
+      "demoMarker": "демо) · buyer/owner Мадина — закупщик (демо)",
+      "heroCta": "Перейти в каталог"
+    },
+    "forSuppliers": {
+      "registrationNotPublication": null
+    },
+    "catalog": {
+      "unitLabel": "мешок 5 кг",
+      "freshness": "Цена обновлено 19",
+      "demoIdentity": "(демо)"
+    },
+    "offerDetail": {
+      "path": "/catalog/off-beta-oil",
+      "unitPrice": null,
+      "moq": "Минимум заказа поставщика 10 000 ₸ Порог беспла",
+      "availability": "Наличие: отдельное наблюдение Мало обновлено 19",
+      "supplierIdentity": "Поставщик «Бета» (демо) · SKU: BET-OIL-1 Назад в каталог МАСЛО обновл"
+    },
+    "basket": {
+      "groups": ["Готов", "готов"],
+      "blockedHeading": "Проблемы, мешающие отправке",
+      "blockedReason": "Доступность «мало (заявлено поставщиком)» не подтверждает достаточное количество; требуется уточнение"
+    },
+    "basketReview": {
+      "blockedReason": "Доступность «мало (заявлено поставщиком)» не подтверждает достаточное количество; требуется уточнение",
+      "revision": null,
+      "consent": "Я проверил товары, количество и условия по группам",
+      "totals": null
+    },
+    "procurementDetail": {
+      "path": "/procurement/proc-1",
+      "parentHeading": "Родительская закупка",
+      "suborder": "Ожидает ответа поставщика",
+      "demoIdentity": "(демо)"
+    },
+    "lists": {
+      "demoList": "Демо-закупка на неделю",
+      "repeatAction": null
+    },
+    "settings": {
+      "org": "Организация и точки Общие данные заведения и явно выбранные точки получ",
+      "locations": "точка на Абая Демо-кафе «Тулпар» · демо-пространство АВ Айдос — "
+    },
+    "team": {
+      "roles": ["владелец", "закупщик", "приёмщик", "Наблюдатель"],
+      "lastOwner": "Последний владелец защищён Мадина — закупщик (демо) Закупщик Активе"
+    },
+    "supplierOrders": {
+      "ownSuborder": "Ожидает"
+    },
+    "supplierOrderDetail": {
+      "headline": "Альфа» (демо) Поставщик «Альфа» (демо) · демо-пространство АО Айдос — владелец к",
+      "states": ["Получен"]
+    },
+    "supplierRevisionSent": {
+      "confirmation": "Редакция отправлена покупателю"
+    },
+    "revisionProposal": {
+      "heading": "Поставщик предложил изменение",
+      "currentRevision": null,
+      "proposedRevision": null,
+      "acceptAction": "Принять изменение"
+    },
+    "revisionAccepted": {
+      "state": "Согласование: Подтверждено Исполнение: Не начато Оплата: Платёж в "
+    },
+    "supplierOverview": {
+      "ownBranch": "Альфа» (демо) Поставщик «Альфа» (демо) · демо",
+      "demoIdentity": "(демо)"
+    },
+    "supplierCatalog": {
+      "unit": "мешок 5 кг",
+      "freshness": null
+    },
+    "supplierImport": {
+      "csvRules": "CSV → проверка → сравнение → применение",
+      "disabledOrHint": "проверка → сравнение → применение"
+    },
+    "supplierConditions": {
+      "minimum": null,
+      "zones": "зоны Покрытие, стоимость и сроки не выводятся друг из друга"
+    },
+    "supplierProfile": {
+      "verification": "Проверка профиля Данные заполнены Синтетический профиль Проверка оператором Не выполнял",
+      "demoIdentity": "(демо)"
+    },
+    "operatorQueue": {
+      "moderation": "Очередь демо-поставщиков Очередь демо-поставщиков Поставщик «Альфа» (демо) almaty-cent",
+      "demoIdentity": "(демо)"
+    },
+    "operatorAudit": {
+      "journal": "Журнал действий Неизменяемая история локальной демо-сессии"
+    },
+    "adminGate": {
+      "honestGate": "только с локальным Supabase-контуром"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "finishedAt": "2026-12-02T19:34:35.508Z"
+}
