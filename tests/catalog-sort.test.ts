@@ -19,7 +19,7 @@ function makeOffer({
 }: {
   title: string;
   amount: number;
-  baseUnit: "kg" | "l";
+  baseUnit: "kg" | "l" | "piece";
   price: number | null;
   priceAt: string | null;
   availabilityAt: string | null;
@@ -78,6 +78,15 @@ const oil = makeOffer({
   priceAt: ONE_HOUR_AGO,
   availabilityAt: ONE_HOUR_AGO,
 });
+const napkins = makeOffer({
+  title: "napkins",
+  amount: 100,
+  baseUnit: "piece",
+  price: 100,
+  priceAt: ONE_HOUR_AGO,
+  availabilityAt: ONE_HOUR_AGO,
+});
+
 const noPrice = makeOffer({
   title: "tomato",
   amount: 1,
@@ -99,15 +108,16 @@ describe("catalog ordering", () => {
   });
 
   it("ranks unit prices after an exact conversion and separates base units", () => {
-    const sorted = [flour, sugar, oil, noPrice].sort(
+    const sorted = [flour, sugar, oil, napkins, noPrice].sort(
       compareCatalogOffers("unitPrice", NOW, config),
     );
     // sugar 560/kg < flour 640/kg; l is a different dimension and follows kg;
-    // an unknown price is never ranked numerically.
+    // a per-piece offer and an unknown price are never ranked numerically.
     expect(sorted.map((offer) => offer.title)).toEqual([
       "sugar",
       "flour",
       "oil",
+      "napkins",
       "tomato",
     ]);
   });

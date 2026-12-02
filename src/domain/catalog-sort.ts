@@ -49,6 +49,9 @@ function comparableUnit(
   if (!value) return null;
   const comparison = unitPrice(value.amount, offer.packaging.sellUnit);
   if (!comparison.comparable) return null;
+  // The ordering is advertised as "price per kg/l". A per-piece price has no
+  // mass/volume dimension to compare, so it stays in the unranked tail.
+  if (comparison.baseUnit === "piece") return null;
   return {
     baseUnit: comparison.baseUnit,
     perBaseUnitMinor: comparison.perBaseUnitMinor,
