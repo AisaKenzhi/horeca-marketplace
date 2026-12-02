@@ -16,7 +16,16 @@ import { BuyerBasket } from "@/features/buyer/BuyerBasket";
 import { BuyerLists } from "@/features/buyer/BuyerLists";
 import { BuyerProcurement } from "@/features/buyer/BuyerProcurement";
 import { BuyerProcurementDetail } from "@/features/buyer/BuyerProcurementDetail";
-import { SupplierCockpit } from "@/features/supplier/SupplierCockpit";
+import { SupplierOverview } from "@/features/supplier/SupplierOverview";
+import { SupplierOrders } from "@/features/supplier/SupplierOrders";
+import { SupplierOrderDetail } from "@/features/supplier/SupplierOrderDetail";
+import { SupplierFulfillment } from "@/features/supplier/SupplierFulfillment";
+import { SupplierCatalog } from "@/features/supplier/SupplierCatalog";
+import { SupplierOfferEdit } from "@/features/supplier/SupplierOfferEdit";
+import { SupplierImport } from "@/features/supplier/SupplierImport";
+import { SupplierConditions } from "@/features/supplier/SupplierConditions";
+import { SupplierProfilePage } from "@/features/supplier/SupplierProfilePage";
+import { SupplierMobileNav } from "@/features/supplier/SupplierMobileNav";
 import { OperatorCockpit } from "@/features/operator/OperatorCockpit";
 import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
@@ -210,7 +219,39 @@ function AppShell(): ReactNode {
 
   const items = useMemo<readonly NavItem[]>(() => {
     if (isSupplierSide(membership)) {
-      return [{ to: "/supplier", label: messages.nav.supplier, icon: "box" }];
+      return [
+        {
+          to: "/supplier",
+          label: messages.supplier.navOverview,
+          icon: "grid",
+          end: true,
+        },
+        {
+          to: "/supplier/orders",
+          label: messages.supplier.navOrders,
+          icon: "orders",
+        },
+        {
+          to: "/supplier/catalog",
+          label: messages.supplier.navCatalog,
+          icon: "lists",
+        },
+        {
+          to: "/supplier/import",
+          label: messages.supplier.navImport,
+          icon: "documents",
+        },
+        {
+          to: "/supplier/conditions",
+          label: messages.supplier.navConditions,
+          icon: "pin",
+        },
+        {
+          to: "/supplier/profile",
+          label: messages.supplier.navProfile,
+          icon: "user",
+        },
+      ];
     }
     if (isPlatformSide(membership)) {
       return [
@@ -348,6 +389,7 @@ function AppShell(): ReactNode {
         </main>
 
         {isBuyerSide(membership) ? <BuyerMobileNav /> : null}
+        {isSupplierSide(membership) ? <SupplierMobileNav /> : null}
 
         <footer className="workspace-footer">
           <span>Концепт · вымышленные данные · реальные действия недоступны</span>
@@ -405,7 +447,18 @@ export function App(): ReactNode {
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<BuyerSettings />} />
         <Route path="/team" element={<BuyerTeam />} />
-        <Route path="/supplier" element={<SupplierCockpit />} />
+        <Route path="/supplier" element={<SupplierOverview />} />
+        <Route path="/supplier/orders" element={<SupplierOrders />} />
+        <Route path="/supplier/orders/:suborderId" element={<SupplierOrderDetail />} />
+        <Route
+          path="/supplier/orders/:suborderId/fulfillment"
+          element={<SupplierFulfillment />}
+        />
+        <Route path="/supplier/catalog" element={<SupplierCatalog />} />
+        <Route path="/supplier/catalog/:offerId" element={<SupplierOfferEdit />} />
+        <Route path="/supplier/import" element={<SupplierImport />} />
+        <Route path="/supplier/conditions" element={<SupplierConditions />} />
+        <Route path="/supplier/profile" element={<SupplierProfilePage />} />
         <Route path="/operator" element={<OperatorCockpit />} />
         <Route path="/operator/audit" element={<AuditPage />} />
         <Route path="/admin" element={<AdminGate />} />
