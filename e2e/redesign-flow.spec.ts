@@ -70,37 +70,30 @@ async function findCta(page: Page, name: RegExp): Promise<Locator> {
 }
 
 async function primaryNav(page: Page): Promise<Locator> {
-  // The guest header and the workspace shell both own nav#primary-nav, and a
-  // route change mounts the new shell a frame later. Wait until one of them is
-  // really on screen, then open the collapsed workspace menu if needed.
-  const nav = page.locator("nav#primary-nav");
+  // Both shells own nav#primary-nav, and after a client-side route change the
+  // outgoing guest header can stay mounted for a frame. Every menu test targets
+  // the workspace, so wait for its shell instead of trusting whichever header
+  // happens to be visible right now.
   const workspace = page.locator(".workspace-header");
-  const guest = page.locator(".public-header");
-  const deadline = Date.now() + 10_000;
-  while (Date.now() < deadline) {
-    if ((await workspace.count()) > 0 && (await workspace.isVisible())) {
-      const toggle = workspace.getByRole("button", { name: "Меню" });
-      // A click can race the route commit on a loaded CI runner; only press
-      // while the drawer is still closed so a retry never re-closes it.
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        if (await nav.isVisible()) break;
-        if (!(await toggle.isVisible())) {
-          await page.waitForTimeout(100);
-          continue;
-        }
-        await toggle.click();
-        await page.waitForTimeout(100);
-      }
-      await expect(nav).toBeVisible();
-      return nav;
-    }
-    if ((await guest.count()) > 0 && (await guest.isVisible())) {
-      await expect(nav).toBeVisible();
-      return nav;
-    }
+  await expect(workspace).toBeVisible();
+  // The workspace nav lives in the sidebar, which is a sibling of the header.
+  const nav = page.locator("aside.sidebar nav#primary-nav");
+  const toggle = workspace.getByRole("button", { name: "Меню" });
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await nav.isVisible()) return nav;
+    // A navigation link inside the drawer also closes it. Wait until that close
+    // is committed, otherwise the toggle click below can be swallowed by the
+    // same React batch and the drawer stays shut.
+    await expect(toggle)
+      .toHaveAttribute("aria-expanded", "false", { timeout: 3_000 })
+      .catch(() => undefined);
+    if (await nav.isVisible()) return nav;
+    await toggle.click();
     await page.waitForTimeout(100);
   }
-  throw new Error("Neither the guest nor the workspace shell appeared");
+  await expect(nav).toBeVisible();
+  return nav;
 }
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
@@ -370,7 +363,8 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   await expect(nav.getByRole("link", { name: "Корзина" })).toBeVisible();
 
   await page.goto("/");
-  const guestNav = await primaryNav(page);
+  const guestNav = page.locator(".public-header nav#primary-nav");
+  await expect(guestNav).toBeVisible();
   await guestNav.getByRole("link", { name: "Войти" }).click();
   await expect(page).toHaveURL(/\/account/);
   if (usesLocalAuthMock) {
