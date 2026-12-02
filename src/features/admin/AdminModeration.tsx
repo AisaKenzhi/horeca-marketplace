@@ -116,7 +116,7 @@ export function AdminModerationQueue({
             не клиентский флаг.
           </p>
         </div>
-        <StatusPill label="server-authorized" tone="info" />
+        <StatusPill label="Доступ по серверной роли" tone="info" />
       </div>
 
       {loading ? (

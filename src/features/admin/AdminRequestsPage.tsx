@@ -87,7 +87,7 @@ export function AdminRequestsPage({ data }: { readonly data: AdminPageData }): R
                 <td data-label="Действие">
                   <DisabledAction
                     label="Сводка не подключена"
-                    reason="Отдельный server-authorized summary для администратора не подключён в локальном демо."
+                    reason="Отдельная серверная сводка для администратора не подключена в локальном демо."
                   />
                 </td>
               </tr>
