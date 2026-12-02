@@ -141,7 +141,23 @@ async function expectNoHorizontalOverflow(page: Page, screen: string): Promise<v
   ).toBeLessThanOrEqual(viewportWidth);
 }
 
+/**
+ * axe reads computed colours at one instant. While a 120 ms colour transition
+ * runs it can catch an intermediate blend (e.g. right after a tab click) that
+ * never exists as a settled state, which made the contrast rule flaky on CI.
+ * Wait for running CSS animations/transitions and two frames before scanning.
+ */
 async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
+  await page.evaluate(async () => {
+    await Promise.all(
+      document
+        .getAnimations()
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
+    );
+  });
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const summary = violations
     .map(
