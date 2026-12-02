@@ -30,6 +30,7 @@ import type {
   BuyerLocationRow,
   CatalogAvailability,
   OrganizationType,
+  VerificationStatus,
 } from "@/data/supabase/database.types";
 import {
   canManageSupplierCatalog,
@@ -39,6 +40,7 @@ import {
   createOrganization,
   createSupplierProfile,
   loadWorkspace,
+  submitSupplierProfileForReview,
   setCatalogOfferPublished,
   updateBuyerLocation,
   updateCatalogOfferTerms,
@@ -849,7 +851,7 @@ export function AccountWorkspaceReady({
                     runAction(
                       () =>
                         createSupplierProfile(client, activeOrganization.id, displayName),
-                      "Профиль создан со статусом «На проверке».",
+                      "Профиль создан как черновик. Отправьте его на проверку, когда будете готовы.",
                     )
                   }
                 />
@@ -889,7 +891,19 @@ export function AccountWorkspaceReady({
                       onCancel={() => setEditingProfileName(false)}
                     />
                   ) : null}
-                  {activeProfile.verification_status !== "approved" ? (
+                  {activeProfile.verification_status === "draft" ? (
+                    <Notice tone="warn">
+                      Профиль ещё не отправлен на проверку. Покупатели не видят
+                      организацию и предложения. Заполните каталог и отправьте профиль на
+                      проверку.
+                    </Notice>
+                  ) : activeProfile.verification_status === "rejected" ? (
+                    <Notice tone="warn">
+                      Профиль отклонён оператором. Решение и причина сохранены в журнале
+                      проверки. Исправьте название при необходимости и отправьте профиль
+                      повторно: покупатели не увидят предложения до одобрения.
+                    </Notice>
+                  ) : activeProfile.verification_status !== "approved" ? (
                     <Notice tone="warn">
                       Можно сохранять SKU как черновики. Покупатели не увидят предложения
                       до одобрения профиля; статус проверки нельзя менять из кабинета
@@ -900,6 +914,26 @@ export function AccountWorkspaceReady({
                       Профиль одобрен: можно публиковать подготовленные предложения.
                     </Notice>
                   )}
+                  {canManageOrganization(activeOrganization.role) &&
+                  (activeProfile.verification_status === "draft" ||
+                    activeProfile.verification_status === "rejected") ? (
+                    <button
+                      className="btn btn-primary"
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => {
+                        void runAction(
+                          () =>
+                            submitSupplierProfileForReview(client, activeOrganization.id),
+                          "Профиль отправлен на проверку оператору.",
+                        ).catch((error: unknown) => {
+                          setActionError(workspaceErrorMessage(error));
+                        });
+                      }}
+                    >
+                      Отправить профиль на проверку
+                    </button>
+                  ) : null}
                   <h3 id="workspace-offers" className="subsection-title">
                     Предложения организации
                   </h3>
@@ -1371,7 +1405,10 @@ function SupplierProfileForm({
       className="account-form account-form-grid"
       onSubmit={(event) => void submit(event)}
     >
-      <p>Создайте профиль поставщика. Он начнёт со статуса «На проверке».</p>
+      <p>
+        Создайте профиль поставщика. Он начнёт со статуса «Черновик»: покупатели не увидят
+        организацию, пока вы не отправите профиль на проверку.
+      </p>
       <label className="field" htmlFor="supplier-display-name">
         Название для покупателей
         <input
@@ -1634,8 +1671,10 @@ function organizationTypeLabel(type: OrganizationType): string {
   return type === "buyer" ? "Покупатель" : "Поставщик";
 }
 
-function verificationLabel(status: "pending" | "approved" | "rejected"): string {
+function verificationLabel(status: VerificationStatus): string {
   switch (status) {
+    case "draft":
+      return "Черновик";
     case "pending":
       return "На проверке";
     case "approved":

@@ -17,6 +17,7 @@ import {
   listOrganizationMembers,
   loadPrivacyStatus,
   loadWorkspace,
+  submitSupplierProfileForReview,
   updateBuyerLocation,
   updateSupplierProfileDisplayName,
 } from "@/data/supabase/workspace";
@@ -34,6 +35,7 @@ vi.mock("@/data/supabase/workspace", async (importOriginal) => {
     loadWorkspace: vi.fn(),
     loadPrivacyStatus: vi.fn(),
     recordDataNoticeDecision: vi.fn(),
+    submitSupplierProfileForReview: vi.fn(),
     transferOrganizationOwnership: vi.fn(),
     updateBuyerLocation: vi.fn(),
     updateSupplierProfileDisplayName: vi.fn(),
@@ -241,5 +243,58 @@ describe("AccountWorkspaceReady management controls", () => {
       screen.queryByRole("button", { name: "Опубликовать" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Снять" })).not.toBeInTheDocument();
+  });
+
+  it("submits a draft supplier profile for review from the keyboard", async () => {
+    const userInput = userEvent.setup();
+    vi.mocked(submitSupplierProfileForReview).mockResolvedValue();
+    const snapshot = workspaceSnapshot("supplier", "owner");
+    vi.mocked(loadWorkspace).mockResolvedValue({
+      ...snapshot,
+      supplierProfiles: [
+        { ...snapshot.supplierProfiles[0]!, verification_status: "draft" },
+      ],
+    });
+    render(<AccountWorkspaceReady client={client} user={user} inviteToken={null} />);
+
+    expect(await screen.findByText(/Профиль ещё не отправлен на проверку/)).toBeVisible();
+    const submit = screen.getByRole("button", { name: "Отправить профиль на проверку" });
+    submit.focus();
+    await userInput.keyboard("{Enter}");
+
+    expect(submitSupplierProfileForReview).toHaveBeenCalledWith(client, organizationId);
+    expect(
+      await screen.findByText("Профиль отправлен на проверку оператору."),
+    ).toBeVisible();
+  });
+
+  it("lets a supplier owner resubmit a rejected profile", async () => {
+    const userInput = userEvent.setup();
+    vi.mocked(submitSupplierProfileForReview).mockResolvedValue();
+    const snapshot = workspaceSnapshot("supplier", "owner");
+    vi.mocked(loadWorkspace).mockResolvedValue({
+      ...snapshot,
+      supplierProfiles: [
+        { ...snapshot.supplierProfiles[0]!, verification_status: "rejected" },
+      ],
+    });
+    render(<AccountWorkspaceReady client={client} user={user} inviteToken={null} />);
+
+    expect(await screen.findByText(/Профиль отклонён оператором/)).toBeVisible();
+    const submit = screen.getByRole("button", { name: "Отправить профиль на проверку" });
+    submit.focus();
+    await userInput.keyboard("{Enter}");
+
+    expect(submitSupplierProfileForReview).toHaveBeenCalledWith(client, organizationId);
+  });
+
+  it("does not offer resubmission while the profile is pending", async () => {
+    renderWorkspace("supplier", "owner");
+
+    expect(await screen.findByText("Fresh supplier")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Отправить профиль на проверку" }),
+    ).not.toBeInTheDocument();
+    expect(submitSupplierProfileForReview).not.toHaveBeenCalled();
   });
 });
