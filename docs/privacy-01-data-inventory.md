@@ -35,27 +35,38 @@ the browser.
   notice version, an explicit acknowledgement and an optional contact consent. The
   latest row wins; older rows stay. Consent can be revoked by saving a new decision.
 - **Export.** `export_my_data` returns one JSON document for the caller only: profile,
-  memberships, locations, lists, draft carts, requests, imports, invitations addressed
-  to the caller email, and privacy events. Foreign memberships and foreign/invited
-  emails are filtered by the definer function, and the pgTAP suite asserts their absence.
+  memberships, locations, lists, draft carts, requests (including the location
+  snapshot saved with each request), imports, invitations addressed to the caller
+  email, and privacy events. Lists and carts are only included while the caller still
+  belongs to that organization; invitations only when the account email is verified.
+  Foreign memberships and foreign/invited emails are filtered by the definer
+  function, and the pgTAP suite asserts their absence.
 - **Closure.** `close_my_account(reason)` runs in one transaction:
-  1. refuses with `55000 ownership_transfer_required` when the caller owns an
-     organization that still has other members;
-  2. archives a sole-owner organization: neutral name, offers unpublished, supplier
-     display name and buyer locations anonymized, immutable rows kept;
-  3. deletes the author's saved lists, unlinked draft carts and invitations;
-  4. if immutable history references the login, pseudonymizes `auth.users`
+  1. locks the caller's organization rows in id order, so a concurrent ownership
+     transfer or archive either lands before the re-check or waits for the closure;
+  2. refuses with `55000 ownership_transfer_required` when the caller owns an
+     organization that still has other members (archived organizations included —
+     ownership can be handed off without un-archiving);
+  3. anonymizes a sole-owner organization whether it was archived by hand earlier or
+     by this closure: neutral name, offers unpublished, supplier display name and
+     buyer locations neutralized (unique per location), immutable rows kept;
+  4. deletes the author's saved lists, unlinked draft carts and invitations;
+  5. if immutable history references the login, pseudonymizes `auth.users`
      (`closed+<uuid>@deleted.invalid`, cleared tokens/metadata, `banned_until` +100
      years) and drops memberships/moderator grants; otherwise deletes the auth row;
-  5. writes closure state and an append-only `account_closed` event with the stable
+  6. writes closure state and an append-only `account_closed` event with the stable
      uuid.
 - **Transfer and archive.** `transfer_organization_ownership` moves the owner role to an
-  existing active member and demotes the caller to admin. `archive_organization` stops
-  publication and records the reason, without deleting history.
+  existing active member and demotes the caller to admin; it also works for an archived
+  organization and keeps the archive state. `archive_organization` stops publication and
+  records the reason, without deleting history. A trigger rejects any transition of an
+  offer to `is_published` while its supplier organization is archived, so archiving
+  cannot be undone through a stale publish form.
 - **Guard.** Every privacy RPC refuses a closed account (`42501 account_closed`), even
-  when an old JWT is still in memory. No client role has direct table grants on the
-  private tables; the RPCs are `authenticated`-only and derive the actor from
-  `auth.uid()`.
+  when an old JWT is still in memory, and the organization insert policy refuses a
+  closed account, so tenant access cannot be recreated with an old token. No client role
+  has direct table grants on the private tables; the RPCs are `authenticated`-only and
+  derive the actor from `auth.uid()`.
 
 ## 3. Retention defaults used by the prototype
 
@@ -108,11 +119,14 @@ future retention job; nothing here claims a live schedule.
 
 ## 6. What the local tests prove — and do not prove
 
-`supabase/tests/account_privacy.test.sql` (48 assertions) proves the local SQL boundary
+`supabase/tests/account_privacy.test.sql` (73 assertions) proves the local SQL boundary
 on synthetic data: anon cannot execute the RPCs, private tables have no client grants,
-the export contains only the caller's rows, history is append-only, closure
-pseudonymizes a referenced login and deletes an unreferenced one, a shared organization
-requires a transfer first, and archiving unpublishes offers.
+the export contains only the caller's rows (and no records of organizations the caller
+left), history is append-only, closure pseudonymizes a history-referenced login
+(including a teammate-submitted cart) and deletes an unreferenced one, a shared or
+manually archived organization requires a transfer first, closure anonymizes every
+location of a manually archived sole-owner organization, a closed account cannot create
+a new organization, and an archived organization cannot republish offers.
 
 Unit/component tests (`src/data/supabase/privacy.test.ts`,
 `src/features/account/PrivacyPanel.test.tsx`) prove the adapter and UI behaviour against

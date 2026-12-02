@@ -90,7 +90,11 @@ export function PrivacyPanel({
             (current) =>
               current ??
               (value.deletionMode
-                ? { mode: value.deletionMode, archivedOrganizationIds: [] }
+                ? {
+                    mode: value.deletionMode,
+                    archivedOrganizationIds: [],
+                    anonymizedOrganizationIds: [],
+                  }
                 : null),
           );
         }
@@ -106,7 +110,7 @@ export function PrivacyPanel({
 
   useEffect(() => {
     let active = true;
-    if (!organizationId || !isOwner || archived) {
+    if (!organizationId || !isOwner) {
       setMembers([]);
       return () => {
         active = false;
@@ -345,7 +349,7 @@ export function PrivacyPanel({
             ) : null}
           </div>
 
-          {organization && isOwner && !archived ? (
+          {organization && isOwner ? (
             <div className="account-form">
               <h3 className="subsection-title">Владение организацией</h3>
               <p className="small muted">
@@ -428,8 +432,8 @@ export function PrivacyPanel({
 
           {archived ? (
             <div className="notice notice-warn">
-              Организация находится в архиве: передача владения и повторная архивация
-              недоступны.
+              Организация находится в архиве: повторная архивация недоступна, а владение
+              можно передать другому участнику.
             </div>
           ) : null}
 

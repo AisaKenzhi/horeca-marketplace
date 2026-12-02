@@ -7,20 +7,29 @@
 -- account.
 
 begin;
-select plan(48);
+select plan(73);
 
 insert into auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at) values
  ('55000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-owner@example.test','',now()),
  ('55000000-0000-4000-8000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-member@example.test','',now()),
  ('55000000-0000-4000-8000-000000000003','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-outsider@example.test','',now()),
  ('55000000-0000-4000-8000-000000000004','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-supplier@example.test','',now()),
- ('55000000-0000-4000-8000-000000000005','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-unlinked@example.test','',now());
+ ('55000000-0000-4000-8000-000000000005','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-unlinked@example.test','',now()),
+ ('55000000-0000-4000-8000-000000000006','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-teammate-cart@example.test','',now()),
+ ('55000000-0000-4000-8000-000000000007','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-archiver@example.test','',now()),
+ ('55000000-0000-4000-8000-000000000008','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-successor@example.test','',now()),
+ ('55000000-0000-4000-8000-000000000009','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-manual-archive@example.test','',now()),
+ ('55000000-0000-4000-8000-000000000010','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-unverified@example.test','',null),
+ ('55000000-0000-4000-8000-000000000011','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-verified@example.test','',now()),
+ ('55000000-0000-4000-8000-000000000012','00000000-0000-0000-0000-000000000000','authenticated','authenticated','privacy-former-member@example.test','',now());
 
 select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000001',true);
 insert into public.organizations(id,name,organization_type,created_by) values
  ('56000000-0000-4000-8000-000000000001','Privacy Buyer Org','buyer','55000000-0000-4000-8000-000000000001');
 insert into public.organization_memberships(organization_id,user_id,role) values
- ('56000000-0000-4000-8000-000000000001','55000000-0000-4000-8000-000000000002','buyer');
+ ('56000000-0000-4000-8000-000000000001','55000000-0000-4000-8000-000000000002','buyer'),
+ ('56000000-0000-4000-8000-000000000001','55000000-0000-4000-8000-000000000006','buyer'),
+ ('56000000-0000-4000-8000-000000000001','55000000-0000-4000-8000-000000000012','buyer');
 
 select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000004',true);
 insert into public.organizations(id,name,organization_type,created_by) values
@@ -57,7 +66,51 @@ insert into public.buyer_procurement_requests(
   'Privacy Kitchen','12 Synthetic Street','almaty'
 );
 insert into public.organization_invitations(organization_id,email,role,token_hash,invited_by,expires_at) values
- ('56000000-0000-4000-8000-000000000001','privacy-outsider@example.test','viewer',extensions.digest('synthetic-invite-token','sha256'),'55000000-0000-4000-8000-000000000001',now()+interval '7 days');
+ ('56000000-0000-4000-8000-000000000001','privacy-outsider@example.test','viewer',extensions.digest('synthetic-invite-token','sha256'),'55000000-0000-4000-8000-000000000001',now()+interval '7 days'),
+ ('56000000-0000-4000-8000-000000000001','privacy-unverified@example.test','viewer',extensions.digest('synthetic-invite-unverified','sha256'),'55000000-0000-4000-8000-000000000002',now()+interval '7 days'),
+ ('56000000-0000-4000-8000-000000000001','privacy-verified@example.test','viewer',extensions.digest('synthetic-invite-verified','sha256'),'55000000-0000-4000-8000-000000000002',now()+interval '7 days');
+
+-- A teammate (user 2) submits a cart created by user 6: closure of user 6 must
+-- keep the cart and request, and must pseudonymize the creator login.
+insert into public.buyer_draft_carts(id,organization_id,source_list_name,created_by) values
+ ('5b000000-0000-4000-8000-000000000002','56000000-0000-4000-8000-000000000001','Teammate cart','55000000-0000-4000-8000-000000000006');
+insert into public.buyer_procurement_requests(
+  id,organization_id,draft_cart_id,buyer_location_id,source_list_name,
+  idempotency_key,payload_fingerprint,submitted_by,
+  buyer_location_name,buyer_location_address,buyer_location_delivery_zone
+) values (
+  '5c000000-0000-4000-8000-000000000002','56000000-0000-4000-8000-000000000001',
+  '5b000000-0000-4000-8000-000000000002','58000000-0000-4000-8000-000000000001',
+  'Teammate cart','5d000000-0000-4000-8000-000000000002',
+  repeat('b',64),'55000000-0000-4000-8000-000000000002',
+  'Privacy Kitchen','12 Synthetic Street','almaty'
+);
+
+-- A former member created a list and a cart, then lost membership: the export
+-- must not expose later edits to organization records.
+insert into public.buyer_procurement_lists(id,organization_id,name,created_by) values
+ ('59000000-0000-4000-8000-000000000002','56000000-0000-4000-8000-000000000001','Former member list','55000000-0000-4000-8000-000000000012');
+insert into public.buyer_draft_carts(id,organization_id,source_list_name,created_by) values
+ ('5b000000-0000-4000-8000-000000000003','56000000-0000-4000-8000-000000000001','Former member cart','55000000-0000-4000-8000-000000000012');
+delete from public.organization_memberships
+where organization_id = '56000000-0000-4000-8000-000000000001'
+  and user_id = '55000000-0000-4000-8000-000000000012';
+
+-- Shared organization that is archived before its owner closes the account.
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000007',true);
+insert into public.organizations(id,name,organization_type,created_by) values
+ ('56000000-0000-4000-8000-000000000003','Privacy Archived Shared Org','buyer','55000000-0000-4000-8000-000000000007');
+insert into public.organization_memberships(organization_id,user_id,role) values
+ ('56000000-0000-4000-8000-000000000003','55000000-0000-4000-8000-000000000008','buyer');
+
+-- Sole-owner buyer organization archived by hand before closure, with two
+-- locations that would collide if they got the same archived name.
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000009',true);
+insert into public.organizations(id,name,organization_type,created_by) values
+ ('56000000-0000-4000-8000-000000000004','Privacy Manual Archive Org','buyer','55000000-0000-4000-8000-000000000009');
+insert into public.buyer_locations(id,organization_id,name,address,delivery_zone) values
+ ('58000000-0000-4000-8000-000000000011','56000000-0000-4000-8000-000000000004','Archive kitchen A','1 Synthetic Street','almaty'),
+ ('58000000-0000-4000-8000-000000000012','56000000-0000-4000-8000-000000000004','Archive kitchen B','2 Synthetic Street','almaty');
 
 -- Grants: the private tables and the new RPCs are not a browser boundary.
 select ok(
@@ -139,6 +192,9 @@ select is(
 select is(
   (select jsonb_array_length(public.export_my_data() -> 'requests')),
   1,'export includes the caller submitted request');
+select is(
+  (select public.export_my_data() -> 'requests' -> 0 ->> 'buyer_location_address'),
+  '12 Synthetic Street','export includes the address saved with the request');
 select is(
   (select jsonb_array_length(public.export_my_data() -> 'buyer_locations')),
   1,'export includes the caller organization locations');
@@ -276,6 +332,139 @@ set local role authenticated;
 select throws_ok(
   $$select public.archive_organization('56000000-0000-4000-8000-000000000002','second archive')$$,
   '55000','already_archived','an archived organization cannot be archived twice');
+
+-- A closed account must not regain tenant access through organization creation.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000001',true);
+select throws_ok(
+  $$insert into public.organizations(name,organization_type,created_by) values
+     ('Reopened org','buyer','55000000-0000-4000-8000-000000000001')$$,
+  '42501',null,'a closed account cannot create an organization');
+reset role;
+
+-- An archived organization cannot return its offers to the public catalog.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000004',true);
+select throws_ok(
+  $$update public.catalog_offers set is_published = true
+     where id = '57000000-0000-4000-8000-000000000001'$$,
+  '55000','organization_archived','an archived organization cannot republish an offer');
+reset role;
+
+-- A teammate-submitted cart keeps its creator referenced: closure keeps the
+-- cart and the request, and pseudonymizes the creator login.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000006',true);
+select is(
+  (select public.close_my_account('Teammate cart owner closes') ->> 'mode'),
+  'pseudonymized','a kept cart reference keeps the creator login pseudonymized');
+reset role;
+select is(
+  (select count(*)::int from public.buyer_draft_carts
+   where id = '5b000000-0000-4000-8000-000000000002'),
+  1,'the cart a teammate submitted survives closure');
+select is(
+  (select count(*)::int from public.buyer_procurement_requests
+   where id = '5c000000-0000-4000-8000-000000000002'),
+  1,'the teammate request survives closure');
+select ok(
+  (select email like 'closed+%@deleted.invalid' from auth.users
+   where id = '55000000-0000-4000-8000-000000000006'),
+  'the cart creator login is pseudonymized');
+
+-- A former member does not see later edits to records of an organization they
+-- no longer belong to.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000012',true);
+select is(
+  (select jsonb_array_length(public.export_my_data() -> 'saved_lists')),
+  0,'a former member export has no saved lists');
+select is(
+  (select jsonb_array_length(public.export_my_data() -> 'draft_carts')),
+  0,'a former member export has no cart edits');
+reset role;
+
+-- An unverified email cannot read or delete invitations addressed to it; a
+-- verified email still reads its own invitation.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000010',true);
+select is(
+  (select jsonb_array_length(public.export_my_data() -> 'invitations_for_my_email')),
+  0,'an unverified email cannot read invitations by address');
+select is(
+  (select public.close_my_account('Unverified local account') ->> 'mode'),
+  'deleted','an unreferenced unverified login is deleted');
+reset role;
+select is(
+  (select count(*)::int from public.organization_invitations
+   where email = 'privacy-unverified@example.test'),
+  1,'an unverified email cannot delete invitations by address');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000011',true);
+select is(
+  (select jsonb_array_length(public.export_my_data() -> 'invitations_for_my_email')),
+  1,'a verified email reads its own invitation');
+reset role;
+
+-- An archived shared organization can still hand off ownership, and the owner
+-- can then close the account.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000007',true);
+select ok(
+  (select public.archive_organization('56000000-0000-4000-8000-000000000003','Shared org archived first')),
+  'the owner archives a shared organization');
+select ok(
+  (select public.transfer_organization_ownership('56000000-0000-4000-8000-000000000003','55000000-0000-4000-8000-000000000008','Archived org handoff')),
+  'an archived organization can transfer ownership');
+select is(
+  (select public.close_my_account('Archiver closes after the handoff') ->> 'mode'),
+  'pseudonymized','the archived-org owner closes after the handoff');
+reset role;
+select is(
+  (select role from public.organization_memberships
+   where organization_id = '56000000-0000-4000-8000-000000000003'
+     and user_id = '55000000-0000-4000-8000-000000000008'),
+  'owner','the successor owns the archived organization');
+select ok(
+  (select archived_at is not null from public.organizations
+   where id = '56000000-0000-4000-8000-000000000003'),
+  'the handoff does not un-archive the organization');
+
+-- A manually archived sole-owner organization is still anonymized at closure:
+-- the archive metadata stays, live names and addresses are neutralized.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000009',true);
+select ok(
+  (select public.archive_organization('56000000-0000-4000-8000-000000000004','Manual archive before closure')),
+  'the sole owner archives the organization manually');
+select is(
+  (select public.close_my_account('Manual archive then closure') ->> 'archived_organization_ids'),
+  '[]','a manually archived organization is not re-archived');
+reset role;
+select is(
+  (select deletion_mode from private.account_privacy_states
+   where user_id = '55000000-0000-4000-8000-000000000009'),
+  'pseudonymized','the sole owner is pseudonymized');
+select is(
+  (select jsonb_array_length(metadata -> 'anonymized_organization_ids')
+   from private.account_privacy_events
+   where user_id = '55000000-0000-4000-8000-000000000009'
+     and event_type = 'account_closed'),
+  1,'closure anonymizes the manually archived organization');
+select ok(
+  (select name like 'Архив организации %' from public.organizations
+   where id = '56000000-0000-4000-8000-000000000004'),
+  'the archived organization name is neutralized at closure');
+select is(
+  (select count(*)::int from public.buyer_locations
+   where organization_id = '56000000-0000-4000-8000-000000000004'
+     and address = 'Адрес удалён'
+     and name like 'Архив точки %'),
+  2,'closure anonymizes every location address');
+select is(
+  (select count(distinct name)::int from public.buyer_locations
+   where organization_id = '56000000-0000-4000-8000-000000000004'),
+  2,'archived location names stay unique per organization');
 
 select * from finish();
 rollback;

@@ -262,9 +262,14 @@ as $$
 declare
   v_uid uuid := private.require_active_account();
   v_email text;
+  v_email_verified boolean;
   v_created_at timestamptz;
 begin
-  select u.email::text, u.created_at into v_email, v_created_at
+  select
+    u.email::text,
+    u.email_confirmed_at is not null,
+    u.created_at
+  into v_email, v_email_verified, v_created_at
   from auth.users as u
   where u.id = v_uid;
 
@@ -353,6 +358,12 @@ begin
       )
       from public.buyer_procurement_lists as l
       where l.created_by = v_uid
+        and exists (
+          select 1
+          from public.organization_memberships as membership
+          where membership.organization_id = l.organization_id
+            and membership.user_id = v_uid
+        )
     ), '[]'::jsonb),
     'draft_carts', coalesce((
       select jsonb_agg(
@@ -379,6 +390,12 @@ begin
       )
       from public.buyer_draft_carts as c
       where c.created_by = v_uid
+        and exists (
+          select 1
+          from public.organization_memberships as membership
+          where membership.organization_id = c.organization_id
+            and membership.user_id = v_uid
+        )
     ), '[]'::jsonb),
     'requests', coalesce((
       select jsonb_agg(
@@ -386,6 +403,9 @@ begin
           'id', r.id,
           'organization_id', r.organization_id,
           'buyer_location_id', r.buyer_location_id,
+          'buyer_location_name', r.buyer_location_name,
+          'buyer_location_address', r.buyer_location_address,
+          'buyer_location_delivery_zone', r.buyer_location_delivery_zone,
           'request_status', r.request_status,
           'source_list_name', r.source_list_name,
           'submitted_at', r.submitted_at,
@@ -439,7 +459,9 @@ begin
         order by i.created_at, i.id
       )
       from public.organization_invitations as i
-      where v_email is not null and lower(i.email) = lower(v_email)
+      where v_email_verified
+        and v_email is not null
+        and lower(i.email) = lower(v_email)
     ), '[]'::jsonb),
     'privacy_events', coalesce((
       select jsonb_agg(
@@ -471,8 +493,10 @@ declare
   v_uid uuid := private.require_active_account();
   v_reason text := btrim(coalesce(p_reason, ''));
   v_email text;
+  v_email_verified boolean;
   v_org record;
   v_archived uuid[] := '{}';
+  v_anonymized uuid[] := '{}';
   v_referenced boolean := false;
   v_mode text;
 begin
@@ -480,14 +504,34 @@ begin
     raise exception using errcode = '23514', message = 'invalid closure reason';
   end if;
 
-  select u.email::text into v_email from auth.users as u where u.id = v_uid;
+  select
+    u.email::text,
+    u.email_confirmed_at is not null
+  into v_email, v_email_verified
+  from auth.users as u
+  where u.id = v_uid;
+
+  -- Serialize closure with ownership transfer and archiving: both lock the same
+  -- organization rows first, in id order, so a concurrent transfer either lands
+  -- before this re-check or waits and sees the closed account.
+  perform 1
+  from public.organizations as organization
+  where organization.id in (
+    select membership.organization_id
+    from public.organization_memberships as membership
+    where membership.user_id = v_uid
+  )
+  order by organization.id
+  for update;
 
   -- A shared organization must keep a human owner. Refuse before any write so
-  -- the caller can transfer ownership and retry.
+  -- the caller can transfer ownership (archived organizations included) and
+  -- retry.
   for v_org in
-    select m.organization_id
-    from public.organization_memberships as m
-    where m.user_id = v_uid and m.role = 'owner'
+    select membership.organization_id
+    from public.organization_memberships as membership
+    where membership.user_id = v_uid and membership.role = 'owner'
+    order by membership.organization_id
   loop
     if exists (
       select 1
@@ -502,19 +546,27 @@ begin
   end loop;
 
   -- Sole-member organizations keep their immutable history but stop looking
-  -- like live, contactable tenants.
+  -- like live, contactable tenants. An organization archived by hand is still
+  -- anonymized here; its archive metadata is preserved.
   for v_org in
-    select o.id, o.name, o.organization_type
-    from public.organizations as o
-    join public.organization_memberships as m on m.organization_id = o.id
-    where m.user_id = v_uid
-      and m.role = 'owner'
-      and o.archived_at is null
+    select organization.id, organization.archived_at
+    from public.organizations as organization
+    join public.organization_memberships as membership
+      on membership.organization_id = organization.id
+    where membership.user_id = v_uid
+      and membership.role = 'owner'
+    order by organization.id
   loop
+    if v_org.archived_at is null then
+      update public.organizations
+      set archived_at = now(),
+          archive_reason = v_reason
+      where id = v_org.id;
+      v_archived := array_append(v_archived, v_org.id);
+    end if;
+
     update public.organizations
-    set archived_at = now(),
-        archive_reason = v_reason,
-        name = 'Архив организации ' || left(v_org.id::text, 8)
+    set name = 'Архив организации ' || left(v_org.id::text, 8)
     where id = v_org.id;
 
     update public.catalog_offers
@@ -525,13 +577,15 @@ begin
     set display_name = 'Архив поставщика ' || left(v_org.id::text, 8)
     where organization_id = v_org.id;
 
+    -- Location names are unique per organization, so keep the suffix stable
+    -- per row instead of giving several rows the same archived name.
     update public.buyer_locations
-    set name = 'Архив точки',
+    set name = 'Архив точки ' || id::text,
         address = 'Адрес удалён',
         delivery_zone = null
     where organization_id = v_org.id;
 
-    v_archived := array_append(v_archived, v_org.id);
+    v_anonymized := array_append(v_anonymized, v_org.id);
   end loop;
 
   -- Working records the caller authored are disposable, except a draft cart
@@ -546,12 +600,19 @@ begin
         and request.draft_cart_id = cart.id
     );
   delete from public.buyer_procurement_lists where created_by = v_uid;
+  -- An unverified email cannot act on invitations addressed to it; only the
+  -- inviter identity and verified addresses can remove them.
   delete from public.organization_invitations
   where invited_by = v_uid
-     or (v_email is not null and lower(email) = lower(v_email));
+     or (
+       v_email_verified
+       and v_email is not null
+       and lower(email) = lower(v_email)
+     );
 
   select
     exists (select 1 from public.organizations where created_by = v_uid)
+    or exists (select 1 from public.buyer_draft_carts where created_by = v_uid)
     or exists (select 1 from public.buyer_procurement_requests where submitted_by = v_uid)
     or exists (select 1 from public.supplier_catalog_imports where created_by = v_uid)
     or exists (select 1 from private.platform_supplier_suborder_terms where created_by = v_uid)
@@ -606,14 +667,16 @@ begin
     v_uid, 'account_closed', null, v_reason,
     jsonb_build_object(
       'mode', v_mode,
-      'archived_organization_ids', to_jsonb(v_archived)
+      'archived_organization_ids', to_jsonb(v_archived),
+      'anonymized_organization_ids', to_jsonb(v_anonymized)
     )
   );
 
   return jsonb_build_object(
     'mode', v_mode,
     'user_id', v_uid,
-    'archived_organization_ids', to_jsonb(v_archived)
+    'archived_organization_ids', to_jsonb(v_archived),
+    'anonymized_organization_ids', to_jsonb(v_anonymized)
   );
 end;
 $$;
@@ -643,9 +706,11 @@ begin
     raise exception using errcode = '23514', message = 'invalid transfer reason';
   end if;
 
+  -- Archived organizations keep a human owner too: the transfer of an
+  -- archived organization is allowed and does not change its archive state.
   perform 1
   from public.organizations as o
-  where o.id = p_organization_id and o.archived_at is null
+  where o.id = p_organization_id
   for update;
   if not found then
     raise exception using errcode = '42501', message = 'organization unavailable';
@@ -747,3 +812,61 @@ $$;
 
 revoke all on function public.archive_organization(uuid, text) from public, anon;
 grant execute on function public.archive_organization(uuid, text) to authenticated;
+
+-- Closed accounts must not regain tenant access through organization creation
+-- while their token is still valid. The check lives in the policy, not the UI.
+create or replace function private.account_is_active()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (
+    select 1
+    from private.account_privacy_states as state
+    where state.user_id = (select auth.uid())
+      and state.disabled_at is not null
+  );
+$$;
+
+revoke all on function private.account_is_active() from public, anon;
+grant execute on function private.account_is_active() to authenticated;
+
+drop policy organizations_insert_self on public.organizations;
+create policy organizations_insert_self
+  on public.organizations for insert to authenticated
+  with check (
+    created_by = (select auth.uid())
+    and private.account_is_active()
+  );
+
+-- An archived organization cannot return to the public catalog: offers of an
+-- archived organization never transition to published, whatever the client.
+create or replace function private.reject_archived_offer_publication()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.is_published and exists (
+    select 1
+    from public.organizations as organization
+    where organization.id = new.supplier_organization_id
+      and organization.archived_at is not null
+  ) then
+    raise exception using
+      errcode = '55000',
+      message = 'organization_archived';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.reject_archived_offer_publication() from public, anon, authenticated;
+
+drop trigger if exists catalog_offers_block_archived_publication on public.catalog_offers;
+create trigger catalog_offers_block_archived_publication
+before insert or update on public.catalog_offers
+for each row execute function private.reject_archived_offer_publication();

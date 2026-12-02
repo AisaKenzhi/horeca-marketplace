@@ -105,12 +105,14 @@ describe("privacy adapters", () => {
         mode: "pseudonymized",
         user_id: "user-1",
         archived_organization_ids: ["org-1"],
+        anonymized_organization_ids: ["org-1"],
       },
       error: null,
     });
     await expect(closeMyAccount(client, " Synthetic closure ")).resolves.toEqual({
       mode: "pseudonymized",
       archivedOrganizationIds: ["org-1"],
+      anonymizedOrganizationIds: ["org-1"],
     });
     expect(rpc).toHaveBeenCalledWith("close_my_account", {
       p_reason: "Synthetic closure",
@@ -145,6 +147,19 @@ describe("privacy adapters", () => {
     await expect(
       transferOrganizationOwnership(client, "org-1", "user-2", "Synthetic transfer"),
     ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "operation_failed" });
+  });
+
+  it("maps a blocked publication of an archived organization", async () => {
+    const { client } = createClient({
+      data: null,
+      error: { code: "55000", message: "organization_archived" },
+    });
+    await expect(
+      archiveOrganization(client, "org-1", "Synthetic archive"),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "organization_archived" });
+    expect(workspaceErrorMessage(new WorkspaceError("organization_archived"))).toMatch(
+      /публикация предложений недоступна/,
+    );
   });
 
   it("maps an already archived organization and archives once", async () => {

@@ -82,6 +82,7 @@ export type WorkspaceErrorCode =
   | "account_closed"
   | "ownership_transfer_required"
   | "already_archived"
+  | "organization_archived"
   | "operation_failed";
 
 export function canManageSupplierCatalog(role: MembershipRole): boolean {
@@ -131,6 +132,9 @@ function mapError(error: unknown): WorkspaceError {
       return new WorkspaceError("ownership_transfer_required");
     }
     if (message === "already_archived") return new WorkspaceError("already_archived");
+    if (message === "organization_archived") {
+      return new WorkspaceError("organization_archived");
+    }
     return new WorkspaceError("already_submitted");
   }
   if (code === "22P02" || code === "23514" || code === "23503") {
@@ -208,6 +212,8 @@ export function workspaceErrorMessage(error: unknown): string {
         return "Сначала передайте владение организацией другому участнику: у закрываемого аккаунта должен остаться действующий владелец.";
       case "already_archived":
         return "Организация уже архивирована. Повторная архивация не требуется.";
+      case "organization_archived":
+        return "Организация в архиве: публикация предложений недоступна.";
       case "unavailable":
         return "Не удалось связаться с рабочим контуром. Проверьте подключение и повторите попытку.";
       case "operation_failed":
@@ -1208,6 +1214,8 @@ export interface PrivacyDecision {
 export interface AccountClosureResult {
   readonly mode: "deleted" | "pseudonymized";
   readonly archivedOrganizationIds: readonly string[];
+  /** Sole-owner organizations anonymized by closure, archived earlier or not. */
+  readonly anonymizedOrganizationIds: readonly string[];
 }
 
 function validatePrivacyReason(reason: string): string {
@@ -1270,6 +1278,7 @@ export async function closeMyAccount(
   }
   const mode: unknown = data.mode;
   const archivedOrganizationIds: unknown = data.archived_organization_ids;
+  const anonymizedOrganizationIds: unknown = data.anonymized_organization_ids;
   if (mode !== "deleted" && mode !== "pseudonymized") {
     throw new WorkspaceError("operation_failed");
   }
@@ -1277,6 +1286,9 @@ export async function closeMyAccount(
     mode,
     archivedOrganizationIds: Array.isArray(archivedOrganizationIds)
       ? archivedOrganizationIds.filter((id): id is string => typeof id === "string")
+      : [],
+    anonymizedOrganizationIds: Array.isArray(anonymizedOrganizationIds)
+      ? anonymizedOrganizationIds.filter((id): id is string => typeof id === "string")
       : [],
   };
 }

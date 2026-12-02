@@ -524,6 +524,7 @@ export function AccountWorkspaceReady({
   );
   const canEditCatalogOffers =
     activeOrganization !== undefined &&
+    activeOrganization.archived_at === null &&
     activeProfile?.verification_status === "approved" &&
     canManageSupplierCatalog(activeOrganization.role);
 
@@ -705,6 +706,9 @@ export function AccountWorkspaceReady({
                   Роль: {membershipRoleLabel(activeOrganization.role)}
                   {activeOrganization.role === "viewer" ? " (только чтение)" : ""}
                 </span>
+                {activeOrganization.archived_at !== null ? (
+                  <span className="badge badge-unknown">Архив</span>
+                ) : null}
               </div>
             ) : null}
           </section>

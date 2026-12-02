@@ -59,6 +59,7 @@ beforeEach(() => {
   vi.mocked(closeMyAccount).mockResolvedValue({
     mode: "pseudonymized",
     archivedOrganizationIds: ["org-1"],
+    anonymizedOrganizationIds: ["org-1"],
   });
   vi.mocked(transferOrganizationOwnership).mockResolvedValue();
   vi.mocked(archiveOrganization).mockResolvedValue();
@@ -283,16 +284,26 @@ describe("PrivacyPanel", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows the archive state instead of owner actions for an archived organization", async () => {
+  it("keeps the transfer available for an archived organization but not re-archiving", async () => {
+    vi.mocked(listOrganizationMembers).mockResolvedValue([
+      {
+        user_id: "user-2",
+        email: "member@example.test",
+        role: "buyer",
+        created_at: "2026-12-02T00:00:00.000Z",
+      },
+    ]);
     renderPanel({ ...organization, archivedAt: "2026-12-02T10:00:00.000Z" });
 
-    expect(await screen.findByText(/Организация находится в архиве/)).toBeVisible();
+    expect(
+      await screen.findByText(/повторная архивация недоступна, а владение/),
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Архивировать организацию" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Передать владение" }),
-    ).not.toBeInTheDocument();
-    expect(listOrganizationMembers).not.toHaveBeenCalled();
+      await screen.findByRole("button", { name: "Передать владение" }),
+    ).toBeVisible();
+    expect(listOrganizationMembers).toHaveBeenCalledWith(client, "org-1");
   });
 });
