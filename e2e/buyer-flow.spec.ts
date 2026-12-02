@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 
 test("buyer sees per-supplier grouping in the basket, not one bill", async ({ page }) => {
   await navTo(page, "Корзина");
-  await expect(page.getByRole("heading", { name: /Корзина/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Поставщик «Альфа» \(демо\)/ }),
   ).toBeVisible();
@@ -156,7 +156,7 @@ test("reorder creates a new editable draft and never auto-submits", async ({ pag
   await expect(page.getByText(/Черновик создан|черновик/i).first()).toBeVisible();
   // Going to the basket shows the re-created draft lines (still a draft).
   await navTo(page, "Корзина");
-  await expect(page.getByRole("heading", { name: /Корзина/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
   await expect(page.locator(".suborder-preview").first()).toBeVisible();
 });
 

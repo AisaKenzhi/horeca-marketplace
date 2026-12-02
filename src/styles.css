@@ -1802,6 +1802,158 @@ p {
   color: var(--muted);
 }
 
+/* Two-column working layout: content column + summary aside. */
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+.sticky {
+  position: sticky;
+  top: 20px;
+}
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Selected buyer location card. */
+.location {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 0.75rem;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.location.selected {
+  border-color: var(--green);
+  background: var(--green-wash);
+}
+.location > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.location p {
+  margin: 0.2rem 0 0;
+}
+.location.selected p {
+  /* --muted on --green-wash is 4.38:1; the selected card needs 4.5:1. */
+  color: var(--text-soft);
+}
+
+/* Basket line items with an explicit quantity control. */
+.lineitem-list {
+  margin: 2px 0 0;
+}
+.lineitem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lineitem:last-child {
+  border-bottom: 0;
+}
+.thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 58px;
+  height: 64px;
+  border-radius: 7px;
+  background: #f1f0e8;
+}
+.thumb .pack {
+  width: 48px;
+  height: 58px;
+}
+.lineitem-main {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.lineitem-main h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.lineitem-main p {
+  margin: 0.25rem 0 0;
+}
+.lineitem-sum {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+.qty {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--control);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.qty button {
+  width: 32px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 17px;
+  cursor: pointer;
+}
+.qty button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.qty input {
+  width: 44px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  -moz-appearance: textfield;
+}
+.qty input::-webkit-outer-spin-button,
+.qty input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.qty-readonly {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+.group-total {
+  margin-top: 14px;
+}
+
+.textlink-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.textlink-button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
 /* Shared two-column layout and detail art from the Product Ready design. */
 .two-even {
   display: grid;
@@ -3641,6 +3793,22 @@ p {
 @media (max-width: 859px) {
   .two-even {
     grid-template-columns: 1fr;
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+  .sticky {
+    position: static;
+  }
+  .lineitem-main {
+    flex-basis: 120px;
+  }
+  .lineitem-sum {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-left: 0;
   }
   .detail-art {
     min-height: 270px;

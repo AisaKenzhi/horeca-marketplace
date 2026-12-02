@@ -95,6 +95,10 @@ export interface Messages {
   };
   readonly basket: {
     readonly heading: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly continueShopping: string;
+    readonly goodsLabel: string;
     readonly groupBySupplierIntro: string;
     readonly noDeliveryKnown: string;
     readonly notOneBill: string;
@@ -391,6 +395,10 @@ const ru: Messages = {
   },
   basket: {
     heading: "Корзина (разбивается по поставщикам)",
+    title: "Ваша корзина",
+    lead: "Точка получения и условия каждой группы — до отправки.",
+    continueShopping: "Продолжить покупки",
+    goodsLabel: "Товары",
     groupBySupplierIntro:
       "Корзина объединяет позиции для удобства, но перед отправкой делится на независимые подзаказы по поставщикам.",
     noDeliveryKnown: "Итог указан без доставки: стоимость доставки не известна.",
