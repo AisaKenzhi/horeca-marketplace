@@ -3,6 +3,7 @@ import {
   baseUnitsPerSellUnit,
   checkOrderQuantity,
   compareUnitPrices,
+  defaultOrderQuantity,
   isValidPackaging,
   unitPrice,
   type PackagingSpec,
@@ -71,6 +72,46 @@ describe("packaging", () => {
       expect(r.ok).toBe(false);
       if (!r.ok) expect(r.reason).toBe("not_step_multiple");
       expect(checkOrderQuantity(10, step5).ok).toBe(true);
+    });
+  });
+
+  describe("defaultOrderQuantity", () => {
+    const moq2Step2: PackagingSpec = { ...box12x05, moq: 2, orderStep: 2 };
+
+    it("starts at the MOQ rounded up to the first valid step", () => {
+      expect(defaultOrderQuantity(moq2Step2)).toBe(2);
+      const moq3Step2: PackagingSpec = { ...box12x05, moq: 3, orderStep: 2 };
+      expect(defaultOrderQuantity(moq3Step2)).toBe(4);
+    });
+
+    it("keeps a line already in the basket valid instead of adding one unit", () => {
+      // Six bags of flour are already in the basket; a single unit would make
+      // seven, which breaks the step-of-two rule. The next valid total is eight.
+      expect(defaultOrderQuantity(moq2Step2, 6)).toBe(2);
+      expect(6 + defaultOrderQuantity(moq2Step2, 6)).toBe(8);
+    });
+
+    it("repairs an already-invalid line by rounding the next total up", () => {
+      // Existing seven is off the step: the next valid total is eight.
+      expect(defaultOrderQuantity(moq2Step2, 7)).toBe(1);
+      expect(defaultOrderQuantity({ ...moq2Step2, moq: 3, orderStep: 2 }, 1)).toBe(3);
+    });
+
+    it("always produces a valid combined quantity", () => {
+      const specs: PackagingSpec[] = [
+        moq2Step2,
+        { ...box12x05, moq: 5, orderStep: 5 },
+        { ...box12x05, moq: 1, orderStep: 1 },
+        { ...box12x05, moq: 4, orderStep: 3 },
+      ];
+      for (const spec of specs) {
+        for (const existing of [0, 1, 6, 7, 12]) {
+          const increment = defaultOrderQuantity(spec, existing);
+          expect(increment).toBeGreaterThan(0);
+          expect(Number.isInteger(increment)).toBe(true);
+          expect(checkOrderQuantity(existing + increment, spec).ok).toBe(true);
+        }
+      }
     });
   });
 

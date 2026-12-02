@@ -99,6 +99,29 @@ export function checkOrderQuantity(quantity: number, spec: PackagingSpec): Quant
 }
 
 /**
+ * Smallest positive increment that keeps the resulting line valid.
+ *
+ * The buyer may already have some quantity of this offer in the basket, so the
+ * increment must make `alreadyInBasket + increment` at least the MOQ and a
+ * multiple of the order step. Never returns an increment that would leave the
+ * combined line below the MOQ or off the step — otherwise a single "Add" could
+ * make an otherwise submittable supplier group fail its own packaging rules.
+ *
+ * `alreadyInBasket` is clamped to zero for anything that is not a positive
+ * integer, so a missing line behaves like an empty basket.
+ */
+export function defaultOrderQuantity(spec: PackagingSpec, alreadyInBasket = 0): number {
+  const existing =
+    Number.isInteger(alreadyInBasket) && alreadyInBasket > 0 ? alreadyInBasket : 0;
+  const step =
+    Number.isInteger(spec.orderStep) && spec.orderStep > 0 ? spec.orderStep : 1;
+  const moq = Number.isInteger(spec.moq) && spec.moq > 0 ? spec.moq : 1;
+  const lowestValidTotal = Math.max(existing + 1, moq);
+  const nextValidTotal = Math.ceil(lowestValidTotal / step) * step;
+  return nextValidTotal - existing;
+}
+
+/**
  * Unit price comparison.
  *
  * We only expose a per-base-unit price when the conversion factor is exact and

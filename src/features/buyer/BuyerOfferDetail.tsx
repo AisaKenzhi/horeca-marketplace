@@ -13,7 +13,7 @@ import { useApp } from "@/app/store";
 import { canManageBasket } from "@/domain/authorization";
 import { evaluateFreshness } from "@/domain/freshness";
 import { formatMoney, multiplyMoney } from "@/domain/money";
-import { unitPrice } from "@/domain/packaging";
+import { checkOrderQuantity, defaultOrderQuantity, unitPrice } from "@/domain/packaging";
 import { availabilityLabel, describePackaging } from "@/components/format";
 import {
   EmptyState,
@@ -33,11 +33,21 @@ function observedAtLabel(observedAt: string | null): string {
 export function BuyerOfferDetail(): ReactNode {
   const { repo, session, membership, messages, config } = useApp();
   const { offerId = "" } = useParams();
-  const [quantity, setQuantity] = useState<number>(1);
+  const offer = repo.offersById().get(offerId);
+
+  const existingQuantity =
+    offer === undefined
+      ? 0
+      : (repo.getBasketForOrg(session).lines.find((l) => l.offerId === offer.id)
+          ?.quantity ?? 0);
+  // The default keeps the resulting line valid; a partial number is never
+  // silently turned into a float that `multiplyMoney` would reject.
+  const [quantityInput, setQuantityInput] = useState<string>(() =>
+    offer ? String(defaultOrderQuantity(offer.packaging, existingQuantity)) : "1",
+  );
   const [error, setError] = useState<string | null>(null);
   const [addedNote, setAddedNote] = useState(false);
 
-  const offer = repo.offersById().get(offerId);
   const m = messages.offerDetail;
 
   if (!offer || offer.archived) {
@@ -67,12 +77,34 @@ export function BuyerOfferDetail(): ReactNode {
   const price = offer.pricePerSellUnit.value;
   const up = price ? unitPrice(price.amount, offer.packaging.sellUnit) : null;
   const canEditBasket = canManageBasket(membership, membership.orgId);
-  const lineTotal = price ? multiplyMoney(price, quantity) : null;
+  const parsedQuantity = quantityInput.trim() === "" ? NaN : Number(quantityInput);
+  const quantityCheck = checkOrderQuantity(parsedQuantity, offer.packaging);
+  const lineTotal =
+    price && quantityCheck.ok ? multiplyMoney(price, quantityCheck.quantity) : null;
 
   const handleAdd = (): void => {
     if (!canEditBasket) return;
+    if (!quantityCheck.ok) {
+      setError(quantityCheck.message);
+      setAddedNote(false);
+      return;
+    }
+    // The line may already hold some quantity: validate the combined total,
+    // not just the increment, so a valid default never breaks the group.
+    const current = repo
+      .getBasketForOrg(session)
+      .lines.find((l) => l.offerId === offer.id);
+    const combined = checkOrderQuantity(
+      (current?.quantity ?? 0) + quantityCheck.quantity,
+      offer.packaging,
+    );
+    if (!combined.ok) {
+      setError(combined.message);
+      setAddedNote(false);
+      return;
+    }
     try {
-      repo.addToBasket(session, offer.id, quantity);
+      repo.addToBasket(session, offer.id, quantityCheck.quantity);
       setError(null);
       setAddedNote(true);
     } catch (e) {
@@ -140,31 +172,43 @@ export function BuyerOfferDetail(): ReactNode {
               <span>{messages.common.quantity}</span>
               <input
                 type="number"
-                min={1}
-                step={1}
-                value={quantity}
+                inputMode="numeric"
+                min={offer.packaging.moq}
+                step={offer.packaging.orderStep}
+                value={quantityInput}
                 disabled={!canEditBasket}
-                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                aria-invalid={!quantityCheck.ok}
+                aria-describedby={!quantityCheck.ok ? "offer-quantity-error" : undefined}
+                onChange={(e) => setQuantityInput(e.target.value)}
               />
             </label>
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!canEditBasket || price === null}
+              disabled={!canEditBasket || price === null || !quantityCheck.ok}
               onClick={handleAdd}
               title={
                 !canEditBasket
                   ? "Недостаточно прав (демо-роль)"
                   : price === null
                     ? m.addDisabledUnknownPrice
-                    : undefined
+                    : !quantityCheck.ok
+                      ? quantityCheck.message
+                      : undefined
               }
             >
-              {lineTotal
-                ? `${messages.common.addToBasket} · ${formatMoney(lineTotal)}`
-                : m.priceUnknown}
+              {price === null
+                ? m.priceUnknown
+                : lineTotal
+                  ? `${messages.common.addToBasket} · ${formatMoney(lineTotal)}`
+                  : messages.common.addToBasket}
             </button>
           </div>
+          {!quantityCheck.ok ? (
+            <p id="offer-quantity-error" className="warn small" role="alert">
+              {quantityCheck.message}
+            </p>
+          ) : null}
           {price === null ? (
             <Notice tone="warn">{m.addDisabledUnknownPrice}</Notice>
           ) : null}
