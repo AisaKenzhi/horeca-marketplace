@@ -13,7 +13,12 @@ import { useApp } from "@/app/store";
 import { canManageBasket } from "@/domain/authorization";
 import { evaluateFreshness } from "@/domain/freshness";
 import { formatMoney, multiplyMoney } from "@/domain/money";
-import { checkOrderQuantity, defaultOrderQuantity, unitPrice } from "@/domain/packaging";
+import {
+  checkOrderQuantity,
+  defaultOrderQuantity,
+  unitPrice,
+  type QuantityCheck,
+} from "@/domain/packaging";
 import { availabilityLabel, describePackaging } from "@/components/format";
 import {
   EmptyState,
@@ -77,34 +82,33 @@ export function BuyerOfferDetail(): ReactNode {
   const price = offer.pricePerSellUnit.value;
   const up = price ? unitPrice(price.amount, offer.packaging.sellUnit) : null;
   const canEditBasket = canManageBasket(membership, membership.orgId);
-  const parsedQuantity = quantityInput.trim() === "" ? NaN : Number(quantityInput);
-  const quantityCheck = checkOrderQuantity(parsedQuantity, offer.packaging);
+
+  // The field holds an INCREMENT on top of the quantity already in the basket.
+  // The increment itself must only be a positive integer; MOQ and step rules
+  // apply to the combined line, so a valid repair increment (e.g. one unit on
+  // top of five, or one unit that rounds an off-step seven up to eight) is
+  // never rejected as if it were the whole line.
+  const parsedIncrement = quantityInput.trim() === "" ? NaN : Number(quantityInput);
+  const incrementCheck: QuantityCheck =
+    !Number.isInteger(parsedIncrement) || parsedIncrement <= 0
+      ? {
+          ok: false,
+          reason: "not_positive_integer",
+          message: "Количество должно быть целым положительным числом.",
+        }
+      : checkOrderQuantity(existingQuantity + parsedIncrement, offer.packaging);
   const lineTotal =
-    price && quantityCheck.ok ? multiplyMoney(price, quantityCheck.quantity) : null;
+    price && incrementCheck.ok ? multiplyMoney(price, parsedIncrement) : null;
 
   const handleAdd = (): void => {
     if (!canEditBasket) return;
-    if (!quantityCheck.ok) {
-      setError(quantityCheck.message);
-      setAddedNote(false);
-      return;
-    }
-    // The line may already hold some quantity: validate the combined total,
-    // not just the increment, so a valid default never breaks the group.
-    const current = repo
-      .getBasketForOrg(session)
-      .lines.find((l) => l.offerId === offer.id);
-    const combined = checkOrderQuantity(
-      (current?.quantity ?? 0) + quantityCheck.quantity,
-      offer.packaging,
-    );
-    if (!combined.ok) {
-      setError(combined.message);
+    if (!incrementCheck.ok) {
+      setError(incrementCheck.message);
       setAddedNote(false);
       return;
     }
     try {
-      repo.addToBasket(session, offer.id, quantityCheck.quantity);
+      repo.addToBasket(session, offer.id, parsedIncrement);
       setError(null);
       setAddedNote(true);
     } catch (e) {
@@ -173,27 +177,27 @@ export function BuyerOfferDetail(): ReactNode {
               <input
                 type="number"
                 inputMode="numeric"
-                min={offer.packaging.moq}
-                step={offer.packaging.orderStep}
+                min={1}
+                step={1}
                 value={quantityInput}
                 disabled={!canEditBasket}
-                aria-invalid={!quantityCheck.ok}
-                aria-describedby={!quantityCheck.ok ? "offer-quantity-error" : undefined}
+                aria-invalid={!incrementCheck.ok}
+                aria-describedby={!incrementCheck.ok ? "offer-quantity-error" : undefined}
                 onChange={(e) => setQuantityInput(e.target.value)}
               />
             </label>
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!canEditBasket || price === null || !quantityCheck.ok}
+              disabled={!canEditBasket || price === null || !incrementCheck.ok}
               onClick={handleAdd}
               title={
                 !canEditBasket
                   ? "Недостаточно прав (демо-роль)"
                   : price === null
                     ? m.addDisabledUnknownPrice
-                    : !quantityCheck.ok
-                      ? quantityCheck.message
+                    : !incrementCheck.ok
+                      ? incrementCheck.message
                       : undefined
               }
             >
@@ -204,9 +208,9 @@ export function BuyerOfferDetail(): ReactNode {
                   : messages.common.addToBasket}
             </button>
           </div>
-          {!quantityCheck.ok ? (
+          {!incrementCheck.ok ? (
             <p id="offer-quantity-error" className="warn small" role="alert">
-              {quantityCheck.message}
+              {incrementCheck.message}
             </p>
           ) : null}
           {price === null ? (

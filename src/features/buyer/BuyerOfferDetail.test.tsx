@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { AppProvider } from "@/app/store";
 import { buildInitialState, Repository } from "@/data/repository";
 import type { BasketLine, SupplierOffer, SupplierProfile } from "@/domain/entities";
+import { asOfferId } from "@/domain/ids";
 import {
   buyerOwner,
   demoLocation,
@@ -117,6 +118,54 @@ describe("BuyerOfferDetail — BUY-SCREENS-01 product page", () => {
     expect(screen.getByLabelText(/Количество/)).toHaveValue(2);
     await user.click(screen.getByRole("button", { name: /В корзину/ }));
 
+    const basket = repo.getBasketForOrg({
+      membership: buyerOwner,
+      nowIso: "2026-12-01T09:00:00.000Z",
+    });
+    expect(basket.lines[0]?.quantity).toBe(8);
+  });
+
+  it("accepts a valid single-unit increment above the MOQ", async () => {
+    const user = userEvent.setup();
+    // MOQ 5 / step 1: five units are already in the basket, so the smallest
+    // valid increment is one — the MOQ must not be re-applied to the increment.
+    const beef: SupplierOffer = {
+      ...offerAlphaFlour,
+      id: asOfferId("offer-beef"),
+      packaging: {
+        ...offerAlphaFlour.packaging,
+        moq: 5,
+        orderStep: 1,
+      },
+    };
+    const existing = makeBasketLine("line-detail-beef", beef, 5);
+    const repo = renderDetail(beef, [existing]);
+
+    expect(screen.getByLabelText(/Количество/)).toHaveValue(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /В корзину/ })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /В корзину/ }));
+    const basket = repo.getBasketForOrg({
+      membership: buyerOwner,
+      nowIso: "2026-12-01T09:00:00.000Z",
+    });
+    expect(basket.lines[0]?.quantity).toBe(6);
+  });
+
+  it("accepts a repair increment that rounds an off-step line up", async () => {
+    const user = userEvent.setup();
+    // Seven bags are already off the step-of-two rule (e.g. from an older
+    // quantity edit): one unit repairs the line to eight and must not be
+    // rejected as "below MOQ" on its own.
+    const existing = makeBasketLine("line-detail-offstep", offerAlphaFlour, 7);
+    const repo = renderDetail(offerAlphaFlour, [existing]);
+
+    expect(screen.getByLabelText(/Количество/)).toHaveValue(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /В корзину/ })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /В корзину/ }));
     const basket = repo.getBasketForOrg({
       membership: buyerOwner,
       nowIso: "2026-12-01T09:00:00.000Z",
