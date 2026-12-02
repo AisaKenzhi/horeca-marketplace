@@ -537,14 +537,14 @@ test.describe("tenant isolation in the client-only demo path", () => {
     await expect(page.getByText(/Поставщик «Альфа» \(демо\)/).first()).toBeVisible();
 
     await switchPersona(page, /Бета — владелец витрины/i);
-    await navTo(page, "Кабинет поставщика");
+    await navTo(page, "Обзор");
     const main = page.locator("main#main");
     // Beta's demo line is held back by low_stock, so its inbox is honestly
     // empty; in any case Alpha's suborder id must never leak into this branch.
     await expect(
-      main.getByRole("heading", { name: "Кабинет поставщика (демо)" }),
+      main.getByRole("heading", { name: "Хороший день для новых заявок" }),
     ).toBeVisible();
-    await expect(main.getByText(/Входящих демо-подзаказов нет/)).toBeVisible();
+    await expect(main.getByText(/Новых демо-заявок нет/)).toBeVisible();
     await expect(main.getByText(alphaSubId)).toHaveCount(0);
     await expect(main.getByText(/Поставщик «Альфа» \(демо\)/)).toHaveCount(0);
   });

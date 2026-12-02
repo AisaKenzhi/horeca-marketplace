@@ -466,15 +466,24 @@ test("buyer and supplier menus expose only their own demo sections", async ({ pa
   ]) {
     await expect(buyerNav.getByRole("link", { name })).toBeVisible();
   }
-  await expect(buyerNav.getByRole("link", { name: /Кабинет поставщика/ })).toHaveCount(0);
+  await expect(buyerNav.getByRole("link", { name: "Мой каталог" })).toHaveCount(0);
+  await expect(buyerNav.getByRole("link", { name: "Заявки" })).toHaveCount(0);
+  await expect(buyerNav.getByRole("link", { name: "Условия и зоны" })).toHaveCount(0);
   await expect(buyerNav.getByRole("link", { name: /Кабинет оператора/ })).toHaveCount(0);
   await expect(buyerNav.getByRole("link", { name: "Журнал" })).toHaveCount(0);
 
   await switchPersona(page, /Альфа — оператор каталога/i);
   const supplierNav = await primaryNav(page);
-  await expect(
-    supplierNav.getByRole("link", { name: /Кабинет поставщика/ }),
-  ).toBeVisible();
+  for (const name of [
+    "Обзор",
+    "Заявки",
+    "Мой каталог",
+    "Импорт",
+    "Условия и зоны",
+    "Профиль",
+  ]) {
+    await expect(supplierNav.getByRole("link", { name })).toBeVisible();
+  }
   for (const name of ["Корзина", "Списки", "Закупки", "Документы", "Уведомления"]) {
     await expect(supplierNav.getByRole("link", { name })).toHaveCount(0);
   }
@@ -489,7 +498,8 @@ test("admin menu is limited to the trusted platform persona", async ({ page }) =
   const nav = await primaryNav(page);
   await expect(nav.getByRole("link", { name: /Кабинет оператора/ })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Журнал" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: /Кабинет поставщика/ })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Мой каталог" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Заявки" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Корзина" })).toHaveCount(0);
   // "platform admin" is deliberately absent from the schema and the UI.
   await expect(page.getByText(/platform admin/i)).toHaveCount(0);
@@ -732,7 +742,7 @@ test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async 
   await expectNoA11yViolations(page, "buyer menu");
 
   await switchPersona(page, /Альфа — оператор каталога/i);
-  await navTo(page, "Кабинет поставщика");
+  await navTo(page, "Обзор");
   await primaryNav(page);
   await expectNoA11yViolations(page, "supplier menu");
 

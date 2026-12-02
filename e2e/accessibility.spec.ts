@@ -120,8 +120,40 @@ test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA 
   await navTo(page, "Журнал");
   await expectNoA11yViolations(page, "audit journal");
 
-  // Supplier screens (supplier-side persona).
+  // Supplier screens (supplier-side persona, DESIGN-SUPPLIER-01 shell).
   await switchPersona(page, /Альфа — оператор каталога/);
   await page.waitForTimeout(200);
-  await expectNoA11yViolations(page, "supplier cockpit");
+  await navTo(page, "Обзор");
+  await expectNoA11yViolations(page, "supplier overview");
+
+  // The earlier submit gave this supplier one own suborder.
+  await navTo(page, "Заявки");
+  await expectNoA11yViolations(page, "supplier orders");
+  const reviewLink = page.getByRole("link", { name: "Рассмотреть" }).first();
+  if (await reviewLink.isVisible()) {
+    await reviewLink.click();
+    await expectNoA11yViolations(page, "supplier order detail");
+  }
+
+  await navTo(page, "Мой каталог");
+  await expectNoA11yViolations(page, "supplier catalog");
+  await page.getByRole("link", { name: "Изменить" }).first().click();
+  await expectNoA11yViolations(page, "supplier offer edit");
+
+  await navTo(page, "Импорт");
+  await expectNoA11yViolations(page, "supplier import");
+
+  await navTo(page, "Условия и зоны");
+  await expectNoA11yViolations(page, "supplier conditions");
+
+  await navTo(page, "Профиль");
+  await expectNoA11yViolations(page, "supplier profile");
+
+  // Mobile project only: the supplier bottom bar's "more" sheet must pass too.
+  const supplierMore = page.getByRole("button", { name: "Ещё" });
+  if (await supplierMore.isVisible()) {
+    await supplierMore.click();
+    await expectNoA11yViolations(page, "supplier more sheet");
+    await page.getByRole("button", { name: "Закрыть" }).click();
+  }
 });
