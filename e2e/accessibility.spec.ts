@@ -1,6 +1,6 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { navTo } from "./helpers/nav";
-import AxeBuilder from "@axe-core/playwright";
+import { expectNoA11yViolations } from "./helpers/a11y";
 
 /**
  * Automated accessibility regression gate.
@@ -13,8 +13,6 @@ import AxeBuilder from "@axe-core/playwright";
  *
  * No network calls happen; the app is client-only and the scan is hermetic.
  */
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /** Switch to a demo persona by matching its visible option text. */
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
@@ -30,19 +28,6 @@ async function switchPersona(page: Page, match: RegExp): Promise<void> {
     }
   }
   throw new Error(`Persona not found for ${match}`);
-}
-
-/** Assert the current screen has no detectable WCAG 2.1 A/AA violation. */
-async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  // Surface a readable summary when it fails.
-  const summary = violations
-    .map(
-      (v) =>
-        `[${v.impact}] ${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-    )
-    .join("\n");
-  expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
 }
 
 // A full axe pass over every reachable screen is CPU-heavy; on a loaded local
