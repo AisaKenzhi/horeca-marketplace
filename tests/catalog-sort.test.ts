@@ -87,8 +87,11 @@ const napkins = makeOffer({
   availabilityAt: ONE_HOUR_AGO,
 });
 
+// The unpriced title deliberately sorts before "napkins" alphabetically: if a
+// per-piece offer were ever ranked numerically, it would jump ahead of it and
+// the expected order below would fail.
 const noPrice = makeOffer({
-  title: "tomato",
+  title: "apple",
   amount: 1,
   baseUnit: "kg",
   price: null,
@@ -117,8 +120,8 @@ describe("catalog ordering", () => {
       "sugar",
       "flour",
       "oil",
+      "apple",
       "napkins",
-      "tomato",
     ]);
   });
 });
