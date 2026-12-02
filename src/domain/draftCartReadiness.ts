@@ -48,7 +48,7 @@ export interface DraftCartOfferInput {
 export interface DraftCartSupplierInput {
   readonly organization_id: string;
   readonly display_name: string;
-  readonly verification_status: "pending" | "approved" | "rejected";
+  readonly verification_status: "draft" | "pending" | "approved" | "rejected";
 }
 
 export interface DraftCartLineReview {

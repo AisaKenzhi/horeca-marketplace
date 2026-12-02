@@ -10,6 +10,7 @@ import type {
 import {
   canManageSupplierCatalog,
   deleteBuyerLocation,
+  submitSupplierProfileForReview,
   updateBuyerLocation,
   updateCatalogOfferTerms,
   updateSupplierProfileDisplayName,
@@ -599,5 +600,63 @@ describe("supplier profile display name", () => {
       updateSupplierProfileDisplayName(client, "supplier-1", "  "),
     ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "invalid" });
     expect(updates).toEqual([]);
+  });
+});
+
+describe("supplier profile submission", () => {
+  it("submits through the review RPC only", async () => {
+    const { client, rpc } = createClient({}, { data: true, error: null });
+
+    await expect(
+      submitSupplierProfileForReview(client, "supplier-1"),
+    ).resolves.toBeUndefined();
+
+    expect(rpc).toHaveBeenCalledWith("submit_supplier_profile_for_review", {
+      p_organization_id: "supplier-1",
+    });
+  });
+
+  it("maps a duplicate pending application to already_submitted", async () => {
+    const { client } = createClient(
+      {},
+      { data: null, error: { code: "55000", message: "already pending" } },
+    );
+
+    await expect(
+      submitSupplierProfileForReview(client, "supplier-1"),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "already_submitted" });
+  });
+
+  it("maps a non-submittable profile to invalid", async () => {
+    const { client } = createClient(
+      {},
+      { data: null, error: { code: "23514", message: "profile is not submittable" } },
+    );
+
+    await expect(
+      submitSupplierProfileForReview(client, "supplier-1"),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "invalid" });
+  });
+
+  it("maps a missing membership to permission", async () => {
+    const { client } = createClient(
+      {},
+      {
+        data: null,
+        error: { code: "42501", message: "supplier owner or admin required" },
+      },
+    );
+
+    await expect(
+      submitSupplierProfileForReview(client, "supplier-1"),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "permission" });
+  });
+
+  it("rejects an unexpected RPC payload as an operation failure", async () => {
+    const { client } = createClient({}, { data: false, error: null });
+
+    await expect(
+      submitSupplierProfileForReview(client, "supplier-1"),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "operation_failed" });
   });
 });

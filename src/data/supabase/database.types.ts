@@ -10,7 +10,7 @@ export type MembershipRole =
   | "receiver"
   | "catalog_operator"
   | "order_operator";
-export type VerificationStatus = "pending" | "approved" | "rejected";
+export type VerificationStatus = "draft" | "pending" | "approved" | "rejected";
 export type CatalogAvailability =
   "in_stock" | "low_stock" | "out_of_stock" | "on_request" | "unknown";
 export type PackBaseUnit = "kg" | "l" | "piece";
@@ -460,6 +460,10 @@ export type Database = {
           p_reason: string;
         };
         Returns: string;
+      };
+      submit_supplier_profile_for_review: {
+        Args: { p_organization_id: string };
+        Returns: boolean;
       };
       my_privacy_status: {
         Args: Record<PropertyKey, never>;

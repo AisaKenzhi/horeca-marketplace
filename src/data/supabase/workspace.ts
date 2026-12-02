@@ -606,6 +606,17 @@ export async function createSupplierProfile(
   return unwrap(data, error);
 }
 
+export async function submitSupplierProfileForReview(
+  client: WorkspaceClient,
+  organizationId: string,
+): Promise<void> {
+  const { data, error } = await client.rpc("submit_supplier_profile_for_review", {
+    p_organization_id: organizationId,
+  });
+  if (error) throw mapError(error);
+  if (data !== true) throw new WorkspaceError("operation_failed");
+}
+
 export async function updateSupplierProfileDisplayName(
   client: WorkspaceClient,
   organizationId: string,
