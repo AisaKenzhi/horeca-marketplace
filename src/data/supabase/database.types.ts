@@ -28,6 +28,20 @@ export type OrganizationRow = {
   organization_type: OrganizationType;
   created_by: string;
   created_at: string;
+  archived_at: string | null;
+  archive_reason: string | null;
+};
+
+export type PrivacyDeletionMode = "deleted" | "pseudonymized";
+
+export type PrivacyStatusRow = {
+  notice_version: string | null;
+  notice_acknowledged: boolean | null;
+  optional_contact_consent: boolean | null;
+  decided_at: string | null;
+  disabled_at: string | null;
+  pseudonymized_at: string | null;
+  deletion_mode: PrivacyDeletionMode | null;
 };
 
 export type OrganizationMembershipRow = {
@@ -446,6 +460,38 @@ export type Database = {
           p_reason: string;
         };
         Returns: string;
+      };
+      my_privacy_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: PrivacyStatusRow[];
+      };
+      record_data_notice_decision: {
+        Args: {
+          p_notice_version: string;
+          p_notice_acknowledged: boolean;
+          p_optional_contact_consent: boolean;
+        };
+        Returns: string;
+      };
+      export_my_data: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      close_my_account: {
+        Args: { p_reason: string };
+        Returns: Json;
+      };
+      transfer_organization_ownership: {
+        Args: {
+          p_organization_id: string;
+          p_new_owner_user_id: string;
+          p_reason: string;
+        };
+        Returns: boolean;
+      };
+      archive_organization: {
+        Args: { p_organization_id: string; p_reason: string };
+        Returns: boolean;
       };
     };
     Enums: { [_ in never]: never };

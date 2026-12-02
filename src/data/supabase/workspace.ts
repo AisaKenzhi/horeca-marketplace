@@ -79,6 +79,9 @@ export type WorkspaceErrorCode =
   | "idempotency_conflict"
   | "already_submitted"
   | "location_in_use"
+  | "account_closed"
+  | "ownership_transfer_required"
+  | "already_archived"
   | "operation_failed";
 
 export function canManageSupplierCatalog(role: MembershipRole): boolean {
@@ -111,7 +114,10 @@ function mapError(error: unknown): WorkspaceError {
     return new WorkspaceError("location_in_use");
   }
   if (code === "23505") return new WorkspaceError("duplicate");
-  if (code === "42501") return new WorkspaceError("permission");
+  if (code === "42501") {
+    if (message === "account_closed") return new WorkspaceError("account_closed");
+    return new WorkspaceError("permission");
+  }
   if (code === "PGRST116" || code === "P0002") return new WorkspaceError("not_found");
   if (code === "P0001") {
     if (message === "idempotency key conflict") {
@@ -120,7 +126,13 @@ function mapError(error: unknown): WorkspaceError {
     return new WorkspaceError("offer_unavailable");
   }
   if (code === "40001") return new WorkspaceError("stale_preview");
-  if (code === "55000") return new WorkspaceError("already_submitted");
+  if (code === "55000") {
+    if (message === "ownership_transfer_required") {
+      return new WorkspaceError("ownership_transfer_required");
+    }
+    if (message === "already_archived") return new WorkspaceError("already_archived");
+    return new WorkspaceError("already_submitted");
+  }
   if (code === "22P02" || code === "23514" || code === "23503") {
     return new WorkspaceError("invalid");
   }
@@ -190,6 +202,12 @@ export function workspaceErrorMessage(error: unknown): string {
         return "Этот черновик уже использован для запроса и заморожен. Обновите список запросов.";
       case "location_in_use":
         return "Точку нельзя удалить: она используется сохранённой корзиной или запросом. Изменение названия и адреса не меняет снимок уже отправленного запроса.";
+      case "account_closed":
+        return "Аккаунт закрыт: новые действия и экспорт недоступны.";
+      case "ownership_transfer_required":
+        return "Сначала передайте владение организацией другому участнику: у закрываемого аккаунта должен остаться действующий владелец.";
+      case "already_archived":
+        return "Организация уже архивирована. Повторная архивация не требуется.";
       case "unavailable":
         return "Не удалось связаться с рабочим контуром. Проверьте подключение и повторите попытку.";
       case "operation_failed":
@@ -223,7 +241,9 @@ export async function loadWorkspace(client: WorkspaceClient): Promise<WorkspaceS
   ] = await Promise.all([
     client
       .from("organizations")
-      .select("id,name,organization_type,created_by,created_at")
+      .select(
+        "id,name,organization_type,created_by,created_at,archived_at,archive_reason",
+      )
       .order("created_at", { ascending: true }),
     client.from("organization_memberships").select("organization_id,role"),
     client
@@ -489,7 +509,7 @@ export async function createOrganization(
       organization_type: input.type,
       created_by: input.userId,
     })
-    .select("id,name,organization_type,created_by,created_at")
+    .select("id,name,organization_type,created_by,created_at,archived_at,archive_reason")
     .single();
   return unwrap(data, error);
 }
@@ -1163,4 +1183,130 @@ export async function deleteBuyerDraftCart(
     .maybeSingle();
   if (error) throw mapError(error);
   if (!data) throw new WorkspaceError("not_found");
+}
+
+// ---------------------------------------------------------------------------
+// SEC-PRIVACY-01 / ACC-DELETE-01: account privacy adapters.
+//
+// Thin wrappers over the request-scoped RPC boundary in
+// supabase/migrations/20261202090000_account_privacy_export_and_closure.sql.
+// Every check (closed account, membership, owner role) lives in the database;
+// these helpers only validate the local input shape and map typed errors.
+
+/** Version of the data notice shown in the privacy panel. */
+export const PRIVACY_NOTICE_VERSION = "2026-12-02";
+
+export interface PrivacyDecision {
+  readonly noticeVersion: string | null;
+  readonly noticeAcknowledged: boolean | null;
+  readonly optionalContactConsent: boolean | null;
+  readonly decidedAt: string | null;
+  readonly closed: boolean;
+  readonly deletionMode: "deleted" | "pseudonymized" | null;
+}
+
+export interface AccountClosureResult {
+  readonly mode: "deleted" | "pseudonymized";
+  readonly archivedOrganizationIds: readonly string[];
+}
+
+function validatePrivacyReason(reason: string): string {
+  const normalized = reason.trim();
+  if (normalized.length < 3 || normalized.length > 1000) {
+    throw new WorkspaceError("invalid");
+  }
+  return normalized;
+}
+
+export async function loadPrivacyStatus(
+  client: WorkspaceClient,
+): Promise<PrivacyDecision | null> {
+  const { data, error } = await client.rpc("my_privacy_status");
+  const rows = unwrap(data, error);
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    noticeVersion: row.notice_version,
+    noticeAcknowledged: row.notice_acknowledged,
+    optionalContactConsent: row.optional_contact_consent,
+    decidedAt: row.decided_at,
+    closed: row.disabled_at !== null,
+    deletionMode: row.deletion_mode,
+  };
+}
+
+export async function recordDataNoticeDecision(
+  client: WorkspaceClient,
+  noticeAcknowledged: boolean,
+  optionalContactConsent: boolean,
+): Promise<void> {
+  const { error } = await client.rpc("record_data_notice_decision", {
+    p_notice_version: PRIVACY_NOTICE_VERSION,
+    p_notice_acknowledged: noticeAcknowledged,
+    p_optional_contact_consent: optionalContactConsent,
+  });
+  if (error) throw mapError(error);
+}
+
+export async function exportMyData(client: WorkspaceClient): Promise<Json> {
+  const { data, error } = await client.rpc("export_my_data");
+  if (error) throw mapError(error);
+  if (data === null || data === undefined) throw new WorkspaceError("unavailable");
+  return data;
+}
+
+export async function closeMyAccount(
+  client: WorkspaceClient,
+  reason: string,
+): Promise<AccountClosureResult> {
+  const normalizedReason = validatePrivacyReason(reason);
+  const { data, error } = await client.rpc("close_my_account", {
+    p_reason: normalizedReason,
+  });
+  if (error) throw mapError(error);
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    throw new WorkspaceError("operation_failed");
+  }
+  const mode: unknown = data.mode;
+  const archivedOrganizationIds: unknown = data.archived_organization_ids;
+  if (mode !== "deleted" && mode !== "pseudonymized") {
+    throw new WorkspaceError("operation_failed");
+  }
+  return {
+    mode,
+    archivedOrganizationIds: Array.isArray(archivedOrganizationIds)
+      ? archivedOrganizationIds.filter((id): id is string => typeof id === "string")
+      : [],
+  };
+}
+
+export async function transferOrganizationOwnership(
+  client: WorkspaceClient,
+  organizationId: string,
+  newOwnerUserId: string,
+  reason: string,
+): Promise<void> {
+  const normalizedReason = validatePrivacyReason(reason);
+  const { data, error } = await client.rpc("transfer_organization_ownership", {
+    p_organization_id: organizationId,
+    p_new_owner_user_id: newOwnerUserId,
+    p_reason: normalizedReason,
+  });
+  if (error) throw mapError(error);
+  if (data !== true) throw new WorkspaceError("operation_failed");
+}
+
+export async function archiveOrganization(
+  client: WorkspaceClient,
+  organizationId: string,
+  reason: string,
+): Promise<void> {
+  const normalizedReason = validatePrivacyReason(reason);
+  const { data, error } = await client.rpc("archive_organization", {
+    p_organization_id: organizationId,
+    p_reason: normalizedReason,
+  });
+  if (error) throw mapError(error);
+  if (data !== true) throw new WorkspaceError("operation_failed");
 }
