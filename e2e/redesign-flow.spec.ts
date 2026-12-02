@@ -28,9 +28,80 @@ const SKIP_REASON =
 const ACCOUNT_USER_ID = "00000000-0000-4000-8000-000000000401";
 const ACCOUNT_ORG_ID = "00000000-0000-4000-8000-000000000402";
 const PENDING_SUPPLIER_ORG_ID = "00000000-0000-4000-8000-000000000403";
+const ADMIN_OFFER_ID = "00000000-0000-4000-8000-000000000404";
+const ADMIN_REQUEST_ID = "00000000-0000-4000-8000-000000000405";
+const ADMIN_REQUEST_LINE_ID = "00000000-0000-4000-8000-000000000406";
 const ACCOUNT_EMAIL = "e2e.redesign@example.test";
 const SIGNUP_EMAIL = "e2e.redesign.supplier@example.test";
 const observedAt = new Date().toISOString();
+/** Deliberately older than the demo clock (2026-11-19) and the 24 h threshold. */
+const staleObservedAt = "2026-11-15T09:00:00.000Z";
+
+function adminCatalogOffer(): Record<string, unknown> {
+  return {
+    id: ADMIN_OFFER_ID,
+    supplier_organization_id: PENDING_SUPPLIER_ORG_ID,
+    product_id: null,
+    supplier_sku: "E2E-SKU-1",
+    title: "Synthetic admin rice",
+    category: "Бакалея",
+    sell_unit_label: "мешок 5 кг",
+    units_per_sell_unit: 1,
+    pack_amount: 5,
+    pack_base_unit: "kg",
+    price_amount: 4200,
+    currency: "KZT",
+    moq: 1,
+    order_step: 1,
+    availability: "in_stock",
+    price_valid_until: null,
+    is_published: false,
+    price_observed_at: staleObservedAt,
+    availability_observed_at: staleObservedAt,
+    version: 2,
+    created_at: staleObservedAt,
+    updated_at: staleObservedAt,
+  };
+}
+
+function adminProcurementRequest(): Record<string, unknown> {
+  return {
+    id: ADMIN_REQUEST_ID,
+    organization_id: ACCOUNT_ORG_ID,
+    draft_cart_id: null,
+    buyer_location_id: null,
+    buyer_location_name: "Synthetic location",
+    buyer_location_address: "Synthetic address",
+    buyer_location_delivery_zone: null,
+    seller_type: "supplier",
+    request_status: "submitted",
+    source_list_name: null,
+    submitted_by: ACCOUNT_USER_ID,
+    submitted_at: staleObservedAt,
+  };
+}
+
+function adminProcurementRequestLine(): Record<string, unknown> {
+  return {
+    id: ADMIN_REQUEST_LINE_ID,
+    organization_id: ACCOUNT_ORG_ID,
+    request_id: ADMIN_REQUEST_ID,
+    catalog_offer_id: ADMIN_OFFER_ID,
+    quantity: 2,
+    title: "Synthetic admin rice",
+    sell_unit_label: "мешок 5 кг",
+    units_per_sell_unit: 1,
+    pack_amount: 5,
+    pack_base_unit: "kg",
+    price_amount: 4200,
+    currency: "KZT",
+    availability: "in_stock",
+    catalog_offer_version: 2,
+    price_observed_at: staleObservedAt,
+    availability_observed_at: staleObservedAt,
+    created_at: staleObservedAt,
+  };
+}
 
 interface MockResponse {
   readonly status: number;
@@ -195,14 +266,16 @@ function signedInUser(): Record<string, unknown> {
 
 interface AccountMockState {
   moderatorChecks: number;
+  decisions: number;
 }
 
 /** Only local mock rows; a foreign org id is never returned by these handlers. */
 async function installAccountMocks(
   page: Page,
   moderator: boolean,
+  adminRows = false,
 ): Promise<AccountMockState> {
-  const state: AccountMockState = { moderatorChecks: 0 };
+  const state: AccountMockState = { moderatorChecks: 0, decisions: 0 };
   await mockAuthEndpoint(page, (pathname) => {
     if (pathname.endsWith("/token")) {
       return {
@@ -246,6 +319,11 @@ async function installAccountMocks(
         );
         return;
       }
+      if (pathname.endsWith("/decide_supplier_verification")) {
+        state.decisions += 1;
+        await fulfillJson(route, "00000000-0000-4000-8000-000000000499");
+        return;
+      }
       await fulfillJson(route, []);
       return;
     }
@@ -260,17 +338,42 @@ async function installAccountMocks(
             created_by: ACCOUNT_USER_ID,
             created_at: observedAt,
           },
+          ...(adminRows
+            ? [
+                {
+                  id: PENDING_SUPPLIER_ORG_ID,
+                  name: "Synthetic pending supplier",
+                  organization_type: "supplier",
+                  created_by: ACCOUNT_USER_ID,
+                  created_at: observedAt,
+                },
+              ]
+            : []),
         ],
-        organization_memberships: [{ organization_id: ACCOUNT_ORG_ID, role: "buyer" }],
+        organization_memberships: [
+          { organization_id: ACCOUNT_ORG_ID, role: "buyer" },
+          ...(adminRows
+            ? [{ organization_id: PENDING_SUPPLIER_ORG_ID, role: "owner" }]
+            : []),
+        ],
         buyer_locations: [],
-        supplier_profiles: [],
-        catalog_offers: [],
+        supplier_profiles: adminRows
+          ? [
+              {
+                organization_id: PENDING_SUPPLIER_ORG_ID,
+                display_name: "Synthetic pending supplier",
+                verification_status: "pending",
+                created_at: observedAt,
+              },
+            ]
+          : [],
+        catalog_offers: adminRows ? [adminCatalogOffer()] : [],
         buyer_procurement_lists: [],
         buyer_procurement_list_items: [],
         buyer_draft_carts: [],
         buyer_draft_cart_items: [],
-        buyer_procurement_requests: [],
-        buyer_procurement_request_lines: [],
+        buyer_procurement_requests: adminRows ? [adminProcurementRequest()] : [],
+        buyer_procurement_request_lines: adminRows ? [adminProcurementRequestLine()] : [],
       };
       await fulfillJson(route, rowsByTable[table] ?? []);
       return;
@@ -461,13 +564,22 @@ test("buyer and supplier menus expose only their own demo sections", async ({ pa
 
 test("admin menu is limited to the trusted platform persona", async ({ page }) => {
   await switchPersona(page, /Модератор платформы/i);
-  await navTo(page, "Кабинет оператора");
+  await navTo(page, "Обзор");
   const nav = await primaryNav(page);
-  await expect(nav.getByRole("link", { name: /Кабинет оператора/ })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Журнал" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Мой каталог" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Заявки" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Корзина" })).toHaveCount(0);
+  for (const name of [
+    "Обзор",
+    "Организации",
+    "Каталог",
+    "Заявки",
+    "Обращения",
+    "Журнал",
+    "Допуски",
+  ]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  for (const name of ["Мой каталог", "Корзина", "Списки", "Документы"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
   // "platform admin" is deliberately absent from the schema and the UI.
   await expect(page.getByText(/platform admin/i)).toHaveCount(0);
 });
@@ -519,6 +631,84 @@ test("trusted local moderator sees the queue with an honest limitation", async (
   await expect(page.getByText("Synthetic pending supplier")).toBeVisible();
   await expect(page.getByText(/не юридическая верификация/i)).toBeVisible();
   await expect(page.getByText(/platform admin/i)).toHaveCount(0);
+  expect(state.moderatorChecks).toBeGreaterThan(0);
+});
+
+test("platform admin workspace is read-only and records a synthetic decision", async ({
+  page,
+}) => {
+  test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
+  const state = await installAccountMocks(page, true, true);
+  await page.goto("/admin");
+
+  await expect(
+    page.getByRole("heading", { name: "Платформа под контролем" }),
+  ).toBeVisible();
+  await expect(page.getByRole("group", { name: "Сводка платформы" })).toBeVisible();
+
+  // Moderation stays reachable only through the mocked trusted RPC.
+  const queue = page.getByRole("region", {
+    name: "Очередь проверки поставщиков",
+  });
+  await expect(queue.getByText("Synthetic pending supplier")).toBeVisible();
+  await queue.getByRole("link", { name: "Проверить" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Проверка · Synthetic pending supplier" }),
+  ).toBeVisible();
+  const approve = page.getByRole("button", { name: "Одобрить" });
+  await expect(approve).toBeDisabled();
+  const requestMore = page.getByRole("button", { name: "Запросить сведения" });
+  await expect(requestMore).toBeDisabled();
+  await expect(requestMore).toHaveAccessibleDescription(/не подключён/);
+
+  await page
+    .getByRole("textbox", { name: "Причина решения" })
+    .fill("Synthetic e2e verification");
+  await expect(approve).toBeEnabled();
+  await approve.click();
+  await expect(page.getByText(/Профиль одобрен: решение записано/)).toBeVisible();
+  expect(state.decisions).toBe(1);
+
+  // Every other section is strictly read-only.
+  await clientNavigate(page, "/admin/organizations");
+  const organizations = page.getByRole("region", {
+    name: "Организации и доступ",
+  });
+  await expect(organizations.getByText("E2E redesign buyer")).toBeVisible();
+  await expect(
+    organizations.getByRole("button", { name: "Нет экрана этой записи" }).first(),
+  ).toBeDisabled();
+
+  await clientNavigate(page, "/admin/catalog");
+  const catalog = page.getByRole("region", { name: "Предложения на проверке" });
+  await expect(catalog.getByText("Synthetic admin rice")).toBeVisible();
+  await expect(catalog.getByText(/Цена устарела/)).toBeVisible();
+  await expect(
+    catalog.getByRole("button", { name: "Запросить исправление" }),
+  ).toBeDisabled();
+
+  await clientNavigate(page, "/admin/requests");
+  const requests = page.getByRole("region", { name: "Видимые заявки" });
+  await expect(requests.getByText("E2E redesign buyer")).toBeVisible();
+  await expect(
+    requests.getByRole("button", { name: "Сводка не подключена" }),
+  ).toBeDisabled();
+
+  await clientNavigate(page, "/admin/cases");
+  await expect(page.getByRole("heading", { name: "Обращения" })).toBeVisible();
+  await expect(page.getByText(/хранилище кейсов не подключено/)).toBeVisible();
+
+  await clientNavigate(page, "/admin/gates");
+  const gates = page.getByRole("region", {
+    name: "Операционные допуски платформы",
+  });
+  await expect(gates.getByText("Платежи")).toBeVisible();
+  await expect(gates.getByRole("checkbox")).toHaveCount(0);
+  await expect(gates.getByRole("switch")).toHaveCount(0);
+
+  await expectNoA11yViolations(page, "admin gates");
+  await expectNoHorizontalOverflow(page, "admin gates");
   expect(state.moderatorChecks).toBeGreaterThan(0);
 });
 
@@ -714,7 +904,7 @@ test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async 
   await expectNoA11yViolations(page, "supplier menu");
 
   await switchPersona(page, /Модератор платформы/i);
-  await navTo(page, "Кабинет оператора");
+  await navTo(page, "Обзор");
   await primaryNav(page);
   await expectNoA11yViolations(page, "admin menu");
 });
