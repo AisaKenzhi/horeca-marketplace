@@ -1,6 +1,10 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { navTo } from "./helpers/nav";
 import { expectNoA11yViolations } from "./helpers/a11y";
+import {
+  expectNoHorizontalOverflow,
+  expectNoHorizontalOverflowAtSpecWidths,
+} from "./helpers/reflow";
 
 /**
  * QA slice for the local redesign (see docs/team-lead-plan.md §4 and the
@@ -190,17 +194,6 @@ async function clientNavigate(page: Page, path: string): Promise<void> {
     window.history.pushState({ ...current, idx }, "", nextPath);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, path);
-}
-
-async function expectNoHorizontalOverflow(page: Page, screen: string): Promise<void> {
-  const { documentWidth, viewportWidth } = await page.evaluate(() => ({
-    documentWidth: document.documentElement.scrollWidth,
-    viewportWidth: document.documentElement.clientWidth,
-  }));
-  expect(
-    documentWidth,
-    `horizontal overflow on ${screen}: document ${documentWidth}px, viewport ${viewportWidth}px`,
-  ).toBeLessThanOrEqual(viewportWidth);
 }
 
 /** Roles may be implemented as native radios or as aria-pressed buttons. */
@@ -645,6 +638,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
     page.getByRole("heading", { name: "Платформа под контролем" }),
   ).toBeVisible();
   await expect(page.getByRole("group", { name: "Сводка платформы" })).toBeVisible();
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin overview");
 
   // Moderation stays reachable only through the mocked trusted RPC.
   const queue = page.getByRole("region", {
@@ -669,6 +663,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   await approve.click();
   await expect(page.getByText(/Профиль одобрен: решение записано/)).toBeVisible();
   expect(state.decisions).toBe(1);
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin moderation");
 
   // Every other section is strictly read-only.
   await clientNavigate(page, "/admin/organizations");
@@ -679,6 +674,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   await expect(
     organizations.getByRole("button", { name: "Нет экрана этой записи" }).first(),
   ).toBeDisabled();
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin organizations");
 
   await clientNavigate(page, "/admin/catalog");
   const catalog = page.getByRole("region", { name: "Предложения на проверке" });
@@ -687,6 +683,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   await expect(
     catalog.getByRole("button", { name: "Запросить исправление" }),
   ).toBeDisabled();
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin catalog");
 
   await clientNavigate(page, "/admin/requests");
   const requests = page.getByRole("region", { name: "Видимые заявки" });
@@ -694,10 +691,12 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   await expect(
     requests.getByRole("button", { name: "Сводка не подключена" }),
   ).toBeDisabled();
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin requests");
 
   await clientNavigate(page, "/admin/cases");
   await expect(page.getByRole("heading", { name: "Обращения" })).toBeVisible();
   await expect(page.getByText(/хранилище кейсов не подключено/)).toBeVisible();
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin cases");
 
   await clientNavigate(page, "/admin/gates");
   const gates = page.getByRole("region", {
@@ -706,6 +705,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   await expect(gates.getByText("Платежи")).toBeVisible();
   await expect(gates.getByRole("checkbox")).toHaveCount(0);
   await expect(gates.getByRole("switch")).toHaveCount(0);
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin gates");
 
   await expectNoA11yViolations(page, "admin gates");
   await expectNoHorizontalOverflow(page, "admin gates");

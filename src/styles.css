@@ -1518,6 +1518,12 @@ p {
   font-weight: var(--weight-medium);
   gap: var(--space-1);
 }
+/* A native select's longest option must not widen the 320px layout: the
+   select shrinks to its field instead of forcing the card past the viewport. */
+.field select {
+  width: 100%;
+  min-width: 0;
+}
 .field input,
 .field select,
 .field textarea,
@@ -3852,9 +3858,18 @@ tr.suborder-item .pill-row {
   .workspace-menu {
     display: inline-flex;
     order: -1;
+    flex: none;
+    white-space: nowrap;
     padding: 6px 10px;
-    min-height: 38px;
+    min-height: 44px;
     font-size: 11px;
+  }
+  /* Touch targets stay >= 44px on small screens (design spec §8). */
+  .workspace-header > .persona-switcher select,
+  .field select,
+  .field input,
+  .chip {
+    min-height: 44px;
   }
   .workspace-header {
     flex-wrap: wrap;
