@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { navTo } from "./helpers/nav";
 
 /**
  * Negative / regression scenarios for the locally working slice.
@@ -88,19 +89,6 @@ async function mockAuth(page: Page, user: Record<string, unknown>): Promise<void
     }
     await fulfillJson(route, {});
   });
-}
-
-async function navTo(page: Page, name: string): Promise<void> {
-  const toggle = page.getByRole("button", { name: "Меню" });
-  if (await toggle.isVisible()) {
-    const nav = page.locator("nav#primary-nav");
-    if (!(await nav.isVisible())) await toggle.click();
-  }
-  await page
-    .locator("nav#primary-nav")
-    .getByRole("link", { name, exact: false })
-    .first()
-    .click();
 }
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {

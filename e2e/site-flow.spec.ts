@@ -26,10 +26,19 @@ test("public supplier page is reachable and keeps honest boundaries", async ({
 test("guest navigation exposes supplier entry and how-it-works", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Основная навигация" });
-  const toggle = page.getByRole("button", { name: "Меню" });
-  if ((await toggle.isVisible()) && !(await nav.isVisible())) await toggle.click();
-  await expect(nav.getByRole("link", { name: "Поставщикам" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Как это работает" })).toBeVisible();
-  await nav.getByRole("link", { name: "Как это работает" }).click();
+  // Mobile keeps the brand and the two actions; the informational links live
+  // in the header on desktop and in the footer on mobile.
+  await expect(nav.getByRole("link", { name: "Войти" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Начать закупку" })).toBeVisible();
+  const footer = page.locator(".public-footer");
+  await expect(footer.getByRole("link", { name: "Поставщикам" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "О проекте" })).toBeVisible();
+  await footer.getByRole("link", { name: "Поставщикам" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Поставщикам" }),
+  ).toBeVisible();
+
+  await page.goto("/");
+  await page.locator(".public-footer").getByRole("link", { name: "О проекте" }).click();
   await expect(page.getByRole("heading", { name: "О проекте" })).toBeVisible();
 });

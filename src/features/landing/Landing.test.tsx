@@ -21,34 +21,36 @@ afterEach(() => {
 });
 
 describe("public buyer landing", () => {
-  it("introduces the prototype and links into the demo catalog and account", () => {
+  it("introduces the prototype and links into the demo catalog and how it works", () => {
     renderLanding();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: m.heroTitle }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: `${m.heroTitle}${m.heroTitleAccent}`,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: m.ctaCatalog })).toHaveAttribute(
       "href",
       "/catalog",
     );
-    expect(screen.getByRole("link", { name: m.ctaAccount })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: m.ctaHowItWorks })).toHaveAttribute(
       "href",
-      "/account",
+      "/about",
     );
   });
 
-  it("explains what the prototype solves and its four demo steps", () => {
+  it("explains the value points and its three demo steps", () => {
     renderLanding();
 
-    const solves = screen.getByRole("region", { name: m.solvesTitle });
-    for (const item of m.solves) {
-      expect(
-        within(solves).getByRole("heading", { name: item.title }),
-      ).toBeInTheDocument();
+    for (const item of m.highlights) {
+      expect(screen.getByText(item.title)).toBeInTheDocument();
+      expect(screen.getByText(item.body)).toBeInTheDocument();
     }
 
     const steps = screen.getByRole("region", { name: m.stepsTitle });
     expect(within(steps).getAllByRole("listitem")).toHaveLength(m.steps.length);
+    expect(m.steps).toHaveLength(3);
   });
 
   it("shows only synthetic demo categories", () => {
@@ -58,14 +60,19 @@ describe("public buyer landing", () => {
     for (const name of m.categoryNames) {
       expect(within(categories).getByText(name)).toBeInTheDocument();
     }
-    expect(m.categoryNames).toEqual(["Бакалея", "Масла", "Консервация", "Мясо"]);
+    expect(m.categoryNames).toEqual([
+      "Бакалея",
+      "Кофе и напитки",
+      "Масла и соусы",
+      "Для зала",
+    ]);
   });
 
   it("keeps the working screen clean and links the full disclosure from /about", () => {
     renderLanding();
 
     expect(screen.queryByText(/Данные вымышленные/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: m.aboutLink })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: m.ctaHowItWorks })).toHaveAttribute(
       "href",
       "/about",
     );

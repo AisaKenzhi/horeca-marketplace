@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import {
@@ -153,15 +153,27 @@ describe("authenticated account vertical", () => {
   });
 
   it("keeps synthetic demo routes available alongside /account", () => {
-    renderDemoRoute();
-    expect(screen.getByRole("link", { name: "Как это работает" })).toHaveAttribute(
+    const catalog = renderDemoRoute();
+    expect(
+      screen.getByRole("heading", { name: /Всё для вашей кухни/ }),
+    ).toBeInTheDocument();
+    catalog.unmount();
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AppProvider>
+          <App />
+        </AppProvider>
+      </MemoryRouter>,
+    );
+    const nav = screen.getByRole("navigation", { name: "Основная навигация" });
+    expect(within(nav).getByRole("link", { name: "Как это работает" })).toHaveAttribute(
       "href",
       "/about",
     );
-    expect(screen.getByRole("link", { name: "Рабочий аккаунт" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Войти" })).toHaveAttribute(
       "href",
       "/account",
     );
-    expect(screen.getByRole("heading", { name: /Каталог/ })).toBeInTheDocument();
   });
 });

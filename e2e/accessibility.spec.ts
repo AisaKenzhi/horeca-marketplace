@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { navTo } from "./helpers/nav";
 import AxeBuilder from "@axe-core/playwright";
 
 /**
@@ -14,20 +15,6 @@ import AxeBuilder from "@axe-core/playwright";
  */
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-
-/** Client-side nav via the primary navigation links (opens the mobile menu if needed). */
-async function navTo(page: Page, name: string): Promise<void> {
-  const toggle = page.getByRole("button", { name: "Меню" });
-  if (await toggle.isVisible()) {
-    const nav = page.locator("nav#primary-nav");
-    if (!(await nav.isVisible())) await toggle.click();
-  }
-  await page
-    .locator("nav#primary-nav")
-    .getByRole("link", { name, exact: false })
-    .first()
-    .click();
-}
 
 /** Switch to a demo persona by matching its visible option text. */
 async function switchPersona(page: Page, match: RegExp): Promise<void> {

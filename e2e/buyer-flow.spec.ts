@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { navTo } from "./helpers/nav";
 
 /**
  * End-to-end scenario for the P0 prototype.
@@ -24,20 +25,6 @@ async function switchPersona(page: Page, match: RegExp): Promise<void> {
     }
   }
   throw new Error(`Persona not found for ${match}`);
-}
-
-/** Client-side nav via the primary navigation links (opens the mobile menu if needed). */
-async function navTo(page: Page, name: string): Promise<void> {
-  const toggle = page.getByRole("button", { name: "Меню" });
-  if (await toggle.isVisible()) {
-    const nav = page.locator("nav#primary-nav");
-    if (!(await nav.isVisible())) await toggle.click();
-  }
-  await page
-    .locator("nav#primary-nav")
-    .getByRole("link", { name, exact: false })
-    .first()
-    .click();
 }
 
 /**

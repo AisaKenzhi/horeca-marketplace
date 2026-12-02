@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
+import { navTo } from "./helpers/nav";
 
 /**
  * QA slice for the local redesign (see docs/team-lead-plan.md §4 and the
@@ -69,10 +70,37 @@ async function findCta(page: Page, name: RegExp): Promise<Locator> {
 }
 
 async function primaryNav(page: Page): Promise<Locator> {
-  const toggle = page.getByRole("button", { name: "Меню" });
-  const nav = page.getByRole("navigation", { name: "Основная навигация" });
-  if ((await toggle.isVisible()) && !(await nav.isVisible())) await toggle.click();
-  return nav;
+  // The guest header and the workspace shell both own nav#primary-nav, and a
+  // route change mounts the new shell a frame later. Wait until one of them is
+  // really on screen, then open the collapsed workspace menu if needed.
+  const nav = page.locator("nav#primary-nav");
+  const workspace = page.locator(".workspace-header");
+  const guest = page.locator(".public-header");
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if ((await workspace.count()) > 0 && (await workspace.isVisible())) {
+      const toggle = workspace.getByRole("button", { name: "Меню" });
+      // A click can race the route commit on a loaded CI runner; only press
+      // while the drawer is still closed so a retry never re-closes it.
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        if (await nav.isVisible()) break;
+        if (!(await toggle.isVisible())) {
+          await page.waitForTimeout(100);
+          continue;
+        }
+        await toggle.click();
+        await page.waitForTimeout(100);
+      }
+      await expect(nav).toBeVisible();
+      return nav;
+    }
+    if ((await guest.count()) > 0 && (await guest.isVisible())) {
+      await expect(nav).toBeVisible();
+      return nav;
+    }
+    await page.waitForTimeout(100);
+  }
+  throw new Error("Neither the guest nor the workspace shell appeared");
 }
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
@@ -302,7 +330,7 @@ async function openAccountAdminSection(page: Page): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  const landingCta = await findCta(page, /Открыть каталог/i);
+  const landingCta = await findCta(page, /Перейти в каталог/i);
   test.skip((await landingCta.count()) === 0, SKIP_REASON);
 });
 
@@ -318,17 +346,16 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
     await expect(page.getByText(falsePromise)).toHaveCount(0);
   }
 
-  await (await findCta(page, /Открыть каталог/i)).click();
+  await (await findCta(page, /Перейти в каталог/i)).click();
   await expect(page).toHaveURL(/\/catalog$/);
-  await expect(
-    page.getByRole("heading", { name: /Каталог \(демо-данные\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Всё для вашей кухни/ })).toBeVisible();
   const nav = await primaryNav(page);
-  await expect(nav.getByRole("link", { name: "Как это работает" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Каталог" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Корзина" })).toBeVisible();
 
   await page.goto("/");
-  const accountNav = await primaryNav(page);
-  await accountNav.getByRole("link", { name: /Рабочий аккаунт/i }).click();
+  const guestNav = await primaryNav(page);
+  await guestNav.getByRole("link", { name: "Войти" }).click();
   await expect(page).toHaveURL(/\/account/);
   if (usesLocalAuthMock) {
     await expect(page.getByLabel("Email")).toBeVisible();
@@ -413,6 +440,7 @@ test("registration offers Я клиент / Я поставщик without presel
 
 test("buyer and supplier menus expose only their own demo sections", async ({ page }) => {
   await switchPersona(page, /Айдос — владелец кафе/i);
+  await navTo(page, "Каталог");
   const buyerNav = await primaryNav(page);
   for (const name of [
     "Каталог",
@@ -443,6 +471,7 @@ test("buyer and supplier menus expose only their own demo sections", async ({ pa
 
 test("admin menu is limited to the trusted platform persona", async ({ page }) => {
   await switchPersona(page, /Модератор платформы/i);
+  await navTo(page, "Кабинет оператора");
   const nav = await primaryNav(page);
   await expect(nav.getByRole("link", { name: /Кабинет оператора/ })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Журнал" })).toBeVisible();
@@ -512,18 +541,22 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
   await page.setViewportSize({ width: 320, height: 700 });
   await expectNoHorizontalOverflow(page, "landing 320px");
 
+  // The guest header keeps only the brand and two actions at this width; the
+  // workspace keeps its menu, which must stay keyboard operable and reflow.
+  await (await findCta(page, /Перейти в каталог/i)).click();
+  await expect(page).toHaveURL(/\/catalog$/);
   const toggle = page.getByRole("button", { name: "Меню" });
-  if (await toggle.isVisible()) {
-    await toggle.focus();
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      (await primaryNav(page)).getByRole("link", { name: "Каталог" }),
-    ).toBeVisible();
-  }
-  await expectNoHorizontalOverflow(page, "expanded mobile menu 320px");
+  await expect(toggle).toBeVisible();
+  await toggle.focus();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.locator("nav#primary-nav").getByRole("link", { name: "Каталог" }),
+  ).toBeVisible();
+  await expectNoHorizontalOverflow(page, "expanded workspace menu 320px");
+  await page.goto("/");
 
   test.skip(
     !usesLocalAuthMock,
@@ -538,7 +571,7 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
     }
     return { status: 401, body: { message: "Missing authorization header" } };
   });
-  await (await findCta(page, /Рабочий аккаунт/i)).click();
+  await (await findCta(page, /Войти/)).click();
   await expect(
     page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
   ).toBeVisible();
@@ -599,14 +632,17 @@ test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async 
 
   await page.goto("/");
   await switchPersona(page, /Айдос — владелец кафе/i);
+  await navTo(page, "Каталог");
   await primaryNav(page);
   await expectNoA11yViolations(page, "buyer menu");
 
   await switchPersona(page, /Альфа — оператор каталога/i);
+  await navTo(page, "Кабинет поставщика");
   await primaryNav(page);
   await expectNoA11yViolations(page, "supplier menu");
 
   await switchPersona(page, /Модератор платформы/i);
+  await navTo(page, "Кабинет оператора");
   await primaryNav(page);
   await expectNoA11yViolations(page, "admin menu");
 });
@@ -621,5 +657,5 @@ test("full disclosure lives on /about, not on working screens", async ({ page })
   await expect(
     page.getByText(/реальные заказы, платежи, доставки и уведомления не создаются/),
   ).toBeVisible();
-  await expect(page.getByText(/вымышлены/)).toBeVisible();
+  await expect(page.getByText(/вымышлены/).first()).toBeVisible();
 });
