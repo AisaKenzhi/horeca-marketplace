@@ -90,6 +90,41 @@ describe("BuyerOfferDetail — BUY-SCREENS-01 product page", () => {
     expect(basket.lines[0]?.quantity).toBe(2);
   });
 
+  it("steps the field by the order step with the arrow keys", async () => {
+    const user = userEvent.setup();
+    renderDetail(offerAlphaFlour);
+
+    const quantity = screen.getByLabelText(/Количество/);
+    expect(quantity).toHaveValue("2");
+    // Fresh basket: the next orderable increments are 4 and 6, never 3.
+    await user.type(quantity, "{ArrowUp}");
+    expect(quantity).toHaveValue("4");
+    await user.type(quantity, "{ArrowUp}");
+    expect(quantity).toHaveValue("6");
+    await user.type(quantity, "{ArrowDown}");
+    expect(quantity).toHaveValue("4");
+    // The spinner never goes below the smallest valid increment.
+    await user.type(quantity, "{ArrowDown}{ArrowDown}{ArrowDown}");
+    expect(quantity).toHaveValue("2");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("steps a repair base by the order step too", async () => {
+    const user = userEvent.setup();
+    const existing = makeBasketLine("line-arrow-repair", offerAlphaFlour, 7);
+    renderDetail(offerAlphaFlour, [existing]);
+
+    // Seven is off the step of two; the repair increment is one, and the
+    // arrows keep the combined line on the step lattice (7+3=10).
+    const quantity = screen.getByLabelText(/Количество/);
+    expect(quantity).toHaveValue("1");
+    await user.type(quantity, "{ArrowUp}");
+    expect(quantity).toHaveValue("3");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.type(quantity, "{ArrowDown}");
+    expect(quantity).toHaveValue("1");
+  });
+
   it("keeps a fractional quantity from crashing the page and recovers", async () => {
     const user = userEvent.setup();
     renderDetail(offerAlphaFlour);
@@ -115,7 +150,7 @@ describe("BuyerOfferDetail — BUY-SCREENS-01 product page", () => {
 
     // Six bags are already in the basket; adding one would break the step of
     // two, so the default adds two and keeps the group submittable.
-    expect(screen.getByLabelText(/Количество/)).toHaveValue(2);
+    expect(screen.getByLabelText(/Количество/)).toHaveValue("2");
     await user.click(screen.getByRole("button", { name: /В корзину/ }));
 
     const basket = repo.getBasketForOrg({
@@ -141,7 +176,7 @@ describe("BuyerOfferDetail — BUY-SCREENS-01 product page", () => {
     const existing = makeBasketLine("line-detail-beef", beef, 5);
     const repo = renderDetail(beef, [existing]);
 
-    expect(screen.getByLabelText(/Количество/)).toHaveValue(1);
+    expect(screen.getByLabelText(/Количество/)).toHaveValue("1");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /В корзину/ })).toBeEnabled();
 
@@ -161,7 +196,7 @@ describe("BuyerOfferDetail — BUY-SCREENS-01 product page", () => {
     const existing = makeBasketLine("line-detail-offstep", offerAlphaFlour, 7);
     const repo = renderDetail(offerAlphaFlour, [existing]);
 
-    expect(screen.getByLabelText(/Количество/)).toHaveValue(1);
+    expect(screen.getByLabelText(/Количество/)).toHaveValue("1");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /В корзину/ })).toBeEnabled();
 

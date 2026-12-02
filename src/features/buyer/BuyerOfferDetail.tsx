@@ -117,6 +117,20 @@ export function BuyerOfferDetail(): ReactNode {
     }
   };
 
+  /**
+   * Arrow keys move between ORDERABLE increments, not between raw integers:
+   * a native number stepper steps by 1 (or snaps to a min-anchored lattice),
+   * which selects amounts the buyer cannot add. The floor is the smallest
+   * valid increment for the current basket line.
+   */
+  const stepIncrement = (direction: 1 | -1): void => {
+    const current = Number(quantityInput);
+    if (!Number.isInteger(current) || current <= 0) return;
+    const smallestValid = defaultOrderQuantity(offer.packaging, existingQuantity);
+    const next = current + direction * offer.packaging.orderStep;
+    setQuantityInput(String(Math.max(next, smallestValid)));
+  };
+
   return (
     <div className="stack">
       <div className="offer-detail-top">
@@ -175,15 +189,22 @@ export function BuyerOfferDetail(): ReactNode {
             <label className="field offer-qty">
               <span>{messages.common.quantity}</span>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={1}
-                step={1}
                 value={quantityInput}
                 disabled={!canEditBasket}
                 aria-invalid={!incrementCheck.ok}
                 aria-describedby={!incrementCheck.ok ? "offer-quantity-error" : undefined}
                 onChange={(e) => setQuantityInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    stepIncrement(1);
+                  } else if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    stepIncrement(-1);
+                  }
+                }}
               />
             </label>
             <button
