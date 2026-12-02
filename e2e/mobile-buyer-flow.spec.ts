@@ -254,6 +254,12 @@ async function installLocalSupabaseMocks(page: Page): Promise<E2EMockState> {
       await fulfillJson(route, false);
       return;
     }
+    // Privacy status is a read-only RPC; this synthetic buyer has no saved
+    // decision, so the panel starts from the unacknowledged notice state.
+    if (method === "POST" && table === "my_privacy_status") {
+      await fulfillJson(route, []);
+      return;
+    }
 
     const body = requestBody(route);
     const rowId = url.searchParams.get("id")?.replace(/^eq\./, "");

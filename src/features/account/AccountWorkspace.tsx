@@ -18,6 +18,7 @@ import { WorkspaceNav } from "@/features/account/WorkspaceNav";
 import { CatalogOfferTermsForm } from "@/features/account/CatalogOfferTermsForm";
 import { OrganizationAccess } from "@/features/account/OrganizationAccess";
 import { OperatorModerationPanel } from "@/features/account/OperatorModerationPanel";
+import { PrivacyPanel } from "@/features/account/PrivacyPanel";
 import { SupplierCatalogImportPanel } from "@/features/account/SupplierCatalogImportPanel";
 import { SupplierSuborderInboxPanel } from "@/features/account/SupplierSuborderInboxPanel";
 import {
@@ -1104,6 +1105,23 @@ export function AccountWorkspaceReady({
       </section>
 
       <OperatorModerationPanel client={client} />
+
+      <PrivacyPanel
+        client={client}
+        userId={user.id}
+        email={user.email ?? "пользователь Supabase"}
+        organization={
+          activeOrganization
+            ? {
+                id: activeOrganization.id,
+                name: activeOrganization.name,
+                role: activeOrganization.role,
+                archivedAt: activeOrganization.archived_at,
+              }
+            : null
+        }
+        onChanged={() => setRefreshKey((value) => value + 1)}
+      />
 
       <section
         id="workspace-boundary"

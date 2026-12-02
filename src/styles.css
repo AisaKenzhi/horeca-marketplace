@@ -629,6 +629,19 @@ textarea:disabled {
   font-family: ui-monospace, monospace;
   font-size: 0.8rem;
 }
+.privacy-export {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .muted {
   color: var(--muted);

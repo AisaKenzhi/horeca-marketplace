@@ -13,6 +13,8 @@ import type {
 import type { WorkspaceClient, WorkspaceSnapshot } from "@/data/supabase/workspace";
 import {
   deleteBuyerLocation,
+  listOrganizationMembers,
+  loadPrivacyStatus,
   loadWorkspace,
   updateBuyerLocation,
   updateSupplierProfileDisplayName,
@@ -23,8 +25,15 @@ vi.mock("@/data/supabase/workspace", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/data/supabase/workspace")>();
   return {
     ...actual,
+    archiveOrganization: vi.fn(),
+    closeMyAccount: vi.fn(),
     deleteBuyerLocation: vi.fn(),
+    exportMyData: vi.fn(),
+    listOrganizationMembers: vi.fn(),
     loadWorkspace: vi.fn(),
+    loadPrivacyStatus: vi.fn(),
+    recordDataNoticeDecision: vi.fn(),
+    transferOrganizationOwnership: vi.fn(),
     updateBuyerLocation: vi.fn(),
     updateSupplierProfileDisplayName: vi.fn(),
   };
@@ -61,6 +70,8 @@ function workspaceSnapshot(
         organization_type: organizationType,
         created_by: user.id,
         created_at: createdAt,
+        archived_at: null,
+        archive_reason: null,
         role,
       },
     ],
@@ -81,6 +92,8 @@ beforeEach(() => {
   vi.mocked(updateBuyerLocation).mockResolvedValue(location);
   vi.mocked(deleteBuyerLocation).mockResolvedValue();
   vi.mocked(updateSupplierProfileDisplayName).mockResolvedValue(supplierProfile);
+  vi.mocked(loadPrivacyStatus).mockResolvedValue(null);
+  vi.mocked(listOrganizationMembers).mockResolvedValue([]);
 });
 
 afterEach(() => {
