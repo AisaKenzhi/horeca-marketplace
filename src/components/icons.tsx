@@ -24,6 +24,7 @@ const PATHS = {
   refresh: "M20 7v5h-5M4 17v-5h5M6 7a8 8 0 0113 3M18 17a8 8 0 01-13-3",
   box: "M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10",
   clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
+  filter: "M3 5h18M6 12h12M10 19h4",
   user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
 } as const;
 

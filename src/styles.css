@@ -1925,6 +1925,9 @@ p {
   .app-main {
     padding-bottom: 5.5rem;
   }
+  .app-shell:has(.bottom-nav) .workspace-footer {
+    padding-bottom: calc(18px + 64px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ==========================================================================
@@ -2927,6 +2930,9 @@ p {
   color: #ffffff;
   font-weight: 600;
 }
+.filter-toggle-row {
+  display: none;
+}
 .catalog-layout {
   display: grid;
   grid-template-columns: 174px minmax(0, 1fr);
@@ -3357,8 +3363,20 @@ p {
   .catalog-layout {
     grid-template-columns: minmax(0, 1fr);
   }
+  .filter-toggle-row {
+    display: flex;
+    margin-bottom: 12px;
+  }
   .filter-panel {
     display: none;
+  }
+  .filter-panel.filter-panel-open {
+    display: block;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 }
 

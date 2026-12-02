@@ -616,6 +616,69 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
   await expectNoHorizontalOverflow(page, "login error 375px");
 });
 
+test("mobile catalog filter disclosure exposes the supplier filter", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navTo(page, "Каталог");
+
+  const toggle = page.getByRole("button", { name: "Фильтры" });
+  await expect(toggle).toBeVisible();
+  await expect(page.locator("#catalog-filter-panel")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  const panel = page.locator("#catalog-filter-panel");
+  await expect(panel).toBeVisible();
+  await panel.getByRole("radio", { name: "Поставщик «Гамма» (демо)" }).check();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("article", { name: /Мука пшеничная/ })).toHaveCount(0);
+
+  await panel.getByRole("radio", { name: "Все поставщики" }).check();
+  await expect(page.getByRole("article", { name: /Мука пшеничная/ })).toBeVisible();
+});
+
+test("mobile buyer footer stays clickable above the fixed tab bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navTo(page, "Каталог");
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const footerLink = page
+    .locator(".workspace-footer")
+    .getByRole("link", { name: "О проекте" });
+  await expect(footerLink).toBeVisible();
+  await footerLink.click();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test("workspace menu is a keyboard-safe modal drawer on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navTo(page, "Каталог");
+
+  const toggle = page.locator(".workspace-menu");
+  const drawer = page.locator("#workspace-sidebar");
+  await expect(toggle).toBeVisible();
+  await expect(drawer).toBeHidden();
+
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(drawer).toBeVisible();
+  await expect
+    .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+
+  for (let index = 0; index < 15; index += 1) await page.keyboard.press("Tab");
+  await expect
+    .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
 test("axe WCAG 2.1 A/AA gate covers landing, roles and role-aware menus", async ({
   page,
 }) => {

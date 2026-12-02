@@ -6,6 +6,8 @@
  */
 
 import {
+  cloneElement,
+  isValidElement,
   useEffect,
   useId,
   useRef,
@@ -199,12 +201,28 @@ export function Field({
   const base = useId();
   const hintId = hint ? `${base}-hint` : undefined;
   const errorId = error ? `${base}-error` : undefined;
+  const describedBy = [hintId, errorId]
+    .filter((id): id is string => Boolean(id))
+    .join(" ");
+  const controlProps: { "aria-describedby"?: string; "aria-invalid"?: true } = {};
+  const control = isValidElement<{ "aria-describedby"?: string; "aria-invalid"?: true }>(
+    children,
+  )
+    ? (() => {
+        const merged = [children.props["aria-describedby"], describedBy]
+          .filter((id): id is string => Boolean(id))
+          .join(" ");
+        if (merged.length > 0) controlProps["aria-describedby"] = merged;
+        if (error) controlProps["aria-invalid"] = true;
+        return cloneElement(children, controlProps);
+      })()
+    : children;
   return (
     <div className={["field", className].filter(Boolean).join(" ")}>
       <label htmlFor={htmlFor} className={hideLabel ? "sr-only" : undefined}>
         {label}
       </label>
-      {children}
+      {control}
       {hint ? (
         <p className="field-hint" id={hintId}>
           {hint}

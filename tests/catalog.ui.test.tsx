@@ -41,6 +41,59 @@ describe("buyer catalog UI", () => {
     );
   });
 
+  it("search covers product, category, supplier and SKU labels", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByText(/Мука пшеничная в\/с/);
+    const search = screen.getByLabelText("Поиск по каталогу");
+
+    await user.type(search, "Альфа");
+    expect(screen.getByRole("article", { name: /Мука пшеничная/ })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: /Сахар-песок/ })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Масло подсолнечное/ })).toBeNull();
+
+    await user.clear(search);
+    await user.type(search, "Консервация");
+    expect(screen.getByRole("article", { name: /Томатная паста/ })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Мука пшеничная/ })).toBeNull();
+
+    await user.clear(search);
+    await user.type(search, "GAM-RICE");
+    expect(screen.getByRole("article", { name: /Рис длиннозёрный/ })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Масло подсолнечное/ })).toBeNull();
+  });
+
+  it("sorts by the advertised package price and keeps unknown prices last", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByText(/Мука пшеничная в\/с/);
+    await user.selectOptions(screen.getByLabelText("Сортировка"), "price");
+
+    const titles = screen
+      .getAllByRole("article")
+      .map((article) => article.getAttribute("aria-label") ?? "");
+    expect(titles[0]).toMatch(/Масло подсолнечное/);
+    expect(titles.at(-1)).toMatch(/Томатная паста/);
+    const sugar = titles.findIndex((title) => /Сахар-песок/.test(title));
+    const flour = titles.findIndex((title) => /Мука пшеничная/.test(title));
+    expect(flour).toBeGreaterThan(-1);
+    expect(sugar).toBeGreaterThan(flour);
+  });
+
+  it("puts fresh offers before stale and unknown ones by default", async () => {
+    renderApp();
+    await screen.findByText(/Мука пшеничная в\/с/);
+
+    const titles = screen
+      .getAllByRole("article")
+      .map((article) => article.getAttribute("aria-label") ?? "");
+    expect(titles[0]).toMatch(/Масло подсолнечное/);
+    expect(titles.at(-1)).toMatch(/Томатная паста/);
+    const beef = titles.findIndex((title) => /Говядина/.test(title));
+    const oil = titles.findIndex((title) => /Масло подсолнечное/.test(title));
+    expect(beef).toBeGreaterThan(oil);
+  });
+
   it("adds an item to the basket", async () => {
     const user = userEvent.setup();
     renderApp();

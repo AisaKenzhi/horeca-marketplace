@@ -1,4 +1,12 @@
-import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { Button, Notice } from "@/components/primitives";
@@ -134,6 +142,50 @@ function initials(displayName: string): string {
 function AppShell(): ReactNode {
   const { membership, messages, repo, session, state } = useApp();
   const [navOpen, setNavOpen] = useState(false);
+  const sidebar = useRef<HTMLElement | null>(null);
+
+  // The mobile sidebar is a modal drawer: move focus inside it, keep Tab
+  // inside, close on Escape and return focus to the trigger. The desktop
+  // sidebar is permanent and must stay non-modal.
+  useEffect(() => {
+    if (!navOpen) return;
+    if (typeof window.matchMedia !== "function") return;
+    if (!window.matchMedia("(max-width: 780px)").matches) return;
+    const drawer = sidebar.current;
+    if (!drawer) return;
+
+    const focusables = (): HTMLElement[] =>
+      [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter(
+        (element) => element.offsetParent !== null,
+      );
+
+    focusables()[0]?.focus();
+
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setNavOpen(false);
+        document.querySelector<HTMLButtonElement>(".workspace-menu")?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [navOpen]);
 
   const basket = isBuyerSide(membership) ? repo.getBasketForOrg(session) : null;
   const basketCount = basket?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
@@ -189,6 +241,7 @@ function AppShell(): ReactNode {
 
       <aside
         id="workspace-sidebar"
+        ref={sidebar}
         className={`sidebar ${navOpen ? "sidebar-open" : ""}`}
         aria-label={roleLabel(membership)}
       >

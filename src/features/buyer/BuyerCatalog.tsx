@@ -202,6 +202,7 @@ export function BuyerCatalog(): ReactNode {
   const [category, setCategory] = useState<string | null>(null);
   const [supplierId, setSupplierId] = useState<string>("__all__");
   const [sortByUnitPrice, setSortByUnitPrice] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const suppliersById = useMemo(
@@ -225,6 +226,14 @@ export function BuyerCatalog(): ReactNode {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const rank = (state: "fresh" | "stale" | "unknown"): number =>
+      state === "fresh" ? 0 : state === "stale" ? 1 : 2;
+    const freshnessRank = (offer: SupplierOffer): number =>
+      rank(
+        evaluateFreshness(offer.pricePerSellUnit, config.demoNow, config.freshness).state,
+      ) +
+      rank(evaluateFreshness(offer.availability, config.demoNow, config.freshness).state);
+
     return repo
       .visibleCatalog()
       .filter((o) => {
@@ -232,23 +241,46 @@ export function BuyerCatalog(): ReactNode {
         const product = productsById.get(o.productId);
         if (category !== null && product?.category !== category) return false;
         if (q.length === 0) return true;
-        return (
-          o.title.toLowerCase().includes(q) || o.supplierSku.toLowerCase().includes(q)
-        );
+        // The placeholder promises product, category and supplier search, so
+        // every displayed label participates in the match.
+        const supplier = suppliersById.get(o.supplierId);
+        const haystack = [
+          o.title,
+          o.supplierSku,
+          product?.category ?? "",
+          supplier?.displayName ?? "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
       })
       .sort((a, b) => {
-        if (!sortByUnitPrice) return a.title.localeCompare(b.title, "ru");
-        const ua =
-          a.pricePerSellUnit.value &&
-          unitPrice(a.pricePerSellUnit.value.amount, a.packaging.sellUnit);
-        const ub =
-          b.pricePerSellUnit.value &&
-          unitPrice(b.pricePerSellUnit.value.amount, b.packaging.sellUnit);
-        if (!ua || !ua.comparable) return 1;
-        if (!ub || !ub.comparable) return -1;
-        return ua.perBaseUnitMinor - ub.perBaseUnitMinor;
+        if (sortByUnitPrice) {
+          // «Цена по возрастанию» follows the advertised sell-unit price.
+          const pa = a.pricePerSellUnit.value;
+          const pb = b.pricePerSellUnit.value;
+          if (!pa) return pb ? 1 : a.title.localeCompare(b.title, "ru");
+          if (!pb) return -1;
+          if (pa.amount !== pb.amount) return pa.amount - pb.amount;
+          return a.title.localeCompare(b.title, "ru");
+        }
+        // «Сначала актуальные» uses the same independent freshness checks as
+        // the cards: fresh rows first, then stale, then unknown.
+        const diff = freshnessRank(a) - freshnessRank(b);
+        if (diff !== 0) return diff;
+        return a.title.localeCompare(b.title, "ru");
       });
-  }, [repo, query, category, supplierId, sortByUnitPrice, productsById]);
+  }, [
+    repo,
+    query,
+    category,
+    supplierId,
+    sortByUnitPrice,
+    productsById,
+    suppliersById,
+    config.demoNow,
+    config.freshness,
+  ]);
 
   function handleAdd(offerId: string, quantity: number): void {
     repo.addToBasket(session, offerId, quantity);
@@ -260,6 +292,7 @@ export function BuyerCatalog(): ReactNode {
     setCategory(null);
     setSupplierId("__all__");
     setSortByUnitPrice(false);
+    setFiltersOpen(false);
   }
 
   return (
@@ -336,8 +369,26 @@ export function BuyerCatalog(): ReactNode {
         </p>
       ) : null}
 
+      <div className="filter-toggle-row">
+        <Button
+          variant="outline"
+          className="filter-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="catalog-filter-panel"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <Icon name="filter" size={15} />
+          {filtersOpen ? "Скрыть фильтры" : "Фильтры"}
+          {supplierId !== "__all__" || category !== null ? " · выбрано" : ""}
+        </Button>
+      </div>
+
       <div className="catalog-layout">
-        <aside className="filter-panel" aria-label="Фильтры каталога">
+        <aside
+          id="catalog-filter-panel"
+          className={`filter-panel ${filtersOpen ? "filter-panel-open" : ""}`}
+          aria-label="Фильтры каталога"
+        >
           <h4>Поставщик</h4>
           <label>
             <input
