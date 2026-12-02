@@ -665,6 +665,10 @@ test("workspace menu is a keyboard-safe modal drawer on mobile", async ({ page }
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(drawer).toBeVisible();
+  // Screen readers must see the open overlay as a modal dialog, not as the
+  // permanent desktop sidebar.
+  await expect(drawer).toHaveAttribute("role", "dialog");
+  await expect(drawer).toHaveAttribute("aria-modal", "true");
   await expect
     .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
     .toBe(true);
@@ -674,6 +678,20 @@ test("workspace menu is a keyboard-safe modal drawer on mobile", async ({ page }
     .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
     .toBe(true);
 
+  // Widening past the breakpoint returns the permanent sidebar: the Tab trap
+  // and modal semantics must disappear with it.
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect
+    .poll(() => drawer.evaluate((el) => el.getAttribute("aria-modal")))
+    .toBeNull();
+  await drawer.getByRole("link", { name: "О проекте" }).focus();
+  await page.keyboard.press("Tab");
+  await expect
+    .poll(() => drawer.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(false);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(drawer).toHaveAttribute("aria-modal", "true");
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
   await expect(toggle).toBeFocused();

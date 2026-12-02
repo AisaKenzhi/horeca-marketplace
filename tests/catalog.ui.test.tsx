@@ -63,21 +63,22 @@ describe("buyer catalog UI", () => {
     expect(screen.queryByRole("article", { name: /Масло подсолнечное/ })).toBeNull();
   });
 
-  it("sorts by the advertised package price and keeps unknown prices last", async () => {
+  it("sorts by converted unit price and keeps unknown prices last", async () => {
     const user = userEvent.setup();
     renderApp();
     await screen.findByText(/Мука пшеничная в\/с/);
-    await user.selectOptions(screen.getByLabelText("Сортировка"), "price");
+    await user.selectOptions(screen.getByLabelText("Сортировка"), "unitPrice");
 
     const titles = screen
       .getAllByRole("article")
       .map((article) => article.getAttribute("aria-label") ?? "");
-    expect(titles[0]).toMatch(/Масло подсолнечное/);
+    // Sugar is 560/kg, flour is 640/kg, so the larger sack is cheaper per kg.
+    expect(titles[0]).toMatch(/Сахар-песок/);
     expect(titles.at(-1)).toMatch(/Томатная паста/);
     const sugar = titles.findIndex((title) => /Сахар-песок/.test(title));
     const flour = titles.findIndex((title) => /Мука пшеничная/.test(title));
     expect(flour).toBeGreaterThan(-1);
-    expect(sugar).toBeGreaterThan(flour);
+    expect(sugar).toBeLessThan(flour);
   });
 
   it("puts fresh offers before stale and unknown ones by default", async () => {

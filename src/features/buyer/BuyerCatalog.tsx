@@ -20,6 +20,7 @@ import {
 } from "@/domain/freshness";
 import { unitPrice } from "@/domain/packaging";
 import { formatMoney } from "@/domain/money";
+import { compareCatalogOffers, type CatalogSort } from "@/domain/catalog-sort";
 import type { SupplierOffer, SupplierProfile } from "@/domain/entities";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 
@@ -201,7 +202,7 @@ export function BuyerCatalog(): ReactNode {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [supplierId, setSupplierId] = useState<string>("__all__");
-  const [sortByUnitPrice, setSortByUnitPrice] = useState(false);
+  const [sort, setSort] = useState<CatalogSort>("fresh");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -226,14 +227,6 @@ export function BuyerCatalog(): ReactNode {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const rank = (state: "fresh" | "stale" | "unknown"): number =>
-      state === "fresh" ? 0 : state === "stale" ? 1 : 2;
-    const freshnessRank = (offer: SupplierOffer): number =>
-      rank(
-        evaluateFreshness(offer.pricePerSellUnit, config.demoNow, config.freshness).state,
-      ) +
-      rank(evaluateFreshness(offer.availability, config.demoNow, config.freshness).state);
-
     return repo
       .visibleCatalog()
       .filter((o) => {
@@ -254,28 +247,13 @@ export function BuyerCatalog(): ReactNode {
           .toLowerCase();
         return haystack.includes(q);
       })
-      .sort((a, b) => {
-        if (sortByUnitPrice) {
-          // «Цена по возрастанию» follows the advertised sell-unit price.
-          const pa = a.pricePerSellUnit.value;
-          const pb = b.pricePerSellUnit.value;
-          if (!pa) return pb ? 1 : a.title.localeCompare(b.title, "ru");
-          if (!pb) return -1;
-          if (pa.amount !== pb.amount) return pa.amount - pb.amount;
-          return a.title.localeCompare(b.title, "ru");
-        }
-        // «Сначала актуальные» uses the same independent freshness checks as
-        // the cards: fresh rows first, then stale, then unknown.
-        const diff = freshnessRank(a) - freshnessRank(b);
-        if (diff !== 0) return diff;
-        return a.title.localeCompare(b.title, "ru");
-      });
+      .sort(compareCatalogOffers(sort, config.demoNow, config.freshness));
   }, [
     repo,
     query,
     category,
     supplierId,
-    sortByUnitPrice,
+    sort,
     productsById,
     suppliersById,
     config.demoNow,
@@ -291,7 +269,7 @@ export function BuyerCatalog(): ReactNode {
     setQuery("");
     setCategory(null);
     setSupplierId("__all__");
-    setSortByUnitPrice(false);
+    setSort("fresh");
     setFiltersOpen(false);
   }
 
@@ -332,11 +310,13 @@ export function BuyerCatalog(): ReactNode {
         <Field htmlFor="catalog-sort" label="Сортировка" hideLabel className="sort-field">
           <select
             id="catalog-sort"
-            value={sortByUnitPrice ? "price" : "fresh"}
-            onChange={(e) => setSortByUnitPrice(e.target.value === "price")}
+            value={sort}
+            onChange={(e) =>
+              setSort(e.target.value === "unitPrice" ? "unitPrice" : "fresh")
+            }
           >
             <option value="fresh">Сначала актуальные</option>
-            <option value="price">Цена по возрастанию</option>
+            <option value="unitPrice">Цена за кг/л</option>
           </select>
         </Field>
       </div>

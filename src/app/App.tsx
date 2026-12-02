@@ -142,15 +142,26 @@ function initials(displayName: string): string {
 function AppShell(): ReactNode {
   const { membership, messages, repo, session, state } = useApp();
   const [navOpen, setNavOpen] = useState(false);
+  const [isMobileNav, setIsMobileNav] = useState(false);
   const sidebar = useRef<HTMLElement | null>(null);
+
+  // Track the drawer breakpoint so the same <aside> can be a permanent desktop
+  // sidebar and a modal drawer on mobile without keeping modal semantics when
+  // the viewport widens while it is open.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(max-width: 780px)");
+    const sync = (): void => setIsMobileNav(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   // The mobile sidebar is a modal drawer: move focus inside it, keep Tab
   // inside, close on Escape and return focus to the trigger. The desktop
   // sidebar is permanent and must stay non-modal.
   useEffect(() => {
-    if (!navOpen) return;
-    if (typeof window.matchMedia !== "function") return;
-    if (!window.matchMedia("(max-width: 780px)").matches) return;
+    if (!navOpen || !isMobileNav) return;
     const drawer = sidebar.current;
     if (!drawer) return;
 
@@ -185,7 +196,7 @@ function AppShell(): ReactNode {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [navOpen]);
+  }, [navOpen, isMobileNav]);
 
   const basket = isBuyerSide(membership) ? repo.getBasketForOrg(session) : null;
   const basketCount = basket?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
@@ -243,6 +254,8 @@ function AppShell(): ReactNode {
         id="workspace-sidebar"
         ref={sidebar}
         className={`sidebar ${navOpen ? "sidebar-open" : ""}`}
+        role={navOpen && isMobileNav ? "dialog" : undefined}
+        aria-modal={navOpen && isMobileNav ? true : undefined}
         aria-label={roleLabel(membership)}
       >
         <Brand />
