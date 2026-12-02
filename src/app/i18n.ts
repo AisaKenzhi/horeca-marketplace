@@ -190,8 +190,12 @@ export interface Messages {
   };
   readonly procurement: {
     readonly heading: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly newProcurement: string;
     readonly parentLabel: string;
     readonly subordersLabel: string;
+    readonly groupLabel: string;
     readonly open: string;
     readonly reorder: string;
     readonly timeline: string;
@@ -200,6 +204,39 @@ export interface Messages {
     readonly accept: string;
     readonly reject: string;
     readonly decisionRecorded: string;
+    readonly statsLabel: string;
+    readonly statsDecision: string;
+    readonly statsDecisionHint: string;
+    readonly statsActive: string;
+    readonly statsActiveHint: string;
+    readonly statsDone: string;
+    readonly statsDoneHint: string;
+    readonly tabsLabel: string;
+    readonly tabAll: string;
+    readonly tabDecision: string;
+    readonly tabReceiving: string;
+    readonly colSupplier: string;
+    readonly colState: string;
+    readonly colGoods: string;
+    readonly colAction: string;
+    readonly goodsUnknown: string;
+    readonly goodsTotalLabel: string;
+    readonly noneInFilter: string;
+    readonly summaryNotOneBill: string;
+    readonly detailEyebrow: string;
+    readonly summaryHeading: string;
+    readonly summaryDelivery: string;
+    readonly summaryNotDefined: string;
+    readonly events: string;
+    readonly revisionBefore: string;
+    readonly revisionAfter: string;
+    readonly revisionFuture: string;
+    readonly revisionConsent: string;
+    readonly revisionDifference: string;
+    readonly cancelBranch: string;
+    readonly cancelBranchNote: string;
+    readonly readOnlyNote: string;
+    readonly parentNotice: string;
   };
   readonly supplier: {
     readonly heading: string;
@@ -498,8 +535,12 @@ const ru: Messages = {
   },
   procurement: {
     heading: "Закупки",
+    title: "Ваши закупки",
+    lead: "История, согласование и приёмка — без потерянных изменений.",
+    newProcurement: "Новая закупка",
     parentLabel: "Родительская закупка",
     subordersLabel: "Подзаказы по поставщикам",
+    groupLabel: "Группа",
     open: "Открыть",
     reorder: "Повторить закупку",
     timeline: "История статусов",
@@ -508,6 +549,42 @@ const ru: Messages = {
     accept: "Принять изменение",
     reject: "Отклонить изменение",
     decisionRecorded: "Решение записано",
+    statsLabel: "Сводка по закупкам",
+    statsDecision: "Нужно ваше решение",
+    statsDecisionHint: "Новая редакция условий",
+    statsActive: "В работе",
+    statsActiveHint: "Группы поставщиков",
+    statsDone: "Завершены в демо",
+    statsDoneHint: "Не реальные поставки",
+    tabsLabel: "Фильтр закупок",
+    tabAll: "Все закупки",
+    tabDecision: "Требуют решения",
+    tabReceiving: "Приёмка",
+    colSupplier: "Состав",
+    colState: "Состояние",
+    colGoods: "Товары без доставки",
+    colAction: "Действие",
+    goodsUnknown: "Не определено",
+    goodsTotalLabel: "Товары по группам",
+    noneInFilter: "В этом фильтре закупок нет.",
+    summaryNotOneBill: "Суммы по группам не являются единым счётом.",
+    detailEyebrow: "Закупки / детали",
+    summaryHeading: "Сводка",
+    summaryDelivery: "Доставка",
+    summaryNotDefined: "Не определена",
+    events: "События",
+    revisionBefore: "Текущая редакция",
+    revisionAfter: "Предложено · редакция",
+    revisionFuture: "Что будет дальше",
+    revisionConsent:
+      "Согласие относится только к этой редакции. Если условия изменятся снова, потребуется новое решение. Молчание не означает согласие.",
+    revisionDifference: "Разница",
+    cancelBranch: "Отменить этот подзаказ",
+    cancelBranchNote:
+      "Отмена затрагивает только этот подзаказ. Соседние подзаказы поставщиков не меняются; это не отмена всей закупки.",
+    readOnlyNote: "Эта демо-роль в режиме просмотра. Действия по закупке недоступны.",
+    parentNotice:
+      "Это не единый договор, счёт или доставка. Одна родительская закупка содержит независимые подзаказы.",
   },
   supplier: {
     heading: "Кабинет поставщика (демо)",

@@ -1802,6 +1802,191 @@ p {
   color: var(--muted);
 }
 
+/* Procurement overview: stat cards, filter tabs and a scrollable table. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.stat {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.stat .value {
+  margin: 10px 0 4px;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+.stat .eyebrow {
+  color: var(--muted);
+}
+.stat .label {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.stat.highlight {
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+}
+.stat.highlight .label,
+.stat.highlight .muted,
+.stat.highlight .eyebrow {
+  color: #dae3d6;
+}
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  min-height: 40px;
+  padding: 0 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab.active {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.tab:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.table-wrap .table {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.table .sub {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+/* Inside the overview table a suborder is a row, not a stacked card. */
+tr.suborder-item {
+  display: table-row;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+tr.suborder-item td {
+  vertical-align: middle;
+}
+tr.suborder-item .pill-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Revision before/after and the event timeline. */
+.revision-grid {
+  display: grid;
+  grid-template-columns: 1fr 26px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 16px;
+}
+.revision-grid .before,
+.revision-grid .after {
+  padding: 18px;
+  border-radius: 9px;
+}
+.revision-grid .before {
+  background: var(--surface-sunken);
+}
+.revision-grid .after {
+  border: 1px solid #cfb675;
+  background: var(--amber-wash);
+}
+.revision-grid .label {
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.revision-grid .big {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.revision-grid p {
+  margin: 6px 0;
+}
+.timeline {
+  display: grid;
+  gap: 0;
+  margin-top: 12px;
+}
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 0 0 20px;
+  font-size: 0.75rem;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.timeline-item:last-child::before {
+  display: none;
+}
+.timeline-dot {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 3px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  outline: 1px solid #a2b29d;
+  background: var(--green);
+}
+.timeline-item p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.decision-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-sunken);
+}
+/* --muted on --surface-sunken is 4.4:1; guide copy needs 4.5:1. */
+.decision-box .muted {
+  color: var(--text-soft);
+}
+
 /* Two-column working layout: content column + summary aside. */
 .two-col {
   display: grid;
@@ -3791,6 +3976,16 @@ p {
 }
 
 @media (max-width: 859px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+  .revision-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .revision-grid > svg {
+    display: none;
+  }
   .two-even {
     grid-template-columns: 1fr;
   }
