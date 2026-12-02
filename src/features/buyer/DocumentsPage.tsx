@@ -8,22 +8,22 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "@/app/store";
-import { EmptyState, Notice, Section } from "@/components/primitives";
+import { EmptyState, Notice, PageHeader } from "@/components/primitives";
 
 export function DocumentsPage(): ReactNode {
   const m = useApp().messages.documents;
   return (
     <div className="stack">
-      <Section heading={m.title} headingId="documents-heading">
-        <p className="muted">{m.lead}</p>
+      <PageHeader title={m.title} description={m.lead} />
+      <section className="card">
         <EmptyState message={`${m.emptyTitle}. ${m.emptyBody}`} />
-        <div className="offer-detail-top">
+        <div className="action-row">
           <Link className="btn btn-primary" to="/procurement">
             {m.toOrders}
           </Link>
         </div>
-        <Notice tone="info">{m.futureNote}</Notice>
-      </Section>
+      </section>
+      <Notice tone="info">{m.futureNote}</Notice>
     </div>
   );
 }

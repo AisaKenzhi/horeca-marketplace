@@ -98,6 +98,12 @@ test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA 
   await navTo(page, "Уведомления");
   await expectNoA11yViolations(page, "notifications");
 
+  await navTo(page, "Организация");
+  await expectNoA11yViolations(page, "organization settings");
+  await page.getByRole("link", { name: "Команда и доступ" }).click();
+  await expectNoA11yViolations(page, "organization team");
+  await page.getByRole("link", { name: "Организация и точки" }).click();
+
   // Mobile project only: the buyer bottom bar's "more" sheet must also pass.
   const moreButton = page.getByRole("button", { name: "Ещё" });
   if (await moreButton.isVisible()) {

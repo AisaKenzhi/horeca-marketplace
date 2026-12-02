@@ -23,6 +23,8 @@ import { NotificationsPage } from "@/features/buyer/NotificationsPage";
 import { BuyerOfferDetail } from "@/features/buyer/BuyerOfferDetail";
 import { BasketReview } from "@/features/buyer/BasketReview";
 import { DocumentsPage } from "@/features/buyer/DocumentsPage";
+import { BuyerSettings } from "@/features/buyer/BuyerSettings";
+import { BuyerTeam } from "@/features/buyer/BuyerTeam";
 import { BuyerMobileNav } from "@/features/buyer/BuyerMobileNav";
 import { Landing } from "@/features/landing/Landing";
 import { AboutPage } from "@/features/landing/AboutPage";
@@ -229,6 +231,7 @@ function AppShell(): ReactNode {
         icon: "bell",
         count: unread,
       },
+      { to: "/settings", label: messages.nav.organization, icon: "settings" },
     ];
   }, [membership, messages, basketCount, unread]);
 
@@ -400,6 +403,8 @@ export function App(): ReactNode {
         <Route path="/procurement" element={<BuyerProcurement />} />
         <Route path="/procurement/:id" element={<BuyerProcurementDetail />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/settings" element={<BuyerSettings />} />
+        <Route path="/team" element={<BuyerTeam />} />
         <Route path="/supplier" element={<SupplierCockpit />} />
         <Route path="/operator" element={<OperatorCockpit />} />
         <Route path="/operator/audit" element={<AuditPage />} />

@@ -1,56 +1,164 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useApp } from "@/app/store";
-import { EmptyState, MoneyText, Notice, Section } from "@/components/primitives";
-import { describePackaging } from "@/components/format";
+import {
+  Button,
+  EmptyState,
+  Notice,
+  PageHeader,
+  StatusPill,
+} from "@/components/primitives";
+import { ProductArt } from "@/components/ProductArt";
+import { packKindForCategory } from "@/components/packKind";
+import { defaultOrderQuantity } from "@/domain/packaging";
+import { canManageBasket } from "@/domain/authorization";
+import { toSafeError } from "@/domain/errors";
+import type { BuyerList } from "@/domain/entities";
+
+function plural(count: number, one: string, few: string, many: string): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
 
 export function BuyerLists(): ReactNode {
-  const { state, membership, messages } = useApp();
+  const { state, repo, session, membership, messages } = useApp();
+  const m = messages.lists;
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   // Scope lists by the acting membership's organisation — never by "the first
   // location". A buyer org sees only its own lists.
   const lists = state.buyerLists.filter((l) => l.orgId === membership.orgId);
+  const canEditBasket = canManageBasket(membership, membership.orgId);
 
-  if (lists.length === 0) {
-    return (
-      <Section heading={messages.nav.lists}>
-        <EmptyState message="Списков закупок нет (демо)." />
-      </Section>
-    );
+  /**
+   * Add every position of a list to the basket at the SMALLEST valid quantity
+   * for the CURRENT packaging. A list never freezes a price or a stock level,
+   * so the basket/review step re-checks both. Per-offer failures are reported
+   * instead of silently dropping a position.
+   */
+  function handleAdd(list: BuyerList): void {
+    setBusyId(list.id);
+    setStatus(null);
+    setError(null);
+    const basket = repo.getBasketForOrg(session);
+    let added = 0;
+    const problems: string[] = [];
+    for (const offerId of [...new Set(list.offerIds)]) {
+      const offer = state.offers.find((o) => o.id === offerId);
+      if (!offer) {
+        problems.push(`позиция ${offerId} недоступна`);
+        continue;
+      }
+      const existing = basket.lines.find((l) => l.offerId === offerId)?.quantity ?? 0;
+      try {
+        repo.addToBasket(
+          session,
+          offerId,
+          defaultOrderQuantity(offer.packaging, existing),
+        );
+        added += 1;
+      } catch (e) {
+        problems.push(`${offer.title}: ${toSafeError(e).message}`);
+      }
+    }
+    if (problems.length > 0) {
+      setError(`${m.notAddedPrefix} ${problems.join("; ")}`);
+    }
+    if (added > 0) {
+      setStatus(`${m.addedPrefix} ${added}. ${m.recheckNote}`);
+    }
+    setBusyId(null);
   }
 
   return (
     <div className="stack">
-      <Notice tone="info">
-        Списки закупок — это черновые наборы для планирования, а не заказы. Ничего не
-        отправляется.
-      </Notice>
-      {lists.map((list) => (
-        <Section key={list.id} heading={list.name} headingId={`list-${list.id}`}>
-          {list.offerIds.length === 0 ? (
-            <EmptyState message="Список пуст (демо)." />
-          ) : (
-            <ul className="list-simple">
-              {list.offerIds.map((offerId) => {
-                const offer = state.offers.find((o) => o.id === offerId);
-                const supplier = offer
-                  ? state.suppliers.find((s) => s.id === offer.supplierId)
-                  : null;
-                return (
-                  <li key={offerId}>
-                    <div>
-                      <strong>{offer?.title ?? offerId}</strong>
-                      <div className="muted small">
-                        {supplier?.displayName ?? "—"} ·{" "}
-                        {offer ? describePackaging(offer) : "—"}
-                      </div>
-                    </div>
-                    <MoneyText value={offer?.pricePerSellUnit.value ?? null} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Section>
-      ))}
+      <PageHeader
+        eyebrow={m.eyebrow}
+        title={m.title}
+        description={m.lead}
+        actions={
+          <Button variant="primary" disabled aria-describedby="new-list-unavailable">
+            {m.newList}
+          </Button>
+        }
+      />
+      <p className="footer-note" id="new-list-unavailable">
+        {m.newListUnavailable}
+      </p>
+
+      {status ? (
+        <p className="info small" role="status" aria-live="polite">
+          {status}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="error small" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {lists.length === 0 ? (
+        <section className="card">
+          <EmptyState message={m.empty} />
+        </section>
+      ) : (
+        <div className="three-col">
+          {lists.map((list) => {
+            const offers = list.offerIds
+              .map((offerId) => state.offers.find((o) => o.id === offerId))
+              .filter((offer): offer is NonNullable<typeof offer> => Boolean(offer));
+            const supplierCount = new Set(offers.map((offer) => offer.supplierId)).size;
+            const positions = list.offerIds.length;
+            const firstOffer = offers[0];
+            const category = firstOffer
+              ? state.products.find((p) => p.id === firstOffer.productId)?.category
+              : undefined;
+            return (
+              <section className="card product-card list-card" key={list.id}>
+                <div className="product-art">
+                  <ProductArt kind={packKindForCategory(category)} />
+                </div>
+                <div className="product-body">
+                  <h2 className="offer-title">{list.name}</h2>
+                  <p className="muted small">
+                    {positions} {plural(positions, "позиция", "позиции", "позиций")} ·{" "}
+                    {supplierCount}{" "}
+                    {plural(supplierCount, "поставщик", "поставщика", "поставщиков")}
+                  </p>
+                  {offers.length < positions ? (
+                    <StatusPill
+                      label={`${positions - offers.length} ${plural(
+                        positions - offers.length,
+                        "позиция недоступна",
+                        "позиции недоступны",
+                        "позиций недоступны",
+                      )}`}
+                      tone="warn"
+                    />
+                  ) : null}
+                  <div className="divider" />
+                  <Button
+                    variant="outline"
+                    fullWidth
+                    disabled={!canEditBasket || busyId === list.id}
+                    onClick={() => handleAdd(list)}
+                  >
+                    {m.addWithRecheck}
+                  </Button>
+                  <p className="footer-note">{m.cardNote}</p>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      {!canEditBasket ? <Notice tone="info">{m.permission}</Notice> : null}
+      <Notice tone="info">{m.note}</Notice>
     </div>
   );
 }

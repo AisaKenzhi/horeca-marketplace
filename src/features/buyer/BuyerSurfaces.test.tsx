@@ -44,7 +44,7 @@ describe("DocumentsPage — BUY-SCREENS-01 honest empty surface", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "Документы", level: 2 })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Документы", level: 1 })).toBeVisible();
     expect(
       screen.getByText(/счета, накладные и реальные файлы не создаются/),
     ).toBeVisible();

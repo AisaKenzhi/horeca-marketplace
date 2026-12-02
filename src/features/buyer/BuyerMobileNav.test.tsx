@@ -43,7 +43,7 @@ describe("BuyerMobileNav — keyboard-modality of the «Ещё» sheet", () => {
     await openSheet(user);
 
     const close = screen.getByRole("button", { name: "Закрыть" });
-    const last = screen.getByRole("link", { name: "Уведомления" });
+    const last = screen.getByRole("link", { name: "Организация" });
 
     last.focus();
     await user.tab();

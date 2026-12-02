@@ -1987,6 +1987,110 @@ tr.suborder-item .pill-row {
   color: var(--text-soft);
 }
 
+/* Saved lists, notifications and the organisation screens. */
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.list-card {
+  overflow: hidden;
+  padding: 0;
+}
+.list-card .product-art {
+  height: 150px;
+}
+.list-card .product-body {
+  gap: 10px;
+}
+.list-card .divider {
+  margin: 4px 0;
+}
+.footer-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.formgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.formgrid .full {
+  grid-column: 1 / -1;
+}
+.tabs a.tab {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.listcard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.listcard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.listcard:first-child {
+  padding-top: 4px;
+}
+.listcard:last-child {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+.listcard .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.listcard-title {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.listcard p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.circle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--green-wash);
+  color: var(--green);
+}
+.location p svg {
+  vertical-align: -3px;
+}
+
+@media (max-width: 1100px) {
+  .three-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 859px) {
+  .three-col,
+  .formgrid {
+    grid-template-columns: 1fr;
+  }
+  .listcard {
+    flex-wrap: wrap;
+  }
+}
+
 /* Two-column working layout: content column + summary aside. */
 .two-col {
   display: grid;

@@ -26,6 +26,7 @@ export interface Messages {
     readonly audit: string;
     readonly notifications: string;
     readonly documents: string;
+    readonly organization: string;
   };
   readonly common: {
     readonly addToBasket: string;
@@ -158,6 +159,90 @@ export interface Messages {
     readonly emptyBody: string;
     readonly toOrders: string;
     readonly futureNote: string;
+  };
+  /** Saved lists: a draft composition, never a frozen price. */
+  readonly lists: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly newList: string;
+    readonly newListUnavailable: string;
+    readonly empty: string;
+    readonly emptyPositions: string;
+    readonly addWithRecheck: string;
+    readonly cardNote: string;
+    readonly note: string;
+    readonly permission: string;
+    readonly addedPrefix: string;
+    readonly notAddedPrefix: string;
+    readonly recheckNote: string;
+  };
+  /** Local-only inbox. External channels are unavailable. */
+  readonly notifications: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly markAll: string;
+    readonly empty: string;
+    readonly read: string;
+    readonly readAction: string;
+    readonly channel: string;
+    readonly notice: string;
+    readonly unavailable: string;
+    readonly readStateNote: string;
+  };
+  /** Organisation basics and explicit location selection (tenant scoped). */
+  readonly settings: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lead: string;
+    readonly tabsLabel: string;
+    readonly tabOrg: string;
+    readonly tabTeam: string;
+    readonly tabDocuments: string;
+    readonly orgHeading: string;
+    readonly nameLabel: string;
+    readonly cityLabel: string;
+    readonly typeLabel: string;
+    readonly requisitesLabel: string;
+    readonly requisitesValue: string;
+    readonly requisitesHint: string;
+    readonly notStated: string;
+    readonly save: string;
+    readonly saveUnavailable: string;
+    readonly locationsHeading: string;
+    readonly addLocation: string;
+    readonly addLocationUnavailable: string;
+    readonly locationsEmpty: string;
+    readonly selected: string;
+    readonly choose: string;
+    readonly chooseLabel: string;
+    readonly locationNote: string;
+    readonly exactLocationNote: string;
+    readonly readOnly: string;
+    readonly buyerOnly: string;
+    readonly selectedStatus: string;
+  };
+  /** Organisation team roster. Roles/invites are unavailable in the demo. */
+  readonly team: {
+    readonly title: string;
+    readonly lead: string;
+    readonly notice: string;
+    readonly caption: string;
+    readonly colMember: string;
+    readonly colRole: string;
+    readonly colStatus: string;
+    readonly colAction: string;
+    readonly you: string;
+    readonly active: string;
+    readonly lastOwner: string;
+    readonly changeRole: string;
+    readonly invite: string;
+    readonly inviteNote: string;
+    readonly unavailableNote: string;
+    readonly nonOwner: string;
+    readonly empty: string;
+    readonly buyerOnly: string;
   };
   /** BUY-SCREENS-01: mobile buyer bottom bar + "more" sheet. */
   readonly mobileNav: {
@@ -357,6 +442,7 @@ const ru: Messages = {
     audit: "Журнал",
     notifications: "Уведомления",
     documents: "Документы",
+    organization: "Организация",
   },
   common: {
     addToBasket: "В корзину",
@@ -502,6 +588,95 @@ const ru: Messages = {
     toOrders: "К закупкам",
     futureNote:
       "Будущий документ должен показывать тип, номер, дату, сторону и закупку. Пока нет подтверждённого файла, не показывать «Скачать».",
+  },
+  lists: {
+    eyebrow: "Списки · локальный пример",
+    title: "Ваши списки закупок",
+    lead: "Сохраните привычный состав. При добавлении цены и наличие проверяются заново.",
+    newList: "Новый список",
+    newListUnavailable:
+      "Создание списков станет доступно через серверный контракт. В локальном прототипе действие неактивно.",
+    empty: "Списков закупок нет (демо).",
+    emptyPositions: "Список пуст (демо).",
+    addWithRecheck: "Добавить с перепроверкой",
+    cardNote: "Список не фиксирует цену и остаток.",
+    note: "Списки — черновые наборы для планирования, а не заказы. Ничего не отправляется.",
+    permission: "Эта демо-роль не может менять корзину.",
+    addedPrefix: "Добавлено позиций:",
+    notAddedPrefix: "Не добавлено:",
+    recheckNote: "Цены и наличие перепроверяются в корзине.",
+  },
+  notifications: {
+    eyebrow: "Локальные события",
+    title: "Уведомления",
+    lead: "Только локальные события. Внешние сообщения не отправляются.",
+    markAll: "Отметить прочитанными",
+    empty: "Демо-уведомлений нет.",
+    read: "прочитано",
+    readAction: "Прочитано",
+    channel: "канал",
+    notice: "Наличие уведомления не означает подтверждение, оплату или доставку.",
+    unavailable: "Email, SMS, push и мессенджеры не подключены.",
+    readStateNote: "Отметка «прочитано» не является решением по закупке.",
+  },
+  settings: {
+    eyebrow: "Организация · локальный пример",
+    title: "Организация и точки",
+    lead: "Общие данные заведения и явно выбранные точки получения.",
+    tabsLabel: "Разделы организации",
+    tabOrg: "Организация и точки",
+    tabTeam: "Команда и доступ",
+    tabDocuments: "Документы",
+    orgHeading: "Данные организации",
+    nameLabel: "Название",
+    cityLabel: "Город",
+    typeLabel: "Тип заведения",
+    requisitesLabel: "Реквизиты",
+    requisitesValue: "Не заполняются в прототипе",
+    requisitesHint: "Реальные налоговые и банковские данные не собираем.",
+    notStated: "Не указано в демо",
+    save: "Сохранить пример",
+    saveUnavailable:
+      "Редактирование профиля в локальном прототипе недоступно: изменение станет возможным только через серверный контракт.",
+    locationsHeading: "Точки получения",
+    addLocation: "Добавить",
+    addLocationUnavailable:
+      "Добавление точек в локальном прототипе недоступно: список синтетический.",
+    locationsEmpty: "Точек получения нет (демо).",
+    selected: "Выбрана для текущей закупки",
+    choose: "Выбрать",
+    chooseLabel: "Выбрать точку",
+    locationNote: "Смена точки перепроверяет покрытие всех групп в корзине.",
+    exactLocationNote:
+      "Точка не выбирается автоматически: выберите её явно для текущей закупки.",
+    readOnly: "Эта демо-роль не может менять точку доставки (только просмотр).",
+    buyerOnly: "Настройки организации доступны в кабинете покупателя (демо).",
+    selectedStatus:
+      "Точка выбрана. Откройте корзину, чтобы увидеть покрытие и условия доставки.",
+  },
+  team: {
+    title: "Команда и доступ",
+    lead: "Роли задают доступ. Переключатель макета не выдаёт полномочий.",
+    notice:
+      "Владелец может управлять участниками; закупщик — закупать, приёмщик — фиксировать приёмку, наблюдатель — только смотреть.",
+    caption: "Участники организации",
+    colMember: "Участник",
+    colRole: "Роль",
+    colStatus: "Состояние",
+    colAction: "Действие",
+    you: "Вы · синтетический профиль",
+    active: "Активен",
+    lastOwner: "Последний владелец защищён",
+    changeRole: "Изменить роль",
+    invite: "Пригласить участника",
+    inviteNote:
+      "В локальном продукте приглашение — ручная ссылка; email не отправляется, действие недоступно.",
+    unavailableNote:
+      "Роли и приглашения меняются только серверным контрактом; в локальном прототипе действия неактивны.",
+    nonOwner:
+      "Управление участниками доступно владельцу организации. Здесь только просмотр.",
+    empty: "Участников не найдено (демо).",
+    buyerOnly: "Команда доступна в кабинете покупателя (демо).",
   },
   mobileNav: {
     more: "Ещё",
