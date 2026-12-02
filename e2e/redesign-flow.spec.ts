@@ -751,8 +751,10 @@ test("full disclosure lives on /about, not on working screens", async ({ page })
   await expect(
     page.getByRole("heading", { name: "Закупки — рабочий процесс." }),
   ).toBeVisible();
+  await page.getByText("Можно ли оплатить или заказать доставку?").click();
   await expect(
     page.getByText(/В этом прототипе нет оплат, реальных заявок, сообщений и доставки/),
   ).toBeVisible();
+  await page.getByText("Какие товары доступны?").click();
   await expect(page.getByText(/вымышленные примеры товаров/)).toBeVisible();
 });

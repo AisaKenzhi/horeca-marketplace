@@ -7,8 +7,9 @@
  * the product title/SKU text next to it.
  */
 import type { ReactNode } from "react";
+import type { PackKind } from "@/components/packKind";
 
-export type PackKind = "rice" | "oil" | "coffee" | "napkins" | "meat" | "generic";
+export type { PackKind };
 
 export function ProductArt({
   kind = "generic",

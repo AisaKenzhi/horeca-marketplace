@@ -11,7 +11,8 @@ import {
   PageHeader,
   StatusBadge,
 } from "@/components/primitives";
-import { ProductArt, type PackKind } from "@/components/ProductArt";
+import { ProductArt } from "@/components/ProductArt";
+import { packKindForCategory } from "@/components/packKind";
 import { Icon } from "@/components/icons";
 import { availabilityLabel, describePackaging, relativeAge } from "@/components/format";
 import {
@@ -23,19 +24,6 @@ import { formatMoney } from "@/domain/money";
 import { compareCatalogOffers, type CatalogSort } from "@/domain/catalog-sort";
 import type { SupplierOffer, SupplierProfile } from "@/domain/entities";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
-
-const CATEGORY_ART: readonly { readonly match: RegExp; readonly kind: PackKind }[] = [
-  { match: /бак|рис|мук|сахар|соль|круп/i, kind: "rice" },
-  { match: /кофе|напит|чай|вода|сок/i, kind: "coffee" },
-  { match: /масл|соус|уксус/i, kind: "oil" },
-  { match: /зал|салфет|посуд|убор/i, kind: "napkins" },
-  { match: /мяс|птиц|рыб/i, kind: "meat" },
-];
-
-function packKind(category: string | undefined): PackKind {
-  if (!category) return "generic";
-  return CATEGORY_ART.find((entry) => entry.match.test(category))?.kind ?? "generic";
-}
 
 interface CatalogCardProps {
   offer: SupplierOffer;
@@ -83,7 +71,7 @@ function CatalogCard({
   return (
     <article className="catalog-row product-card" aria-label={offer.title}>
       <div className="product-art">
-        <ProductArt kind={packKind(category)} />
+        <ProductArt kind={packKindForCategory(category)} />
         <span className="badge pack-badge">{describePackaging(offer)}</span>
       </div>
 

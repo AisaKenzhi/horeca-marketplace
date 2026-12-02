@@ -20,6 +20,8 @@ import {
   type QuantityCheck,
 } from "@/domain/packaging";
 import { availabilityLabel, describePackaging } from "@/components/format";
+import { ProductArt } from "@/components/ProductArt";
+import { packKindForCategory } from "@/components/packKind";
 import {
   EmptyState,
   FreshnessBadge,
@@ -36,7 +38,7 @@ function observedAtLabel(observedAt: string | null): string {
 }
 
 export function BuyerOfferDetail(): ReactNode {
-  const { repo, session, membership, messages, config } = useApp();
+  const { state, repo, session, membership, messages, config } = useApp();
   const { offerId = "" } = useParams();
   const offer = repo.offersById().get(offerId);
 
@@ -131,16 +133,32 @@ export function BuyerOfferDetail(): ReactNode {
     setQuantityInput(String(Math.max(next, smallestValid)));
   };
 
+  const product = state.products.find((item) => item.id === offer.productId);
+
   return (
     <div className="stack">
-      <div className="offer-detail-top">
-        <Link className="btn btn-ghost" to="/catalog">
-          {m.backToCatalog}
-        </Link>
+      <div className="pagehead">
+        <div className="pagehead-text">
+          <p className="eyebrow">Каталог{product ? ` · ${product.category}` : ""}</p>
+          <h1 id="offer-title">{offer.title}</h1>
+          <p className="pagehead-lead">
+            {messages.common.supplier}: {supplier?.displayName ?? "—"} · SKU:{" "}
+            {offer.supplierSku}
+          </p>
+        </div>
+        <div className="pagehead-actions">
+          <Link className="btn btn-ghost" to="/catalog">
+            {m.backToCatalog}
+          </Link>
+        </div>
       </div>
 
-      <div className="offer-detail">
-        <Section heading={offer.title} headingId="offer-title">
+      <div className="two-even">
+        <div className="detail-art">
+          <ProductArt kind={packKindForCategory(product?.category)} />
+        </div>
+
+        <section className="card" aria-labelledby="offer-terms-title">
           <div className="detail-badges">
             <FreshnessBadge
               freshness={priceFreshness}
@@ -163,10 +181,9 @@ export function BuyerOfferDetail(): ReactNode {
             />
           </div>
 
-          <p className="muted small offer-source">
-            {messages.common.supplier}: {supplier?.displayName ?? "—"} · SKU:{" "}
-            {offer.supplierSku}
-          </p>
+          <h2 id="offer-terms-title" className="subsection-title">
+            Цена и условия
+          </h2>
 
           <div className="offer-price">
             {price ? (
@@ -253,30 +270,32 @@ export function BuyerOfferDetail(): ReactNode {
             </p>
           ) : null}
 
-          <dl className="offer-facts">
-            <div>
-              <dt>{m.updatedPrice}</dt>
-              <dd>{observedAtLabel(offer.pricePerSellUnit.observedAt)}</dd>
-            </div>
-            <div>
-              <dt>{m.updatedAvailability}</dt>
-              <dd>{observedAtLabel(offer.availability.observedAt)}</dd>
-            </div>
-            <div>
-              <dt>{messages.common.minimumOrderValue}</dt>
-              <dd>{supplier ? <MoneyText value={supplier.minimumOrderValue} /> : "—"}</dd>
-            </div>
-            <div>
-              <dt>{m.freeThreshold}</dt>
-              <dd>
-                {supplier?.freeDeliveryThreshold ? (
-                  <MoneyText value={supplier.freeDeliveryThreshold} />
-                ) : (
-                  <span className="muted">{m.notDefined}</span>
-                )}
-              </dd>
-            </div>
-          </dl>
+          <div className="divider" />
+
+          <div className="costrow">
+            <span className="muted">{m.updatedPrice}</span>
+            <strong>{observedAtLabel(offer.pricePerSellUnit.observedAt)}</strong>
+          </div>
+          <div className="costrow">
+            <span className="muted">{m.updatedAvailability}</span>
+            <strong>{observedAtLabel(offer.availability.observedAt)}</strong>
+          </div>
+          <div className="costrow">
+            <span className="muted">{messages.common.minimumOrderValue}</span>
+            <strong>
+              {supplier ? <MoneyText value={supplier.minimumOrderValue} /> : "—"}
+            </strong>
+          </div>
+          <div className="costrow">
+            <span className="muted">{m.freeThreshold}</span>
+            <strong>
+              {supplier?.freeDeliveryThreshold ? (
+                <MoneyText value={supplier.freeDeliveryThreshold} />
+              ) : (
+                <span className="muted">{m.notDefined}</span>
+              )}
+            </strong>
+          </div>
 
           <Notice tone="info">
             Доставка и доступность для вашей точки проверяются в корзине. Наличие не
@@ -290,12 +309,15 @@ export function BuyerOfferDetail(): ReactNode {
               context="catalog"
             />
           ) : null}
-        </Section>
-
-        <Section heading={m.aboutTitle} headingId="offer-about">
-          <p className="muted">{m.aboutBody}</p>
-        </Section>
+        </section>
       </div>
+
+      <section className="card" aria-labelledby="offer-about">
+        <h2 id="offer-about" className="subsection-title">
+          {m.aboutTitle}
+        </h2>
+        <p className="muted">{m.aboutBody}</p>
+      </section>
     </div>
   );
 }

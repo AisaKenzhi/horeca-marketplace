@@ -1801,6 +1801,40 @@ p {
 .offer-facts dt {
   color: var(--muted);
 }
+
+/* Shared two-column layout and detail art from the Product Ready design. */
+.two-even {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+.detail-art {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  border-radius: 14px;
+  background: #ecece2;
+}
+.detail-art .pack {
+  width: 260px;
+  height: 320px;
+}
+.costrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 12px 0;
+  font-size: 0.78rem;
+}
+.costrow.total {
+  margin-top: 17px;
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
 .review-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3602,6 +3636,19 @@ p {
   max-width: 700px;
   color: var(--muted);
   margin: 12px 0 0;
+}
+
+@media (max-width: 859px) {
+  .two-even {
+    grid-template-columns: 1fr;
+  }
+  .detail-art {
+    min-height: 270px;
+  }
+  .detail-art .pack {
+    width: 210px;
+    height: 250px;
+  }
 }
 
 @media (max-width: 719px) {
