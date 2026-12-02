@@ -1,4 +1,19 @@
 import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+/** Assert the current screen has no detectable WCAG 2.1 A/AA violation. */
+async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const summary = violations
+    .map(
+      (v) =>
+        `[${v.impact}] ${v.id}: ${v.help} @ ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+    )
+    .join("\n");
+  expect(violations, `a11y violations on ${screen}:\n${summary}`).toEqual([]);
+}
 
 const LOCAL_SUPABASE_URL = "http://127.0.0.1:4173";
 const MOCK_PUBLISHABLE_KEY = "sb_publishable_playwright-test-key";
@@ -302,4 +317,30 @@ test("keyboard-only sign-in keeps focus order and announces a safe error", async
       timeout: 20_000,
     })
     .toBe("BUTTON");
+});
+
+test("auth screens stay free of detectable WCAG A/AA violations", async ({ page }) => {
+  test.skip(
+    !usesLocalAuthMock,
+    "Auth layouts render only with the local mocked Supabase build.",
+  );
+  await mockAuthEndpoint(page, () => ({
+    status: 401,
+    body: { code: "missing_authorization", message: "Missing authorization header" },
+  }));
+
+  await page.goto("/account");
+  await expect(
+    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
+  ).toBeVisible();
+  await expectNoA11yViolations(page, "auth sign-in");
+
+  await page.getByRole("button", { name: "Создать аккаунт" }).click();
+  await expectNoA11yViolations(page, "auth register");
+
+  await page.goto("/account/recovery");
+  await expect(
+    page.getByRole("heading", { name: "Восстановление доступа" }),
+  ).toBeVisible();
+  await expectNoA11yViolations(page, "auth recovery");
 });

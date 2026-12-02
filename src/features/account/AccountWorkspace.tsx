@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/data/supabase/client";
 import {
@@ -87,7 +88,7 @@ function Notice({
   tone = "info",
 }: {
   children: ReactNode;
-  tone?: "info" | "warn" | "danger";
+  tone?: "info" | "warn" | "danger" | "demo";
 }): ReactNode {
   return (
     <div
@@ -121,18 +122,23 @@ function AccountFreshnessNotice({
   );
 }
 
+type AuthMode = "sign_in" | "sign_up" | "recover";
+
 function AccountAuth({
   client,
   inviteToken,
   intent,
   onIntentChange,
+  initialMode,
 }: {
   client: WorkspaceClient;
   inviteToken: string | null;
   intent: AccountIntent;
   onIntentChange: (intent: AccountIntent) => void;
+  /** Driven by the route: /account/recovery opens recover mode, /account signs in. */
+  initialMode: AuthMode;
 }): ReactNode {
-  const [mode, setMode] = useState<"sign_in" | "sign_up" | "recover">("sign_in");
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -141,6 +147,16 @@ function AccountAuth({
   const submitRef = useRef<HTMLButtonElement | null>(null);
   /** Set after a failed submit so a single effect can return focus. */
   const [refocusAfterError, setRefocusAfterError] = useState(false);
+  const navigate = useNavigate();
+
+  // /account and /account/recovery are distinct screens in the Product Ready
+  // design. Switching between the routes resets the form state, while tab
+  // switches inside /account keep their own state.
+  useEffect(() => {
+    setMode(initialMode);
+    setError("");
+    setMessage("");
+  }, [initialMode]);
 
   // Focus must return to the submit control after a failed submit. Focusing
   // from a requestAnimationFrame inside the handler races React's commit: the
@@ -194,28 +210,52 @@ function AccountAuth({
     }
   }
 
-  function changeMode(nextMode: "sign_in" | "sign_up" | "recover") {
+  function changeMode(nextMode: AuthMode) {
     setMode(nextMode);
     setError("");
     setMessage("");
   }
 
+  const storyTitle =
+    mode === "recover"
+      ? "Вернём доступ. Без лишней суеты."
+      : "Всё нужное кухне. В одном месте.";
+  const formTitle =
+    mode === "recover"
+      ? "Восстановление доступа"
+      : mode === "sign_up"
+        ? "Начнём с вашей роли"
+        : "Вход в HoReCa Marketplace";
+  const formSubtitle =
+    mode === "recover"
+      ? "Укажите email: если адрес зарегистрирован, придёт ссылка. Мы не раскрываем, существует ли аккаунт."
+      : mode === "sign_up"
+        ? "Роль — это намерение сценария, а не разрешение. Доступ появится только из членства в организации."
+        : "Войдите в рабочее пространство организации.";
+
   return (
-    <main className="account-page">
-      <section className="card account-card" aria-labelledby="account-title">
+    <main className="auth" aria-labelledby="account-title">
+      <section className="auth-story">
+        <p className="eyebrow">От закупки — к любимому делу</p>
+        <h1>{storyTitle}</h1>
+        <p>
+          Прозрачные условия, привычные списки и ни одного изменения без вашего решения.
+        </p>
+        <Notice tone="demo">
+          Настоящая Supabase Auth-сессия. Демо-персоны не используются для определения
+          доступа.
+        </Notice>
+      </section>
+      <section className="auth-form card" aria-labelledby="account-title">
         {inviteToken ? (
           <Notice>
             Вы открыли приглашение. Войдите или создайте аккаунт с совпадающим email,
             чтобы принять его.
           </Notice>
         ) : null}
-        <p className="eyebrow">Рабочий контур</p>
-        <h1 id="account-title">Вход в HoReCa Marketplace</h1>
-        <p>
-          Настоящая Supabase Auth-сессия. Демо-персоны не используются для определения
-          доступа.
-        </p>
-        <AccountRoleChoice value={intent} onChange={onIntentChange} />
+        <p className="eyebrow muted">HoReCa · доступ</p>
+        <h2 id="account-title">{formTitle}</h2>
+        <p className="small muted">{formSubtitle}</p>
         {mode !== "recover" ? (
           <div className="account-tabs" role="group" aria-label="Действие с аккаунтом">
             <button
@@ -235,6 +275,9 @@ function AccountAuth({
               Создать аккаунт
             </button>
           </div>
+        ) : null}
+        {mode === "sign_up" ? (
+          <AccountRoleChoice value={intent} onChange={onIntentChange} />
         ) : null}
         <form className="account-form" onSubmit={(event) => void submit(event)}>
           <label className="field" htmlFor="account-email">
@@ -283,17 +326,17 @@ function AccountAuth({
         <AccountNextStep intent={intent} />
         {mode === "recover" ? (
           <button
-            className="btn btn-ghost"
+            className="textlink textlink-button"
             type="button"
-            onClick={() => changeMode("sign_in")}
+            onClick={() => void navigate("/account")}
           >
             Вернуться ко входу
           </button>
         ) : (
           <button
-            className="btn btn-ghost"
+            className="textlink textlink-button"
             type="button"
-            onClick={() => changeMode("recover")}
+            onClick={() => void navigate("/account/recovery")}
           >
             Забыли пароль?
           </button>
@@ -1651,6 +1694,16 @@ function AccountWorkspaceWithClient({
     return value === "buyer" || value === "supplier" ? value : null;
   });
   const [recoveryMode, setRecoveryMode] = useState(recoveryLink);
+  // /account/recovery is the dedicated recovery screen from the Product Ready
+  // design; /account (optionally with an ?intent preselect) signs in or
+  // registers.
+  const location = useLocation();
+  const isRecoveryRoute = location.pathname.replace(/\/+$/, "") === "/account/recovery";
+  const initialAuthMode: AuthMode = isRecoveryRoute
+    ? "recover"
+    : intent !== null
+      ? "sign_up"
+      : "sign_in";
   const { user, loading } = useAuthenticatedUser(client, () => setRecoveryMode(true));
   if (loading) {
     return (
@@ -1686,6 +1739,7 @@ function AccountWorkspaceWithClient({
       inviteToken={inviteToken}
       intent={intent}
       onIntentChange={setIntent}
+      initialMode={initialAuthMode}
     />
   );
 }

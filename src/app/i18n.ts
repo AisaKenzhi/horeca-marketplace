@@ -280,7 +280,9 @@ export interface Messages {
   readonly accountIntent: {
     readonly legend: string;
     readonly buyer: string;
+    readonly buyerHint: string;
     readonly supplier: string;
+    readonly supplierHint: string;
     readonly note: string;
     readonly uiOnlyNote: string;
     readonly nextStepTitle: string;
@@ -626,8 +628,7 @@ const ru: Messages = {
     eyebrow: "Сначала ясность",
     title: "Закупки — рабочий процесс. ",
     titleAccent: "Не набор обещаний.",
-    lead:
-      "HoReCa помогает собрать потребность заведения, сравнить предложения и явно согласовать изменения. Сейчас перед вами дизайн-прототип, не действующая площадка.",
+    lead: "HoReCa помогает собрать потребность заведения, сравнить предложения и явно согласовать изменения. Сейчас перед вами дизайн-прототип, не действующая площадка.",
     faq: [
       {
         q: "Кто продаёт и кто поставляет?",
@@ -662,7 +663,9 @@ const ru: Messages = {
   accountIntent: {
     legend: "Кто вы?",
     buyer: "Я клиент (покупатель)",
+    buyerHint: "Закупаю для своего заведения",
     supplier: "Я поставщик",
+    supplierHint: "Размещаю каталог и обрабатываю заявки",
     note: "Нужно только для подсказки следующего шага. Значение не передаётся на сервер и не меняет права: тип и роль появятся после создания организации и членства.",
     uiOnlyNote: "Этот выбор не является серверной авторизацией.",
     nextStepTitle: "Следующий шаг",

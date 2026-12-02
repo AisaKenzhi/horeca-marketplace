@@ -8,6 +8,7 @@
 import type { ReactNode } from "react";
 import { defaultLocale, getMessages } from "@/app/i18n";
 import { Notice } from "@/components/primitives";
+import { Icon } from "@/components/icons";
 
 export type AccountIntent = "buyer" | "supplier" | null;
 
@@ -22,26 +23,38 @@ export function AccountRoleChoice({
   return (
     <fieldset className="account-role-choice">
       <legend>{m.legend}</legend>
-      <label className="field-checkbox">
-        <input
-          type="radio"
-          name="account-intent"
-          value="buyer"
-          checked={value === "buyer"}
-          onChange={() => onChange("buyer")}
-        />
-        {m.buyer}
-      </label>
-      <label className="field-checkbox">
-        <input
-          type="radio"
-          name="account-intent"
-          value="supplier"
-          checked={value === "supplier"}
-          onChange={() => onChange("supplier")}
-        />
-        {m.supplier}
-      </label>
+      <div className="rolecard-stack">
+        <label className={`rolecard ${value === "buyer" ? "rolecard-selected" : ""}`}>
+          <input
+            type="radio"
+            name="account-intent"
+            value="buyer"
+            aria-labelledby="account-intent-buyer-title"
+            checked={value === "buyer"}
+            onChange={() => onChange("buyer")}
+          />
+          <Icon name="basket" size={24} />
+          <span className="rolecard-text">
+            <strong id="account-intent-buyer-title">{m.buyer}</strong>
+            <p>{m.buyerHint}</p>
+          </span>
+        </label>
+        <label className={`rolecard ${value === "supplier" ? "rolecard-selected" : ""}`}>
+          <input
+            type="radio"
+            name="account-intent"
+            value="supplier"
+            aria-labelledby="account-intent-supplier-title"
+            checked={value === "supplier"}
+            onChange={() => onChange("supplier")}
+          />
+          <Icon name="box" size={24} />
+          <span className="rolecard-text">
+            <strong id="account-intent-supplier-title">{m.supplier}</strong>
+            <p>{m.supplierHint}</p>
+          </span>
+        </label>
+      </div>
       <p className="small muted">{m.note}</p>
       <p className="small muted">{m.uiOnlyNote}</p>
     </fieldset>
