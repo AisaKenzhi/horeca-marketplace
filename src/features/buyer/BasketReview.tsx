@@ -12,6 +12,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { computeCart } from "@/domain/cart";
 import { canManageProcurement } from "@/domain/authorization";
+import { createAttemptNonce, submitIdempotencyKey } from "@/domain/idempotency";
+import { sumMoney } from "@/domain/money";
 import { describePackaging } from "@/components/format";
 import {
   EmptyState,
@@ -25,6 +27,7 @@ import { toSafeError } from "@/domain/errors";
 
 /** Exact snapshot of everything the buyer is about to confirm. */
 function reviewSignature(input: {
+  membershipId: string;
   locationId: string | null;
   groups: readonly {
     supplierId: string;
@@ -35,6 +38,8 @@ function reviewSignature(input: {
   }[];
 }): string {
   return JSON.stringify([
+    // A different person confirming the same basket is a different consent.
+    input.membershipId,
     input.locationId,
     input.groups.map((g) => [
       g.supplierId,
@@ -53,6 +58,10 @@ export function BasketReview(): ReactNode {
   const [consentedSignature, setConsentedSignature] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // One nonce per review screen mount: a retry of this attempt reuses it, but
+  // the next purchase (a new mount) gets a different key even at the fixed
+  // demo clock, so it is not mistaken for a replay of the first receipt.
+  const [submitNonce] = useState(createAttemptNonce);
 
   const basket = repo.getBasketForOrg(session);
   const location = repo.getBasketLocation(session);
@@ -72,6 +81,7 @@ export function BasketReview(): ReactNode {
   const signature = useMemo(
     () =>
       reviewSignature({
+        membershipId: membership.id,
         locationId: location?.id ?? null,
         groups: computation.groups.map((g) => ({
           supplierId: g.supplierId,
@@ -85,7 +95,7 @@ export function BasketReview(): ReactNode {
           })),
         })),
       }),
-    [computation.groups, location?.id],
+    [computation.groups, location?.id, membership.id],
   );
 
   const consentValid = consentedSignature !== null && consentedSignature === signature;
@@ -98,7 +108,11 @@ export function BasketReview(): ReactNode {
     try {
       const { procurementId } = repo.submitBasket({
         ...session,
-        idempotencyKey: `submit-${session.membership.id}-${session.nowIso}`,
+        idempotencyKey: submitIdempotencyKey(
+          session.membership.id,
+          session.nowIso,
+          submitNonce,
+        ),
       });
       void navigate(`/procurement/${procurementId}`);
     } catch (e) {
@@ -122,6 +136,15 @@ export function BasketReview(): ReactNode {
 
   const sentGroups = computation.groups.filter((g) => g.readyToSubmit);
   const heldGroups = computation.groups.filter((g) => !g.readyToSubmit);
+
+  // The summary describes the outgoing request only: held groups stay in the
+  // basket, so counting their lines or money would overstate what is sent.
+  const sentPositions = sentGroups.reduce((n, g) => n + g.lines.length, 0);
+  const sentGoods = sumMoney(sentGroups.map((g) => g.subtotal));
+  const sentHasUnknownDelivery = sentGroups.some((g) => g.hasUnknownDelivery);
+  const sentDelivery = sumMoney(
+    sentGroups.flatMap((g) => (g.delivery.known ? [g.delivery.fee] : [])),
+  );
 
   return (
     <div className="stack">
@@ -291,31 +314,34 @@ export function BasketReview(): ReactNode {
           <dl className="conditions">
             <div>
               <dt>{m.positions}</dt>
-              <dd>{computation.groups.reduce((n, g) => n + g.lines.length, 0)}</dd>
+              <dd>{sentPositions}</dd>
             </div>
             <div>
               <dt>{m.goods}</dt>
               <dd>
-                <MoneyText value={computation.grandSubtotal} />
+                <MoneyText value={sentGoods} />
               </dd>
             </div>
             <div>
               <dt>{m.delivery}</dt>
               <dd>
-                {computation.anyUnknownDelivery ? (
-                  <StatusPill label="Требует уточнения" tone="warn" />
+                {sentHasUnknownDelivery ? (
+                  <StatusPill label={m.deliveryUnknown} tone="warn" />
                 ) : (
-                  <MoneyText value={computation.knownDeliveryTotal} />
+                  <MoneyText value={sentDelivery} />
                 )}
               </dd>
             </div>
             <div>
               <dt>{m.totalWithoutDelivery}</dt>
               <dd>
-                <MoneyText value={computation.grandSubtotal} />
+                <MoneyText value={sentGoods} />
               </dd>
             </div>
           </dl>
+          {sentHasUnknownDelivery ? (
+            <p className="muted small">{m.deliveryUnknownNote}</p>
+          ) : null}
           <p className="muted small">{m.notAPayment}</p>
 
           {sentGroups.length > 0 ? (
@@ -327,11 +353,19 @@ export function BasketReview(): ReactNode {
             <p className="warn small">{m.noReady}</p>
           )}
           {heldGroups.length > 0 ? (
-            <p className="small">
-              <strong>Остаются в корзине:</strong>{" "}
-              {heldGroups.map((g) => g.supplier.displayName).join(", ")} — устраните
-              причины в корзине.
-            </p>
+            <div className="small">
+              <p>
+                <strong>{m.heldInBasket}:</strong>
+              </p>
+              <ul>
+                {heldGroups.map((g) => (
+                  <li key={g.supplierId}>
+                    {g.supplier.displayName} — {g.blockers.join("; ")}
+                  </li>
+                ))}
+              </ul>
+              <p className="muted">Устраните причины в корзине и вернитесь к проверке.</p>
+            </div>
           ) : null}
 
           <button

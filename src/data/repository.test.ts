@@ -855,6 +855,18 @@ describe("repository: idempotency and concurrency", () => {
     expect(repo.getState().suborders).toHaveLength(2);
   });
 
+  it("creates a new procurement for a new key at the same fixed clock", () => {
+    const repo = makeRepo();
+    const first = repo.submitBasket({ ...buyer, idempotencyKey: "attempt-1" });
+
+    // The demo clock never moves; a second purchase is still a second request.
+    repo.addToBasket(buyer, "off-alpha-flour", 6);
+    const second = repo.submitBasket({ ...buyer, idempotencyKey: "attempt-2" });
+
+    expect(second.procurementId).not.toBe(first.procurementId);
+    expect(repo.getState().parents).toHaveLength(2);
+  });
+
   it("rejects a buyer decision with a stale expected version", () => {
     const repo = makeRepo();
     const { alphaSub } = submittedProcurement(repo);
