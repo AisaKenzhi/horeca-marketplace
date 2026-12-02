@@ -142,10 +142,14 @@ async function expectNoHorizontalOverflow(page: Page, screen: string): Promise<v
  */
 async function expectNoA11yViolations(page: Page, screen: string): Promise<void> {
   await page.evaluate(async () => {
+    // Only finite transitions can settle; a looping loading pulse never
+    // finishes, so waiting on it would hang the scan instead of stabilising it.
+    const finite = document.getAnimations().filter((animation) => {
+      const endTime = animation.effect?.getComputedTiming().endTime ?? 0;
+      return Number.isFinite(endTime);
+    });
     await Promise.all(
-      document
-        .getAnimations()
-        .map((animation) => animation.finished.catch(() => undefined)),
+      finite.map((animation) => animation.finished.catch(() => undefined)),
     );
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
