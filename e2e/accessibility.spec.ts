@@ -97,10 +97,19 @@ test("accessibility: every reachable screen is free of detectable WCAG 2.1 A/AA 
     await page.getByRole("button", { name: "Закрыть" }).click();
   }
 
-  // Platform operator screens.
+  // Platform admin screens (DESIGN-ADMIN-01). The overview renders the honest
+  // gate state (no local contour, or a safe data error in the mock build), so
+  // the scan covers the real access boundary rather than a privileged bypass.
   await switchPersona(page, /Модератор платформы/);
   await page.waitForTimeout(200);
-  await expectNoA11yViolations(page, "operator cockpit");
+  await navTo(page, "Обзор");
+  await expectNoA11yViolations(page, "admin overview");
+
+  await navTo(page, "Допуски");
+  await expectNoA11yViolations(page, "admin gates");
+
+  await navTo(page, "Обращения");
+  await expectNoA11yViolations(page, "admin cases");
 
   await navTo(page, "Журнал");
   await expectNoA11yViolations(page, "audit journal");

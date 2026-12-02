@@ -351,6 +351,17 @@ export interface Messages {
     readonly readonlyNotice: string;
     readonly queue: string;
   };
+  readonly admin: {
+    readonly navOverview: string;
+    readonly navOrganizations: string;
+    readonly navCatalog: string;
+    readonly navRequests: string;
+    readonly navCases: string;
+    readonly navAudit: string;
+    readonly navGates: string;
+    readonly mobileSheet: string;
+    readonly mobileAria: string;
+  };
   readonly statuses: {
     readonly fulfillment: string;
     readonly agreement: string;
@@ -800,6 +811,17 @@ const ru: Messages = {
     readonlyNotice:
       "Оператор видит только синтетические демо-данные и не может менять условия заказа.",
     queue: "Очередь демо-поставщиков",
+  },
+  admin: {
+    navOverview: "Обзор",
+    navOrganizations: "Организации",
+    navCatalog: "Каталог",
+    navRequests: "Заявки",
+    navCases: "Обращения",
+    navAudit: "Журнал",
+    navGates: "Допуски",
+    mobileSheet: "Разделы администратора",
+    mobileAria: "Разделы администратора",
   },
   statuses: {
     fulfillment: "Исполнение",

@@ -304,6 +304,33 @@ body {
   gap: 0.75rem;
   margin: 0.5rem 0 1rem;
 }
+.filters .search {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.filters .search input,
+.filters > select {
+  width: 100%;
+  min-height: 40px;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+}
+.filters > select {
+  width: auto;
+  min-width: 12rem;
+}
+/* Disabled action plus its exact, visible reason (admin honest states). */
+.admin-disabled-action {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.admin-disabled-action .btn {
+  cursor: not-allowed;
+}
 .field {
   display: flex;
   flex-direction: column;
@@ -1813,6 +1840,9 @@ p {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
+}
+.summary.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .stat {
   padding: 20px 22px;
@@ -4106,8 +4136,17 @@ tr.suborder-item .pill-row {
   margin: 12px 0 0;
 }
 
+@media (max-width: 1100px) {
+  .summary.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 859px) {
   .summary {
+    grid-template-columns: 1fr;
+  }
+  .summary.four {
     grid-template-columns: 1fr;
   }
   .revision-grid {

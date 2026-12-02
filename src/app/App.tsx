@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Link, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { useApp } from "@/app/store";
-import { Button, Notice } from "@/components/primitives";
+import { Button, ButtonLink, Notice, PageHeader } from "@/components/primitives";
 import { Icon, type IconName } from "@/components/icons";
 import { BuyerCatalog } from "@/features/buyer/BuyerCatalog";
 import { BuyerBasket } from "@/features/buyer/BuyerBasket";
@@ -26,6 +26,7 @@ import { SupplierImport } from "@/features/supplier/SupplierImport";
 import { SupplierConditions } from "@/features/supplier/SupplierConditions";
 import { SupplierProfilePage } from "@/features/supplier/SupplierProfilePage";
 import { SupplierMobileNav } from "@/features/supplier/SupplierMobileNav";
+import { AdminMobileNav } from "@/features/admin/AdminMobileNav";
 import { OperatorCockpit } from "@/features/operator/OperatorCockpit";
 import { AuditPage } from "@/features/operator/AuditPage";
 import { NotificationsPage } from "@/features/buyer/NotificationsPage";
@@ -254,10 +255,19 @@ function AppShell(): ReactNode {
       ];
     }
     if (isPlatformSide(membership)) {
+      const admin = messages.admin;
       return [
-        { to: "/operator", label: messages.nav.operator, icon: "shield", end: true },
-        { to: "/operator/audit", label: messages.nav.audit, icon: "documents" },
-        { to: "/admin", label: "Админ-панель", icon: "settings" },
+        { to: "/admin", label: admin.navOverview, icon: "grid", end: true },
+        {
+          to: "/admin/organizations",
+          label: admin.navOrganizations,
+          icon: "user",
+        },
+        { to: "/admin/catalog", label: admin.navCatalog, icon: "lists" },
+        { to: "/admin/requests", label: admin.navRequests, icon: "orders" },
+        { to: "/admin/cases", label: admin.navCases, icon: "documents" },
+        { to: "/operator/audit", label: admin.navAudit, icon: "clock" },
+        { to: "/admin/gates", label: admin.navGates, icon: "shield" },
       ];
     }
     return [
@@ -390,6 +400,7 @@ function AppShell(): ReactNode {
 
         {isBuyerSide(membership) ? <BuyerMobileNav /> : null}
         {isSupplierSide(membership) ? <SupplierMobileNav /> : null}
+        {isPlatformSide(membership) ? <AdminMobileNav /> : null}
 
         <footer className="workspace-footer">
           <span>Концепт · вымышленные данные · реальные действия недоступны</span>
@@ -461,7 +472,7 @@ export function App(): ReactNode {
         <Route path="/supplier/profile" element={<SupplierProfilePage />} />
         <Route path="/operator" element={<OperatorCockpit />} />
         <Route path="/operator/audit" element={<AuditPage />} />
-        <Route path="/admin" element={<AdminGate />} />
+        <Route path="/admin/*" element={<AdminGate />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
@@ -469,13 +480,29 @@ export function App(): ReactNode {
 }
 
 function AdminGate(): ReactNode {
+  const { session } = useApp();
   const client = getSupabaseClient();
   if (!client) {
     return (
-      <Notice tone="warn">
-        Админ-зона доступна только с локальным Supabase-контуром. Демо-данные здесь не
-        показывают чужие организации.
-      </Notice>
+      <div className="stack">
+        <PageHeader
+          eyebrow="Администратор · локальный контур"
+          title="Панель платформы"
+          description="Доступ выдаётся только доверенной серверной ролью модератора."
+        />
+        <Notice tone="warn">
+          Админ-зона доступна только с локальным Supabase-контуром. Демо-данные здесь не
+          показывают чужие организации. Синтетическую очередь можно открыть отдельно.
+        </Notice>
+        <div className="action-row">
+          <ButtonLink to="/operator" variant="outline">
+            Открыть демо-очередь оператора
+          </ButtonLink>
+          <ButtonLink to="/about" variant="ghost">
+            О проекте
+          </ButtonLink>
+        </div>
+      </div>
     );
   }
   return (
@@ -486,7 +513,7 @@ function AdminGate(): ReactNode {
         </p>
       }
     >
-      <AdminWorkspace client={client} />
+      <AdminWorkspace client={client} nowIso={session.nowIso} />
     </Suspense>
   );
 }

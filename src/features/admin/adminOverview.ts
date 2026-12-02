@@ -15,6 +15,7 @@ import {
 } from "@/data/supabase/workspace";
 
 export interface AdminRequestSummary {
+  readonly id: string;
   readonly organizationName: string;
   readonly submittedAt: string;
   readonly status: string;
@@ -50,6 +51,7 @@ export const loadAdminOverview: AdminOverviewLoader = async (client) => {
       );
       for (const request of visible) {
         requests.push({
+          id: request.id,
           organizationName: organization.name,
           submittedAt: request.submitted_at,
           status: request.request_status,
