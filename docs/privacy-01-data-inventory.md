@@ -25,6 +25,7 @@ reversible defaults the prototype implements.
 | Supplier catalog and imports                | `public.catalog_offers`, `public.supplier_catalog_imports`                   | Supplier data boundary                                       | Contact data only where entered         | Sole-owner org: offers unpublished; imports kept as history                      |
 | Invitations                                 | `public.organization_invitations`                                            | Email-bound invites                                          | Yes (invitee email)                     | Invitations sent by the closing account or addressed to its email are deleted    |
 | Workflow and moderation events              | `private.platform_supplier_suborder_*`, `private.platform_moderation_events` | Order work and platform decisions                            | Yes (actor link)                        | Kept as immutable history with the stable pseudonymous uuid                      |
+| Supplier onboarding submissions             | `private.supplier_profile_submissions`                                       | Append-only log of profile review applications               | Yes (submitter link)                    | Kept as immutable history with the stable pseudonymous uuid                      |
 
 Synthetic demo narratives in `src/data/seed.ts` are not personal data and never leave
 the browser.
