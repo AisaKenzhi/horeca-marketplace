@@ -45,11 +45,11 @@ insert into public.organization_memberships (organization_id,user_id,role) value
 insert into public.buyer_locations (id,organization_id,name,address,delivery_zone) values
   ('83000000-0000-4000-8000-000000000001','82000000-0000-4000-8000-000000000001','Negative kitchen A','Synthetic address','zone-a'),
   ('83000000-0000-4000-8000-000000000002','82000000-0000-4000-8000-000000000002','Negative kitchen B','Synthetic address','zone-b');
-insert into public.supplier_profiles (organization_id,display_name) values
-  ('82000000-0000-4000-8000-000000000003','Negative supplier A'),
-  ('82000000-0000-4000-8000-000000000004','Negative supplier B'),
-  ('82000000-0000-4000-8000-000000000005','Negative supplier C'),
-  ('82000000-0000-4000-8000-000000000006','Negative supplier D');
+insert into public.supplier_profiles (organization_id,display_name,verification_status) values
+  ('82000000-0000-4000-8000-000000000003','Negative supplier A','pending'),
+  ('82000000-0000-4000-8000-000000000004','Negative supplier B','pending'),
+  ('82000000-0000-4000-8000-000000000005','Negative supplier C','pending'),
+  ('82000000-0000-4000-8000-000000000006','Negative supplier D','pending');
 update public.supplier_profiles set verification_status='approved'
 where organization_id in ('82000000-0000-4000-8000-000000000003','82000000-0000-4000-8000-000000000004');
 

@@ -10,8 +10,8 @@ select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001'
 insert into public.organizations(id,name,organization_type,created_by) values
 ('82000000-0000-4000-8000-000000000001','Import Supplier A','supplier',auth.uid()),
 ('82000000-0000-4000-8000-000000000002','Import Supplier B','supplier',auth.uid());
-insert into public.supplier_profiles(organization_id,display_name) values
-('82000000-0000-4000-8000-000000000001','Import Supplier A'),('82000000-0000-4000-8000-000000000002','Import Supplier B');
+insert into public.supplier_profiles(organization_id,display_name,verification_status) values
+('82000000-0000-4000-8000-000000000001','Import Supplier A','pending'),('82000000-0000-4000-8000-000000000002','Import Supplier B','pending');
 insert into public.organization_memberships(organization_id,user_id,role) values
 ('82000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000002','catalog_operator'),
 ('82000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000003','order_operator'),
