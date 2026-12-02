@@ -8,7 +8,7 @@ import { AboutPage } from "./AboutPage";
 
 afterEach(() => cleanup());
 
-describe("about disclosure page", () => {
+describe("about disclosure page (Product Ready layout)", () => {
   it("holds the full honest statement away from the working screens", () => {
     render(
       <MemoryRouter>
@@ -16,17 +16,31 @@ describe("about disclosure page", () => {
       </MemoryRouter>,
     );
     const m = getMessages(defaultLocale()).about;
-    const page = screen.getByRole("region", { name: m.title });
+
+    // The hero names the prototype for what it is.
     expect(
-      within(page).getByText(
-        /реальные заказы, платежи, доставки и уведомления не создаются/,
-      ),
+      screen.getByRole("heading", {
+        level: 1,
+        name: new RegExp(`${escapeRe(m.title)}\\s*${escapeRe(m.titleAccent)}`),
+      }),
     ).toBeInTheDocument();
     expect(
-      within(page).getByText(
-        /Организации, товары, цены, точки доставки и поставщики вымышлены/,
-      ),
+      screen.getByText(/дизайн-прототип, не действующая площадка/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: m.back })).toHaveAttribute("href", "/");
+
+    // Every honest answer is present in the FAQ, disclosed on demand.
+    for (const item of m.faq) {
+      const faq = screen.getByText(item.q).closest("details");
+      expect(faq).not.toBeNull();
+      expect(within(faq!).getByText(item.a)).toBeInTheDocument();
+    }
+    // The legal-agreement stub blocks a real signup rather than faking it.
+    expect(
+      screen.getByText(/их отсутствие блокирует реальную регистрацию/),
+    ).toBeInTheDocument();
   });
 });
+
+function escapeRe(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

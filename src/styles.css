@@ -3530,3 +3530,86 @@ p {
     justify-content: flex-start;
   }
 }
+
+/* --- Product Ready: supplier landing and about pages (DESIGN-BUYER-01) --- */
+
+/* Single-column hero for the disclosure page (no art column). */
+.hero-solo {
+  grid-template-columns: 1fr;
+  min-height: 330px;
+}
+.hero-solo .hero-copy h1,
+.hero-solo .hero-copy .hero-lead {
+  max-width: 850px;
+}
+
+/* The value strip reused inside a landing section, not as a page divider. */
+.value-strip-plain {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding: 0 0 10px;
+}
+
+/* Honest limits rendered as a quiet list under the steps. */
+.limits-list {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.limits-list li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.limits-list li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--amber);
+  background: transparent;
+}
+
+/* FAQ disclosure rows per the design handoff. */
+.faq-list {
+  display: block;
+  border-top: 1px solid var(--line);
+}
+.faq {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+.faq summary {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.faq summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.faq p {
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 700px;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+
+@media (max-width: 719px) {
+  .hero-solo {
+    min-height: 0;
+  }
+  .value-strip-plain {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
