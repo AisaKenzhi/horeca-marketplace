@@ -3,9 +3,10 @@
  *
  * Access is decided only by the trusted `is_platform_moderator` RPC through the
  * moderation adapter. No client flag, user metadata, URL value or demo persona
- * can open this workspace. Every section is strictly read-only except the
- * existing moderation decision RPC, and no section can widen the server-side
- * reach of the acting account.
+ * can open this workspace. Sections are read-only except the moderation
+ * decision RPC and the append-only local support-case RPCs, which keep their
+ * own server-side role, reason and version checks. No section can widen the
+ * server-side reach of the acting account.
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Route, Routes } from "react-router-dom";
@@ -21,9 +22,14 @@ import {
   moderationErrorMessage,
   type ModerationAdapter,
 } from "@/data/supabase/moderation";
+import {
+  supportCasesAdapter,
+  type SupportCasesAdapter,
+} from "@/data/supabase/supportCases";
 import type { WorkspaceClient } from "@/data/supabase/workspace";
 import { workspaceErrorMessage } from "@/data/supabase/workspace";
 import { AdminCatalogPage } from "./AdminCatalogPage";
+import { AdminCaseDetail } from "./AdminCaseDetail";
 import { AdminCasesPage } from "./AdminCasesPage";
 import { AdminGatesPage } from "./AdminGatesPage";
 import { AdminModerationDetail } from "./AdminModeration";
@@ -40,6 +46,7 @@ import type { AdminPageData } from "./adminTypes";
 export interface AdminWorkspaceProps {
   readonly client: WorkspaceClient;
   readonly moderation?: ModerationAdapter;
+  readonly cases?: SupportCasesAdapter;
   readonly loadOverview?: AdminOverviewLoader;
   /** Injected demo clock, so freshness is deterministic in tests. */
   readonly nowIso?: string;
@@ -48,6 +55,7 @@ export interface AdminWorkspaceProps {
 export function AdminWorkspace({
   client,
   moderation = moderationAdapter,
+  cases = supportCasesAdapter,
   loadOverview = loadAdminOverview,
   nowIso = new Date().toISOString(),
 }: AdminWorkspaceProps): ReactNode {
@@ -174,7 +182,11 @@ export function AdminWorkspace({
       <Route path="organizations" element={<AdminOrganizationsPage data={data} />} />
       <Route path="catalog" element={<AdminCatalogPage data={data} nowIso={nowIso} />} />
       <Route path="requests" element={<AdminRequestsPage data={data} />} />
-      <Route path="cases" element={<AdminCasesPage />} />
+      <Route path="cases" element={<AdminCasesPage client={client} adapter={cases} />} />
+      <Route
+        path="cases/:caseId"
+        element={<AdminCaseDetail client={client} adapter={cases} />}
+      />
       <Route path="gates" element={<AdminGatesPage />} />
       <Route
         path="moderation/:organizationId"
