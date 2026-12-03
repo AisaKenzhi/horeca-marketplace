@@ -82,16 +82,18 @@ outbox показывает роль получателя, не `recipient_user_
 
 - `npx supabase db reset` — миграция
   `20261203120000_ops_notify_inbox_outbox.sql` применяется.
-- `npx supabase test db` — **664** утверждения, включая новый
-  `ops_notify.test.sql` (**52**): grants и запрет приватного enqueue,
+- `npx supabase test db` — **679** утверждений, включая новый
+  `ops_notify.test.sql` (**67**): grants и запрет приватного enqueue,
   trigger-enqueue из workflow и модерации, dedupe повтора факта, opt-out для
   информационных и доставка операционных, согласие одного участника из
   нескольких, собственный inbox/mark-all, tenant-изоляция, moderator-only
   outbox без `recipient_user_id`, retry/backoff/dead-letter, stale
-  `notification_changed`, закрытый аккаунт, неизменяемость фактов и
-  отсутствие client-grants на удаление.
-- `npm run test` — unit/component: доменные метки и состояния, безопасные
-  ссылки, адаптер и экраны inbox/outbox.
+  `notification_changed`, закрытый аккаунт, неизменяемость фактов,
+  отсутствие client-grants на удаление, keyset-пагинация inbox/outbox,
+  `tenant_id`/`tenant_name`, скрытие старых уведомлений при смене роли и
+  блокировка read-state бывшему участнику.
+- `npm run test` — unit/component (**613**): доменные метки и состояния,
+  безопасные ссылки, keyset-курсор, адаптер и экраны inbox/outbox.
 - `npm run e2e:ci` — Playwright против локального mock Supabase: inbox
   участника (список, deep link, отметка прочитанного), пустой inbox, админская
   очередь (локальная доставка и ошибка), reflow и axe-гейт.
