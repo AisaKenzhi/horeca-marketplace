@@ -83,6 +83,7 @@ export type WorkspaceErrorCode =
   | "ownership_transfer_required"
   | "already_archived"
   | "organization_archived"
+  | "rate_limited"
   | "operation_failed";
 
 export function canManageSupplierCatalog(role: MembershipRole): boolean {
@@ -127,6 +128,9 @@ function mapError(error: unknown): WorkspaceError {
     return new WorkspaceError("offer_unavailable");
   }
   if (code === "40001") return new WorkspaceError("stale_preview");
+  // Local database-side abuse limiter (see the local_abuse_limits migration).
+  // The SQL message is a fixed token, never object data.
+  if (code === "53400") return new WorkspaceError("rate_limited");
   if (code === "55000") {
     if (message === "ownership_transfer_required") {
       return new WorkspaceError("ownership_transfer_required");
@@ -214,6 +218,8 @@ export function workspaceErrorMessage(error: unknown): string {
         return "Организация уже архивирована. Повторная архивация не требуется.";
       case "organization_archived":
         return "Организация в архиве: публикация предложений недоступна.";
+      case "rate_limited":
+        return "Слишком много операций за короткое время. Подождите немного и повторите действие.";
       case "unavailable":
         return "Не удалось связаться с рабочим контуром. Проверьте подключение и повторите попытку.";
       case "operation_failed":
