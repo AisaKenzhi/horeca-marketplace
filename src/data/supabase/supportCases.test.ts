@@ -213,6 +213,25 @@ describe("support cases adapter", () => {
     );
   });
 
+  it("maps an idempotency conflict to a typed error that keeps the draft", async () => {
+    const { client } = makeClient(
+      { code: "55000", message: "idempotency_conflict" },
+      409,
+    );
+    await expect(
+      supportCasesAdapter.open(client, {
+        reference: "SUP-9",
+        category: "other",
+        summary: "Синтетическое наблюдение",
+        reason: "Наблюдение",
+        idempotencyKey: "case-open-0009",
+      }),
+    ).rejects.toMatchObject({ code: "idempotency_conflict" });
+    expect(
+      supportCaseErrorMessage(new SupportCaseError("idempotency_conflict")),
+    ).toContain("Черновик сохранён");
+  });
+
   it("maps an already compensated event to a reloadable transition error", async () => {
     const { client } = makeClient(
       { code: "55000", message: "event_already_compensated" },

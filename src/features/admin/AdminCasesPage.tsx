@@ -19,6 +19,7 @@ import {
 } from "@/components/primitives";
 import {
   supportCaseErrorMessage,
+  SupportCaseError,
   supportCasesAdapter,
   newSupportCaseIdempotencyKey,
 } from "@/data/supabase/supportCases";
@@ -124,6 +125,13 @@ export function AdminCasesPage({
       reload();
     } catch (caught) {
       setActionError(supportCaseErrorMessage(caught));
+      if (caught instanceof SupportCaseError && caught.code === "idempotency_conflict") {
+        // This key already opened a different case. Keep the draft so the
+        // moderator's edits are not lost, start a fresh key for an explicit
+        // new attempt and show the queue so the original can be reviewed.
+        setIdempotencyKey(newSupportCaseIdempotencyKey());
+        reload();
+      }
     } finally {
       setBusy(false);
     }

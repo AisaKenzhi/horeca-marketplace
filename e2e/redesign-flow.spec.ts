@@ -282,8 +282,12 @@ interface AccountMockState {
   }[];
   nextSupportId: number;
   nextSupportEventId: number;
-  /** One idempotency key per open attempt; a replay returns the same case. */
-  supportOpenKeys: Map<string, string>;
+  /**
+   * One idempotency key per open attempt, bound to the exact payload: an
+   * identical replay returns the same case, an edited replay is a typed
+   * conflict, mirroring the local server contract.
+   */
+  supportOpenKeys: Map<string, { caseId: string; fingerprint: string }>;
 }
 
 function mockUuid(value: number): string {
@@ -303,7 +307,7 @@ async function installAccountMocks(
     supportEvents: [],
     nextSupportId: 600,
     nextSupportEventId: 700,
-    supportOpenKeys: new Map<string, string>(),
+    supportOpenKeys: new Map<string, { caseId: string; fingerprint: string }>(),
   };
   await mockAuthEndpoint(page, (pathname) => {
     if (pathname.endsWith("/token")) {
@@ -384,14 +388,31 @@ async function installAccountMocks(
         const text = (value: unknown): string =>
           typeof value === "string" ? value.trim() : "";
         const idempotencyKey = text(payload.p_idempotency_key);
+        const fingerprint = [
+          text(payload.p_reference),
+          text(payload.p_category),
+          text(payload.p_summary),
+          text(payload.p_reason),
+        ].join("\n");
         const replayed = state.supportOpenKeys.get(idempotencyKey);
         if (replayed) {
-          await fulfillJson(route, replayed);
+          if (replayed.fingerprint !== fingerprint) {
+            await route.fulfill({
+              status: 409,
+              contentType: "application/json",
+              body: JSON.stringify({
+                code: "55000",
+                message: "idempotency_conflict",
+              }),
+            });
+            return;
+          }
+          await fulfillJson(route, replayed.caseId);
           return;
         }
         const caseId = mockUuid(state.nextSupportId++);
         const eventId = mockUuid(state.nextSupportEventId++);
-        state.supportOpenKeys.set(idempotencyKey, caseId);
+        state.supportOpenKeys.set(idempotencyKey, { caseId, fingerprint });
         state.supportCases.unshift({
           case_id: caseId,
           reference: text(payload.p_reference),

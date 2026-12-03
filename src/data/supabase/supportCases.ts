@@ -21,6 +21,7 @@ export type SupportCaseErrorCode =
   | "not_found"
   | "invalid_input"
   | "case_changed"
+  | "idempotency_conflict"
   | "invalid_transition"
   | "operation_failed";
 
@@ -122,6 +123,9 @@ function mapError(error: unknown): SupportCaseError {
     case "55000": {
       const message = errorMessage(error) ?? "";
       if (message === "case_changed") return new SupportCaseError("case_changed");
+      if (message === "idempotency_conflict") {
+        return new SupportCaseError("idempotency_conflict");
+      }
       if (
         message === "case_status_unchanged" ||
         message === "invalid case transition" ||
@@ -275,6 +279,8 @@ export function supportCaseErrorMessage(error: unknown): string {
       return "Проверьте поля: ссылка 1–120, описание 3–500, причина 1–2000 символов.";
     case "case_changed":
       return "Обращение изменилось. Данные обновлены — проверьте перед повтором.";
+    case "idempotency_conflict":
+      return "Этот ключ уже открыл другое обращение. Черновик сохранён — проверьте очередь.";
     case "invalid_transition":
       return "Статус или запись уже изменились. Обновите обращение.";
     case "operation_failed":

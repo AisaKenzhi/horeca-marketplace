@@ -195,6 +195,47 @@ describe("admin support case queue", () => {
     expect(await screen.findByText(/Обращение открыто/)).toBeVisible();
   });
 
+  it("preserves the draft and rotates the key on an idempotency conflict", async () => {
+    const user = userEvent.setup();
+    const open = vi
+      .fn<SupportCasesAdapter["open"]>()
+      .mockResolvedValue(caseId)
+      .mockRejectedValueOnce(new SupportCaseError("idempotency_conflict"));
+    const list = vi.fn().mockResolvedValue([]);
+    renderAt("/admin/cases", makeAdapter({ open, list }));
+
+    await screen.findByText(/^Обращений нет\./);
+    const submit = screen.getByRole("button", { name: "Открыть обращение" });
+    await user.type(
+      screen.getByRole("textbox", { name: "Ссылка на закупку или приёмку" }),
+      "DEMO-CASE-03",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Короткое описание" }),
+      "Синтетическое наблюдение",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Причина открытия" }),
+      "Нужен ручной разбор",
+    );
+    await user.click(submit);
+
+    expect(await screen.findByText(/уже открыл другое обращение/)).toBeVisible();
+    // The moderator's draft is not lost on a conflict.
+    expect(
+      screen.getByRole("textbox", { name: "Ссылка на закупку или приёмку" }),
+    ).toHaveValue("DEMO-CASE-03");
+    expect(list).toHaveBeenCalledTimes(2);
+
+    // An explicit resubmit uses a fresh key and opens the corrected case.
+    await user.click(submit);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(open.mock.calls[0]![1].idempotencyKey).not.toBe(
+      open.mock.calls[1]![1].idempotencyKey,
+    );
+    expect(await screen.findByText(/Обращение открыто/)).toBeVisible();
+  });
+
   it("shows a safe message when the moderator role is denied", async () => {
     const adapter = makeAdapter({
       list: vi.fn().mockRejectedValue(new SupportCaseError("forbidden")),
