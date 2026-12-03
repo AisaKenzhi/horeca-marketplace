@@ -260,6 +260,38 @@ function signedInUser(): Record<string, unknown> {
 interface AccountMockState {
   moderatorChecks: number;
   decisions: number;
+  supportCases: {
+    case_id: string;
+    reference: string;
+    category: string;
+    status: string;
+    summary: string;
+    version: number;
+    created_at: string;
+    updated_at: string;
+  }[];
+  supportEvents: {
+    event_id: string;
+    event_seq: number;
+    event_type: string;
+    status: string | null;
+    reason: string;
+    corrects_event_id: string | null;
+    actor_role: string;
+    created_at: string;
+  }[];
+  nextSupportId: number;
+  nextSupportEventId: number;
+  /**
+   * One idempotency key per open attempt, bound to the exact payload: an
+   * identical replay returns the same case, an edited replay is a typed
+   * conflict, mirroring the local server contract.
+   */
+  supportOpenKeys: Map<string, { caseId: string; fingerprint: string }>;
+}
+
+function mockUuid(value: number): string {
+  return `00000000-0000-4000-8000-${String(value).padStart(12, "0")}`;
 }
 
 /** Only local mock rows; a foreign org id is never returned by these handlers. */
@@ -268,7 +300,15 @@ async function installAccountMocks(
   moderator: boolean,
   adminRows = false,
 ): Promise<AccountMockState> {
-  const state: AccountMockState = { moderatorChecks: 0, decisions: 0 };
+  const state: AccountMockState = {
+    moderatorChecks: 0,
+    decisions: 0,
+    supportCases: [],
+    supportEvents: [],
+    nextSupportId: 600,
+    nextSupportEventId: 700,
+    supportOpenKeys: new Map<string, { caseId: string; fingerprint: string }>(),
+  };
   await mockAuthEndpoint(page, (pathname) => {
     if (pathname.endsWith("/token")) {
       return {
@@ -315,6 +355,201 @@ async function installAccountMocks(
       if (pathname.endsWith("/decide_supplier_verification")) {
         state.decisions += 1;
         await fulfillJson(route, "00000000-0000-4000-8000-000000000499");
+        return;
+      }
+      if (pathname.endsWith("/list_support_cases")) {
+        await fulfillJson(route, moderator ? state.supportCases : []);
+        return;
+      }
+      if (pathname.endsWith("/get_support_case")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const supportCase = state.supportCases.find(
+          (row) => row.case_id === payload.p_case_id,
+        );
+        if (!moderator || !supportCase) {
+          await route.fulfill({
+            status: 404,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "P0002", message: "case not found" }),
+          });
+          return;
+        }
+        await fulfillJson(route, [supportCase]);
+        return;
+      }
+      if (pathname.endsWith("/list_support_case_events")) {
+        // The mock flow keeps one synthetic case, so its whole timeline is the
+        // allow-listed event list.
+        await fulfillJson(route, moderator ? state.supportEvents : []);
+        return;
+      }
+      if (pathname.endsWith("/open_support_case")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const text = (value: unknown): string =>
+          typeof value === "string" ? value.trim() : "";
+        const idempotencyKey = text(payload.p_idempotency_key);
+        const fingerprint = [
+          text(payload.p_reference),
+          text(payload.p_category),
+          text(payload.p_summary),
+          text(payload.p_reason),
+        ].join("\n");
+        const replayed = state.supportOpenKeys.get(idempotencyKey);
+        if (replayed) {
+          if (replayed.fingerprint !== fingerprint) {
+            await route.fulfill({
+              status: 409,
+              contentType: "application/json",
+              body: JSON.stringify({
+                code: "55000",
+                message: "idempotency_conflict",
+              }),
+            });
+            return;
+          }
+          await fulfillJson(route, replayed.caseId);
+          return;
+        }
+        const caseId = mockUuid(state.nextSupportId++);
+        const eventId = mockUuid(state.nextSupportEventId++);
+        state.supportOpenKeys.set(idempotencyKey, { caseId, fingerprint });
+        state.supportCases.unshift({
+          case_id: caseId,
+          reference: text(payload.p_reference),
+          category: text(payload.p_category),
+          status: "open",
+          summary: text(payload.p_summary),
+          version: 1,
+          created_at: observedAt,
+          updated_at: observedAt,
+        });
+        state.supportEvents.push({
+          event_id: eventId,
+          event_seq: state.supportEvents.length + 1,
+          event_type: "opened",
+          status: "open",
+          reason: text(payload.p_reason),
+          corrects_event_id: null,
+          actor_role: "platform_moderator",
+          created_at: observedAt,
+        });
+        await fulfillJson(route, caseId);
+        return;
+      }
+      if (pathname.endsWith("/add_support_case_note")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const supportCase = state.supportCases.find(
+          (row) => row.case_id === payload.p_case_id,
+        );
+        if (!supportCase) {
+          await route.fulfill({
+            status: 404,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "P0002", message: "case not found" }),
+          });
+          return;
+        }
+        if (supportCase.version !== payload.p_expected_version) {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "55000", message: "case_changed" }),
+          });
+          return;
+        }
+        const eventId = mockUuid(state.nextSupportEventId++);
+        supportCase.version += 1;
+        supportCase.updated_at = observedAt;
+        state.supportEvents.push({
+          event_id: eventId,
+          event_seq: state.supportEvents.length + 1,
+          event_type: "note_added",
+          status: null,
+          reason: typeof payload.p_note === "string" ? payload.p_note.trim() : "",
+          corrects_event_id: null,
+          actor_role: "platform_moderator",
+          created_at: observedAt,
+        });
+        await fulfillJson(route, eventId);
+        return;
+      }
+      if (pathname.endsWith("/change_support_case_status")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const supportCase = state.supportCases.find(
+          (row) => row.case_id === payload.p_case_id,
+        );
+        if (!supportCase) {
+          await route.fulfill({
+            status: 404,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "P0002", message: "case not found" }),
+          });
+          return;
+        }
+        if (supportCase.version !== payload.p_expected_version) {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "55000", message: "case_changed" }),
+          });
+          return;
+        }
+        const eventId = mockUuid(state.nextSupportEventId++);
+        supportCase.version += 1;
+        supportCase.updated_at = observedAt;
+        supportCase.status =
+          typeof payload.p_status === "string" ? payload.p_status : supportCase.status;
+        state.supportEvents.push({
+          event_id: eventId,
+          event_seq: state.supportEvents.length + 1,
+          event_type: "status_changed",
+          status: supportCase.status,
+          reason: typeof payload.p_reason === "string" ? payload.p_reason.trim() : "",
+          corrects_event_id: null,
+          actor_role: "platform_moderator",
+          created_at: observedAt,
+        });
+        await fulfillJson(route, eventId);
+        return;
+      }
+      if (pathname.endsWith("/record_support_case_compensation")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const supportCase = state.supportCases.find(
+          (row) => row.case_id === payload.p_case_id,
+        );
+        if (!supportCase) {
+          await route.fulfill({
+            status: 404,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "P0002", message: "case not found" }),
+          });
+          return;
+        }
+        if (supportCase.version !== payload.p_expected_version) {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "55000", message: "case_changed" }),
+          });
+          return;
+        }
+        const eventId = mockUuid(state.nextSupportEventId++);
+        supportCase.version += 1;
+        supportCase.updated_at = observedAt;
+        state.supportEvents.push({
+          event_id: eventId,
+          event_seq: state.supportEvents.length + 1,
+          event_type: "compensated",
+          status: null,
+          reason: typeof payload.p_reason === "string" ? payload.p_reason.trim() : "",
+          corrects_event_id:
+            typeof payload.p_corrects_event_id === "string"
+              ? payload.p_corrects_event_id
+              : null,
+          actor_role: "platform_moderator",
+          created_at: observedAt,
+        });
+        await fulfillJson(route, eventId);
         return;
       }
       await fulfillJson(route, []);
@@ -695,7 +930,63 @@ test("platform admin workspace is read-only and records a synthetic decision", a
 
   await clientNavigate(page, "/admin/cases");
   await expect(page.getByRole("heading", { name: "Обращения" })).toBeVisible();
-  await expect(page.getByText(/хранилище кейсов не подключено/)).toBeVisible();
+  await expect(page.getByText(/^Обращений нет\./)).toBeVisible();
+
+  // Opening a case requires a description and a reason.
+  const openCase = page.getByRole("button", { name: "Открыть обращение" });
+  await expect(openCase).toBeDisabled();
+  await page
+    .getByRole("textbox", { name: "Ссылка на закупку или приёмку" })
+    .fill("DEMO-CASE-01");
+  await page
+    .getByRole("textbox", { name: "Короткое описание" })
+    .fill("Получено 2 из 3 бутылок масла");
+  await page
+    .getByRole("textbox", { name: "Причина открытия" })
+    .fill("Наблюдение приёмки");
+  await expect(openCase).toBeEnabled();
+  await openCase.click();
+  await expect(page.getByText(/Обращение открыто/)).toBeVisible();
+  await page.getByRole("link", { name: "Разобрать" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Обращение · DEMO-CASE-01" }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".status-badge").filter({ hasText: "Открыто" }),
+  ).toBeVisible();
+  await expect(page.getByText(/не выполняет возвраты, выплаты/)).toBeVisible();
+
+  // Notes, status and compensations are appended with a reason.
+  await page.getByRole("textbox", { name: "Заметка" }).fill("Связались с покупателем");
+  await page.getByRole("button", { name: "Добавить заметку" }).click();
+  await expect(page.getByText(/Заметка добавлена/)).toBeVisible();
+  await expect(page.getByText("Связались с покупателем")).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Новый статус" }).selectOption("resolved");
+  await page
+    .getByRole("textbox", { name: "Причина изменения" })
+    .fill("Покупатель подтвердил расхождение");
+  await page.getByRole("button", { name: "Изменить статус" }).click();
+  await expect(page.getByText(/Статус изменён новой записью/)).toBeVisible();
+  await expect(page.locator(".status-badge").filter({ hasText: "Решено" })).toBeVisible();
+
+  const noteEvent = state.supportEvents.find(
+    (event) => event.event_type === "note_added",
+  );
+  expect(noteEvent).toBeDefined();
+  await page
+    .getByRole("combobox", { name: "Какое событие исправляем" })
+    .selectOption(noteEvent!.event_id);
+  await page
+    .getByRole("textbox", { name: "Причина исправления" })
+    .fill("Заметка содержала ошибочную дату");
+  await page.getByRole("button", { name: "Записать компенсацию" }).click();
+  await expect(page.getByText(/Компенсирующая запись добавлена/)).toBeVisible();
+  await expect(page.getByText("Заметка содержала ошибочную дату")).toBeVisible();
+  await expect(page.getByText(/Исправление к событию №2/)).toBeVisible();
+  expect(state.supportCases).toHaveLength(1);
+  expect(state.supportEvents).toHaveLength(4);
   await expectNoHorizontalOverflowAtSpecWidths(page, "admin cases");
 
   await clientNavigate(page, "/admin/gates");

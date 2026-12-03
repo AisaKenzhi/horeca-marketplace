@@ -11,6 +11,7 @@ import {
   type ModerationAdapter,
   type PendingSupplierProfile,
 } from "@/data/supabase/moderation";
+import type { SupportCase, SupportCasesAdapter } from "@/data/supabase/supportCases";
 import { WorkspaceError, type WorkspaceSnapshot } from "@/data/supabase/workspace";
 import type { AdminOverview, AdminOverviewLoader } from "./adminOverview";
 import { AdminWorkspace } from "./AdminWorkspace";
@@ -152,9 +153,22 @@ function makeLoader(result: AdminOverview | Error = overview): AdminOverviewLoad
   return loader;
 }
 
+function makeCases(rows: readonly SupportCase[] = []): SupportCasesAdapter {
+  return {
+    list: vi.fn().mockResolvedValue(rows),
+    get: vi.fn().mockRejectedValue(new Error("not stubbed")),
+    listEvents: vi.fn().mockRejectedValue(new Error("not stubbed")),
+    open: vi.fn().mockResolvedValue("57000000-0000-4000-8000-000000000001"),
+    addNote: vi.fn().mockResolvedValue("58000000-0000-4000-8000-000000000001"),
+    changeStatus: vi.fn().mockResolvedValue("58000000-0000-4000-8000-000000000002"),
+    compensate: vi.fn().mockResolvedValue("58000000-0000-4000-8000-000000000003"),
+  };
+}
+
 function renderAdmin(
   props: {
     moderation?: ModerationAdapter;
+    cases?: SupportCasesAdapter;
     loadOverview?: AdminOverviewLoader;
   } = {},
   path = "/admin",
@@ -168,6 +182,7 @@ function renderAdmin(
             <AdminWorkspace
               client={client}
               moderation={props.moderation ?? makeModeration().adapter}
+              cases={props.cases ?? makeCases()}
               loadOverview={props.loadOverview ?? makeLoader()}
               nowIso={nowIso}
             />
@@ -317,16 +332,13 @@ describe("Admin read-only sections", () => {
     expect(screen.getByText(/не перехватывает решение покупателя/)).toBeVisible();
   });
 
-  it("shows an exact empty state when no case store exists", async () => {
+  it("shows an honest empty case queue and a reason-gated open action", async () => {
     renderAdmin({}, "/admin/cases");
 
     expect(await screen.findByRole("heading", { name: "Обращения" })).toBeVisible();
-    expect(screen.getByText(/хранилище кейсов не подключено/)).toBeVisible();
-    for (const label of ["Добавить заметку", "Изменить статус"]) {
-      const button = screen.getByRole("button", { name: label });
-      expect(button).toBeDisabled();
-      expect(button).toHaveAccessibleDescription(/не подключены/);
-    }
+    expect(await screen.findByText(/^Обращений нет\./)).toBeVisible();
+    expect(screen.getByText(/история не редактируется/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Открыть обращение" })).toBeDisabled();
   });
 
   it("shows operational gates without any production toggle", async () => {
