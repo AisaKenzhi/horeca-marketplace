@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { closeSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -225,12 +226,84 @@ function grantMatrix(dbUrl) {
 // fixture ids and the isolated database name of that run — never by scanning
 // user-editable names, SKUs or emails, because a local workspace could
 // legitimately contain rows whose names happen to share the marker prefix.
+// The manifest is not trusted blindly: a local user can plant it in the shared
+// temporary directory, so every reclaim delete also requires the exact
+// synthetic marker value (name/SKU/email) recorded for that run. A forged
+// manifest can therefore only remove rows that are byte-identical to a
+// rehearsal fixture, and the manifest is scoped to the source stack that
+// produced it (host/port/database).
 const manifestPath = join(tmpdir(), "horeca-backup-restore-rehearsal-manifest.json");
+const lockPath = join(tmpdir(), "horeca-backup-restore-rehearsal.lock");
+
+const sourceIdentity = (() => {
+  const connection = connectionEnvironment(sourceUrl);
+  return {
+    host: connection.PGHOST,
+    port: connection.PGPORT,
+    database: connection.PGDATABASE,
+  };
+})();
 
 const manifestData = {
+  source: sourceIdentity,
+  runId,
   rehearsalDatabaseName,
   fixtureIds: ids,
 };
+
+const MESSAGE_PREFIX = "backup/restore rehearsal";
+
+// A run drops and restores databases in this cluster, so concurrent runs must
+// not reclaim each other. The lock file excludes a second run for the whole
+// run (reclaim, fixture creation, restore, cleanup); a live holder aborts the
+// newcomer instead of silently destroying an active restore.
+function acquireRunLock() {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const descriptor = openSync(lockPath, "wx");
+      writeFileSync(descriptor, `${process.pid} ${new Date().toISOString()}\n`);
+      closeSync(descriptor);
+      return;
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      let holderPid = 0;
+      try {
+        holderPid = Number(readFileSync(lockPath, "utf8").split(/\s+/)[0]);
+      } catch {
+        holderPid = 0;
+      }
+      let holderAlive = Number.isInteger(holderPid) && holderPid > 0;
+      if (holderAlive) {
+        try {
+          process.kill(holderPid, 0);
+        } catch (probeError) {
+          // ESRCH means the holder is gone; EPERM means it exists but is not ours.
+          if (probeError.code === "ESRCH") holderAlive = false;
+        }
+      }
+      if (!holderAlive) {
+        rmSync(lockPath, { force: true });
+        continue;
+      }
+      throw new Error(
+        `${MESSAGE_PREFIX} is already running (pid ${holderPid}); refusing to run concurrently ` +
+          `because both runs drop and restore databases in this cluster. ` +
+          `If that process is gone, remove ${lockPath}.`,
+      );
+    }
+  }
+  throw new Error(
+    `${MESSAGE_PREFIX} could not acquire ${lockPath} after retrying; refusing to run concurrently.`,
+  );
+}
+
+function releaseRunLock() {
+  try {
+    rmSync(lockPath, { force: true });
+  } catch (error) {
+    console.error(`cleanup warning: failed to release the rehearsal lock: ${error}`);
+  }
+}
 
 async function reclaimInterruptedRun() {
   let previous;
@@ -238,6 +311,17 @@ async function reclaimInterruptedRun() {
     previous = JSON.parse(await readFile(manifestPath, "utf8"));
   } catch {
     return; // no manifest: nothing recorded to reclaim
+  }
+  if (
+    previous.source !== undefined &&
+    JSON.stringify(previous.source) !== JSON.stringify(sourceIdentity)
+  ) {
+    console.warn(
+      "rehearsal manifest belongs to a different local stack; skipping its reclaim " +
+        "(it is replaced by this run's manifest)",
+    );
+    await rm(manifestPath, { force: true });
+    return;
   }
   if (
     typeof previous.rehearsalDatabaseName === "string" &&
@@ -254,29 +338,52 @@ async function reclaimInterruptedRun() {
   }
   const previousIds = previous.fixtureIds;
   const isUuidBody = (value) => typeof value === "string" && /^[0-9a-f]{32}$/.test(value);
-  if (previousIds && Object.values(previousIds).every(isUuidBody)) {
-    const p = previousIds;
-    psql(sourceUrl, [
-      "--command",
-      `BEGIN;
-DELETE FROM public.catalog_offers
- WHERE id IN (${uuid(p.offerA)}, ${uuid(p.offerB)});
-DELETE FROM public.buyer_locations
- WHERE id = ${uuid(p.buyerLocation)};
-DELETE FROM public.supplier_profiles
- WHERE organization_id = ${uuid(p.supplierOrg)};
-DELETE FROM public.organizations
- WHERE id IN (${uuid(p.buyerOrg)}, ${uuid(p.supplierOrg)});
-DELETE FROM auth.users
- WHERE id IN (${uuid(p.buyerOwner)}, ${uuid(p.supplierOwner)});
-COMMIT;`,
-    ]);
-  } else {
-    console.warn(
-      "rehearsal manifest contained unexpected fixture ids; skipping row reclaim, " +
-        "the isolated database (if any) was still dropped",
+  const requiredFixtureKeys = [
+    "buyerOwner",
+    "supplierOwner",
+    "buyerOrg",
+    "supplierOrg",
+    "buyerLocation",
+    "offerA",
+    "offerB",
+  ];
+  const previousRunId =
+    typeof previous.runId === "string" && /^[0-9a-f]{12}$/.test(previous.runId)
+      ? previous.runId
+      : null;
+  if (
+    !previousRunId ||
+    !previousIds ||
+    !requiredFixtureKeys.every((key) => isUuidBody(previousIds[key])) ||
+    !Object.keys(previousIds).every((key) => requiredFixtureKeys.includes(key))
+  ) {
+    throw new Error(
+      `rehearsal manifest contains unexpected fixture ids; refusing to continue so the ` +
+        `record is preserved. Inspect or remove ${manifestPath} manually.`,
     );
   }
+  const p = previousIds;
+  const marker = (suffix) => `${REHEARSAL_MARKER}-${previousRunId}-${suffix}`;
+  psql(sourceUrl, [
+    "--command",
+    `BEGIN;
+DELETE FROM public.catalog_offers
+ WHERE (id = ${uuid(p.offerA)} AND supplier_sku = '${marker("A")}')
+    OR (id = ${uuid(p.offerB)} AND supplier_sku = '${marker("B")}');
+DELETE FROM public.buyer_locations
+ WHERE id = ${uuid(p.buyerLocation)} AND name = '${marker("kitchen")}';
+DELETE FROM public.supplier_profiles
+ WHERE organization_id = ${uuid(p.supplierOrg)}
+   AND display_name = '${marker("supplier-profile")}';
+DELETE FROM public.organizations
+ WHERE (id = ${uuid(p.buyerOrg)} AND name = '${marker("buyer-org")}')
+    OR (id = ${uuid(p.supplierOrg)} AND name = '${marker("supplier-org")}');
+DELETE FROM auth.users
+ WHERE (id = ${uuid(p.buyerOwner)} AND email = '${marker("buyer")}@example.test')
+    OR (id = ${uuid(p.supplierOwner)} AND email = '${marker("supplier")}@example.test');
+COMMIT;`,
+  ]);
+  // Only forget the record once both the database and the rows are gone.
   await rm(manifestPath, { force: true });
 }
 
@@ -453,6 +560,8 @@ function dumpApplicationSchemas(dbUrl, serverMajor) {
   }
   const container = findSupabaseDbContainer();
   const connection = connectionEnvironment(dbUrl);
+  // Inside the container Postgres always listens on 127.0.0.1:5432; the
+  // published host port (custom or default 54322) does not apply there.
   return {
     via: `docker exec ${container} pg_dump (host pg_dump ${hostMajor ?? "missing"} < server ${serverMajor})`,
     sql: runCommand(
@@ -460,9 +569,9 @@ function dumpApplicationSchemas(dbUrl, serverMajor) {
       [
         "exec",
         "-e",
-        `PGHOST=${connection.PGHOST}`,
+        "PGHOST=127.0.0.1",
         "-e",
-        `PGPORT=${connection.PGPORT === "54322" ? "5432" : connection.PGPORT}`,
+        "PGPORT=5432",
         "-e",
         `PGUSER=${connection.PGUSER}`,
         "-e",
@@ -480,7 +589,10 @@ function dumpApplicationSchemas(dbUrl, serverMajor) {
 
 // --- Main rehearsal ---------------------------------------------------------
 
+let manifestPublished = false;
 let rehearsalDatabaseDropped = false;
+let fixturesRemoved = false;
+let lockAcquired = false;
 
 function dropRehearsalDatabase() {
   if (rehearsalDatabaseDropped) return;
@@ -496,8 +608,16 @@ function dropRehearsalDatabase() {
 }
 
 try {
-  await reclaimInterruptedRun();
-  await writeFile(manifestPath, JSON.stringify(manifestData), { encoding: "utf8" });
+  acquireRunLock();
+  lockAcquired = true;
+  try {
+    await reclaimInterruptedRun();
+    await writeFile(manifestPath, JSON.stringify(manifestData), { encoding: "utf8" });
+    manifestPublished = true;
+  } catch (error) {
+    // A failed reclaim must not discard the previous run's record.
+    throw new Error(`rehearsal reclaim failed; the manifest is preserved: ${error}`);
+  }
   insertFixture(sourceUrl);
 
   const expected = {
@@ -668,12 +788,29 @@ create function auth.uid() returns uuid language sql stable as 'select null::uui
   }
   try {
     removeFixture(sourceUrl);
+    fixturesRemoved = true;
   } catch (error) {
     console.error(`cleanup warning: failed to remove rehearsal fixtures: ${error}`);
   }
-  try {
-    await rm(manifestPath, { force: true });
-  } catch (error) {
-    console.error(`cleanup warning: failed to remove the rehearsal manifest: ${error}`);
+  // The manifest is the only record for a later reclaim: keep it unless this
+  // run published it AND both the isolated database and the fixture rows were
+  // removed. If any cleanup failed, the next run reclaims exactly what is left.
+  if (manifestPublished) {
+    if (rehearsalDatabaseDropped && fixturesRemoved) {
+      try {
+        await rm(manifestPath, { force: true });
+      } catch (error) {
+        console.error(
+          `cleanup warning: failed to remove the rehearsal manifest: ${error}`,
+        );
+      }
+    } else {
+      console.error(
+        `cleanup incomplete: keeping the rehearsal manifest for a later reclaim: ${manifestPath}`,
+      );
+    }
+  }
+  if (lockAcquired) {
+    releaseRunLock();
   }
 }
