@@ -288,6 +288,22 @@ interface AccountMockState {
    * conflict, mirroring the local server contract.
    */
   supportOpenKeys: Map<string, { caseId: string; fingerprint: string }>;
+  /** Local OPS-NOTIFY delivery queue; never exposed to a non-moderator. */
+  notificationOutbox: {
+    notification_id: string;
+    tenant_id: string;
+    event_type: string;
+    object_type: string;
+    object_id: string;
+    object_version: number;
+    recipient_role: string;
+    optional: boolean;
+    state: string;
+    attempts: number;
+    next_attempt_delay_ms: number | null;
+    last_error: string | null;
+    created_at: string;
+  }[];
 }
 
 function mockUuid(value: number): string {
@@ -308,6 +324,38 @@ async function installAccountMocks(
     nextSupportId: 600,
     nextSupportEventId: 700,
     supportOpenKeys: new Map<string, { caseId: string; fingerprint: string }>(),
+    notificationOutbox: [
+      {
+        notification_id: mockUuid(810),
+        tenant_id: PENDING_SUPPLIER_ORG_ID,
+        event_type: "supplier_suborder.awaiting_supplier",
+        object_type: "supplier_suborder",
+        object_id: mockUuid(811),
+        object_version: 1,
+        recipient_role: "order_operator",
+        optional: false,
+        state: "pending",
+        attempts: 0,
+        next_attempt_delay_ms: null,
+        last_error: null,
+        created_at: observedAt,
+      },
+      {
+        notification_id: mockUuid(812),
+        tenant_id: ACCOUNT_ORG_ID,
+        event_type: "buyer_suborder.awaiting_decision",
+        object_type: "supplier_suborder",
+        object_id: mockUuid(813),
+        object_version: 2,
+        recipient_role: "buyer",
+        optional: false,
+        state: "pending",
+        attempts: 0,
+        next_attempt_delay_ms: null,
+        last_error: null,
+        created_at: observedAt,
+      },
+    ],
   };
   await mockAuthEndpoint(page, (pathname) => {
     if (pathname.endsWith("/token")) {
@@ -359,6 +407,107 @@ async function installAccountMocks(
       }
       if (pathname.endsWith("/list_support_cases")) {
         await fulfillJson(route, moderator ? state.supportCases : []);
+        return;
+      }
+      if (pathname.endsWith("/list_my_notifications")) {
+        await fulfillJson(route, []);
+        return;
+      }
+      if (pathname.endsWith("/my_notification_unread_count")) {
+        await fulfillJson(route, 0);
+        return;
+      }
+      if (pathname.endsWith("/mark_my_notification_read")) {
+        await fulfillJson(route, true);
+        return;
+      }
+      if (pathname.endsWith("/mark_all_my_notifications_read")) {
+        await fulfillJson(route, 0);
+        return;
+      }
+      if (pathname.endsWith("/list_notification_outbox")) {
+        if (!moderator) {
+          await route.fulfill({
+            status: 403,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "42501", message: "moderator role required" }),
+          });
+          return;
+        }
+        await fulfillJson(route, state.notificationOutbox);
+        return;
+      }
+      if (pathname.endsWith("/acknowledge_notification_delivery")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const row = state.notificationOutbox.find(
+          (candidate) => candidate.notification_id === payload.p_notification_id,
+        );
+        if (!moderator || !row) {
+          await route.fulfill({
+            status: 403,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "42501", message: "moderator role required" }),
+          });
+          return;
+        }
+        if (row.state !== "pending") {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "55000", message: "notification_not_pending" }),
+          });
+          return;
+        }
+        if (row.attempts !== payload.p_expected_attempts) {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "40001", message: "notification_changed" }),
+          });
+          return;
+        }
+        row.state = "acknowledged";
+        row.attempts += 1;
+        row.next_attempt_delay_ms = null;
+        row.last_error = null;
+        await fulfillJson(route, true);
+        return;
+      }
+      if (pathname.endsWith("/record_notification_failure")) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const row = state.notificationOutbox.find(
+          (candidate) => candidate.notification_id === payload.p_notification_id,
+        );
+        if (!moderator || !row) {
+          await route.fulfill({
+            status: 403,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "42501", message: "moderator role required" }),
+          });
+          return;
+        }
+        if (row.state !== "pending") {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "55000", message: "notification_not_pending" }),
+          });
+          return;
+        }
+        if (row.attempts !== payload.p_expected_attempts) {
+          await route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "40001", message: "notification_changed" }),
+          });
+          return;
+        }
+        row.attempts += 1;
+        row.state = row.attempts >= 3 ? "dead_letter" : "pending";
+        row.next_attempt_delay_ms = row.state === "pending" ? 1000 : null;
+        row.last_error =
+          typeof payload.p_reason === "string" ? payload.p_reason.trim() : "";
+        await fulfillJson(route, { state: row.state, attempts: row.attempts });
         return;
       }
       if (pathname.endsWith("/get_support_case")) {
@@ -989,6 +1138,14 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   expect(state.supportEvents).toHaveLength(4);
   await expectNoHorizontalOverflowAtSpecWidths(page, "admin cases");
 
+  await clientNavigate(page, "/admin/notifications");
+  await expect(page.getByRole("heading", { name: "Уведомления" })).toBeVisible();
+  await expect(
+    page.getByText(/email, SMS, push и мессенджеры не подключены/i),
+  ).toBeVisible();
+  await expect(page.getByRole("cell", { name: "order_operator" })).toBeVisible();
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin notifications");
+
   await clientNavigate(page, "/admin/gates");
   const gates = page.getByRole("region", {
     name: "Операционные допуски платформы",
@@ -1001,6 +1158,33 @@ test("platform admin workspace is read-only and records a synthetic decision", a
   await expectNoA11yViolations(page, "admin gates");
   await expectNoHorizontalOverflow(page, "admin gates");
   expect(state.moderatorChecks).toBeGreaterThan(0);
+});
+
+test("platform admin delivers a local notification and records a failure", async ({
+  page,
+}) => {
+  test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
+  const state = await installAccountMocks(page, true);
+  await page.goto("/admin/notifications");
+
+  await expect(page.getByRole("heading", { name: "Уведомления" })).toBeVisible();
+  await expect(
+    page.getByRole("cell", { name: "Новый подзаказ: нужен ответ поставщика" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Доставить локально" }).first().click();
+  await expect(page.getByText(/Попытка доставки записана локально/)).toBeVisible();
+  expect(state.notificationOutbox[0]?.state).toBe("acknowledged");
+
+  const failureRows = page.getByRole("button", { name: "Ошибка" });
+  await failureRows.first().click();
+  await page.getByLabel("Причина ошибки").fill("Локальная проверка не пройдена");
+  await page.getByRole("button", { name: "Записать ошибку" }).click();
+  await expect(page.getByText(/Ошибка записана локально. Попыток: 1/)).toBeVisible();
+  expect(state.notificationOutbox[1]?.attempts).toBe(1);
+  expect(state.notificationOutbox[1]?.last_error).toBe("Локальная проверка не пройдена");
+  await expectNoA11yViolations(page, "admin notifications");
+  await expectNoHorizontalOverflow(page, "admin notifications");
 });
 
 test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", async ({

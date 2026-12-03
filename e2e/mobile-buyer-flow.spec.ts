@@ -260,6 +260,15 @@ async function installLocalSupabaseMocks(page: Page): Promise<E2EMockState> {
       await fulfillJson(route, []);
       return;
     }
+    // Local inbox projections are read-only RPCs: an empty inbox, no unread.
+    if (method === "POST" && table === "list_my_notifications") {
+      await fulfillJson(route, []);
+      return;
+    }
+    if (method === "POST" && table === "my_notification_unread_count") {
+      await fulfillJson(route, 0);
+      return;
+    }
 
     const body = requestBody(route);
     const rowId = url.searchParams.get("id")?.replace(/^eq\./, "");

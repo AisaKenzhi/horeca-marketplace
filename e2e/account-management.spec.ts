@@ -47,6 +47,20 @@ const syntheticSupplierSuborder = {
   ],
 };
 
+const syntheticNotification = {
+  notification_id: "00000000-0000-4000-8000-000000000027",
+  event_type: "buyer_suborder.awaiting_decision",
+  object_type: "supplier_suborder",
+  object_id: supplierSuborderId,
+  object_version: 2,
+  deep_link: "#workspace-terms",
+  optional: false,
+  state: "pending",
+  attempts: 0,
+  read_at: null,
+  created_at: now,
+};
+
 function mockSession() {
   return {
     access_token: "mock-management-access-token",
@@ -98,6 +112,7 @@ async function mockWorkspace(
   options: {
     readonly supplierSuborders?: readonly Record<string, unknown>[];
     readonly supplierVerificationStatus?: "draft" | "approved";
+    readonly notificationRows?: readonly Record<string, unknown>[];
   } = {},
 ): Promise<{
   mutations: { method: string; table: string; payload: unknown }[];
@@ -108,6 +123,7 @@ async function mockWorkspace(
     [];
   const supplierVerificationStatus = options.supplierVerificationStatus ?? "approved";
   let supplierSuborders = [...(options.supplierSuborders ?? [])];
+  let notifications = [...(options.notificationRows ?? [])];
   let location = {
     id: locationId,
     organization_id: organizationId,
@@ -172,6 +188,21 @@ async function mockWorkspace(
         };
       } else if (functionName === "submit_supplier_profile_for_review") {
         rpcResponse = payload?.p_organization_id === organizationId;
+      } else if (functionName === "list_my_notifications") {
+        rpcResponse = notifications;
+      } else if (functionName === "my_notification_unread_count") {
+        rpcResponse = notifications.filter((row) => row.read_at === null).length;
+      } else if (functionName === "mark_my_notification_read") {
+        notifications = notifications.map((row) =>
+          row.notification_id === payload?.p_notification_id
+            ? { ...row, read_at: now }
+            : row,
+        );
+        rpcResponse = true;
+      } else if (functionName === "mark_all_my_notifications_read") {
+        const unread = notifications.filter((row) => row.read_at === null).length;
+        notifications = notifications.map((row) => ({ ...row, read_at: now }));
+        rpcResponse = unread;
       }
       await route.fulfill({
         status: 200,
@@ -395,4 +426,55 @@ test("supplier owner sees and accepts only the synthetic API-backed inbox item",
   expect(supplierCalls[1]?.payload?.p_idempotency_key).toMatch(
     /^[0-9a-f]{8}-[0-9a-f-]{27}$/i,
   );
+});
+
+test("member reads and acknowledges only their own local notifications", async ({
+  page,
+}) => {
+  test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
+  await mockAuth(page);
+  const { rpcCalls } = await mockWorkspace(page, "supplier", {
+    notificationRows: [syntheticNotification],
+  });
+  await signIn(page);
+
+  await expect(page.getByRole("heading", { name: "Уведомления" })).toBeVisible();
+  await expect(
+    page.getByText(/email, SMS, push и мессенджеры не подключены/i),
+  ).toBeVisible();
+  await expect(page.getByText("Поставщик предложил новые условия")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Открыть раздел →" })).toHaveAttribute(
+    "href",
+    "#workspace-terms",
+  );
+
+  await page.getByRole("button", { name: "Отметить прочитанным" }).click();
+  await expect(page.getByText(/Уведомление отмечено прочитанным/)).toBeVisible();
+
+  expect(
+    rpcCalls.filter((call) =>
+      [
+        "list_my_notifications",
+        "my_notification_unread_count",
+        "mark_my_notification_read",
+      ].includes(call.functionName),
+    ),
+  ).toContainEqual({
+    functionName: "mark_my_notification_read",
+    payload: { p_notification_id: syntheticNotification.notification_id },
+  });
+});
+
+test("member with no local notifications sees an explicit empty inbox", async ({
+  page,
+}) => {
+  test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
+  await mockAuth(page);
+  await mockWorkspace(page, "buyer");
+  await signIn(page);
+
+  await expect(page.getByText("Локальных уведомлений нет.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Отметить все прочитанными" }),
+  ).toBeDisabled();
 });
