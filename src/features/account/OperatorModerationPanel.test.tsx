@@ -24,6 +24,7 @@ const pending: PendingSupplierProfile = {
   organizationId: orgId,
   displayName: "Synthetic supplier",
   verificationStatus: "pending",
+  submissionId: "56000000-0000-4000-8000-000000000001",
   createdAt: "2026-11-27T09:00:00.000Z",
 };
 
@@ -39,8 +40,8 @@ function makeAdapter(
     adapter: {
       isModerator: vi.fn().mockResolvedValue(verdict),
       listPending: vi.fn().mockResolvedValue(rows),
-      decide: (c, organizationId, decision, reason) =>
-        decide(c, organizationId, decision, reason),
+      decide: (c, organizationId, decision, reason, submissionId) =>
+        decide(c, organizationId, decision, reason, submissionId),
     },
     decide,
   };
@@ -69,7 +70,13 @@ describe("OperatorModerationPanel", () => {
     await user.type(within(card).getByLabelText("Причина решения"), "Synthetic decision");
     await user.click(approve);
 
-    expect(decide).toHaveBeenCalledWith(client, orgId, "approve", "Synthetic decision");
+    expect(decide).toHaveBeenCalledWith(
+      client,
+      orgId,
+      "approve",
+      "Synthetic decision",
+      pending.submissionId,
+    );
     expect(await screen.findByText(/Решение записано/)).toBeTruthy();
   });
 

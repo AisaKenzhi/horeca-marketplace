@@ -22,6 +22,7 @@ import {
 import {
   moderationAdapter,
   moderationErrorMessage,
+  ModerationError,
   type ModerationAdapter,
   type PendingSupplierProfile,
 } from "@/data/supabase/moderation";
@@ -203,11 +204,19 @@ export function AdminModerationDetail({
         profile.organizationId,
         decision,
         reason,
+        profile.submissionId,
       );
       setOutcome({ decision, eventId });
       reload();
     } catch (caught) {
       setActionError(moderationErrorMessage(caught));
+      // A changed application means this page is stale; reload the queue.
+      if (
+        caught instanceof ModerationError &&
+        (caught.code === "stale_application" || caught.code === "invalid_transition")
+      ) {
+        reload();
+      }
     } finally {
       setBusy(false);
     }

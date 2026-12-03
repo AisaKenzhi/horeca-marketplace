@@ -15,6 +15,7 @@ import type { WorkspaceClient, WorkspaceSnapshot } from "@/data/supabase/workspa
 import {
   deleteBuyerLocation,
   listOrganizationMembers,
+  loadLatestSupplierProfileReview,
   loadPrivacyStatus,
   loadWorkspace,
   submitSupplierProfileForReview,
@@ -31,6 +32,7 @@ vi.mock("@/data/supabase/workspace", async (importOriginal) => {
     closeMyAccount: vi.fn(),
     deleteBuyerLocation: vi.fn(),
     exportMyData: vi.fn(),
+    loadLatestSupplierProfileReview: vi.fn(),
     listOrganizationMembers: vi.fn(),
     loadWorkspace: vi.fn(),
     loadPrivacyStatus: vi.fn(),
@@ -268,9 +270,14 @@ describe("AccountWorkspaceReady management controls", () => {
     ).toBeVisible();
   });
 
-  it("lets a supplier owner resubmit a rejected profile", async () => {
+  it("lets a supplier owner resubmit a rejected profile and shows the reason", async () => {
     const userInput = userEvent.setup();
     vi.mocked(submitSupplierProfileForReview).mockResolvedValue();
+    vi.mocked(loadLatestSupplierProfileReview).mockResolvedValue({
+      decision: "reject",
+      reason: "Synthetic rejection reason",
+      decidedAt: createdAt,
+    });
     const snapshot = workspaceSnapshot("supplier", "owner");
     vi.mocked(loadWorkspace).mockResolvedValue({
       ...snapshot,
@@ -281,6 +288,10 @@ describe("AccountWorkspaceReady management controls", () => {
     render(<AccountWorkspaceReady client={client} user={user} inviteToken={null} />);
 
     expect(await screen.findByText(/Профиль отклонён оператором/)).toBeVisible();
+    expect(
+      await screen.findByText(/Причина последнего решения: «Synthetic rejection reason»/),
+    ).toBeVisible();
+    expect(loadLatestSupplierProfileReview).toHaveBeenCalledWith(client, organizationId);
     const submit = screen.getByRole("button", { name: "Отправить профиль на проверку" });
     submit.focus();
     await userInput.keyboard("{Enter}");

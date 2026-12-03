@@ -30,6 +30,7 @@ const pendingProfile: PendingSupplierProfile = {
   organizationId: pendingOrgId,
   displayName: "Synthetic pending supplier",
   verificationStatus: "pending",
+  submissionId: "56000000-0000-4000-8000-000000000001",
   createdAt,
 };
 
@@ -368,6 +369,7 @@ describe("Admin moderation decision", () => {
       pendingOrgId,
       "approve",
       "Синтетическая проверка профиля",
+      pendingProfile.submissionId,
     );
     expect(await screen.findByText(/Профиль одобрен: решение записано/)).toBeVisible();
     expect(screen.getByText(/событие 00000001/)).toBeVisible();

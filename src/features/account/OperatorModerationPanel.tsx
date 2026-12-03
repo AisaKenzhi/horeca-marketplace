@@ -3,6 +3,7 @@ import { ErrorState, Notice, StatusPill } from "@/components/primitives";
 import {
   moderationAdapter,
   moderationErrorMessage,
+  ModerationError,
   type ModerationAdapter,
   type PendingSupplierProfile,
 } from "@/data/supabase/moderation";
@@ -69,11 +70,19 @@ export function OperatorModerationPanel({
         profile.organizationId,
         decision,
         reason,
+        profile.submissionId,
       );
       setMessage(`Решение записано (событие ${eventId.slice(-8)}).`);
       setRefreshKey((value) => value + 1);
     } catch (caught) {
       setError(moderationErrorMessage(caught));
+      // A changed application or a raced decision means this row is stale.
+      if (
+        caught instanceof ModerationError &&
+        (caught.code === "stale_application" || caught.code === "invalid_transition")
+      ) {
+        setRefreshKey((value) => value + 1);
+      }
     } finally {
       setBusy(false);
     }

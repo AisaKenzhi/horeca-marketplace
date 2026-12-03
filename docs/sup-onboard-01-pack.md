@@ -34,15 +34,26 @@ Transitions are enforced in the database:
   grant moderation.
 - A `pending` profile cannot be submitted twice (`55000 already pending`), and an
   `approved` profile cannot be resubmitted (`23514 profile is not submittable`).
+- A decision must name the application the moderator reviewed:
+  `decide_supplier_verification` takes the latest `submission_id` from
+  `list_pending_supplier_profiles`, locks the profile row and rejects a superseded
+  application (`55000 application_changed`). A moderator still looking at the
+  rejected application therefore cannot approve a resubmitted one; the queue is
+  reloaded instead.
 - Creation always inserts a `draft`; the insert policy rejects a self-assigned
   verification status, a buyer organization and a duplicate profile.
 
 Submission is append-only history: `private.supplier_profile_submissions` records
-one row per application (`organization_id`, `submitted_by`, `created_at`), cannot be
-updated or deleted, has no client grants, and keeps a resubmission from overwriting
-when or how often a profile was sent to review. Because it is immutable history, a
-closing account referenced by a submission is pseudonymized rather than deleted
-(see `docs/privacy-01-data-inventory.md`).
+one row per application (`organization_id`, `submitted_by`, `created_at`, monotonic
+`submission_seq`), cannot be updated or deleted, has no client grants, and keeps a
+resubmission from overwriting when or how often a profile was sent to review.
+Because it is immutable history, a closing account referenced by a submission is
+pseudonymized rather than deleted (see `docs/privacy-01-data-inventory.md`).
+
+Review feedback: the acting supplier owner/admin reads the latest outcome through
+`latest_supplier_profile_review`, so a rejected supplier sees the moderator's reason
+next to the resubmit action. The moderator's identity and internal event rows stay
+private; the decision event records the reviewed `submission_id`.
 
 ## 2. Permissions
 
@@ -72,8 +83,11 @@ and the RPC object checks.
 3. Submit for review; confirm the state is `pending` and the submit button is gone.
 4. Sign in as the synthetic moderator; confirm the profile appears in the pending
    queue (`list_pending_supplier_profiles`) exactly once.
-5. Reject with a reason; as the supplier confirm «Отклонена», the reason is in the
-   review log, and resubmission creates a **new** submission row.
+5. Reject with a reason; as the supplier confirm «Отклонена», the reason is shown
+   beside the resubmit button, and resubmission creates a **new** submission row.
+   As the moderator, confirm a decision that names the old application fails with
+   `application_changed` and leaves the resubmission pending (then decide the new
+   application).
 6. Approve; confirm the supplier can publish offers and buyers see only published
    offers of approved suppliers.
 7. Negative checks: a foreign supplier id, a buyer guessed id and a non-member

@@ -39,8 +39,10 @@ import {
   deleteBuyerLocation,
   createOrganization,
   createSupplierProfile,
+  loadLatestSupplierProfileReview,
   loadWorkspace,
   submitSupplierProfileForReview,
+  type SupplierProfileReview,
   setCatalogOfferPublished,
   updateBuyerLocation,
   updateCatalogOfferTerms,
@@ -518,6 +520,31 @@ export function AccountWorkspaceReady({
   const activeProfile = snapshot.supplierProfiles.find(
     (profile) => profile.organization_id === activeOrganization?.id,
   );
+  const activeProfileStatus = activeProfile?.verification_status ?? null;
+  const activeOrganizationId = activeOrganization?.id ?? null;
+
+  // Rejected suppliers need the review reason to know what to fix. The RPC
+  // checks membership server-side; moderator identity stays private.
+  const [profileReview, setProfileReview] = useState<SupplierProfileReview | null>(null);
+  useEffect(() => {
+    let active = true;
+    setProfileReview(null);
+    if (activeProfileStatus !== "rejected" || activeOrganizationId === null) {
+      return () => {
+        active = false;
+      };
+    }
+    void loadLatestSupplierProfileReview(client, activeOrganizationId)
+      .then((review) => {
+        if (active) setProfileReview(review);
+      })
+      .catch(() => {
+        // The generic rejection notice stays useful without the reason.
+      });
+    return () => {
+      active = false;
+    };
+  }, [client, activeOrganizationId, activeProfileStatus, refreshKey]);
   const activeOffers = snapshot.offers.filter(
     (offer) => offer.supplier_organization_id === activeOrganization?.id,
   );
@@ -899,9 +926,17 @@ export function AccountWorkspaceReady({
                     </Notice>
                   ) : activeProfile.verification_status === "rejected" ? (
                     <Notice tone="warn">
-                      Профиль отклонён оператором. Решение и причина сохранены в журнале
-                      проверки. Исправьте название при необходимости и отправьте профиль
-                      повторно: покупатели не увидят предложения до одобрения.
+                      <p>
+                        Профиль отклонён оператором. Решение и причина сохранены в журнале
+                        проверки. Исправьте название при необходимости и отправьте профиль
+                        повторно: покупатели не увидят предложения до одобрения.
+                      </p>
+                      {profileReview ? (
+                        <p className="small">
+                          Причина последнего решения: «{profileReview.reason}» ·{" "}
+                          {formatTimestamp(profileReview.decidedAt)}.
+                        </p>
+                      ) : null}
                     </Notice>
                   ) : activeProfile.verification_status !== "approved" ? (
                     <Notice tone="warn">
