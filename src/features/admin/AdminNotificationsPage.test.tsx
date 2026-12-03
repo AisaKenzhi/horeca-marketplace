@@ -87,11 +87,11 @@ function makeAdapter(overrides: Partial<Spies> = {}): {
   };
   const spies: Spies = { ...defaults, ...overrides };
   const adapter: NotificationsAdapter = {
-    list: (target) => spies.list(target),
+    list: (target, cursor) => spies.list(target, cursor),
     unreadCount: (target) => spies.unreadCount(target),
     markRead: (target, id) => spies.markRead(target, id),
     markAllRead: (target) => spies.markAllRead(target),
-    listOutbox: (target) => spies.listOutbox(target),
+    listOutbox: (target, options) => spies.listOutbox(target, options),
     acknowledgeDelivery: (target, id, expected) =>
       spies.acknowledgeDelivery(target, id, expected),
     recordFailure: (target, id, expected, reason) =>
@@ -214,5 +214,50 @@ describe("AdminNotificationsPage", () => {
     });
     render(<AdminNotificationsPage client={client} adapter={adapter} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(/нет прав/);
+  });
+
+  it("filters to rows that still need action", async () => {
+    const user = userEvent.setup();
+    const listOutbox = vi
+      .fn<NotificationsAdapter["listOutbox"]>()
+      .mockResolvedValueOnce(rows)
+      .mockResolvedValueOnce(rows.filter((row) => row.state === "pending"));
+    const { adapter } = makeAdapter({ listOutbox });
+    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+
+    await screen.findByText("Новый подзаказ: нужен ответ поставщика");
+    await user.click(screen.getByLabelText("Только требующие действия"));
+
+    expect(listOutbox).toHaveBeenLastCalledWith(client, { activeOnly: true });
+    await waitFor(() =>
+      expect(screen.queryByText("Поставщик принял условия")).toBeNull(),
+    );
+  });
+
+  it("pages older queue rows with a keyset cursor", async () => {
+    const user = userEvent.setup();
+    const firstPage = Array.from({ length: 50 }, (_, index): NotificationOutboxRow => ({
+      ...rows[0]!,
+      notificationId: `57000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+      createdAt: new Date(Date.parse(now) - index * 60_000).toISOString(),
+    }));
+    const secondPage = [rows[1]!];
+    const listOutbox = vi
+      .fn<NotificationsAdapter["listOutbox"]>()
+      .mockResolvedValueOnce(firstPage)
+      .mockResolvedValueOnce(secondPage);
+    const { adapter } = makeAdapter({ listOutbox });
+    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+
+    await user.click(await screen.findByRole("button", { name: "Показать ещё" }));
+
+    expect(listOutbox).toHaveBeenLastCalledWith(client, {
+      activeOnly: false,
+      before: {
+        beforeCreatedAt: firstPage[49]!.createdAt,
+        beforeId: firstPage[49]!.notificationId,
+      },
+    });
+    expect(await screen.findByText("Поставщик принял условия")).toBeVisible();
   });
 });

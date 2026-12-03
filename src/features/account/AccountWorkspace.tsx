@@ -1183,7 +1183,16 @@ export function AccountWorkspaceReady({
         )}
       </section>
 
-      <NotificationsPanel client={client} onUnreadChange={setNotificationUnread} />
+      <NotificationsPanel
+        client={client}
+        onUnreadChange={setNotificationUnread}
+        onOpenNotification={(tenantId, deepLink) => {
+          // A notice belongs to one organization; switch the active workspace
+          // organization before applying the in-page link.
+          setSelectedOrganizationId(tenantId);
+          window.location.hash = deepLink.replace(/^#/, "");
+        }}
+      />
 
       <OperatorModerationPanel client={client} />
 

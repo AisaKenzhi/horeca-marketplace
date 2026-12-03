@@ -25,6 +25,7 @@ import {
 import {
   notificationErrorMessage,
   notificationsAdapter,
+  type NotificationCursor,
   type NotificationRow,
   type NotificationsAdapter,
 } from "@/data/supabase/notifications";
@@ -37,10 +38,17 @@ const STATE_TONE: Readonly<Record<NotificationState, "success" | "warning" | "er
   consent_withheld: "warning",
 };
 
+/** Matches the server page size; a full page may have older rows after it. */
+const PAGE_SIZE = 50;
+
 function formatTimestamp(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "время не указано";
   return date.toLocaleString("ru-KZ", { dateStyle: "short", timeStyle: "short" });
+}
+
+function cursorOf(row: NotificationRow): NotificationCursor {
+  return { beforeCreatedAt: row.createdAt, beforeId: row.notificationId };
 }
 
 export interface NotificationsPanelProps {
@@ -48,16 +56,25 @@ export interface NotificationsPanelProps {
   readonly adapter?: NotificationsAdapter;
   /** Reports the unread count so the section nav can show a badge. */
   readonly onUnreadChange?: (count: number) => void;
+  /**
+   * Opens a notice in the organization it belongs to. The parent switches the
+   * active workspace organization first, then applies the in-page deep link.
+   */
+  readonly onOpenNotification?: (tenantId: string, deepLink: string) => void;
 }
 
 export function NotificationsPanel({
   client,
   adapter = notificationsAdapter,
   onUnreadChange,
+  onOpenNotification,
 }: NotificationsPanelProps): ReactNode {
   const [rows, setRows] = useState<readonly NotificationRow[]>([]);
   const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [cursor, setCursor] = useState<NotificationCursor | null>(null);
+  const [hasMore, setHasMore] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [message, setMessage] = useState("");
@@ -68,10 +85,17 @@ export function NotificationsPanel({
     let active = true;
     setLoading(true);
     setLoadError("");
+    setRows([]);
+    setCursor(null);
+    setHasMore(false);
     void Promise.all([adapter.list(client), adapter.unreadCount(client)])
       .then(([nextRows, nextUnread]) => {
         if (!active) return;
         setRows(nextRows);
+        setCursor(
+          nextRows.length === PAGE_SIZE ? cursorOf(nextRows[nextRows.length - 1]!) : null,
+        );
+        setHasMore(nextRows.length === PAGE_SIZE);
         setUnread(nextUnread);
         onUnreadChange?.(nextUnread);
       })
@@ -93,6 +117,24 @@ export function NotificationsPanel({
   const refresh = useCallback(() => {
     setRefreshKey((value) => value + 1);
   }, []);
+
+  async function loadMore(): Promise<void> {
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    setActionError("");
+    try {
+      const nextRows = await adapter.list(client, cursor);
+      setRows((current) => [...current, ...nextRows]);
+      setCursor(
+        nextRows.length === PAGE_SIZE ? cursorOf(nextRows[nextRows.length - 1]!) : null,
+      );
+      setHasMore(nextRows.length === PAGE_SIZE);
+    } catch (caught: unknown) {
+      setActionError(notificationErrorMessage(caught));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function markRead(notificationId: string): Promise<void> {
     if (busy) return;
@@ -128,6 +170,14 @@ export function NotificationsPanel({
     } finally {
       setBusy(false);
     }
+  }
+
+  function openNotification(row: NotificationRow): void {
+    if (onOpenNotification) {
+      onOpenNotification(row.tenantId, row.deepLink);
+      return;
+    }
+    window.location.hash = row.deepLink.replace(/^#/, "");
   }
 
   return (
@@ -203,13 +253,18 @@ export function NotificationsPanel({
                   </div>
                   <h3 className="offer-title">{notificationEventLabel(row.eventType)}</h3>
                   <p className="small muted">
-                    Создано: {formatTimestamp(row.createdAt)} · попыток локальной
-                    доставки: {row.attempts}
+                    Организация: {row.tenantName} · создано:{" "}
+                    {formatTimestamp(row.createdAt)} · попыток локальной доставки:{" "}
+                    {row.attempts}
                   </p>
                   <div className="action-row">
-                    <a className="textlink" href={row.deepLink}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => openNotification(row)}
+                      aria-label={`Открыть раздел по уведомлению «${notificationEventLabel(row.eventType)}»`}
+                    >
                       Открыть раздел →
-                    </a>
+                    </Button>
                     {unreadRow ? (
                       <Button
                         onClick={() => void markRead(row.notificationId)}
@@ -224,6 +279,12 @@ export function NotificationsPanel({
             );
           })}
         </ul>
+      ) : null}
+
+      {!loading && !loadError && hasMore ? (
+        <Button onClick={() => void loadMore()} disabled={loadingMore}>
+          {loadingMore ? "Загружаем ещё…" : "Показать ещё"}
+        </Button>
       ) : null}
 
       <p className="small muted">

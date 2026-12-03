@@ -49,6 +49,8 @@ const syntheticSupplierSuborder = {
 
 const syntheticNotification = {
   notification_id: "00000000-0000-4000-8000-000000000027",
+  tenant_id: organizationId,
+  tenant_name: "Synthetic supplier organization",
   event_type: "buyer_suborder.awaiting_decision",
   object_type: "supplier_suborder",
   object_id: supplierSuborderId,
@@ -443,10 +445,13 @@ test("member reads and acknowledges only their own local notifications", async (
     page.getByText(/email, SMS, push и мессенджеры не подключены/i),
   ).toBeVisible();
   await expect(page.getByText("Поставщик предложил новые условия")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Открыть раздел →" })).toHaveAttribute(
-    "href",
-    "#workspace-terms",
-  );
+  await expect(page.getByText(/Synthetic supplier organization/)).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Открыть раздел по уведомлению «Поставщик предложил новые условия»",
+    })
+    .click();
+  await expect(page).toHaveURL(/#workspace-terms$/);
 
   await page.getByRole("button", { name: "Отметить прочитанным" }).click();
   await expect(page.getByText(/Уведомление отмечено прочитанным/)).toBeVisible();

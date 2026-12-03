@@ -22,6 +22,7 @@ import {
 import {
   notificationErrorMessage,
   notificationsAdapter,
+  type NotificationCursor,
   type NotificationOutboxRow,
   type NotificationsAdapter,
 } from "@/data/supabase/notifications";
@@ -41,19 +42,33 @@ const STATE_TONE: Readonly<Record<NotificationState, StatusTone>> = {
   consent_withheld: "neutral",
 };
 
+/** Matches the server page size; a full page may have older rows after it. */
+const PAGE_SIZE = 50;
+
 interface OutboxState {
   readonly rows: readonly NotificationOutboxRow[];
   readonly loading: boolean;
+  readonly loadingMore: boolean;
+  readonly hasMore: boolean;
   readonly error: string;
   readonly reload: () => void;
+  readonly loadMore: () => void;
+}
+
+function cursorOf(row: NotificationOutboxRow): NotificationCursor {
+  return { beforeCreatedAt: row.createdAt, beforeId: row.notificationId };
 }
 
 function useNotificationOutbox(
   client: WorkspaceClient,
   adapter: NotificationsAdapter,
+  activeOnly: boolean,
 ): OutboxState {
   const [rows, setRows] = useState<readonly NotificationOutboxRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [cursor, setCursor] = useState<NotificationCursor | null>(null);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -61,10 +76,16 @@ function useNotificationOutbox(
     let active = true;
     setLoading(true);
     setError("");
+    setRows([]);
+    setCursor(null);
+    setHasMore(false);
     void adapter
-      .listOutbox(client)
+      .listOutbox(client, { activeOnly })
       .then((data) => {
-        if (active) setRows(data);
+        if (!active) return;
+        setRows(data);
+        setCursor(data.length === PAGE_SIZE ? cursorOf(data[data.length - 1]!) : null);
+        setHasMore(data.length === PAGE_SIZE);
       })
       .catch((caught: unknown) => {
         if (!active) return;
@@ -77,10 +98,27 @@ function useNotificationOutbox(
     return () => {
       active = false;
     };
-  }, [adapter, client, refreshKey]);
+  }, [adapter, client, activeOnly, refreshKey]);
 
   const reload = useCallback(() => setRefreshKey((value) => value + 1), []);
-  return { rows, loading, error, reload };
+  const loadMore = useCallback(() => {
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    setError("");
+    void adapter
+      .listOutbox(client, { activeOnly, before: cursor })
+      .then((data) => {
+        setRows((current) => [...current, ...data]);
+        setCursor(data.length === PAGE_SIZE ? cursorOf(data[data.length - 1]!) : null);
+        setHasMore(data.length === PAGE_SIZE);
+      })
+      .catch((caught: unknown) => {
+        setError(notificationErrorMessage(caught));
+      })
+      .finally(() => setLoadingMore(false));
+  }, [adapter, activeOnly, client, cursor, loadingMore]);
+
+  return { rows, loading, loadingMore, hasMore, error, reload, loadMore };
 }
 
 export function AdminNotificationsPage({
@@ -90,7 +128,9 @@ export function AdminNotificationsPage({
   readonly client: WorkspaceClient;
   readonly adapter?: NotificationsAdapter | undefined;
 }): ReactNode {
-  const { rows, loading, error, reload } = useNotificationOutbox(client, adapter);
+  const [activeOnly, setActiveOnly] = useState(false);
+  const { rows, loading, loadingMore, hasMore, error, reload, loadMore } =
+    useNotificationOutbox(client, adapter, activeOnly);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [failureId, setFailureId] = useState<string | null>(null);
   const [failureReason, setFailureReason] = useState("");
@@ -167,6 +207,16 @@ export function AdminNotificationsPage({
         ошибка лишь фиксируют попытку в локальном контуре. Получатель показан ролью, без
         идентификатора пользователя и без содержимого события.
       </Notice>
+
+      <label className="field field-inline" htmlFor="notification-active-only">
+        <input
+          id="notification-active-only"
+          type="checkbox"
+          checked={activeOnly}
+          onChange={(event) => setActiveOnly(event.target.checked)}
+        />
+        Только требующие действия
+      </label>
 
       {actionError ? <ErrorState message={actionError} /> : null}
       {message ? (
@@ -251,6 +301,12 @@ export function AdminNotificationsPage({
             })}
           </tbody>
         </DataTable>
+      ) : null}
+
+      {!loading && !error && hasMore ? (
+        <Button onClick={loadMore} disabled={loadingMore}>
+          {loadingMore ? "Загружаем ещё…" : "Показать ещё"}
+        </Button>
       ) : null}
 
       {failureId ? (
