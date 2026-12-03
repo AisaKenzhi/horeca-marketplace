@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createClient } from "@supabase/supabase-js";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/data/supabase/database.types";
@@ -76,6 +76,8 @@ function makeRun(
   });
   if (!accepted.ok) throw new Error("fixture rejected");
   return {
+    observations,
+    required: ["auth", "data"],
     snapshot,
     alerts: evaluateAlerts(snapshot),
     logEvents: [accepted.event],
@@ -84,6 +86,7 @@ function makeRun(
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("AdminHealthPage", () => {
@@ -181,5 +184,36 @@ describe("AdminHealthPage", () => {
       expect(screen.getAllByText(/устарело/).length).toBeGreaterThan(0),
     );
     expect(screen.getAllByText("Внимание").length).toBeGreaterThan(0);
+  });
+
+  it("expires a healthy snapshot on the clock without a new probe", async () => {
+    vi.useFakeTimers({
+      now: new Date(now),
+      shouldAdvanceTime: true,
+    });
+    const collected = new Date().toISOString();
+    const run = vi.fn(() =>
+      Promise.resolve(
+        makeRun([
+          observation({ observedAt: collected }),
+          observation({ id: "data", observedAt: collected }),
+        ]),
+      ),
+    );
+    render(<AdminHealthPage client={client} run={run} />);
+
+    expect(await screen.findByText("Локальных предупреждений нет.")).toBeVisible();
+
+    // Six minutes pass on an open screen; no click, no second probe.
+    vi.setSystemTime(new Date(Date.parse(collected) + 6 * 60_000));
+    act(() => {
+      vi.advanceTimersByTime(6 * 60_000);
+    });
+
+    await waitFor(() =>
+      expect(screen.getAllByText(/устарело/).length).toBeGreaterThan(0),
+    );
+    expect(screen.getAllByText("Внимание").length).toBeGreaterThan(0);
+    expect(run).toHaveBeenCalledTimes(1);
   });
 });

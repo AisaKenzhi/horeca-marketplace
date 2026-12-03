@@ -16,7 +16,11 @@ import {
   StatusBadge,
   type StatusTone,
 } from "@/components/primitives";
-import { localObservability, type ObservabilityRun } from "@/data/observability";
+import {
+  localObservability,
+  reevaluateObservability,
+  type ObservabilityRun,
+} from "@/data/observability";
 import type { WorkspaceClient } from "@/data/supabase/workspace";
 import {
   ALERT_LABELS,
@@ -52,6 +56,12 @@ export interface AdminHealthPageProps {
 const defaultRun = (client: WorkspaceClient): Promise<ObservabilityRun> =>
   localObservability.run(client);
 
+/**
+ * Freshness is re-derived on the clock while the screen stays open, so an
+ * expired reading can never keep looking green without a new probe.
+ */
+const REEVALUATE_INTERVAL_MS = 30_000;
+
 export function AdminHealthPage({
   client,
   run = defaultRun,
@@ -60,6 +70,7 @@ export function AdminHealthPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [evaluatedAt, setEvaluatedAt] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -67,11 +78,14 @@ export function AdminHealthPage({
     setError("");
     void run(client)
       .then((next) => {
-        if (active) setResult(next);
+        if (!active) return;
+        setResult(next);
+        setEvaluatedAt(next.snapshot.observedAt);
       })
       .catch(() => {
         if (!active) return;
         setResult(null);
+        setEvaluatedAt("");
         setError("Не удалось выполнить локальную проверку наблюдаемости.");
       })
       .finally(() => {
@@ -82,7 +96,18 @@ export function AdminHealthPage({
     };
   }, [client, refreshKey, run]);
 
+  useEffect(() => {
+    if (!result) return undefined;
+    const timer = setInterval(() => {
+      setEvaluatedAt(new Date().toISOString());
+    }, REEVALUATE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [result]);
+
   const reload = useCallback(() => setRefreshKey((value) => value + 1), []);
+
+  // Re-derive (not re-probe) so staleness reflects the current clock.
+  const derived = result ? reevaluateObservability(result, evaluatedAt) : null;
 
   return (
     <div className="stack">
@@ -106,7 +131,7 @@ export function AdminHealthPage({
         </p>
       ) : null}
 
-      {!loading && result ? (
+      {!loading && result && derived ? (
         <>
           <section className="card" aria-labelledby="observability-overall">
             <div className="account-section-heading">
@@ -115,13 +140,14 @@ export function AdminHealthPage({
                   Состояние локального контура
                 </h2>
                 <p className="small muted">
-                  Снимок: {formatAdminDate(result.snapshot.observedAt)}. Свежесть
-                  ограничена: старое наблюдение не считается текущим.
+                  Снимок: {formatAdminDate(result.snapshot.observedAt)} · оценка свежести:{" "}
+                  {formatAdminDate(evaluatedAt)}. Свежесть ограничена: старое наблюдение
+                  не считается текущим; оценка обновляется без новых вызовов.
                 </p>
               </div>
               <StatusBadge
-                label={OVERALL_LABELS[result.snapshot.overall]}
-                tone={OVERALL_TONE[result.snapshot.overall]}
+                label={OVERALL_LABELS[derived.snapshot.overall]}
+                tone={OVERALL_TONE[derived.snapshot.overall]}
               />
             </div>
 
@@ -139,7 +165,7 @@ export function AdminHealthPage({
                 </tr>
               </thead>
               <tbody>
-                {result.snapshot.dependencies.map((dependency) => (
+                {derived.snapshot.dependencies.map((dependency) => (
                   <tr key={dependency.id}>
                     <td data-label="Контур">
                       {DEPENDENCY_LABELS[dependency.id]}
@@ -174,11 +200,11 @@ export function AdminHealthPage({
             <p className="small muted">
               Правила вычисляются на этой странице. Уведомления никому не отправляются.
             </p>
-            {result.alerts.length === 0 ? (
+            {derived.alerts.length === 0 ? (
               <EmptyState message="Локальных предупреждений нет." />
             ) : (
               <ul className="list-simple" aria-label="Локальные предупреждения">
-                {result.alerts.map((alert) => (
+                {derived.alerts.map((alert) => (
                   <li key={`${alert.rule}-${alert.dependencyId}`}>
                     <div className="badge-row">
                       <StatusBadge

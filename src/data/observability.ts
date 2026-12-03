@@ -30,6 +30,10 @@ export interface ObservabilityProbeClient {
 }
 
 export interface ObservabilityRun {
+  /** Raw observations kept so the screen can re-derive freshness later. */
+  readonly observations: readonly DependencyObservation[];
+  readonly required: readonly DependencyId[];
+  /** Snapshot and alerts as computed at collection time. */
   readonly snapshot: ReadinessSnapshot;
   readonly alerts: readonly ObservabilityAlert[];
   /** Sanitised, bounded sample for the local log preview. */
@@ -221,12 +225,28 @@ export async function runLocalObservability(
     optionalDependency("delivery", "provider_not_configured", observedAt),
   ];
   const nowIso = options.nowIso ?? observedAt;
-  const snapshot = deriveReadiness(observations, nowIso, ["auth", "data"]);
+  const required: readonly DependencyId[] = ["auth", "data"];
+  const snapshot = deriveReadiness(observations, nowIso, required);
   return {
+    observations,
+    required,
     snapshot,
     alerts: evaluateAlerts(snapshot),
     logEvents: [auth.log, data.log],
   };
+}
+
+/**
+ * Re-derives freshness from the stored observations at a later clock time,
+ * without another probe. An open screen must not keep a stale `ok` green: after
+ * five minutes the same observations become `unknown` and raise a warning.
+ */
+export function reevaluateObservability(
+  run: ObservabilityRun,
+  nowIso: string,
+): { snapshot: ReadinessSnapshot; alerts: readonly ObservabilityAlert[] } {
+  const snapshot = deriveReadiness(run.observations, nowIso, run.required);
+  return { snapshot, alerts: evaluateAlerts(snapshot) };
 }
 
 /** Default adapter used by the admin screen. */

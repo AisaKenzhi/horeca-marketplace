@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { runLocalObservability, type ObservabilityProbeClient } from "./observability";
+import {
+  reevaluateObservability,
+  runLocalObservability,
+  type ObservabilityProbeClient,
+} from "./observability";
 
 const now = "2026-12-03T10:00:00.000Z";
 
@@ -124,6 +128,24 @@ describe("local observability probes", () => {
       ),
     ).toBe(true);
     expect(run.alerts).toEqual([]);
+  });
+
+  it("re-derives freshness from stored observations without another probe", async () => {
+    const client = fakeClient({});
+    const run = await runLocalObservability(client, { nowIso: now });
+    expect(run.snapshot.overall).toBe("ok");
+
+    const observedAt = run.observations[0]!.observedAt;
+    const later = new Date(Date.parse(observedAt) + 6 * 60_000).toISOString();
+    const next = reevaluateObservability(run, later);
+
+    expect(next.snapshot.overall).toBe("degraded");
+    expect(next.alerts.map((alert) => alert.rule)).toEqual([
+      "observation_stale",
+      "observation_stale",
+    ]);
+    // reevaluateObservability takes no client, so it cannot probe again.
+    expect(run.logEvents).toHaveLength(2);
   });
 
   it("treats a stale snapshot as unknown at read time", async () => {
