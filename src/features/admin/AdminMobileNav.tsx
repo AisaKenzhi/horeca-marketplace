@@ -31,6 +31,7 @@ export function AdminMobileNav(): ReactNode {
         { to: "/admin/notifications", label: m.navNotifications },
         { to: "/operator/audit", label: m.navAudit },
         { to: "/admin/gates", label: m.navGates },
+        { to: "/admin/health", label: m.navHealth },
       ]}
     />
   );

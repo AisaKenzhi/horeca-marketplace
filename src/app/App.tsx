@@ -273,6 +273,7 @@ function AppShell(): ReactNode {
         },
         { to: "/operator/audit", label: admin.navAudit, icon: "clock" },
         { to: "/admin/gates", label: admin.navGates, icon: "shield" },
+        { to: "/admin/health", label: admin.navHealth, icon: "refresh" },
       ];
     }
     return [

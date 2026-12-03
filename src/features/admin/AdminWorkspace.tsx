@@ -32,6 +32,7 @@ import { AdminCatalogPage } from "./AdminCatalogPage";
 import { AdminCaseDetail } from "./AdminCaseDetail";
 import { AdminCasesPage } from "./AdminCasesPage";
 import { AdminGatesPage } from "./AdminGatesPage";
+import { AdminHealthPage } from "./AdminHealthPage";
 import { AdminModerationDetail } from "./AdminModeration";
 import { AdminNotificationsPage } from "./AdminNotificationsPage";
 import { AdminOrganizationsPage } from "./AdminOrganizationsPage";
@@ -189,6 +190,7 @@ export function AdminWorkspace({
         element={<AdminCaseDetail client={client} adapter={cases} />}
       />
       <Route path="gates" element={<AdminGatesPage />} />
+      <Route path="health" element={<AdminHealthPage client={client} />} />
       <Route path="notifications" element={<AdminNotificationsPage client={client} />} />
       <Route
         path="moderation/:organizationId"
