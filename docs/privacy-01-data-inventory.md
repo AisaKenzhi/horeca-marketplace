@@ -26,6 +26,7 @@ reversible defaults the prototype implements.
 | Invitations                                 | `public.organization_invitations`                                            | Email-bound invites                                          | Yes (invitee email)                     | Invitations sent by the closing account or addressed to its email are deleted    |
 | Workflow and moderation events              | `private.platform_supplier_suborder_*`, `private.platform_moderation_events` | Order work and platform decisions                            | Yes (actor link)                        | Kept as immutable history with the stable pseudonymous uuid                      |
 | Supplier onboarding submissions             | `private.supplier_profile_submissions`                                       | Append-only log of profile review applications               | Yes (submitter link)                    | Kept as immutable history with the stable pseudonymous uuid                      |
+| Support cases and events                    | `private.support_cases`, `private.support_case_events`                       | Local exception review, notes, status and corrections        | Yes (moderator link)                    | Kept as immutable history with the stable pseudonymous uuid                      |
 
 Synthetic demo narratives in `src/data/seed.ts` are not personal data and never leave
 the browser.
