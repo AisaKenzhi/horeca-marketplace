@@ -315,6 +315,7 @@ async function installAccountMocks(
   page: Page,
   moderator: boolean,
   adminRows = false,
+  healthDataFailure = false,
 ): Promise<AccountMockState> {
   const state: AccountMockState = {
     moderatorChecks: 0,
@@ -414,6 +415,17 @@ async function installAccountMocks(
         return;
       }
       if (pathname.endsWith("/my_notification_unread_count")) {
+        if (healthDataFailure) {
+          await route.fulfill({
+            status: 500,
+            contentType: "application/json",
+            body: JSON.stringify({
+              code: "XX000",
+              message: "local synthetic data failure with buyer@example.test",
+            }),
+          });
+          return;
+        }
         await fulfillJson(route, 0);
         return;
       }
@@ -1016,6 +1028,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
 }) => {
   test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
   const state = await installAccountMocks(page, true, true);
+  await signInAccount(page);
   await page.goto("/admin");
 
   await expect(
@@ -1157,7 +1170,38 @@ test("platform admin workspace is read-only and records a synthetic decision", a
 
   await expectNoA11yViolations(page, "admin gates");
   await expectNoHorizontalOverflow(page, "admin gates");
+
+  await clientNavigate(page, "/admin/health");
+  await expect(page.getByRole("heading", { name: "Наблюдаемость" })).toBeVisible();
+  await expect(page.getByText("Состояние локального контура")).toBeVisible();
+  await expect(page.getByText("Локальных предупреждений нет.")).toBeVisible();
+  const log = page.getByLabel("Редактированные события локального журнала");
+  await expect(log).toContainText("health.auth");
+  await expect(log).toContainText('"droppedKeys"');
+  await expect(log).not.toContainText("@example.test");
+  await expectNoHorizontalOverflowAtSpecWidths(page, "admin health");
   expect(state.moderatorChecks).toBeGreaterThan(0);
+});
+
+test("observability rehearses a local data failure without leaking details", async ({
+  page,
+}) => {
+  test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
+  await installAccountMocks(page, true, false, true);
+  await signInAccount(page);
+  await page.goto("/admin/health");
+
+  await expect(page.getByRole("heading", { name: "Наблюдаемость" })).toBeVisible();
+  await expect(page.getByText("Критично").first()).toBeVisible();
+  await expect(page.getByText("Обязательный контур недоступен")).toBeVisible();
+  await expect(page.getByText("Локальный запрос данных не выполнен")).toBeVisible();
+  const log = page.getByLabel("Редактированные события локального журнала");
+  await expect(log).toContainText("health.data");
+  await expect(log).toContainText('"errorCode":"data_failed"');
+  await expect(log).not.toContainText("buyer@example.test");
+  await expect(log).not.toContainText("synthetic data failure");
+  await expectNoA11yViolations(page, "admin health failure");
+  await expectNoHorizontalOverflow(page, "admin health failure");
 });
 
 test("platform admin delivers a local notification and records a failure", async ({
