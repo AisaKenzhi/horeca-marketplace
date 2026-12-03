@@ -1,5 +1,5 @@
 begin;
-select plan(44);
+select plan(50);
 
 insert into auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at) values
  ('59000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','support-moderator@example.test','',now()),
@@ -28,14 +28,14 @@ select ok(
   not has_function_privilege('anon','public.list_support_cases()','EXECUTE')
   and not has_function_privilege('anon','public.get_support_case(uuid)','EXECUTE')
   and not has_function_privilege('anon','public.list_support_case_events(uuid)','EXECUTE')
-  and not has_function_privilege('anon','public.open_support_case(text, text, text, text)','EXECUTE')
+  and not has_function_privilege('anon','public.open_support_case(text, text, text, text, text)','EXECUTE')
   and not has_function_privilege('anon','public.add_support_case_note(uuid, text, bigint)','EXECUTE')
   and not has_function_privilege('anon','public.change_support_case_status(uuid, text, text, bigint)','EXECUTE')
   and not has_function_privilege('anon','public.record_support_case_compensation(uuid, uuid, text, bigint)','EXECUTE')
   and has_function_privilege('authenticated','public.list_support_cases()','EXECUTE')
   and has_function_privilege('authenticated','public.get_support_case(uuid)','EXECUTE')
   and has_function_privilege('authenticated','public.list_support_case_events(uuid)','EXECUTE')
-  and has_function_privilege('authenticated','public.open_support_case(text, text, text, text)','EXECUTE')
+  and has_function_privilege('authenticated','public.open_support_case(text, text, text, text, text)','EXECUTE')
   and has_function_privilege('authenticated','public.add_support_case_note(uuid, text, bigint)','EXECUTE')
   and has_function_privilege('authenticated','public.change_support_case_status(uuid, text, text, bigint)','EXECUTE')
   and has_function_privilege('authenticated','public.record_support_case_compensation(uuid, uuid, text, bigint)','EXECUTE'),
@@ -53,7 +53,7 @@ select throws_ok(
   $$select * from public.list_support_case_events('57000000-0000-4000-8000-000000000001')$$,
   '42501',null,'outsider cannot read the case timeline');
 select throws_ok(
-  $$select public.open_support_case('SUP-X','other','Synthetic','Synthetic reason')$$,
+  $$select public.open_support_case('SUP-X','other','Synthetic','Synthetic reason','00000000-0000-4000-8000-000000000001')$$,
   '42501',null,'outsider cannot open a support case');
 select throws_ok(
   $$select public.add_support_case_note('57000000-0000-4000-8000-000000000001','Synthetic note',1)$$,
@@ -68,7 +68,8 @@ select throws_ok(
 select set_config('request.jwt.claim.sub','59000000-0000-4000-8000-000000000001',true);
 select ok(
   public.open_support_case(
-    'SUP-1','shortage','Получено 2 из 3 бутылок масла','Наблюдение приёмки'
+    'SUP-1','shortage','Получено 2 из 3 бутылок масла','Наблюдение приёмки',
+    '00000000-0000-4000-8000-000000000011'
   ) is not null,
   'moderator opens a case and receives its id');
 select is((select count(*)::int from public.list_support_cases()),1,'moderator lists the case');
@@ -81,6 +82,18 @@ select is(
 select is(
   (select category from public.list_support_cases() where reference='SUP-1'),
   'shortage','the category is stored as given');
+select is(
+  (select public.open_support_case(
+    'SUP-1','shortage','Получено 2 из 3 бутылок масла','Наблюдение приёмки',
+    '00000000-0000-4000-8000-000000000011'
+  )),
+  (select case_id from public.list_support_cases() where reference='SUP-1'),
+  'a replayed idempotency key returns the original case');
+select is((select count(*)::int from public.list_support_cases()),1,
+  'a replayed key creates no duplicate case');
+select throws_ok(
+  $$select public.open_support_case('SUP-3','other','Synthetic','Synthetic reason','')$$,
+  '23514',null,'an empty idempotency key is rejected');
 
 reset role;
 select set_config(
@@ -144,6 +157,22 @@ select set_config(
   true);
 set local role authenticated;
 
+-- A null version would otherwise compare as UNKNOWN and skip the guard.
+select throws_ok(
+  $$select public.add_support_case_note(
+      current_setting('test.support_case')::uuid,'Заметка без версии',null)$$,
+  '23514',null,'a null version is rejected for a note');
+select throws_ok(
+  $$select public.change_support_case_status(
+      current_setting('test.support_case')::uuid,'resolved','Без версии',null)$$,
+  '23514',null,'a null version is rejected for a status change');
+select throws_ok(
+  $$select public.record_support_case_compensation(
+      current_setting('test.support_case')::uuid,
+      current_setting('test.note_event')::uuid,
+      'Без версии',null)$$,
+  '23514',null,'a null version is rejected for a compensation');
+
 select ok(
   public.record_support_case_compensation(
     current_setting('test.support_case')::uuid,
@@ -173,7 +202,10 @@ select throws_ok(
   '55000','event_already_compensated','an event is compensated at most once');
 
 select ok(
-  public.open_support_case('SUP-2','delivery','Курьер вне окна','Второе наблюдение') is not null,
+  public.open_support_case(
+    'SUP-2','delivery','Курьер вне окна','Второе наблюдение',
+    '00000000-0000-4000-8000-000000000012'
+  ) is not null,
   'moderator opens a second case');
 reset role;
 select set_config(

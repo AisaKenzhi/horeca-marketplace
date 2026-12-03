@@ -14,8 +14,15 @@ create table if not exists private.support_cases (
   reference text not null check (char_length(btrim(reference)) between 1 and 120),
   category text not null check (category in ('shortage', 'delivery', 'terms', 'other')),
   summary text not null check (char_length(btrim(summary)) between 3 and 500),
+  opened_by uuid not null,
+  -- Replaying the same key by the same moderator returns the original case
+  -- instead of creating a duplicate after an ambiguous retry.
+  idempotency_key text not null check (char_length(btrim(idempotency_key)) between 8 and 120),
   created_at timestamptz not null default now()
 );
+
+create unique index if not exists support_cases_open_idempotency
+  on private.support_cases (opened_by, idempotency_key);
 
 alter table private.support_cases enable row level security;
 revoke all on table private.support_cases from anon, authenticated;
@@ -264,7 +271,8 @@ create or replace function public.open_support_case(
   p_reference text,
   p_category text,
   p_summary text,
-  p_reason text
+  p_reason text,
+  p_idempotency_key text
 )
 returns uuid
 language plpgsql
@@ -280,13 +288,37 @@ begin
      or p_category is null
      or p_category not in ('shortage', 'delivery', 'terms', 'other')
      or char_length(btrim(coalesce(p_summary, ''))) not between 3 and 500
-     or char_length(btrim(coalesce(p_reason, ''))) not between 1 and 2000 then
+     or char_length(btrim(coalesce(p_reason, ''))) not between 1 and 2000
+     or char_length(btrim(coalesce(p_idempotency_key, ''))) not between 8 and 120 then
     raise exception using errcode = '23514', message = 'invalid support case';
   end if;
 
-  insert into private.support_cases (reference, category, summary)
-  values (btrim(p_reference), p_category, btrim(p_summary))
-  returning case_id into v_case_id;
+  -- A retry with the same key by the same moderator is a replay, not a new
+  -- case. The unique index closes the small race between the check and insert.
+  select support_case.case_id into v_case_id
+  from private.support_cases as support_case
+  where support_case.opened_by = (select auth.uid())
+    and support_case.idempotency_key = btrim(p_idempotency_key);
+  if found then
+    return v_case_id;
+  end if;
+
+  begin
+    insert into private.support_cases (
+      reference, category, summary, opened_by, idempotency_key
+    )
+    values (
+      btrim(p_reference), p_category, btrim(p_summary),
+      (select auth.uid()), btrim(p_idempotency_key)
+    )
+    returning case_id into v_case_id;
+  exception when unique_violation then
+    select support_case.case_id into v_case_id
+    from private.support_cases as support_case
+    where support_case.opened_by = (select auth.uid())
+      and support_case.idempotency_key = btrim(p_idempotency_key);
+    return v_case_id;
+  end;
 
   insert into private.support_case_events (case_id, event_type, status, reason, actor_user_id)
   values (v_case_id, 'opened', 'open', btrim(p_reason), (select auth.uid()));
@@ -295,8 +327,10 @@ begin
 end;
 $$;
 
-revoke all on function public.open_support_case(text, text, text, text) from public, anon;
-grant execute on function public.open_support_case(text, text, text, text) to authenticated;
+revoke all on function public.open_support_case(text, text, text, text, text)
+  from public, anon;
+grant execute on function public.open_support_case(text, text, text, text, text)
+  to authenticated;
 
 create or replace function public.add_support_case_note(
   p_case_id uuid,
@@ -313,7 +347,8 @@ declare
 begin
   perform private.require_support_moderator();
 
-  if char_length(btrim(coalesce(p_note, ''))) not between 1 and 2000 then
+  if char_length(btrim(coalesce(p_note, ''))) not between 1 and 2000
+     or p_expected_version is null or p_expected_version < 0 then
     raise exception using errcode = '23514', message = 'invalid note';
   end if;
 
@@ -360,7 +395,8 @@ begin
 
   if p_status is null
      or p_status not in ('open', 'in_review', 'resolved', 'cancelled')
-     or char_length(btrim(coalesce(p_reason, ''))) not between 1 and 2000 then
+     or char_length(btrim(coalesce(p_reason, ''))) not between 1 and 2000
+     or p_expected_version is null or p_expected_version < 0 then
     raise exception using errcode = '23514', message = 'invalid status change';
   end if;
 
@@ -419,7 +455,8 @@ declare
 begin
   perform private.require_support_moderator();
 
-  if char_length(btrim(coalesce(p_reason, ''))) not between 1 and 2000 then
+  if char_length(btrim(coalesce(p_reason, ''))) not between 1 and 2000
+     or p_expected_version is null or p_expected_version < 0 then
     raise exception using errcode = '23514', message = 'invalid compensation';
   end if;
 
@@ -471,7 +508,7 @@ grant execute on function public.record_support_case_compensation(uuid, uuid, te
 comment on table private.support_cases is
   'Local prototype support cases only; no refunds, payouts, external messages or legal decisions.';
 
-comment on function public.open_support_case(text, text, text, text) is
+comment on function public.open_support_case(text, text, text, text, text) is
   'Creates a local synthetic support case; the moderator role and reason are checked server-side.';
 
 comment on function public.record_support_case_compensation(uuid, uuid, text, bigint) is
