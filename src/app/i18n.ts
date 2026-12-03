@@ -360,6 +360,7 @@ export interface Messages {
     readonly navNotifications: string;
     readonly navAudit: string;
     readonly navGates: string;
+    readonly navHealth: string;
     readonly mobileSheet: string;
     readonly mobileAria: string;
   };
@@ -822,6 +823,7 @@ const ru: Messages = {
     navNotifications: "Уведомления",
     navAudit: "Журнал",
     navGates: "Допуски",
+    navHealth: "Наблюдаемость",
     mobileSheet: "Разделы администратора",
     mobileAria: "Разделы администратора",
   },
