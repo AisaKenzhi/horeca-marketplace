@@ -7,7 +7,14 @@
  * is not wired in the local contour and is shown disabled with that exact
  * reason instead of pretending to call a server function.
  */
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Button,
@@ -193,6 +200,18 @@ export function AdminModerationDetail({
   const [outcome, setOutcome] = useState<DecisionOutcome | null>(null);
 
   const profile = rows.find((row) => row.organizationId === organizationId) ?? null;
+  const profileSubmissionId = profile?.submissionId ?? null;
+
+  // The draft reason belongs to the application it was written for. When the
+  // supplier resubmits and the queue returns a new application id, clear it so
+  // the old text is never sent against the replacement.
+  const reasonApplicationRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (reasonApplicationRef.current === profileSubmissionId) return;
+    reasonApplicationRef.current = profileSubmissionId;
+    setReason("");
+    setOutcome(null);
+  }, [profileSubmissionId]);
 
   async function decide(decision: "approve" | "reject"): Promise<void> {
     if (!profile || busy || reason.trim().length === 0) return;
