@@ -110,6 +110,17 @@ for a future ordering backend; account-specific facts are marked in the relevant
   dropped key names are reported. A real deployment must still add hosted
   health checks, error/latency/conflict metrics, retention and a chosen
   provider, verified on staging/pilot first. See `docs/rel-obs-01-pack.md`.
+- Backup recovery is **rehearsed locally only**: REL-BACKUP-01 adds
+  `scripts/supabase-backup-restore-rehearsal.mjs` (also a CI step in
+  `supabase-db.yml`) which dumps the application schemas (`public`, `private`)
+  with `pg_dump --format=plain`, restores them into an isolated database in the
+  same local cluster, and compares data, RLS flags, policies and grants against
+  the source catalogue entry by entry, with a synthetic control snapshot and a
+  30-minute rehearsal RTO budget. This proves the local dump → prepare →
+  restore → verify mechanics only; real backup schedules, off-site copies,
+  encryption and hosted/PITR recovery are not configured and not claimed. The
+  production recovery runbook is recorded in `docs/rel-backup-01-pack.md` and
+  must be rehearsed on staging/pilot before any live release.
 
 ## Authenticated tenant foundation
 
