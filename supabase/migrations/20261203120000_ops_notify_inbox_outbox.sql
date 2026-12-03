@@ -299,7 +299,7 @@ begin
     perform private.enqueue_notification(
       new.event_id, new.organization_id,
       'buyer_suborder.terms_accepted', 'supplier_suborder',
-      new.supplier_suborder_id, new.workflow_version, '#workspace-lists',
+      new.supplier_suborder_id, new.workflow_version, '#workspace-terms',
       pg_catalog.jsonb_build_object(
         'workflow_version', new.workflow_version,
         'terms_version', new.terms_version
@@ -310,7 +310,7 @@ begin
     perform private.enqueue_notification(
       new.event_id, new.organization_id,
       'buyer_suborder.terms_rejected', 'supplier_suborder',
-      new.supplier_suborder_id, new.workflow_version, '#workspace-lists',
+      new.supplier_suborder_id, new.workflow_version, '#workspace-terms',
       pg_catalog.jsonb_build_object(
         'workflow_version', new.workflow_version,
         'terms_version', new.terms_version
@@ -407,9 +407,15 @@ for each row execute function private.enqueue_moderation_notification();
 -- Read / mutate RPCs (authenticated only; no table grants).
 -- ---------------------------------------------------------------------------
 
-create or replace function public.list_my_notifications()
+create or replace function public.list_my_notifications(
+  p_before_created_at timestamptz default null,
+  p_before_id uuid default null,
+  p_limit integer default 50
+)
 returns table (
   notification_id uuid,
+  tenant_id uuid,
+  tenant_name text,
   event_type text,
   object_type text,
   object_id uuid,
@@ -427,22 +433,33 @@ security definer
 set search_path = ''
 as $$
   select
-    inbox.notification_id, inbox.event_type, inbox.object_type,
+    inbox.notification_id, inbox.tenant_id, tenant.name,
+    inbox.event_type, inbox.object_type,
     inbox.object_id, inbox.object_version, inbox.deep_link, inbox.optional,
     inbox.state, inbox.attempts, inbox.read_at, inbox.created_at
   from private.notification_inbox as inbox
   join public.organization_memberships as membership
     on membership.organization_id = inbox.tenant_id
    and membership.user_id = inbox.recipient_user_id
+   -- A role change ends access to notices queued for the previous role.
+   and membership.role = inbox.recipient_role
+  join public.organizations as tenant on tenant.id = inbox.tenant_id
   where inbox.recipient_user_id = (select auth.uid())
     and inbox.state <> 'consent_withheld'
     and not private.account_is_disabled((select auth.uid()))
-  order by inbox.created_at desc, inbox.notification_id
-  limit 200;
+    and (
+      p_before_created_at is null
+      or (inbox.created_at, inbox.notification_id)
+        < (p_before_created_at, coalesce(p_before_id, '00000000-0000-0000-0000-000000000000'::uuid))
+    )
+  order by inbox.created_at desc, inbox.notification_id desc
+  limit greatest(1, least(coalesce(p_limit, 50), 100));
 $$;
 
-revoke all on function public.list_my_notifications() from public, anon;
-grant execute on function public.list_my_notifications() to authenticated;
+revoke all on function public.list_my_notifications(timestamptz, uuid, integer)
+  from public, anon;
+grant execute on function public.list_my_notifications(timestamptz, uuid, integer)
+  to authenticated;
 
 create or replace function public.my_notification_unread_count()
 returns integer
@@ -456,8 +473,9 @@ as $$
   join public.organization_memberships as membership
     on membership.organization_id = inbox.tenant_id
    and membership.user_id = inbox.recipient_user_id
+   and membership.role = inbox.recipient_role
   where inbox.recipient_user_id = (select auth.uid())
-    and inbox.state in ('pending', 'acknowledged')
+    and inbox.state <> 'consent_withheld'
     and inbox.read_at is null
     and not private.account_is_disabled((select auth.uid()));
 $$;
@@ -478,7 +496,14 @@ begin
      set read_at = coalesce(inbox.read_at, now())
    where inbox.notification_id = p_notification_id
      and inbox.recipient_user_id = v_uid
-     and inbox.state <> 'consent_withheld';
+     and inbox.state <> 'consent_withheld'
+     and exists (
+       select 1
+       from public.organization_memberships as membership
+       where membership.organization_id = inbox.tenant_id
+         and membership.user_id = v_uid
+         and membership.role = inbox.recipient_role
+     );
   return found;
 end;
 $$;
@@ -500,8 +525,15 @@ begin
     update private.notification_inbox as inbox
        set read_at = now()
      where inbox.recipient_user_id = v_uid
-       and inbox.state in ('pending', 'acknowledged')
+       and inbox.state <> 'consent_withheld'
        and inbox.read_at is null
+       and exists (
+         select 1
+         from public.organization_memberships as membership
+         where membership.organization_id = inbox.tenant_id
+           and membership.user_id = v_uid
+           and membership.role = inbox.recipient_role
+       )
     returning 1
   )
   select count(*)::integer into v_count from updated;
@@ -514,7 +546,12 @@ grant execute on function public.mark_all_my_notifications_read() to authenticat
 
 -- Trusted local delivery queue. Only a platform moderator may see it, and the
 -- projection never exposes the recipient user id or any payload.
-create or replace function public.list_notification_outbox()
+create or replace function public.list_notification_outbox(
+  p_active_only boolean default false,
+  p_before_created_at timestamptz default null,
+  p_before_id uuid default null,
+  p_limit integer default 50
+)
 returns table (
   notification_id uuid,
   tenant_id uuid,
@@ -547,13 +584,24 @@ begin
       inbox.created_at
     from private.notification_inbox as inbox
     where inbox.state <> 'consent_withheld'
-    order by inbox.created_at desc, inbox.notification_id
-    limit 200;
+      and (
+        not coalesce(p_active_only, false)
+        or inbox.state in ('pending', 'dead_letter')
+      )
+      and (
+        p_before_created_at is null
+        or (inbox.created_at, inbox.notification_id)
+          < (p_before_created_at, coalesce(p_before_id, '00000000-0000-0000-0000-000000000000'::uuid))
+      )
+    order by inbox.created_at desc, inbox.notification_id desc
+    limit greatest(1, least(coalesce(p_limit, 50), 100));
 end;
 $$;
 
-revoke all on function public.list_notification_outbox() from public, anon;
-grant execute on function public.list_notification_outbox() to authenticated;
+revoke all on function public.list_notification_outbox(boolean, timestamptz, uuid, integer)
+  from public, anon;
+grant execute on function public.list_notification_outbox(boolean, timestamptz, uuid, integer)
+  to authenticated;
 
 create or replace function public.acknowledge_notification_delivery(
   p_notification_id uuid,
@@ -668,7 +716,7 @@ comment on table private.notification_events is
   'Local OPS-NOTIFY enqueue facts. Append-only; nothing is sent externally.';
 comment on table private.notification_inbox is
   'Local OPS-NOTIFY per-recipient inbox/delivery state. Nothing is sent externally.';
-comment on function public.list_my_notifications() is
-  'Allow-listed local inbox projection for the calling member only.';
-comment on function public.list_notification_outbox() is
-  'Trusted local delivery queue for a platform moderator; shows no recipient id.';
+comment on function public.list_my_notifications(timestamptz, uuid, integer) is
+  'Allow-listed, keyset-paginated inbox projection for the calling member only.';
+comment on function public.list_notification_outbox(boolean, timestamptz, uuid, integer) is
+  'Trusted, keyset-paginated local delivery queue; shows no recipient id.';

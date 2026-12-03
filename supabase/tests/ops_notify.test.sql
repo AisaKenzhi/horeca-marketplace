@@ -8,7 +8,7 @@
 -- stale-attempt handling are typed; and notifications never leave the contour.
 
 begin;
-select plan(52);
+select plan(67);
 
 insert into auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at) values
  ('81000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','notify-buyer-owner@test.invalid','',now()),
@@ -99,21 +99,21 @@ select ok(
     'private.notification_is_optional(text)','EXECUTE'),
   'clients cannot call the private enqueue or consent helpers');
 select ok(
-  has_function_privilege('authenticated','public.list_my_notifications()','EXECUTE')
+  has_function_privilege('authenticated','public.list_my_notifications(timestamptz,uuid,integer)','EXECUTE')
   and has_function_privilege('authenticated','public.my_notification_unread_count()','EXECUTE')
   and has_function_privilege('authenticated','public.mark_my_notification_read(uuid)','EXECUTE')
   and has_function_privilege('authenticated','public.mark_all_my_notifications_read()','EXECUTE'),
   'authenticated may call the own-inbox RPCs');
 select ok(
-  has_function_privilege('authenticated','public.list_notification_outbox()','EXECUTE')
+  has_function_privilege('authenticated','public.list_notification_outbox(boolean,timestamptz,uuid,integer)','EXECUTE')
   and has_function_privilege('authenticated',
     'public.acknowledge_notification_delivery(uuid,integer)','EXECUTE')
   and has_function_privilege('authenticated',
     'public.record_notification_failure(uuid,integer,text)','EXECUTE'),
   'authenticated may call the moderator-gated delivery RPCs');
 select ok(
-  not has_function_privilege('anon','public.list_my_notifications()','EXECUTE')
-  and not has_function_privilege('anon','public.list_notification_outbox()','EXECUTE'),
+  not has_function_privilege('anon','public.list_my_notifications(timestamptz,uuid,integer)','EXECUTE')
+  and not has_function_privilege('anon','public.list_notification_outbox(boolean,timestamptz,uuid,integer)','EXECUTE'),
   'anon cannot call any notification RPC');
 
 -- request_routed notifies the supplier org only, for the acting roles.
@@ -227,6 +227,12 @@ select is((select count(*)::int from private.notification_inbox
     and object_id=current_setting('test.suborder')::uuid
     and object_version=2 and state='pending'),1,
   'only the consented buyer member receives that informational notice');
+select ok((select bool_and(deep_link='#workspace-terms')
+  from private.notification_inbox
+  where event_type='buyer_suborder.terms_accepted'
+    and object_id=current_setting('test.suborder')::uuid
+    and object_version=2),
+  'supplier responses link to the buyer terms review');
 
 -- A moderation decision notifies the supplier owner/admin.
 insert into private.platform_moderation_events (
@@ -298,6 +304,73 @@ select is((select count(*)::int from public.list_my_notifications()
   'withheld informational rows stay out of the own inbox projection');
 reset role;
 
+-- A member's inbox names the receiving organization and pages by a stable
+-- (created_at, notification_id) cursor.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true);
+select ok((select bool_and(tenant_id='82000000-0000-4000-8000-000000000001'
+    and tenant_name='Notify buyer')
+  from public.list_my_notifications()),
+  'the inbox identifies the receiving organization');
+select is((select count(*)::int from public.list_my_notifications(null,null,1)),1,
+  'the inbox page respects the limit');
+select set_config('test.page_time',(
+  select created_at::text from public.list_my_notifications(null,null,1)
+),true);
+select set_config('test.page_id',(
+  select notification_id::text from public.list_my_notifications(null,null,1)
+),true);
+select is((select count(*)::int from public.list_my_notifications(
+    current_setting('test.page_time')::timestamptz,
+    current_setting('test.page_id')::uuid,50)),
+  (select count(*)::int from public.list_my_notifications()) - 1,
+  'the inbox cursor returns only older rows');
+reset role;
+
+-- A role downgrade ends access to notices queued for the previous role.
+select set_config('test.orders_notice',(
+  select notification_id::text from private.notification_inbox
+  where recipient_user_id='81000000-0000-4000-8000-000000000005'
+    and state='pending'
+  limit 1
+),true);
+update public.organization_memberships set role='catalog_operator'
+where organization_id='82000000-0000-4000-8000-000000000002'
+  and user_id='81000000-0000-4000-8000-000000000005';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000005',true);
+select is((select count(*)::int from public.list_my_notifications()),0,
+  'a role downgrade hides notices for the previous role');
+select is(public.mark_my_notification_read(current_setting('test.orders_notice')::uuid),false,
+  'a downgraded role cannot mark its old notice');
+reset role;
+update public.organization_memberships set role='order_operator'
+where organization_id='82000000-0000-4000-8000-000000000002'
+  and user_id='81000000-0000-4000-8000-000000000005';
+
+-- Removing a membership ends all inbox access, including a known notice id.
+select set_config('test.buyer_notice',(
+  select notification_id::text from private.notification_inbox
+  where recipient_user_id='81000000-0000-4000-8000-000000000002'
+  limit 1
+),true);
+delete from public.organization_memberships
+where organization_id='82000000-0000-4000-8000-000000000001'
+  and user_id='81000000-0000-4000-8000-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002',true);
+select is((select count(*)::int from public.list_my_notifications()),0,
+  'a former member sees no tenant notices');
+select is(public.mark_my_notification_read(current_setting('test.buyer_notice')::uuid),false,
+  'a former member cannot mark a tenant notice read');
+select is(public.mark_all_my_notifications_read(),0,
+  'a former member cannot bulk-mark tenant notices');
+select is(public.my_notification_unread_count(),0,
+  'a former member has no unread tenant notices');
+reset role;
+insert into public.organization_memberships (organization_id,user_id,role) values
+  ('82000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000002','buyer');
+
 -- Retry / dead-letter via the trusted local delivery queue.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000004',true);
@@ -326,6 +399,12 @@ select ok((select count(*)::int from public.list_notification_outbox()) > 0,
 select is((select to_jsonb(outbox) ? 'recipient_user_id'
   from public.list_notification_outbox() as outbox limit 1),false,
   'the delivery queue never exposes the recipient user id');
+select is((select count(*)::int from public.list_notification_outbox(true)),
+  (select count(*)::int from public.list_notification_outbox()
+   where state in ('pending','dead_letter')),
+  'the active view hides finished notifications');
+select is((select count(*)::int from public.list_notification_outbox(false,null,null,1)),1,
+  'the delivery queue page respects the limit');
 select ok(public.acknowledge_notification_delivery(
   current_setting('test.supplier_notice')::uuid,0),
   'a local delivery acknowledgement succeeds with the expected attempts');
@@ -361,6 +440,19 @@ select throws_ok(
     current_setting('test.failing_notice'),'late'),
   '55000','notification_not_pending',
   'a dead-letter row cannot be retried again');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000004',true);
+select is(public.my_notification_unread_count(),1,
+  'a dead-letter notice still counts as unread');
+select is(public.mark_all_my_notifications_read(),1,
+  'mark-all includes a dead-letter notice');
+select is((select read_at is not null from public.list_my_notifications()
+  where notification_id=current_setting('test.failing_notice')::uuid),true,
+  'the dead-letter notice can be marked read');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000008',true);
 select throws_ok(
   format('select public.acknowledge_notification_delivery(%L::uuid,5)',
     current_setting('test.stale_notice')),
