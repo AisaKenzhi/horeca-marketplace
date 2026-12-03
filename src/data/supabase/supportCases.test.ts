@@ -119,7 +119,7 @@ describe("support cases adapter", () => {
     );
   });
 
-  it("opens a case with trimmed, bounded input", async () => {
+  it("opens a case with trimmed, bounded input and an idempotency key", async () => {
     const { client, requests } = makeClient(caseId);
     await expect(
       supportCasesAdapter.open(client, {
@@ -127,6 +127,7 @@ describe("support cases adapter", () => {
         category: "delivery",
         summary: "  Курьер приехал позже окна  ",
         reason: "  Наблюдение приёмки  ",
+        idempotencyKey: "  case-open-0001  ",
       }),
     ).resolves.toBe(caseId);
     expect(requests[0]?.url).toContain("/rpc/open_support_case");
@@ -135,7 +136,22 @@ describe("support cases adapter", () => {
       p_category: "delivery",
       p_summary: "Курьер приехал позже окна",
       p_reason: "Наблюдение приёмки",
+      p_idempotency_key: "case-open-0001",
     });
+  });
+
+  it("rejects a too-short idempotency key before calling the server", async () => {
+    const { client, requests } = makeClient(caseId);
+    await expect(
+      supportCasesAdapter.open(client, {
+        reference: "SUP-3",
+        category: "shortage",
+        summary: "Синтетическое наблюдение",
+        reason: "reason",
+        idempotencyKey: "short",
+      }),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    expect(requests).toHaveLength(0);
   });
 
   it("rejects invalid input before calling the server", async () => {
@@ -146,6 +162,7 @@ describe("support cases adapter", () => {
         category: "shortage",
         summary: "ok",
         reason: "reason",
+        idempotencyKey: "case-open-0002",
       }),
     ).rejects.toMatchObject({ code: "invalid_input" });
     await expect(

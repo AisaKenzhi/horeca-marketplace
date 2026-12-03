@@ -520,6 +520,7 @@ export type Database = {
           p_category: string;
           p_summary: string;
           p_reason: string;
+          p_idempotency_key: string;
         };
         Returns: string;
       };

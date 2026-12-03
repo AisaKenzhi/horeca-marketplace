@@ -126,7 +126,7 @@ describe("admin support case queue", () => {
   it("opens a case only when the reason and description are present", async () => {
     const user = userEvent.setup();
     const list = vi.fn().mockResolvedValue([]);
-    const open = vi.fn().mockResolvedValue(caseId);
+    const open = vi.fn<SupportCasesAdapter["open"]>().mockResolvedValue(caseId);
     renderAt("/admin/cases", makeAdapter({ list, open }));
 
     await screen.findByText(/^Обращений нет\./);
@@ -148,14 +148,51 @@ describe("admin support case queue", () => {
     expect(submit).toBeEnabled();
     await user.click(submit);
 
-    expect(open).toHaveBeenCalledWith(client, {
+    expect(open).toHaveBeenCalledTimes(1);
+    const sent = open.mock.calls[0]![1];
+    expect(sent).toMatchObject({
       reference: "DEMO-CASE-01",
       category: "shortage",
       summary: "ok — недостача",
       reason: "Нужен ручной разбор",
     });
+    expect(typeof sent.idempotencyKey).toBe("string");
+    expect(sent.idempotencyKey.length).toBeGreaterThanOrEqual(8);
     expect(await screen.findByText(/Обращение открыто/)).toBeVisible();
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the idempotency key when an open attempt fails so a retry replays", async () => {
+    const user = userEvent.setup();
+    const open = vi
+      .fn<SupportCasesAdapter["open"]>()
+      .mockResolvedValue(caseId)
+      .mockRejectedValueOnce(new SupportCaseError("operation_failed"));
+    renderAt("/admin/cases", makeAdapter({ open }));
+
+    await screen.findByText(/^Обращений нет\./);
+    await user.type(
+      screen.getByRole("textbox", { name: "Ссылка на закупку или приёмку" }),
+      "DEMO-CASE-02",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Короткое описание" }),
+      "Синтетическое наблюдение",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Причина открытия" }),
+      "Нужен ручной разбор",
+    );
+    await user.click(screen.getByRole("button", { name: "Открыть обращение" }));
+    expect(await screen.findByText(/Не удалось выполнить действие/)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Открыть обращение" }));
+
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(open.mock.calls[0]![1].idempotencyKey).toBe(
+      open.mock.calls[1]![1].idempotencyKey,
+    );
+    expect(await screen.findByText(/Обращение открыто/)).toBeVisible();
   });
 
   it("shows a safe message when the moderator role is denied", async () => {

@@ -20,6 +20,7 @@ import {
 import {
   supportCaseErrorMessage,
   supportCasesAdapter,
+  newSupportCaseIdempotencyKey,
 } from "@/data/supabase/supportCases";
 import type { SupportCasesAdapter } from "@/data/supabase/supportCases";
 import type { SupportCase } from "@/data/supabase/supportCases";
@@ -90,6 +91,10 @@ export function AdminCasesPage({
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [message, setMessage] = useState("");
+  // One key per open attempt: an ambiguous failure keeps the key, so a retry
+  // replays the original case instead of creating a duplicate. A confirmed
+  // open starts a new key for the next case.
+  const [idempotencyKey, setIdempotencyKey] = useState(newSupportCaseIdempotencyKey);
 
   const canOpen =
     !busy &&
@@ -104,11 +109,18 @@ export function AdminCasesPage({
     setActionError("");
     setMessage("");
     try {
-      await adapter.open(client, { reference, category, summary, reason });
+      await adapter.open(client, {
+        reference,
+        category,
+        summary,
+        reason,
+        idempotencyKey,
+      });
       setMessage("Обращение открыто: запись добавлена в append-only журнал.");
       setReference("");
       setSummary("");
       setReason("");
+      setIdempotencyKey(newSupportCaseIdempotencyKey());
       reload();
     } catch (caught) {
       setActionError(supportCaseErrorMessage(caught));

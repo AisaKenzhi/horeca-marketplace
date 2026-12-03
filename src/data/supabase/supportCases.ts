@@ -59,6 +59,11 @@ export interface OpenSupportCaseInput {
   readonly category: SupportCaseCategory;
   readonly summary: string;
   readonly reason: string;
+  /**
+   * Replaying the same key by the same moderator returns the original case
+   * instead of creating a duplicate after an ambiguous retry.
+   */
+  readonly idempotencyKey: string;
 }
 
 export interface SupportCasesAdapter {
@@ -240,6 +245,23 @@ function returnedId(data: unknown): string {
   return data;
 }
 
+/**
+ * Idempotency key for opening one case. The screen keeps it while a submit is
+ * in flight so an ambiguous retry replays the original case instead of
+ * creating a duplicate.
+ */
+export function newSupportCaseIdempotencyKey(): string {
+  const generator = globalThis.crypto;
+  if (generator && typeof generator.randomUUID === "function") {
+    return generator.randomUUID();
+  }
+  let value = "";
+  for (let index = 0; index < 4; index += 1) {
+    value += Math.random().toString(16).slice(2, 10);
+  }
+  return value;
+}
+
 export function supportCaseErrorMessage(error: unknown): string {
   if (!(error instanceof SupportCaseError)) {
     return "Не удалось выполнить действие. Проверьте подключение и попробуйте позже.";
@@ -297,6 +319,7 @@ export const supportCasesAdapter: SupportCasesAdapter = {
       p_category: input.category,
       p_summary: boundedText(input.summary, 3, 500),
       p_reason: boundedText(input.reason, 1, 2000),
+      p_idempotency_key: boundedText(input.idempotencyKey, 8, 120),
     });
     if (error) throw mapError(error);
     return returnedId(data);

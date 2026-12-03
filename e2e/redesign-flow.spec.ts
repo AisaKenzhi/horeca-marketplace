@@ -282,6 +282,8 @@ interface AccountMockState {
   }[];
   nextSupportId: number;
   nextSupportEventId: number;
+  /** One idempotency key per open attempt; a replay returns the same case. */
+  supportOpenKeys: Map<string, string>;
 }
 
 function mockUuid(value: number): string {
@@ -301,6 +303,7 @@ async function installAccountMocks(
     supportEvents: [],
     nextSupportId: 600,
     nextSupportEventId: 700,
+    supportOpenKeys: new Map<string, string>(),
   };
   await mockAuthEndpoint(page, (pathname) => {
     if (pathname.endsWith("/token")) {
@@ -380,8 +383,15 @@ async function installAccountMocks(
         const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
         const text = (value: unknown): string =>
           typeof value === "string" ? value.trim() : "";
+        const idempotencyKey = text(payload.p_idempotency_key);
+        const replayed = state.supportOpenKeys.get(idempotencyKey);
+        if (replayed) {
+          await fulfillJson(route, replayed);
+          return;
+        }
         const caseId = mockUuid(state.nextSupportId++);
         const eventId = mockUuid(state.nextSupportEventId++);
+        state.supportOpenKeys.set(idempotencyKey, caseId);
         state.supportCases.unshift({
           case_id: caseId,
           reference: text(payload.p_reference),
