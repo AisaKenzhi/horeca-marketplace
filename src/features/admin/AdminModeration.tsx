@@ -183,6 +183,8 @@ export function AdminModerationQueue({
 interface DecisionOutcome {
   readonly decision: "approve" | "reject";
   readonly eventId: string;
+  /** The reviewed organization; the receipt does not follow navigation. */
+  readonly organizationId: string;
 }
 
 export function AdminModerationDetail({
@@ -204,14 +206,18 @@ export function AdminModerationDetail({
 
   // The draft reason belongs to the application it was written for. When the
   // supplier resubmits and the queue returns a new application id, clear it so
-  // the old text is never sent against the replacement.
+  // the old text is never sent against the replacement. The saved receipt is
+  // kept: a successful decision removes the profile from the pending queue.
   const reasonApplicationRef = useRef<string | null>(null);
   useEffect(() => {
     if (reasonApplicationRef.current === profileSubmissionId) return;
     reasonApplicationRef.current = profileSubmissionId;
     setReason("");
-    setOutcome(null);
   }, [profileSubmissionId]);
+
+  // A receipt is shown only for the organization it was recorded for, so it
+  // cannot follow navigation to another profile.
+  const receipt = outcome?.organizationId === organizationId ? outcome : null;
 
   async function decide(decision: "approve" | "reject"): Promise<void> {
     if (!profile || busy || reason.trim().length === 0) return;
@@ -225,7 +231,7 @@ export function AdminModerationDetail({
         reason,
         profile.submissionId,
       );
-      setOutcome({ decision, eventId });
+      setOutcome({ decision, eventId, organizationId: profile.organizationId });
       reload();
     } catch (caught) {
       setActionError(moderationErrorMessage(caught));
@@ -246,7 +252,7 @@ export function AdminModerationDetail({
     void decide("approve");
   }
 
-  if (outcome) {
+  if (receipt) {
     return (
       <div className="stack">
         <PageHeader
@@ -255,8 +261,8 @@ export function AdminModerationDetail({
           description="Решение записано в append-only журнал локального контура."
         />
         <Notice tone="success">
-          {outcome.decision === "approve" ? "Профиль одобрен" : "Профиль отклонён"}:
-          решение записано (событие {outcome.eventId.slice(-8)}).
+          {receipt.decision === "approve" ? "Профиль одобрен" : "Профиль отклонён"}:
+          решение записано (событие {receipt.eventId.slice(-8)}).
         </Notice>
         <div className="action-row">
           <Link className="btn btn-primary" to="/admin">

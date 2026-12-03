@@ -376,6 +376,27 @@ describe("Admin moderation decision", () => {
     expect(screen.getByText(/событие 00000001/)).toBeVisible();
   });
 
+  it("keeps the receipt after the reviewed application leaves the queue", async () => {
+    const user = userEvent.setup();
+    const { adapter, listPending } = makeModeration(true);
+    // The decided profile is no longer pending, so the reload returns nothing.
+    listPending.mockResolvedValueOnce([pendingProfile]).mockResolvedValue([]);
+    renderAdmin({ moderation: adapter }, `/admin/moderation/${pendingOrgId}`);
+
+    await user.type(
+      await screen.findByRole("textbox", { name: "Причина решения" }),
+      "Синтетическое одобрение",
+    );
+    await user.click(screen.getByRole("button", { name: "Одобрить" }));
+
+    expect(await screen.findByText(/Профиль одобрен: решение записано/)).toBeVisible();
+    await vi.waitFor(() => expect(listPending).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(/событие 00000001/)).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Профиль недоступен" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("clears the old reason and keeps the warning when the application changes", async () => {
     const user = userEvent.setup();
     const { adapter, listPending, decide } = makeModeration(true);
