@@ -45,8 +45,8 @@ insert into public.catalog_offers (
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 insert into public.organizations (id, name, organization_type, created_by)
 values ('20000000-0000-4000-8000-000000000004', 'Supplier Two', 'supplier', auth.uid());
-insert into public.supplier_profiles (organization_id, display_name)
-values ('20000000-0000-4000-8000-000000000004', 'Supplier Two');
+insert into public.supplier_profiles (organization_id, display_name, verification_status)
+values ('20000000-0000-4000-8000-000000000004', 'Supplier Two', 'pending');
 insert into public.catalog_offers (
   id, supplier_organization_id, supplier_sku, title, category, sell_unit_label,
   units_per_sell_unit, pack_amount, pack_base_unit, price_amount, currency, moq,

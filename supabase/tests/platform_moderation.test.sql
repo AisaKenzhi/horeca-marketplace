@@ -32,9 +32,9 @@ select ok(
   'private moderation tables have RLS enabled');
 select ok(
   not has_function_privilege('anon','public.list_pending_supplier_profiles()','EXECUTE')
-  and not has_function_privilege('anon','public.decide_supplier_verification(uuid, text, text)','EXECUTE')
+  and not has_function_privilege('anon','public.decide_supplier_verification(uuid, text, text, uuid)','EXECUTE')
   and has_function_privilege('authenticated','public.list_pending_supplier_profiles()','EXECUTE')
-  and has_function_privilege('authenticated','public.decide_supplier_verification(uuid, text, text)','EXECUTE'),
+  and has_function_privilege('authenticated','public.decide_supplier_verification(uuid, text, text, uuid)','EXECUTE'),
   'moderation RPCs are granted to authenticated only');
 
 set local role authenticated;

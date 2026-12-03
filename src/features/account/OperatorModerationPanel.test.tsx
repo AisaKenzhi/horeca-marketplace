@@ -24,6 +24,7 @@ const pending: PendingSupplierProfile = {
   organizationId: orgId,
   displayName: "Synthetic supplier",
   verificationStatus: "pending",
+  submissionId: "56000000-0000-4000-8000-000000000001",
   createdAt: "2026-11-27T09:00:00.000Z",
 };
 
@@ -39,8 +40,8 @@ function makeAdapter(
     adapter: {
       isModerator: vi.fn().mockResolvedValue(verdict),
       listPending: vi.fn().mockResolvedValue(rows),
-      decide: (c, organizationId, decision, reason) =>
-        decide(c, organizationId, decision, reason),
+      decide: (c, organizationId, decision, reason, submissionId) =>
+        decide(c, organizationId, decision, reason, submissionId),
     },
     decide,
   };
@@ -69,7 +70,13 @@ describe("OperatorModerationPanel", () => {
     await user.type(within(card).getByLabelText("Причина решения"), "Synthetic decision");
     await user.click(approve);
 
-    expect(decide).toHaveBeenCalledWith(client, orgId, "approve", "Synthetic decision");
+    expect(decide).toHaveBeenCalledWith(
+      client,
+      orgId,
+      "approve",
+      "Synthetic decision",
+      pending.submissionId,
+    );
     expect(await screen.findByText(/Решение записано/)).toBeTruthy();
   });
 
@@ -81,5 +88,52 @@ describe("OperatorModerationPanel", () => {
     await user.type(within(card).getByLabelText("Причина решения"), "Synthetic reason");
     await user.click(within(card).getByRole("button", { name: "Одобрить" }));
     expect(await screen.findByText(/нет полномочий модератора/)).toBeTruthy();
+  });
+
+  it("drops the old draft reason and keeps the warning when the application changes", async () => {
+    const user = userEvent.setup();
+    const replacement: PendingSupplierProfile = {
+      ...pending,
+      submissionId: "56000000-0000-4000-8000-000000000002",
+      displayName: "Synthetic supplier renamed",
+    };
+    const decide = vi
+      .fn<ModerationAdapter["decide"]>()
+      .mockRejectedValueOnce(new ModerationError("stale_application"))
+      .mockResolvedValue(eventId);
+    const listPending = vi
+      .fn<ModerationAdapter["listPending"]>()
+      .mockResolvedValueOnce([pending])
+      .mockResolvedValue([replacement]);
+    const adapter: ModerationAdapter = {
+      isModerator: vi.fn().mockResolvedValue(true),
+      listPending,
+      decide,
+    };
+    render(<OperatorModerationPanel client={client} adapter={adapter} />);
+
+    const card = await screen.findByRole("article", { name: "Synthetic supplier" });
+    const reason = within(card).getByLabelText("Причина решения");
+    await user.type(reason, "Reason written for the old application");
+    await user.click(within(card).getByRole("button", { name: "Одобрить" }));
+
+    // The warning survives the refresh and the replacement row starts blank,
+    // so the old reason cannot be sent against the new application.
+    expect(await screen.findByText(/Поставщик отправил новую заявку/)).toBeTruthy();
+    const next = await screen.findByRole("article", {
+      name: "Synthetic supplier renamed",
+    });
+    const nextReason = within(next).getByLabelText("Причина решения");
+    expect(nextReason).toHaveValue("");
+    expect(within(next).getByRole("button", { name: "Одобрить" })).toBeDisabled();
+    expect(within(next).getByRole("button", { name: "Отклонить" })).toBeDisabled();
+    expect(decide).toHaveBeenCalledTimes(1);
+    expect(decide).toHaveBeenCalledWith(
+      client,
+      orgId,
+      "approve",
+      "Reason written for the old application",
+      pending.submissionId,
+    );
   });
 });

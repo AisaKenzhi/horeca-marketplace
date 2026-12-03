@@ -6,9 +6,10 @@ import "@testing-library/jest-dom/vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/data/supabase/database.types";
-import type {
-  ModerationAdapter,
-  PendingSupplierProfile,
+import {
+  ModerationError,
+  type ModerationAdapter,
+  type PendingSupplierProfile,
 } from "@/data/supabase/moderation";
 import { WorkspaceError, type WorkspaceSnapshot } from "@/data/supabase/workspace";
 import type { AdminOverview, AdminOverviewLoader } from "./adminOverview";
@@ -30,6 +31,7 @@ const pendingProfile: PendingSupplierProfile = {
   organizationId: pendingOrgId,
   displayName: "Synthetic pending supplier",
   verificationStatus: "pending",
+  submissionId: "56000000-0000-4000-8000-000000000001",
   createdAt,
 };
 
@@ -368,9 +370,58 @@ describe("Admin moderation decision", () => {
       pendingOrgId,
       "approve",
       "Синтетическая проверка профиля",
+      pendingProfile.submissionId,
     );
     expect(await screen.findByText(/Профиль одобрен: решение записано/)).toBeVisible();
     expect(screen.getByText(/событие 00000001/)).toBeVisible();
+  });
+
+  it("keeps the receipt after the reviewed application leaves the queue", async () => {
+    const user = userEvent.setup();
+    const { adapter, listPending } = makeModeration(true);
+    // The decided profile is no longer pending, so the reload returns nothing.
+    listPending.mockResolvedValueOnce([pendingProfile]).mockResolvedValue([]);
+    renderAdmin({ moderation: adapter }, `/admin/moderation/${pendingOrgId}`);
+
+    await user.type(
+      await screen.findByRole("textbox", { name: "Причина решения" }),
+      "Синтетическое одобрение",
+    );
+    await user.click(screen.getByRole("button", { name: "Одобрить" }));
+
+    expect(await screen.findByText(/Профиль одобрен: решение записано/)).toBeVisible();
+    await vi.waitFor(() => expect(listPending).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(/событие 00000001/)).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Профиль недоступен" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("clears the old reason and keeps the warning when the application changes", async () => {
+    const user = userEvent.setup();
+    const { adapter, listPending, decide } = makeModeration(true);
+    const replacement: PendingSupplierProfile = {
+      ...pendingProfile,
+      submissionId: "56000000-0000-4000-8000-000000000002",
+      displayName: "Synthetic pending supplier renamed",
+    };
+    listPending.mockResolvedValueOnce([pendingProfile]).mockResolvedValue([replacement]);
+    decide
+      .mockRejectedValueOnce(new ModerationError("stale_application"))
+      .mockResolvedValue(eventId);
+    renderAdmin({ moderation: adapter }, `/admin/moderation/${pendingOrgId}`);
+
+    const reason = await screen.findByRole("textbox", { name: "Причина решения" });
+    await user.type(reason, "Причина для старой заявки");
+    await user.click(screen.getByRole("button", { name: "Одобрить" }));
+
+    expect(await screen.findByText(/Поставщик отправил новую заявку/)).toBeVisible();
+    await screen.findByRole("heading", {
+      name: "Проверка · Synthetic pending supplier renamed",
+    });
+    expect(screen.getByRole("textbox", { name: "Причина решения" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Одобрить" })).toBeDisabled();
+    expect(decide).toHaveBeenCalledTimes(1);
   });
 
   it("shows the unimplemented request-more action disabled with its reason", async () => {

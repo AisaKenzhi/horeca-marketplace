@@ -30,6 +30,7 @@ import type {
   BuyerLocationRow,
   CatalogAvailability,
   OrganizationType,
+  VerificationStatus,
 } from "@/data/supabase/database.types";
 import {
   canManageSupplierCatalog,
@@ -38,7 +39,10 @@ import {
   deleteBuyerLocation,
   createOrganization,
   createSupplierProfile,
+  loadLatestSupplierProfileReview,
   loadWorkspace,
+  submitSupplierProfileForReview,
+  type SupplierProfileReview,
   setCatalogOfferPublished,
   updateBuyerLocation,
   updateCatalogOfferTerms,
@@ -516,6 +520,31 @@ export function AccountWorkspaceReady({
   const activeProfile = snapshot.supplierProfiles.find(
     (profile) => profile.organization_id === activeOrganization?.id,
   );
+  const activeProfileStatus = activeProfile?.verification_status ?? null;
+  const activeOrganizationId = activeOrganization?.id ?? null;
+
+  // Rejected suppliers need the review reason to know what to fix. The RPC
+  // checks membership server-side; moderator identity stays private.
+  const [profileReview, setProfileReview] = useState<SupplierProfileReview | null>(null);
+  useEffect(() => {
+    let active = true;
+    setProfileReview(null);
+    if (activeProfileStatus !== "rejected" || activeOrganizationId === null) {
+      return () => {
+        active = false;
+      };
+    }
+    void loadLatestSupplierProfileReview(client, activeOrganizationId)
+      .then((review) => {
+        if (active) setProfileReview(review);
+      })
+      .catch(() => {
+        // The generic rejection notice stays useful without the reason.
+      });
+    return () => {
+      active = false;
+    };
+  }, [client, activeOrganizationId, activeProfileStatus, refreshKey]);
   const activeOffers = snapshot.offers.filter(
     (offer) => offer.supplier_organization_id === activeOrganization?.id,
   );
@@ -849,7 +878,7 @@ export function AccountWorkspaceReady({
                     runAction(
                       () =>
                         createSupplierProfile(client, activeOrganization.id, displayName),
-                      "Профиль создан со статусом «На проверке».",
+                      "Профиль создан как черновик. Отправьте его на проверку, когда будете готовы.",
                     )
                   }
                 />
@@ -889,7 +918,27 @@ export function AccountWorkspaceReady({
                       onCancel={() => setEditingProfileName(false)}
                     />
                   ) : null}
-                  {activeProfile.verification_status !== "approved" ? (
+                  {activeProfile.verification_status === "draft" ? (
+                    <Notice tone="warn">
+                      Профиль ещё не отправлен на проверку. Покупатели не видят
+                      организацию и предложения. Заполните каталог и отправьте профиль на
+                      проверку.
+                    </Notice>
+                  ) : activeProfile.verification_status === "rejected" ? (
+                    <Notice tone="warn">
+                      <p>
+                        Профиль отклонён оператором. Решение и причина сохранены в журнале
+                        проверки. Исправьте название при необходимости и отправьте профиль
+                        повторно: покупатели не увидят предложения до одобрения.
+                      </p>
+                      {profileReview ? (
+                        <p className="small">
+                          Причина последнего решения: «{profileReview.reason}» ·{" "}
+                          {formatTimestamp(profileReview.decidedAt)}.
+                        </p>
+                      ) : null}
+                    </Notice>
+                  ) : activeProfile.verification_status !== "approved" ? (
                     <Notice tone="warn">
                       Можно сохранять SKU как черновики. Покупатели не увидят предложения
                       до одобрения профиля; статус проверки нельзя менять из кабинета
@@ -900,6 +949,26 @@ export function AccountWorkspaceReady({
                       Профиль одобрен: можно публиковать подготовленные предложения.
                     </Notice>
                   )}
+                  {canManageOrganization(activeOrganization.role) &&
+                  (activeProfile.verification_status === "draft" ||
+                    activeProfile.verification_status === "rejected") ? (
+                    <button
+                      className="btn btn-primary"
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => {
+                        void runAction(
+                          () =>
+                            submitSupplierProfileForReview(client, activeOrganization.id),
+                          "Профиль отправлен на проверку оператору.",
+                        ).catch((error: unknown) => {
+                          setActionError(workspaceErrorMessage(error));
+                        });
+                      }}
+                    >
+                      Отправить профиль на проверку
+                    </button>
+                  ) : null}
                   <h3 id="workspace-offers" className="subsection-title">
                     Предложения организации
                   </h3>
@@ -1371,7 +1440,10 @@ function SupplierProfileForm({
       className="account-form account-form-grid"
       onSubmit={(event) => void submit(event)}
     >
-      <p>Создайте профиль поставщика. Он начнёт со статуса «На проверке».</p>
+      <p>
+        Создайте профиль поставщика. Он начнёт со статуса «Черновик»: покупатели не увидят
+        организацию, пока вы не отправите профиль на проверку.
+      </p>
       <label className="field" htmlFor="supplier-display-name">
         Название для покупателей
         <input
@@ -1634,8 +1706,10 @@ function organizationTypeLabel(type: OrganizationType): string {
   return type === "buyer" ? "Покупатель" : "Поставщик";
 }
 
-function verificationLabel(status: "pending" | "approved" | "rejected"): string {
+function verificationLabel(status: VerificationStatus): string {
   switch (status) {
+    case "draft":
+      return "Черновик";
     case "pending":
       return "На проверке";
     case "approved":

@@ -32,6 +32,8 @@ export interface AdminOrganizationRow {
 
 export function verificationLabel(status: VerificationStatus | null): string {
   switch (status) {
+    case "draft":
+      return "Черновик";
     case "pending":
       return "На рассмотрении";
     case "approved":

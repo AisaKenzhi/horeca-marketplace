@@ -3,6 +3,7 @@ import { ErrorState, Notice, StatusPill } from "@/components/primitives";
 import {
   moderationAdapter,
   moderationErrorMessage,
+  ModerationError,
   type ModerationAdapter,
   type PendingSupplierProfile,
 } from "@/data/supabase/moderation";
@@ -20,6 +21,9 @@ export function OperatorModerationPanel({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A decision error is kept separate from queue-load errors: refreshing the
+  // queue after a stale application must not hide why the decision failed.
+  const [decisionError, setDecisionError] = useState("");
   const [message, setMessage] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -62,6 +66,7 @@ export function OperatorModerationPanel({
     if (busy) return;
     setBusy(true);
     setError("");
+    setDecisionError("");
     setMessage("");
     try {
       const eventId = await adapter.decide(
@@ -69,11 +74,19 @@ export function OperatorModerationPanel({
         profile.organizationId,
         decision,
         reason,
+        profile.submissionId,
       );
       setMessage(`Решение записано (событие ${eventId.slice(-8)}).`);
       setRefreshKey((value) => value + 1);
     } catch (caught) {
-      setError(moderationErrorMessage(caught));
+      setDecisionError(moderationErrorMessage(caught));
+      // A changed application or a raced decision means this row is stale.
+      if (
+        caught instanceof ModerationError &&
+        (caught.code === "stale_application" || caught.code === "invalid_transition")
+      ) {
+        setRefreshKey((value) => value + 1);
+      }
     } finally {
       setBusy(false);
     }
@@ -100,6 +113,7 @@ export function OperatorModerationPanel({
         </p>
       ) : null}
       {error ? <ErrorState message={error} /> : null}
+      {decisionError ? <ErrorState message={decisionError} /> : null}
       {message ? (
         <p className="ok" role="status" aria-live="polite">
           {message}
@@ -113,7 +127,9 @@ export function OperatorModerationPanel({
       {allowed
         ? rows.map((profile) => (
             <ModerationRow
-              key={profile.organizationId}
+              // The draft reason belongs to one application: a new submission
+              // remounts the row so an old reason cannot be sent with it.
+              key={`${profile.organizationId}:${profile.submissionId ?? "legacy"}`}
               profile={profile}
               busy={busy}
               onDecide={decide}

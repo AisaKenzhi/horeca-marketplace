@@ -95,7 +95,10 @@ async function mockAuth(page: Page): Promise<void> {
 async function mockWorkspace(
   page: Page,
   organizationType: "buyer" | "supplier",
-  options: { readonly supplierSuborders?: readonly Record<string, unknown>[] } = {},
+  options: {
+    readonly supplierSuborders?: readonly Record<string, unknown>[];
+    readonly supplierVerificationStatus?: "draft" | "approved";
+  } = {},
 ): Promise<{
   mutations: { method: string; table: string; payload: unknown }[];
   rpcCalls: { functionName: string; payload: Record<string, unknown> | null }[];
@@ -103,6 +106,7 @@ async function mockWorkspace(
   const mutations: { method: string; table: string; payload: unknown }[] = [];
   const rpcCalls: { functionName: string; payload: Record<string, unknown> | null }[] =
     [];
+  const supplierVerificationStatus = options.supplierVerificationStatus ?? "approved";
   let supplierSuborders = [...(options.supplierSuborders ?? [])];
   let location = {
     id: locationId,
@@ -166,6 +170,8 @@ async function mockWorkspace(
           event_id: "00000000-0000-4000-8000-000000000027",
           replayed: false,
         };
+      } else if (functionName === "submit_supplier_profile_for_review") {
+        rpcResponse = payload?.p_organization_id === organizationId;
       }
       await route.fulfill({
         status: 200,
@@ -196,7 +202,7 @@ async function mockWorkspace(
           {
             organization_id: organizationId,
             display_name: displayName,
-            verification_status: "approved",
+            verification_status: supplierVerificationStatus,
             created_at: now,
           },
         ];
@@ -233,7 +239,7 @@ async function mockWorkspace(
         {
           organization_id: organizationId,
           display_name: displayName,
-          verification_status: "approved",
+          verification_status: supplierVerificationStatus,
           created_at: now,
         },
       ];
@@ -331,6 +337,24 @@ test("supplier owner can change only the display name through the account UI", a
       payload: { display_name: "Updated synthetic supplier" },
     },
   ]);
+});
+
+test("supplier owner submits a draft profile for review", async ({ page }) => {
+  test.skip(!usesLocalAuthMock, "Runs only with the local mocked Supabase build.");
+  await mockAuth(page);
+  const { rpcCalls } = await mockWorkspace(page, "supplier", {
+    supplierVerificationStatus: "draft",
+  });
+  await signIn(page);
+
+  await expect(page.getByText(/Профиль ещё не отправлен на проверку/)).toBeVisible();
+  await page.getByRole("button", { name: "Отправить профиль на проверку" }).click();
+  await expect(page.getByText("Профиль отправлен на проверку оператору.")).toBeVisible();
+
+  expect(rpcCalls).toContainEqual({
+    functionName: "submit_supplier_profile_for_review",
+    payload: { p_organization_id: organizationId },
+  });
 });
 
 test("supplier owner sees and accepts only the synthetic API-backed inbox item", async ({

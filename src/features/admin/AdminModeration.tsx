@@ -7,7 +7,14 @@
  * is not wired in the local contour and is shown disabled with that exact
  * reason instead of pretending to call a server function.
  */
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Button,
@@ -22,6 +29,7 @@ import {
 import {
   moderationAdapter,
   moderationErrorMessage,
+  ModerationError,
   type ModerationAdapter,
   type PendingSupplierProfile,
 } from "@/data/supabase/moderation";
@@ -175,6 +183,8 @@ export function AdminModerationQueue({
 interface DecisionOutcome {
   readonly decision: "approve" | "reject";
   readonly eventId: string;
+  /** The reviewed organization; the receipt does not follow navigation. */
+  readonly organizationId: string;
 }
 
 export function AdminModerationDetail({
@@ -192,6 +202,22 @@ export function AdminModerationDetail({
   const [outcome, setOutcome] = useState<DecisionOutcome | null>(null);
 
   const profile = rows.find((row) => row.organizationId === organizationId) ?? null;
+  const profileSubmissionId = profile?.submissionId ?? null;
+
+  // The draft reason belongs to the application it was written for. When the
+  // supplier resubmits and the queue returns a new application id, clear it so
+  // the old text is never sent against the replacement. The saved receipt is
+  // kept: a successful decision removes the profile from the pending queue.
+  const reasonApplicationRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (reasonApplicationRef.current === profileSubmissionId) return;
+    reasonApplicationRef.current = profileSubmissionId;
+    setReason("");
+  }, [profileSubmissionId]);
+
+  // A receipt is shown only for the organization it was recorded for, so it
+  // cannot follow navigation to another profile.
+  const receipt = outcome?.organizationId === organizationId ? outcome : null;
 
   async function decide(decision: "approve" | "reject"): Promise<void> {
     if (!profile || busy || reason.trim().length === 0) return;
@@ -203,11 +229,19 @@ export function AdminModerationDetail({
         profile.organizationId,
         decision,
         reason,
+        profile.submissionId,
       );
-      setOutcome({ decision, eventId });
+      setOutcome({ decision, eventId, organizationId: profile.organizationId });
       reload();
     } catch (caught) {
       setActionError(moderationErrorMessage(caught));
+      // A changed application means this page is stale; reload the queue.
+      if (
+        caught instanceof ModerationError &&
+        (caught.code === "stale_application" || caught.code === "invalid_transition")
+      ) {
+        reload();
+      }
     } finally {
       setBusy(false);
     }
@@ -218,7 +252,7 @@ export function AdminModerationDetail({
     void decide("approve");
   }
 
-  if (outcome) {
+  if (receipt) {
     return (
       <div className="stack">
         <PageHeader
@@ -227,8 +261,8 @@ export function AdminModerationDetail({
           description="Решение записано в append-only журнал локального контура."
         />
         <Notice tone="success">
-          {outcome.decision === "approve" ? "Профиль одобрен" : "Профиль отклонён"}:
-          решение записано (событие {outcome.eventId.slice(-8)}).
+          {receipt.decision === "approve" ? "Профиль одобрен" : "Профиль отклонён"}:
+          решение записано (событие {receipt.eventId.slice(-8)}).
         </Notice>
         <div className="action-row">
           <Link className="btn btn-primary" to="/admin">
