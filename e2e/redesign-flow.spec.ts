@@ -1183,6 +1183,7 @@ test("platform admin delivers a local notification and records a failure", async
   await expect(page.getByText(/Ошибка записана локально. Попыток: 1/)).toBeVisible();
   expect(state.notificationOutbox[1]?.attempts).toBe(1);
   expect(state.notificationOutbox[1]?.last_error).toBe("Локальная проверка не пройдена");
+  await expect(page.getByText("Попыток больше нет")).toBeVisible();
   await expectNoA11yViolations(page, "admin notifications");
   await expectNoHorizontalOverflow(page, "admin notifications");
 });

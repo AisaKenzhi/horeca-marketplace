@@ -208,7 +208,7 @@ export function AdminNotificationsPage({
         идентификатора пользователя и без содержимого события.
       </Notice>
 
-      <label className="field field-inline" htmlFor="notification-active-only">
+      <label className="field field-checkbox" htmlFor="notification-active-only">
         <input
           id="notification-active-only"
           type="checkbox"
@@ -293,7 +293,7 @@ export function AdminNotificationsPage({
                         </Button>
                       </div>
                     ) : (
-                      <span className="small muted">Попыток больше нет</span>
+                      <span className="small">Попыток больше нет</span>
                     )}
                   </td>
                 </tr>
