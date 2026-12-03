@@ -6,6 +6,7 @@ import type { WorkspaceClient } from "./workspace";
 
 const orgId = "54000000-0000-4000-8000-000000000001";
 const eventId = "55000000-0000-4000-8000-000000000001";
+const submissionId = "56000000-0000-4000-8000-000000000001";
 const activeClients: WorkspaceClient[] = [];
 let nextKey = 0;
 
@@ -76,6 +77,7 @@ describe("moderation adapter", () => {
         organization_id: orgId,
         display_name: "Synthetic supplier",
         verification_status: "pending",
+        submission_id: submissionId,
         created_at: "2026-11-27T09:00:00.000Z",
       },
     ]);
@@ -84,6 +86,7 @@ describe("moderation adapter", () => {
         organizationId: orgId,
         displayName: "Synthetic supplier",
         verificationStatus: "pending",
+        submissionId,
         createdAt: "2026-11-27T09:00:00.000Z",
       },
     ]);
@@ -92,23 +95,33 @@ describe("moderation adapter", () => {
   it("sends decision and reason to the narrow RPC and returns the event id", async () => {
     const { client, requests } = makeClient(eventId);
     await expect(
-      moderationAdapter.decide(client, orgId, "reject", "  Synthetic reason  "),
+      moderationAdapter.decide(
+        client,
+        orgId,
+        "reject",
+        "  Synthetic reason  ",
+        submissionId,
+      ),
     ).resolves.toBe(eventId);
     expect(requests[0]?.url).toContain("/rpc/decide_supplier_verification");
     expect(requests[0]?.payload).toEqual({
       p_organization_id: orgId,
       p_decision: "reject",
       p_reason: "Synthetic reason",
+      p_submission_id: submissionId,
     });
   });
 
   it("rejects invalid input before any RPC call", async () => {
     const { client, requests } = makeClient(eventId);
     await expect(
-      moderationAdapter.decide(client, "not-a-uuid", "approve", "reason"),
+      moderationAdapter.decide(client, "not-a-uuid", "approve", "reason", null),
     ).rejects.toMatchObject({ code: "invalid_input" });
     await expect(
-      moderationAdapter.decide(client, orgId, "approve", "   "),
+      moderationAdapter.decide(client, orgId, "approve", "reason", "not-a-uuid"),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(
+      moderationAdapter.decide(client, orgId, "approve", "   ", null),
     ).rejects.toMatchObject({ code: "invalid_input" });
     expect(requests).toEqual([]);
   });
@@ -119,7 +132,17 @@ describe("moderation adapter", () => {
       400,
     );
     await expect(
-      moderationAdapter.decide(client, orgId, "approve", "reason"),
+      moderationAdapter.decide(client, orgId, "approve", "reason", submissionId),
     ).rejects.toMatchObject({ code: "invalid_transition" });
+  });
+
+  it("maps a superseded application to a stale-application error", async () => {
+    const { client } = makeClient({ code: "55000", message: "application_changed" }, 400);
+    await expect(
+      moderationAdapter.decide(client, orgId, "approve", "reason", submissionId),
+    ).rejects.toMatchObject({ code: "stale_application" });
+    expect(moderationErrorMessage(new ModerationError("stale_application"))).toContain(
+      "новую заявку",
+    );
   });
 });

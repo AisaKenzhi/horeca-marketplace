@@ -10,6 +10,7 @@ import type {
 import {
   canManageSupplierCatalog,
   deleteBuyerLocation,
+  loadLatestSupplierProfileReview,
   submitSupplierProfileForReview,
   updateBuyerLocation,
   updateCatalogOfferTerms,
@@ -658,5 +659,52 @@ describe("supplier profile submission", () => {
     await expect(
       submitSupplierProfileForReview(client, "supplier-1"),
     ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "operation_failed" });
+  });
+});
+
+describe("supplier profile review feedback", () => {
+  it("returns the latest review outcome through the scoped RPC", async () => {
+    const { client, rpc } = createClient(
+      {},
+      {
+        data: [
+          {
+            decision: "reject",
+            reason: "Fix the trading name",
+            decided_at: "2026-12-02T09:00:00.000Z",
+          },
+        ],
+        error: null,
+      },
+    );
+
+    await expect(loadLatestSupplierProfileReview(client, "supplier-1")).resolves.toEqual({
+      decision: "reject",
+      reason: "Fix the trading name",
+      decidedAt: "2026-12-02T09:00:00.000Z",
+    });
+    expect(rpc).toHaveBeenCalledWith("latest_supplier_profile_review", {
+      p_organization_id: "supplier-1",
+    });
+  });
+
+  it("returns null when no decision exists yet", async () => {
+    const { client } = createClient({}, { data: [], error: null });
+    await expect(
+      loadLatestSupplierProfileReview(client, "supplier-1"),
+    ).resolves.toBeNull();
+  });
+
+  it("maps a missing membership to permission", async () => {
+    const { client } = createClient(
+      {},
+      {
+        data: null,
+        error: { code: "42501", message: "supplier owner or admin required" },
+      },
+    );
+    await expect(
+      loadLatestSupplierProfileReview(client, "supplier-1"),
+    ).rejects.toMatchObject<Partial<WorkspaceError>>({ code: "permission" });
   });
 });

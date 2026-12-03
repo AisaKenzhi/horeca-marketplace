@@ -617,6 +617,36 @@ export async function submitSupplierProfileForReview(
   if (data !== true) throw new WorkspaceError("operation_failed");
 }
 
+export interface SupplierProfileReview {
+  readonly decision: "approve" | "reject";
+  readonly reason: string;
+  readonly decidedAt: string;
+}
+
+/**
+ * Latest review outcome visible to the supplier owner/admin. The database
+ * function checks membership; the moderator identity stays private.
+ */
+export async function loadLatestSupplierProfileReview(
+  client: WorkspaceClient,
+  organizationId: string,
+): Promise<SupplierProfileReview | null> {
+  const { data, error } = await client.rpc("latest_supplier_profile_review", {
+    p_organization_id: organizationId,
+  });
+  if (error) throw mapError(error);
+  const row = data?.[0];
+  if (!row) return null;
+  if (row.decision !== "approve" && row.decision !== "reject") {
+    throw new WorkspaceError("operation_failed");
+  }
+  return {
+    decision: row.decision,
+    reason: row.reason,
+    decidedAt: row.decided_at,
+  };
+}
+
 export async function updateSupplierProfileDisplayName(
   client: WorkspaceClient,
   organizationId: string,

@@ -450,6 +450,7 @@ export type Database = {
           organization_id: string;
           display_name: string;
           verification_status: string;
+          submission_id: string | null;
           created_at: string;
         }[];
       };
@@ -458,8 +459,17 @@ export type Database = {
           p_organization_id: string;
           p_decision: string;
           p_reason: string;
+          p_submission_id: string | null;
         };
         Returns: string;
+      };
+      latest_supplier_profile_review: {
+        Args: { p_organization_id: string };
+        Returns: {
+          decision: string;
+          reason: string;
+          decided_at: string;
+        }[];
       };
       submit_supplier_profile_for_review: {
         Args: { p_organization_id: string };
