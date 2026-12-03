@@ -28,6 +28,7 @@ export function AdminMobileNav(): ReactNode {
       more={[
         { to: "/admin/requests", label: m.navRequests },
         { to: "/admin/cases", label: m.navCases },
+        { to: "/admin/notifications", label: m.navNotifications },
         { to: "/operator/audit", label: m.navAudit },
         { to: "/admin/gates", label: m.navGates },
       ]}

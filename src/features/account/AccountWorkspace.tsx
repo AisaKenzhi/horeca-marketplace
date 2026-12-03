@@ -17,6 +17,7 @@ import { membershipRoleLabel } from "@/features/account/roleLabels";
 import { WorkspaceNav } from "@/features/account/WorkspaceNav";
 import { CatalogOfferTermsForm } from "@/features/account/CatalogOfferTermsForm";
 import { OrganizationAccess } from "@/features/account/OrganizationAccess";
+import { NotificationsPanel } from "@/features/account/NotificationsPanel";
 import { OperatorModerationPanel } from "@/features/account/OperatorModerationPanel";
 import { PrivacyPanel } from "@/features/account/PrivacyPanel";
 import { SupplierCatalogImportPanel } from "@/features/account/SupplierCatalogImportPanel";
@@ -483,6 +484,7 @@ export function AccountWorkspaceReady({
   const [inviteNotice, setInviteNotice] = useState("");
   const [editingLocationId, setEditingLocationId] = useState<string | null>(null);
   const [editingProfileName, setEditingProfileName] = useState(false);
+  const [notificationUnread, setNotificationUnread] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -639,6 +641,7 @@ export function AccountWorkspaceReady({
         <WorkspaceNav
           organizationType={activeOrganization.organization_type}
           role={activeOrganization.role}
+          notificationUnread={notificationUnread}
         />
       ) : null}
 
@@ -1179,6 +1182,17 @@ export function AccountWorkspaceReady({
           </p>
         )}
       </section>
+
+      <NotificationsPanel
+        client={client}
+        onUnreadChange={setNotificationUnread}
+        onOpenNotification={(tenantId, deepLink) => {
+          // A notice belongs to one organization; switch the active workspace
+          // organization before applying the in-page link.
+          setSelectedOrganizationId(tenantId);
+          window.location.hash = deepLink.replace(/^#/, "");
+        }}
+      />
 
       <OperatorModerationPanel client={client} />
 

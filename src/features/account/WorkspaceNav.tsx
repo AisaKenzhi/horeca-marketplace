@@ -49,6 +49,12 @@ function workspaceNavItems(
     label: "Данные и конфиденциальность",
     readOnly: false,
   };
+  // Account-level local inbox: read state is per member, not a decision.
+  const notifications: WorkspaceNavItem = {
+    id: "workspace-notifications",
+    label: "Уведомления",
+    readOnly: false,
+  };
 
   if (organizationType === "buyer") {
     return [
@@ -57,6 +63,7 @@ function workspaceNavItems(
       { id: "workspace-lists", label: "Списки и черновые корзины", readOnly },
       { id: "workspace-terms", label: "Текущие условия", readOnly: true },
       catalog,
+      notifications,
       privacy,
       boundary,
     ];
@@ -69,6 +76,7 @@ function workspaceNavItems(
     { id: "workspace-import", label: "Импорт CSV", readOnly },
     { id: "workspace-inbox", label: "Входящие подзаказы", readOnly: true },
     catalog,
+    notifications,
     privacy,
     boundary,
   ];
@@ -77,9 +85,12 @@ function workspaceNavItems(
 export function WorkspaceNav({
   organizationType,
   role,
+  notificationUnread = 0,
 }: {
   readonly organizationType: OrganizationType;
   readonly role: MembershipRole;
+  /** Unread local notifications; shown as a badge, never as a decision. */
+  readonly notificationUnread?: number;
 }): ReactNode {
   const items = workspaceNavItems(organizationType, role);
   const [open, setOpen] = useState(false);
@@ -123,6 +134,15 @@ export function WorkspaceNav({
                   onClick={() => setActiveId(item.id)}
                 >
                   {item.label}
+                  {item.id === "workspace-notifications" && notificationUnread > 0 ? (
+                    <span
+                      className="badge badge-fresh"
+                      aria-label="Непрочитанных уведомлений"
+                    >
+                      {" "}
+                      {notificationUnread}
+                    </span>
+                  ) : null}
                   {item.readOnly ? (
                     <span className="small muted"> · просмотр</span>
                   ) : null}

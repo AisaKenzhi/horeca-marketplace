@@ -27,6 +27,8 @@ reversible defaults the prototype implements.
 | Workflow and moderation events              | `private.platform_supplier_suborder_*`, `private.platform_moderation_events` | Order work and platform decisions                            | Yes (actor link)                        | Kept as immutable history with the stable pseudonymous uuid                      |
 | Supplier onboarding submissions             | `private.supplier_profile_submissions`                                       | Append-only log of profile review applications               | Yes (submitter link)                    | Kept as immutable history with the stable pseudonymous uuid                      |
 | Support cases and events                    | `private.support_cases`, `private.support_case_events`                       | Local exception review, notes, status and corrections        | Yes (moderator link)                    | Kept as immutable history with the stable pseudonymous uuid                      |
+| Local notification facts                    | `private.notification_events`                                                | Enqueue facts derived from workflow/moderation events        | Yes (tenant and object ids)             | Kept as immutable history; no payload beyond small non-sensitive scalars         |
+| Local notification inbox                    | `private.notification_inbox`                                                 | Per-recipient in-app delivery and read state                 | Yes (recipient link, role)              | Kept; a closed account is skipped at enqueue and cannot read or mark its rows    |
 
 Synthetic demo narratives in `src/data/seed.ts` are not personal data and never leave
 the browser.
@@ -69,6 +71,16 @@ the browser.
   closed account, so tenant access cannot be recreated with an old token. No client role
   has direct table grants on the private tables; the RPCs are `authenticated`-only and
   derive the actor from `auth.uid()`.
+- **Local notifications.** A workflow or moderation event enqueues one immutable
+  `notification_events` fact, deduped by tenant/event/object/version, and one inbox row
+  per eligible recipient derived server-side from memberships. Informational kinds
+  (`buyer_suborder.terms_accepted`, `supplier_suborder.terms_accepted`) are recorded as
+  `consent_withheld` when the latest data-notice decision has no optional contact
+  consent; operational kinds are never gated. A disabled/closed account is skipped at
+  enqueue and cannot read or mark its rows. The caller sees only their own projection
+  (`list_my_notifications`); the moderator delivery queue exposes the role, not the
+  recipient user id and not the payload. Nothing is emailed, texted, pushed or
+  messaged.
 
 ## 3. Retention defaults used by the prototype
 

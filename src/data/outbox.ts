@@ -14,21 +14,42 @@
 
 import { forbiddenError, validationError } from "@/domain/errors";
 
-/** Local demo event kinds sourced from existing workflow facts only. */
+/** Local demo event kinds sourced from existing workflow/moderation facts only. */
 export type OutboxEventType =
   | "supplier_suborder.awaiting_supplier"
   | "supplier_suborder.proposed_terms"
+  | "supplier_suborder.terms_accepted"
+  | "supplier_suborder.terms_rejected"
   | "buyer_suborder.awaiting_decision"
   | "buyer_suborder.terms_accepted"
-  | "buyer_suborder.terms_rejected";
+  | "buyer_suborder.terms_rejected"
+  | "supplier_profile.moderation_approved"
+  | "supplier_profile.moderation_rejected";
 
 export const OUTBOX_EVENT_TYPES: readonly OutboxEventType[] = [
   "supplier_suborder.awaiting_supplier",
   "supplier_suborder.proposed_terms",
+  "supplier_suborder.terms_accepted",
+  "supplier_suborder.terms_rejected",
   "buyer_suborder.awaiting_decision",
   "buyer_suborder.terms_accepted",
   "buyer_suborder.terms_rejected",
+  "supplier_profile.moderation_approved",
+  "supplier_profile.moderation_rejected",
 ];
+
+/**
+ * Informational event kinds a recipient may opt out of through the optional
+ * contact consent. Operational kinds that need a decision are never suppressed.
+ */
+export const OUTBOX_OPTIONAL_EVENT_TYPES: readonly OutboxEventType[] = [
+  "supplier_suborder.terms_accepted",
+  "buyer_suborder.terms_accepted",
+];
+
+export function isOptionalOutboxEventType(eventType: OutboxEventType): boolean {
+  return OUTBOX_OPTIONAL_EVENT_TYPES.includes(eventType);
+}
 
 export type OutboxRecordState = "pending" | "acknowledged" | "dead_letter";
 
@@ -84,9 +105,13 @@ export const LOCAL_OUTBOX_BACKOFF_MS: readonly number[] = [0, 1_000, 5_000];
 const RECIPIENT_ROLES: Readonly<Record<OutboxEventType, readonly string[]>> = {
   "supplier_suborder.awaiting_supplier": ["owner", "admin", "order_operator"],
   "supplier_suborder.proposed_terms": ["buyer", "owner", "admin"],
+  "supplier_suborder.terms_accepted": ["owner", "admin", "order_operator"],
+  "supplier_suborder.terms_rejected": ["owner", "admin", "order_operator"],
   "buyer_suborder.awaiting_decision": ["owner", "admin", "buyer"],
   "buyer_suborder.terms_accepted": ["owner", "admin", "buyer", "viewer"],
   "buyer_suborder.terms_rejected": ["owner", "admin", "buyer", "viewer"],
+  "supplier_profile.moderation_approved": ["owner", "admin"],
+  "supplier_profile.moderation_rejected": ["owner", "admin"],
 };
 
 const FORBIDDEN_PAYLOAD_KEYS = [

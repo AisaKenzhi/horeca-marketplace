@@ -578,6 +578,75 @@ export type Database = {
         Args: { p_organization_id: string; p_reason: string };
         Returns: boolean;
       };
+      list_my_notifications: {
+        Args: {
+          p_before_created_at?: string | null;
+          p_before_id?: string | null;
+          p_limit?: number;
+        };
+        Returns: {
+          notification_id: string;
+          tenant_id: string;
+          tenant_name: string;
+          event_type: string;
+          object_type: string;
+          object_id: string;
+          object_version: number;
+          deep_link: string;
+          optional: boolean;
+          state: string;
+          attempts: number;
+          read_at: string | null;
+          created_at: string;
+        }[];
+      };
+      my_notification_unread_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      mark_my_notification_read: {
+        Args: { p_notification_id: string };
+        Returns: boolean;
+      };
+      mark_all_my_notifications_read: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      list_notification_outbox: {
+        Args: {
+          p_active_only?: boolean;
+          p_before_created_at?: string | null;
+          p_before_id?: string | null;
+          p_limit?: number;
+        };
+        Returns: {
+          notification_id: string;
+          tenant_id: string;
+          event_type: string;
+          object_type: string;
+          object_id: string;
+          object_version: number;
+          recipient_role: string;
+          optional: boolean;
+          state: string;
+          attempts: number;
+          next_attempt_delay_ms: number | null;
+          last_error: string | null;
+          created_at: string;
+        }[];
+      };
+      acknowledge_notification_delivery: {
+        Args: { p_notification_id: string; p_expected_attempts: number };
+        Returns: boolean;
+      };
+      record_notification_failure: {
+        Args: {
+          p_notification_id: string;
+          p_expected_attempts: number;
+          p_reason: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

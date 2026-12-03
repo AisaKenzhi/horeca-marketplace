@@ -266,6 +266,11 @@ function AppShell(): ReactNode {
         { to: "/admin/catalog", label: admin.navCatalog, icon: "lists" },
         { to: "/admin/requests", label: admin.navRequests, icon: "orders" },
         { to: "/admin/cases", label: admin.navCases, icon: "documents" },
+        {
+          to: "/admin/notifications",
+          label: admin.navNotifications,
+          icon: "bell",
+        },
         { to: "/operator/audit", label: admin.navAudit, icon: "clock" },
         { to: "/admin/gates", label: admin.navGates, icon: "shield" },
       ];
