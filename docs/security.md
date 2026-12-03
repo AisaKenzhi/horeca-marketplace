@@ -95,9 +95,21 @@ for a future ordering backend; account-specific facts are marked in the relevant
 - The synthetic demo has no external calls. The account data layer does not
   automatically retry network operations; errors surface in the UI, and future
   business mutations still need explicit idempotency and transaction design.
-- Observability is **local only**: there is no connected monitoring, alerting or
-  tracing system for either path, and none is claimed. A real deployment must add
-  health checks, error/latency/conflict metrics and correlation ids.
+- Observability is **local only**: there is no connected monitoring, alerting,
+  tracing or log sink for either path, and none is claimed. REL-OBS-01 adds a
+  testable local contract instead: `src/domain/observability.ts` aggregates
+  required-dependency health without optimism (a missing or >5-minute-old
+  observation is `unknown`, never current), derives local alert descriptors, and
+  redacts a log event through a fixed allow-list so emails, tokens, payloads and
+  free text never reach the preview. `/admin/health` probes only the local auth
+  session and one local RPC, with a timeout, and shows the result to a trusted
+  moderator. These are reachability checks from one browser session, not a
+  hosted health endpoint, retention policy or pager.
+- The log allow-list is (`level`, `event`, `correlationId`, `route`,
+  `errorCode`, `durationMs`, `count`); anything else is dropped and only the
+  dropped key names are reported. A real deployment must still add hosted
+  health checks, error/latency/conflict metrics, retention and a chosen
+  provider, verified on staging/pilot first. See `docs/rel-obs-01-pack.md`.
 
 ## Authenticated tenant foundation
 
