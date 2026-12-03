@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 // REL-BACKUP-01 rehearsal: prove, against the local Supabase stack only, that
 // a plain pg_dump of the application schemas (public, private) can be restored
@@ -54,12 +57,41 @@ for (const [key, value] of Object.entries(ids)) {
   );
 }
 
+// Connection settings travel through the environment, never through argv, so
+// a failed command cannot echo a password-bearing URL into logs.
+function connectionEnvironment(dbUrl) {
+  return {
+    PGHOST: dbUrl.hostname.replace(/^\[|\]$/g, ""),
+    PGPORT: dbUrl.port || "5432",
+    PGUSER: decodeURIComponent(dbUrl.username) || "postgres",
+    PGPASSWORD: decodeURIComponent(dbUrl.password),
+    PGDATABASE: decodeURIComponent(dbUrl.pathname.replace(/^\//, "")) || "postgres",
+  };
+}
+
+function redactConnectionSecrets(text) {
+  return String(text ?? "").replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi, "$1***@");
+}
+
+function runCommand(command, args, options = {}) {
+  try {
+    return execFileSync(command, args, options);
+  } catch (error) {
+    const details = redactConnectionSecrets(
+      [error.stderr, error.stdout].filter(Boolean).join("\n"),
+    );
+    const exit = typeof error.status === "number" ? ` (exit ${error.status})` : "";
+    throw new Error(`${command} failed${exit}${details ? `:\n${details}` : ""}`);
+  }
+}
+
 function psql(dbUrl, args, options = {}) {
-  return execFileSync(
-    "psql",
-    [dbUrl, "-X", "--no-psqlrc", "--set=ON_ERROR_STOP=1", ...args],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...options },
-  );
+  return runCommand("psql", ["-X", "--no-psqlrc", "--set=ON_ERROR_STOP=1", ...args], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, ...connectionEnvironment(dbUrl) },
+    ...options,
+  });
 }
 
 function query(dbUrl, sql) {
@@ -136,10 +168,14 @@ function policyMatrix(dbUrl) {
   );
 }
 
-// Canonical privilege snapshot across relations (tables, sequences), functions
-// and schemas. aclexplode(coalesce(acl, acldefault(...))) normalises a NULL acl
-// to the owner default so a restored object with default privileges compares
-// equal to the source object with default privileges.
+// Canonical privilege snapshot across relations (tables, sequences), column
+// ACLs, functions and schemas. aclexplode(coalesce(acl, acldefault(...)))
+// normalises a NULL acl to the owner default so a restored object with default
+// privileges compares equal to the source object with default privileges.
+// Column ACLs (pg_attribute.attacl) have no owner default worth expanding:
+// they exist only as explicit per-column grants, so both sides list exactly
+// the explicit ones (e.g. the workspace column grants used for organization
+// creation and catalog writes).
 function grantMatrix(dbUrl) {
   return queryLines(
     dbUrl,
@@ -154,6 +190,15 @@ function grantMatrix(dbUrl) {
             acldefault((case c.relkind when 'S' then 's' else 'r' end)::"char", c.relowner)
           )) g
          where n.nspname in ('public', 'private') and c.relkind in ('r', 'S', 'p', 'v', 'm', 'f')
+        union all
+        select n.nspname || '.' || c.relname || '.' || a.attname || ':c'
+                || ':' || case when g.grantee = 0 then 'public' else g.grantee::regrole::text end
+                || ':' || g.privilege_type || ':' || g.is_grantable::text
+          from pg_catalog.pg_attribute a
+          join pg_catalog.pg_class c on c.oid = a.attrelid
+          join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+          cross join lateral aclexplode(a.attacl) g
+         where n.nspname in ('public', 'private') and a.attacl is not null and not a.attisdropped
         union all
         select n.nspname || '.' || p.proname || ':f'
                 || ':' || case when g.grantee = 0 then 'public' else g.grantee::regrole::text end
@@ -176,22 +221,63 @@ function grantMatrix(dbUrl) {
 
 // --- Synthetic control snapshot ---------------------------------------------
 
-function sweepStaleRehearsalRows(dbUrl) {
-  psql(dbUrl, [
-    "--command",
-    `BEGIN;
+// Interrupted runs are reclaimed through a persisted manifest of the exact
+// fixture ids and the isolated database name of that run — never by scanning
+// user-editable names, SKUs or emails, because a local workspace could
+// legitimately contain rows whose names happen to share the marker prefix.
+const manifestPath = join(tmpdir(), "horeca-backup-restore-rehearsal-manifest.json");
+
+const manifestData = {
+  rehearsalDatabaseName,
+  fixtureIds: ids,
+};
+
+async function reclaimInterruptedRun() {
+  let previous;
+  try {
+    previous = JSON.parse(await readFile(manifestPath, "utf8"));
+  } catch {
+    return; // no manifest: nothing recorded to reclaim
+  }
+  if (
+    typeof previous.rehearsalDatabaseName === "string" &&
+    /^bk_rehearsal_[0-9a-f]{12}$/.test(previous.rehearsalDatabaseName)
+  ) {
+    psql(
+      sourceUrl,
+      [
+        "--command",
+        `drop database if exists ${quoted(previous.rehearsalDatabaseName)} with (force)`,
+      ],
+      { stdio: ["ignore", "ignore", "ignore"] },
+    );
+  }
+  const previousIds = previous.fixtureIds;
+  const isUuidBody = (value) => typeof value === "string" && /^[0-9a-f]{32}$/.test(value);
+  if (previousIds && Object.values(previousIds).every(isUuidBody)) {
+    const p = previousIds;
+    psql(sourceUrl, [
+      "--command",
+      `BEGIN;
 DELETE FROM public.catalog_offers
- WHERE supplier_sku LIKE '${REHEARSAL_MARKER}-%';
+ WHERE id IN (${uuid(p.offerA)}, ${uuid(p.offerB)});
 DELETE FROM public.buyer_locations
- WHERE name LIKE '${REHEARSAL_MARKER}-%';
+ WHERE id = ${uuid(p.buyerLocation)};
 DELETE FROM public.supplier_profiles
- WHERE display_name LIKE '${REHEARSAL_MARKER}-%';
+ WHERE organization_id = ${uuid(p.supplierOrg)};
 DELETE FROM public.organizations
- WHERE name LIKE '${REHEARSAL_MARKER}-%';
+ WHERE id IN (${uuid(p.buyerOrg)}, ${uuid(p.supplierOrg)});
 DELETE FROM auth.users
- WHERE email LIKE '${REHEARSAL_MARKER}-%@example.test';
+ WHERE id IN (${uuid(p.buyerOwner)}, ${uuid(p.supplierOwner)});
 COMMIT;`,
-  ]);
+    ]);
+  } else {
+    console.warn(
+      "rehearsal manifest contained unexpected fixture ids; skipping row reclaim, " +
+        "the isolated database (if any) was still dropped",
+    );
+  }
+  await rm(manifestPath, { force: true });
 }
 
 function insertFixture(dbUrl) {
@@ -225,7 +311,6 @@ COMMIT;
 }
 
 function removeFixture(dbUrl) {
-  sweepStaleRehearsalRows(dbUrl);
   psql(dbUrl, [
     "--command",
     `BEGIN;
@@ -243,19 +328,34 @@ COMMIT;`,
   ]);
 }
 
+// Full rows of every fixture object, including the owner memberships the
+// insert trigger creates: prices, packaging, verification status, address and
+// timestamps are all compared, not just names and counts.
 function controlRows(dbUrl) {
+  const rows = (sql) => queryLines(dbUrl, sql);
   return {
-    organizations: queryLines(
-      dbUrl,
-      `select name from public.organizations
-        where id in (${uuid(ids.buyerOrg)}, ${uuid(ids.supplierOrg)})
-        order by id`,
+    organizations: rows(
+      `select to_jsonb(t)::text from public.organizations t
+        where t.id in (${uuid(ids.buyerOrg)}, ${uuid(ids.supplierOrg)})
+        order by t.id`,
     ),
-    offers: queryLines(
-      dbUrl,
-      `select supplier_sku || '|' || title from public.catalog_offers
-        where id in (${uuid(ids.offerA)}, ${uuid(ids.offerB)})
-        order by id`,
+    memberships: rows(
+      `select to_jsonb(t)::text from public.organization_memberships t
+        where t.organization_id in (${uuid(ids.buyerOrg)}, ${uuid(ids.supplierOrg)})
+        order by t.id`,
+    ),
+    locations: rows(
+      `select to_jsonb(t)::text from public.buyer_locations t
+        where t.id = ${uuid(ids.buyerLocation)}`,
+    ),
+    supplierProfiles: rows(
+      `select to_jsonb(t)::text from public.supplier_profiles t
+        where t.organization_id = ${uuid(ids.supplierOrg)}`,
+    ),
+    offers: rows(
+      `select to_jsonb(t)::text from public.catalog_offers t
+        where t.id in (${uuid(ids.offerA)}, ${uuid(ids.offerB)})
+        order by t.id`,
     ),
   };
 }
@@ -344,31 +444,33 @@ function dumpApplicationSchemas(dbUrl, serverMajor) {
   if (hostMajor !== null && hostMajor >= serverMajor) {
     return {
       via: `host pg_dump ${hostMajor}`,
-      sql: execFileSync("pg_dump", [dbUrl, ...dumpArgs], {
+      sql: runCommand("pg_dump", dumpArgs, {
         encoding: "utf8",
         maxBuffer: 128 * 1024 * 1024,
+        env: { ...process.env, ...connectionEnvironment(dbUrl) },
       }),
     };
   }
   const container = findSupabaseDbContainer();
+  const connection = connectionEnvironment(dbUrl);
   return {
     via: `docker exec ${container} pg_dump (host pg_dump ${hostMajor ?? "missing"} < server ${serverMajor})`,
-    sql: execFileSync(
+    sql: runCommand(
       "docker",
       [
         "exec",
         "-e",
-        `PGPASSWORD=${decodeURIComponent(sourceUrl.password)}`,
+        `PGHOST=${connection.PGHOST}`,
+        "-e",
+        `PGPORT=${connection.PGPORT === "54322" ? "5432" : connection.PGPORT}`,
+        "-e",
+        `PGUSER=${connection.PGUSER}`,
+        "-e",
+        `PGPASSWORD=${connection.PGPASSWORD}`,
+        "-e",
+        `PGDATABASE=${connection.PGDATABASE}`,
         container,
         "pg_dump",
-        "-h",
-        "127.0.0.1",
-        "-p",
-        "5432",
-        "-U",
-        decodeURIComponent(sourceUrl.username) || "postgres",
-        "-d",
-        decodeURIComponent(sourceUrl.pathname.replace(/^\//, "")) || "postgres",
         ...dumpArgs,
       ],
       { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 },
@@ -394,7 +496,8 @@ function dropRehearsalDatabase() {
 }
 
 try {
-  sweepStaleRehearsalRows(sourceUrl);
+  await reclaimInterruptedRun();
+  await writeFile(manifestPath, JSON.stringify(manifestData), { encoding: "utf8" });
   insertFixture(sourceUrl);
 
   const expected = {
@@ -406,8 +509,17 @@ try {
     control: controlRows(sourceUrl),
   };
   assert.ok(
-    expected.counts.includes("public.organizations|2"),
-    `expected exactly 2 organizations after the fixture, got: ${expected.counts.filter((line) => line.startsWith("public.organizations")).join("; ")}`,
+    expected.control.organizations.length === 2,
+    "expected 2 synthetic organizations in the control snapshot",
+  );
+  assert.ok(
+    expected.control.memberships.length === 2,
+    "expected the owner-membership trigger rows in the control snapshot",
+  );
+  assert.ok(
+    expected.control.locations.length === 1 &&
+      expected.control.supplierProfiles.length === 1,
+    "expected the synthetic buyer location and supplier profile in the control snapshot",
   );
   assert.ok(
     expected.control.offers.length === 2,
@@ -558,5 +670,10 @@ create function auth.uid() returns uuid language sql stable as 'select null::uui
     removeFixture(sourceUrl);
   } catch (error) {
     console.error(`cleanup warning: failed to remove rehearsal fixtures: ${error}`);
+  }
+  try {
+    await rm(manifestPath, { force: true });
+  } catch (error) {
+    console.error(`cleanup warning: failed to remove the rehearsal manifest: ${error}`);
   }
 }
