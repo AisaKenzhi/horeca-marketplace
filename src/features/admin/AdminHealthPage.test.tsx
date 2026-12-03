@@ -36,8 +36,8 @@ function observation(
   };
 }
 
-function makeRun(
-  observations: readonly DependencyObservation[] = [
+function defaultObservations(): readonly DependencyObservation[] {
+  return [
     observation(),
     observation({ id: "data", latencyMs: 15 }),
     observation({
@@ -61,7 +61,11 @@ function makeRun(
       required: false,
       latencyMs: null,
     }),
-  ],
+  ];
+}
+
+function makeRun(
+  observations: readonly DependencyObservation[] = defaultObservations(),
 ): ObservabilityRun {
   const snapshot = deriveReadiness(observations, now);
   const accepted = sanitizeLogEvent({
@@ -194,10 +198,13 @@ describe("AdminHealthPage", () => {
     const collected = new Date().toISOString();
     const run = vi.fn(() =>
       Promise.resolve(
-        makeRun([
-          observation({ observedAt: collected }),
-          observation({ id: "data", observedAt: collected }),
-        ]),
+        makeRun(
+          defaultObservations().map((entry) =>
+            entry.id === "auth" || entry.id === "data"
+              ? { ...entry, observedAt: collected }
+              : entry,
+          ),
+        ),
       ),
     );
     render(<AdminHealthPage client={client} run={run} />);
@@ -214,6 +221,9 @@ describe("AdminHealthPage", () => {
       expect(screen.getAllByText(/устарело/).length).toBeGreaterThan(0),
     );
     expect(screen.getAllByText("Внимание").length).toBeGreaterThan(0);
+    // The probe results expired; the configuration declarations did not.
+    expect(screen.getAllByText("Не подключено")).toHaveLength(3);
+    expect(screen.getAllByText("Нет свежих данных")).toHaveLength(2);
     expect(run).toHaveBeenCalledTimes(1);
   });
 });

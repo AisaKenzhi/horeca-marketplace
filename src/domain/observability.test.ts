@@ -93,6 +93,39 @@ describe("local readiness", () => {
     ]);
   });
 
+  it("never expires a configuration declaration, only probe results", () => {
+    const stale = new Date(Date.parse(now) - STALE_AFTER_MS - 1).toISOString();
+    const snapshot = deriveReadiness(
+      [
+        observation(),
+        observation({ id: "data" }),
+        observation({
+          id: "payment",
+          status: "not_configured",
+          reasonCode: "provider_not_configured",
+          required: false,
+          observedAt: stale,
+          latencyMs: null,
+        }),
+        observation({
+          id: "delivery",
+          status: "not_configured",
+          reasonCode: "provider_not_configured",
+          required: false,
+          observedAt: stale,
+          latencyMs: null,
+        }),
+      ],
+      now,
+    );
+    expect(snapshot.overall).toBe("ok");
+    const payment = snapshot.dependencies.find(
+      (dependency) => dependency.id === "payment",
+    );
+    expect(payment).toMatchObject({ effectiveStatus: "not_configured", stale: false });
+    expect(evaluateAlerts(snapshot)).toEqual([]);
+  });
+
   it("does not optimistically assume a missing required dependency", () => {
     const snapshot = deriveReadiness([observation()], now);
     expect(snapshot.overall).toBe("degraded");

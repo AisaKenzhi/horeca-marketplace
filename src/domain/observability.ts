@@ -145,7 +145,11 @@ function effective(
   now: number | null,
 ): EffectiveObservation {
   const observed = parseTimestamp(observation.observedAt);
-  const stale = now === null || observed === null || now - observed > STALE_AFTER_MS;
+  // `not_configured` is a configuration declaration, not a probe result: it
+  // states that a provider is absent and cannot expire with the clock.
+  const stale =
+    observation.status !== "not_configured" &&
+    (now === null || observed === null || now - observed > STALE_AFTER_MS);
   return {
     ...observation,
     effectiveStatus: stale ? "unknown" : observation.status,

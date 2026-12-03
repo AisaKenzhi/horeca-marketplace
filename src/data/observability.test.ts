@@ -144,6 +144,21 @@ describe("local observability probes", () => {
       "observation_stale",
       "observation_stale",
     ]);
+    // Configuration declarations do not expire with the clock.
+    const optional = next.snapshot.dependencies.filter(
+      (dependency) => !dependency.required,
+    );
+    expect(optional.map((dependency) => dependency.id)).toEqual([
+      "notifications",
+      "payment",
+      "delivery",
+    ]);
+    expect(
+      optional.every(
+        (dependency) =>
+          dependency.effectiveStatus === "not_configured" && !dependency.stale,
+      ),
+    ).toBe(true);
     // reevaluateObservability takes no client, so it cannot probe again.
     expect(run.logEvents).toHaveLength(2);
   });
