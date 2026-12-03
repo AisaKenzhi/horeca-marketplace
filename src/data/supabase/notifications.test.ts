@@ -53,6 +53,8 @@ function makeClient(body: unknown, status = 200) {
 
 const notificationRow = {
   notification_id: notificationId,
+  tenant_id: tenantId,
+  tenant_name: "Synthetic buyer org",
   event_type: "buyer_suborder.awaiting_decision",
   object_type: "supplier_suborder",
   object_id: objectId,
@@ -93,6 +95,8 @@ describe("notifications adapter", () => {
     await expect(notificationsAdapter.list(client)).resolves.toEqual([
       {
         notificationId,
+        tenantId,
+        tenantName: "Synthetic buyer org",
         eventType: "buyer_suborder.awaiting_decision",
         objectType: "supplier_suborder",
         objectId,
@@ -106,6 +110,33 @@ describe("notifications adapter", () => {
       },
     ]);
     expect(requests[0]?.url).toContain("/rpc/list_my_notifications");
+    expect(requests[0]?.payload).toEqual({
+      p_before_created_at: null,
+      p_before_id: null,
+      p_limit: 50,
+    });
+  });
+
+  it("pages the inbox with a stable keyset cursor", async () => {
+    const { client, requests } = makeClient([notificationRow]);
+    await notificationsAdapter.list(client, {
+      beforeCreatedAt: "2026-12-03T09:00:00.000Z",
+      beforeId: notificationId,
+    });
+    expect(requests[0]?.payload).toEqual({
+      p_before_created_at: "2026-12-03T09:00:00.000Z",
+      p_before_id: notificationId,
+      p_limit: 50,
+    });
+
+    const invalid = makeClient([notificationRow]);
+    await expect(
+      notificationsAdapter.list(invalid.client, {
+        beforeCreatedAt: "2026-12-03T09:00:00.000Z",
+        beforeId: "not-a-uuid",
+      }),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    expect(invalid.requests).toHaveLength(0);
   });
 
   it("rejects an unsafe deep link instead of rendering it", async () => {
@@ -150,7 +181,30 @@ describe("notifications adapter", () => {
     expect(rows[0]?.recipientRole).toBe("buyer");
     expect(rows[0]?.lastError).toBeNull();
     expect(requests[0]?.url).toContain("/rpc/list_notification_outbox");
+    expect(requests[0]?.payload).toEqual({
+      p_active_only: false,
+      p_before_created_at: null,
+      p_before_id: null,
+      p_limit: 50,
+    });
     expect(JSON.stringify(rows)).not.toContain("recipient_user_id");
+  });
+
+  it("filters and pages the moderator queue without losing old rows", async () => {
+    const { client, requests } = makeClient([outboxRow]);
+    await notificationsAdapter.listOutbox(client, {
+      activeOnly: true,
+      before: {
+        beforeCreatedAt: "2026-12-03T09:00:00.000Z",
+        beforeId: notificationId,
+      },
+    });
+    expect(requests[0]?.payload).toEqual({
+      p_active_only: true,
+      p_before_created_at: "2026-12-03T09:00:00.000Z",
+      p_before_id: notificationId,
+      p_limit: 50,
+    });
   });
 
   it("acknowledges delivery with the expected attempt count", async () => {

@@ -36,6 +36,8 @@ type NotificationObjectType = "supplier_suborder" | "supplier_profile";
 
 export interface NotificationRow {
   readonly notificationId: string;
+  readonly tenantId: string;
+  readonly tenantName: string;
   readonly eventType: NotificationEventType;
   readonly objectType: NotificationObjectType;
   readonly objectId: string;
@@ -46,6 +48,20 @@ export interface NotificationRow {
   readonly attempts: number;
   readonly readAt: string | null;
   readonly createdAt: string;
+}
+
+/**
+ * Opaque keyset cursor: the last row of the previous page. Requesting again with
+ * this cursor returns only strictly older rows, so a long queue stays reachable.
+ */
+export interface NotificationCursor {
+  readonly beforeCreatedAt: string;
+  readonly beforeId: string;
+}
+
+export interface NotificationOutboxOptions {
+  readonly activeOnly?: boolean;
+  readonly before?: NotificationCursor | null;
 }
 
 export interface NotificationOutboxRow {
@@ -70,11 +86,17 @@ export interface NotificationFailureResult {
 }
 
 export interface NotificationsAdapter {
-  list(client: WorkspaceClient): Promise<readonly NotificationRow[]>;
+  list(
+    client: WorkspaceClient,
+    cursor?: NotificationCursor | null,
+  ): Promise<readonly NotificationRow[]>;
   unreadCount(client: WorkspaceClient): Promise<number>;
   markRead(client: WorkspaceClient, notificationId: string): Promise<boolean>;
   markAllRead(client: WorkspaceClient): Promise<number>;
-  listOutbox(client: WorkspaceClient): Promise<readonly NotificationOutboxRow[]>;
+  listOutbox(
+    client: WorkspaceClient,
+    options?: NotificationOutboxOptions,
+  ): Promise<readonly NotificationOutboxRow[]>;
   acknowledgeDelivery(
     client: WorkspaceClient,
     notificationId: string,
@@ -193,8 +215,18 @@ function requireReason(value: string): string {
   return normalized;
 }
 
+function requireCursor(cursor: NotificationCursor): NotificationCursor {
+  if (!isUuid(cursor.beforeId)) throw new NotificationError("invalid_input");
+  return {
+    beforeCreatedAt: requiredString(cursor.beforeCreatedAt),
+    beforeId: cursor.beforeId,
+  };
+}
+
 function decodeNotification(row: {
   notification_id: unknown;
+  tenant_id: unknown;
+  tenant_name: unknown;
   event_type: unknown;
   object_type: unknown;
   object_id: unknown;
@@ -206,7 +238,7 @@ function decodeNotification(row: {
   read_at: unknown;
   created_at: unknown;
 }): NotificationRow {
-  if (!isUuid(row.notification_id) || !isUuid(row.object_id)) {
+  if (!isUuid(row.notification_id) || !isUuid(row.tenant_id) || !isUuid(row.object_id)) {
     throw new NotificationError("operation_failed");
   }
   if (!isCounter(row.object_version) || !isCounter(row.attempts)) {
@@ -217,6 +249,8 @@ function decodeNotification(row: {
   }
   return {
     notificationId: row.notification_id,
+    tenantId: row.tenant_id,
+    tenantName: requiredString(row.tenant_name),
     eventType: eventType(row.event_type),
     objectType: objectType(row.object_type),
     objectId: row.object_id,
@@ -305,8 +339,13 @@ export function notificationErrorMessage(error: unknown): string {
 }
 
 export const notificationsAdapter: NotificationsAdapter = {
-  async list(client) {
-    const { data, error } = await client.rpc("list_my_notifications");
+  async list(client, cursor) {
+    const page = cursor ? requireCursor(cursor) : null;
+    const { data, error } = await client.rpc("list_my_notifications", {
+      p_before_created_at: page?.beforeCreatedAt ?? null,
+      p_before_id: page?.beforeId ?? null,
+      p_limit: 50,
+    });
     if (error) throw mapError(error);
     if (!Array.isArray(data)) throw new NotificationError("operation_failed");
     return data.map(decodeNotification);
@@ -336,8 +375,14 @@ export const notificationsAdapter: NotificationsAdapter = {
     return data;
   },
 
-  async listOutbox(client) {
-    const { data, error } = await client.rpc("list_notification_outbox");
+  async listOutbox(client, options) {
+    const page = options?.before ? requireCursor(options.before) : null;
+    const { data, error } = await client.rpc("list_notification_outbox", {
+      p_active_only: options?.activeOnly ?? false,
+      p_before_created_at: page?.beforeCreatedAt ?? null,
+      p_before_id: page?.beforeId ?? null,
+      p_limit: 50,
+    });
     if (error) throw mapError(error);
     if (!Array.isArray(data)) throw new NotificationError("operation_failed");
     return data.map(decodeOutboxRow);

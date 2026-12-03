@@ -579,9 +579,15 @@ export type Database = {
         Returns: boolean;
       };
       list_my_notifications: {
-        Args: Record<PropertyKey, never>;
+        Args: {
+          p_before_created_at?: string | null;
+          p_before_id?: string | null;
+          p_limit?: number;
+        };
         Returns: {
           notification_id: string;
+          tenant_id: string;
+          tenant_name: string;
           event_type: string;
           object_type: string;
           object_id: string;
@@ -607,7 +613,12 @@ export type Database = {
         Returns: number;
       };
       list_notification_outbox: {
-        Args: Record<PropertyKey, never>;
+        Args: {
+          p_active_only?: boolean;
+          p_before_created_at?: string | null;
+          p_before_id?: string | null;
+          p_limit?: number;
+        };
         Returns: {
           notification_id: string;
           tenant_id: string;
