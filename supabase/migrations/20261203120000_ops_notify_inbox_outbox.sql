@@ -145,23 +145,10 @@ create trigger notification_inbox_guard
 before update on private.notification_inbox
 for each row execute function private.guard_notification_inbox_update();
 
-create or replace function private.reject_notification_inbox_delete()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  raise exception 'notification inbox rows cannot be deleted';
-end;
-$$;
-
-revoke all on function private.reject_notification_inbox_delete()
-  from public, anon, authenticated;
-
-drop trigger if exists notification_inbox_no_delete on private.notification_inbox;
-create trigger notification_inbox_no_delete
-before delete on private.notification_inbox
-for each row execute function private.reject_notification_inbox_delete();
+-- Deletion is not exposed to any client role: the tables have `revoke all` and
+-- RLS, matching the other private history tables. A trusted database owner can
+-- still remove a whole tenant during local fixture cleanup, which is why no
+-- delete-blocking trigger is installed here.
 
 -- Informational events may be suppressed by opt-out; operational events that
 -- need a decision are delivered regardless of the optional contact consent.

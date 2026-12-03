@@ -32,9 +32,11 @@
 | закрытый/отключённый аккаунт       | не видит и не меняет (`42501`)      | —                               |
 
 `private.notification_events` и `private.notification_inbox` имеют RLS,
-`revoke all` для `public/anon/authenticated` и триггеры: события append-only,
-факты inbox-строки неизменяемы, удаление запрещено, состояние движется только
-по разрешённым путям. Публичные RPC — `SECURITY DEFINER` с закреплённым
+`revoke all` для `public/anon/authenticated`; клиент не может ни читать, ни
+менять, ни удалять строки. Триггеры: события append-only (update/delete
+отклоняются), факты inbox-строки неизменяемы, состояние движется только по
+разрешённым путям. Полное удаление строк остаётся только у доверенного
+владельца БД для локальной очистки fixtures. Публичные RPC — `SECURITY DEFINER` с закреплённым
 `search_path`; каждый вызов заново проверяет роль/владельца.
 
 Проекция inbox — разрешённый минимум: id, тип события, объект и версия,
@@ -86,7 +88,8 @@ outbox показывает роль получателя, не `recipient_user_
   информационных и доставка операционных, согласие одного участника из
   нескольких, собственный inbox/mark-all, tenant-изоляция, moderator-only
   outbox без `recipient_user_id`, retry/backoff/dead-letter, stale
-  `notification_changed`, закрытый аккаунт, неизменяемость и запрет удаления.
+  `notification_changed`, закрытый аккаунт, неизменяемость фактов и
+  отсутствие client-grants на удаление.
 - `npm run test` — unit/component: доменные метки и состояния, безопасные
   ссылки, адаптер и экраны inbox/outbox.
 - `npm run e2e:ci` — Playwright против локального mock Supabase: inbox

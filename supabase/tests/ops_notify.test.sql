@@ -87,6 +87,7 @@ select ok(
   not has_table_privilege('authenticated','private.notification_events','SELECT')
   and not has_table_privilege('authenticated','private.notification_inbox','SELECT')
   and not has_table_privilege('authenticated','private.notification_inbox','UPDATE')
+  and not has_table_privilege('authenticated','private.notification_inbox','DELETE')
   and not has_table_privilege('anon','private.notification_events','SELECT'),
   'clients have no direct notification table access');
 select ok(
@@ -408,15 +409,15 @@ select throws_ok(
   'a closed account cannot mutate notification read state');
 reset role;
 
--- History is immutable.
+-- History is immutable; clients cannot delete through grants (checked above).
 select throws_ok(
   $$update private.notification_events set payload='{}'::jsonb$$,
   'P0001','notification events are append-only',
   'notification events are append-only');
-select throws_ok(
-  $$delete from private.notification_inbox where notification_id is not null$$,
-  'P0001','notification inbox rows cannot be deleted',
-  'notification inbox rows cannot be deleted');
+select ok(
+  not has_table_privilege('authenticated','private.notification_events','DELETE')
+  and not has_table_privilege('authenticated','private.notification_inbox','DELETE'),
+  'no client role can delete notification history');
 select throws_ok(
   format('update private.notification_inbox set event_type=%L where notification_id=%L::uuid',
     'buyer_suborder.terms_accepted',current_setting('test.supplier_notice')),
