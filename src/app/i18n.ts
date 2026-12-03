@@ -357,6 +357,7 @@ export interface Messages {
     readonly navCatalog: string;
     readonly navRequests: string;
     readonly navCases: string;
+    readonly navNotifications: string;
     readonly navAudit: string;
     readonly navGates: string;
     readonly mobileSheet: string;
@@ -818,6 +819,7 @@ const ru: Messages = {
     navCatalog: "Каталог",
     navRequests: "Заявки",
     navCases: "Обращения",
+    navNotifications: "Уведомления",
     navAudit: "Журнал",
     navGates: "Допуски",
     mobileSheet: "Разделы администратора",
