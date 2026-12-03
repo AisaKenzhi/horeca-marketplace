@@ -1,5 +1,5 @@
 begin;
-select plan(50);
+select plan(53);
 
 insert into auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at) values
  ('59000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','support-moderator@example.test','',now()),
@@ -94,12 +94,24 @@ select is((select count(*)::int from public.list_support_cases()),1,
 select throws_ok(
   $$select public.open_support_case('SUP-3','other','Synthetic','Synthetic reason','')$$,
   '23514',null,'an empty idempotency key is rejected');
+select throws_ok(
+  $$select public.open_support_case(
+      'SUP-1-EDITED','shortage','Получено 2 из 3 бутылок масла','Наблюдение приёмки',
+      '00000000-0000-4000-8000-000000000011'
+  )$$,
+  '55000','idempotency_conflict','a replayed key with edited data is a typed conflict');
 
 reset role;
 select set_config(
   'test.support_case',
   (select case_id::text from private.support_cases where reference='SUP-1'),
   true);
+select is((select count(*)::int from private.support_cases),1,
+  'an edited retry creates no second case');
+select is(
+  (select count(*)::int from private.support_case_events
+    where case_id=current_setting('test.support_case')::uuid),
+  1,'an edited retry appends no event');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','59000000-0000-4000-8000-000000000001',true);
 

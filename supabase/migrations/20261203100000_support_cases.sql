@@ -16,8 +16,11 @@ create table if not exists private.support_cases (
   summary text not null check (char_length(btrim(summary)) between 3 and 500),
   opened_by uuid not null,
   -- Replaying the same key by the same moderator returns the original case
-  -- instead of creating a duplicate after an ambiguous retry.
+  -- instead of creating a duplicate after an ambiguous retry. The fingerprint
+  -- binds the key to the exact opening payload, so a retry that EDITED the
+  -- draft is a typed conflict, never a silent loss of the moderator's changes.
   idempotency_key text not null check (char_length(btrim(idempotency_key)) between 8 and 120),
+  idempotency_fingerprint text not null check (char_length(idempotency_fingerprint) = 32),
   created_at timestamptz not null default now()
 );
 
@@ -281,6 +284,8 @@ set search_path = ''
 as $$
 declare
   v_case_id uuid;
+  v_fingerprint text;
+  v_existing_fingerprint text;
 begin
   perform private.require_support_moderator();
 
@@ -293,30 +298,44 @@ begin
     raise exception using errcode = '23514', message = 'invalid support case';
   end if;
 
-  -- A retry with the same key by the same moderator is a replay, not a new
-  -- case. The unique index closes the small race between the check and insert.
-  select support_case.case_id into v_case_id
+  v_fingerprint := md5(
+    btrim(p_reference) || chr(10) || p_category || chr(10) ||
+    btrim(p_summary) || chr(10) || btrim(p_reason)
+  );
+
+  -- A retry with the same key AND the same payload by the same moderator is a
+  -- replay, not a new case. The unique index closes the small race between the
+  -- check and insert.
+  select support_case.case_id, support_case.idempotency_fingerprint
+    into v_case_id, v_existing_fingerprint
   from private.support_cases as support_case
   where support_case.opened_by = (select auth.uid())
     and support_case.idempotency_key = btrim(p_idempotency_key);
   if found then
+    if v_existing_fingerprint <> v_fingerprint then
+      raise exception using errcode = '55000', message = 'idempotency_conflict';
+    end if;
     return v_case_id;
   end if;
 
   begin
     insert into private.support_cases (
-      reference, category, summary, opened_by, idempotency_key
+      reference, category, summary, opened_by, idempotency_key, idempotency_fingerprint
     )
     values (
       btrim(p_reference), p_category, btrim(p_summary),
-      (select auth.uid()), btrim(p_idempotency_key)
+      (select auth.uid()), btrim(p_idempotency_key), v_fingerprint
     )
     returning case_id into v_case_id;
   exception when unique_violation then
-    select support_case.case_id into v_case_id
+    select support_case.case_id, support_case.idempotency_fingerprint
+      into v_case_id, v_existing_fingerprint
     from private.support_cases as support_case
     where support_case.opened_by = (select auth.uid())
       and support_case.idempotency_key = btrim(p_idempotency_key);
+    if v_existing_fingerprint <> v_fingerprint then
+      raise exception using errcode = '55000', message = 'idempotency_conflict';
+    end if;
     return v_case_id;
   end;
 
