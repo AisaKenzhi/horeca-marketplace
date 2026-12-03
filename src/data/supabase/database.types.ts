@@ -475,6 +475,76 @@ export type Database = {
         Args: { p_organization_id: string };
         Returns: boolean;
       };
+      list_support_cases: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          case_id: string;
+          reference: string;
+          category: string;
+          status: string;
+          summary: string;
+          version: number;
+          created_at: string;
+          updated_at: string | null;
+        }[];
+      };
+      get_support_case: {
+        Args: { p_case_id: string };
+        Returns: {
+          case_id: string;
+          reference: string;
+          category: string;
+          status: string;
+          summary: string;
+          version: number;
+          created_at: string;
+          updated_at: string | null;
+        }[];
+      };
+      list_support_case_events: {
+        Args: { p_case_id: string };
+        Returns: {
+          event_id: string;
+          event_seq: number;
+          event_type: string;
+          status: string | null;
+          reason: string;
+          corrects_event_id: string | null;
+          actor_role: string;
+          created_at: string;
+        }[];
+      };
+      open_support_case: {
+        Args: {
+          p_reference: string;
+          p_category: string;
+          p_summary: string;
+          p_reason: string;
+        };
+        Returns: string;
+      };
+      add_support_case_note: {
+        Args: { p_case_id: string; p_note: string; p_expected_version: number };
+        Returns: string;
+      };
+      change_support_case_status: {
+        Args: {
+          p_case_id: string;
+          p_status: string;
+          p_reason: string;
+          p_expected_version: number;
+        };
+        Returns: string;
+      };
+      record_support_case_compensation: {
+        Args: {
+          p_case_id: string;
+          p_corrects_event_id: string;
+          p_reason: string;
+          p_expected_version: number;
+        };
+        Returns: string;
+      };
       my_privacy_status: {
         Args: Record<PropertyKey, never>;
         Returns: PrivacyStatusRow[];
