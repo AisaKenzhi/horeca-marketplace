@@ -2,7 +2,7 @@
 -- draft -> pending -> approved/rejected, with duplicate, self-service,
 -- leakage and privacy-closure coverage.
 begin;
-select plan(32);
+select plan(39);
 
 insert into auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at) values
  ('5f000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','onboard-owner@example.test','',now()),
@@ -120,10 +120,13 @@ select is(
   1,'a submitted profile reaches the moderator queue');
 
 -- pending -> rejected -> resubmit -> approved.
-select ok(
-  public.decide_supplier_verification('60000000-0000-4000-8000-000000000001','reject','synthetic rejection') is not null,
-  'the moderator records a rejection');
 reset role;
+select ok(
+  public.decide_supplier_verification('60000000-0000-4000-8000-000000000001','reject','synthetic rejection',
+    (select submission_id from private.supplier_profile_submissions
+     where organization_id='60000000-0000-4000-8000-000000000001'
+     order by submission_seq desc limit 1)) is not null,
+  'the moderator records a rejection for the reviewed application');
 select is(
   (select verification_status from public.supplier_profiles
    where organization_id='60000000-0000-4000-8000-000000000001'),
@@ -142,12 +145,31 @@ select is(
   (select count(*)::integer from private.supplier_profile_submissions
    where organization_id='60000000-0000-4000-8000-000000000001'),
   2,'a resubmission appends a new event instead of overwriting');
-set local role authenticated;
 select set_config('request.jwt.claim.sub','5f000000-0000-4000-8000-000000000004',true);
+select throws_ok(
+  $$select public.decide_supplier_verification('60000000-0000-4000-8000-000000000001','approve','stale synthetic decision',
+     (select submission_id from private.supplier_profile_submissions
+      where organization_id='60000000-0000-4000-8000-000000000001'
+      order by submission_seq asc limit 1))$$,
+  '55000','application_changed','a decision naming a superseded application is rejected');
+select is(
+  (select verification_status from public.supplier_profiles
+   where organization_id='60000000-0000-4000-8000-000000000001'),
+  'pending','a stale decision leaves the resubmission pending');
 select ok(
-  public.decide_supplier_verification('60000000-0000-4000-8000-000000000001','approve','synthetic approval') is not null,
-  'the moderator records an approval');
-reset role;
+  public.decide_supplier_verification('60000000-0000-4000-8000-000000000001','approve','synthetic approval',
+    (select submission_id from private.supplier_profile_submissions
+     where organization_id='60000000-0000-4000-8000-000000000001'
+     order by submission_seq desc limit 1)) is not null,
+  'the moderator records an approval for the current application');
+select is(
+  (select count(*)::integer from public.list_pending_supplier_profiles()),
+  0,'the decided profile leaves the moderator queue');
+select ok(
+  (select submission_id is not null from private.platform_moderation_events
+   where supplier_organization_id='60000000-0000-4000-8000-000000000001'
+   order by decision_seq desc limit 1),
+  'the decision event records the reviewed application');
 select is(
   (select verification_status from public.supplier_profiles
    where organization_id='60000000-0000-4000-8000-000000000001'),
@@ -157,6 +179,16 @@ select set_config('request.jwt.claim.sub','5f000000-0000-4000-8000-000000000001'
 select throws_ok(
   $$select public.submit_supplier_profile_for_review('60000000-0000-4000-8000-000000000001')$$,
   '23514','profile is not submittable','an approved profile cannot be resubmitted');
+select is(
+  (select decision from public.latest_supplier_profile_review('60000000-0000-4000-8000-000000000001')),
+  'approve','the owner sees the latest review decision');
+select is(
+  (select reason from public.latest_supplier_profile_review('60000000-0000-4000-8000-000000000001')),
+  'synthetic approval','the owner sees the latest review reason');
+select set_config('request.jwt.claim.sub','5f000000-0000-4000-8000-000000000003',true);
+select throws_ok(
+  $$select public.latest_supplier_profile_review('60000000-0000-4000-8000-000000000001')$$,
+  '42501','supplier owner or admin required','a non-member cannot read the review outcome');
 reset role;
 
 -- Submission history is append-only.

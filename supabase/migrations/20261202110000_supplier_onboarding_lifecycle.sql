@@ -41,7 +41,10 @@ create table private.supplier_profile_submissions (
   submission_id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.supplier_profiles (organization_id) on delete cascade,
   submitted_by uuid not null default auth.uid() references auth.users (id) on delete restrict,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Monotonic append order: created_at is the transaction timestamp, so
+  -- resubmissions in one transaction would otherwise tie.
+  submission_seq bigint generated always as identity
 );
 
 alter table private.supplier_profile_submissions enable row level security;
@@ -128,7 +131,198 @@ grant execute on function public.submit_supplier_profile_for_review(uuid) to aut
 comment on function public.submit_supplier_profile_for_review(uuid) is
   'Local prototype onboarding step only; submitting does not verify or admit a supplier.';
 
--- 5. Submission history is immutable history: a login referenced by it is
+-- 5. Moderation decisions must target the exact application the moderator
+--    reviewed. A resubmitted profile would otherwise be decided by a moderator
+--    still looking at the rejected application, so the decision RPC now takes
+--    the application id (latest submission) and rejects a stale one under the
+--    same row lock. Profiles that never went through the submission RPC (local
+--    fixtures) keep working with a null application id.
+alter table private.platform_moderation_events
+  add column if not exists submission_id uuid;
+
+-- Same monotonic append order for moderation events: created_at ties inside a
+-- transaction would make "latest decision" nondeterministic.
+alter table private.platform_moderation_events
+  add column if not exists decision_seq bigint generated always as identity;
+
+drop function if exists public.list_pending_supplier_profiles();
+
+create function public.list_pending_supplier_profiles()
+returns table (
+  organization_id uuid,
+  display_name text,
+  verification_status text,
+  submission_id uuid,
+  created_at timestamptz
+)
+language plpgsql
+stable
+-- Pending profiles are intentionally not exposed by the normal buyer RLS
+-- policy. Trusted read uses SECURITY DEFINER with pinned search_path and an
+-- explicit moderator check; no client table grants are added.
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.is_platform_moderator() then
+    raise exception using errcode = '42501', message = 'moderator role required';
+  end if;
+
+  return query
+    select
+      profile.organization_id,
+      profile.display_name,
+      profile.verification_status,
+      (
+        select application.submission_id
+        from private.supplier_profile_submissions as application
+        where application.organization_id = profile.organization_id
+        order by application.submission_seq desc
+        limit 1
+      ),
+      profile.created_at
+    from public.supplier_profiles as profile
+    where profile.verification_status = 'pending'
+    order by profile.created_at, profile.organization_id;
+end;
+$$;
+
+revoke all on function public.list_pending_supplier_profiles() from public, anon;
+grant execute on function public.list_pending_supplier_profiles() to authenticated;
+
+drop function if exists public.decide_supplier_verification(uuid, text, text);
+
+create function public.decide_supplier_verification(
+  p_organization_id uuid,
+  p_decision text,
+  p_reason text,
+  p_submission_id uuid default null
+)
+returns uuid
+language plpgsql
+-- SECURITY DEFINER is required: client grants intentionally exclude
+-- verification_status, so a SECURITY INVOKER function cannot write it. All
+-- role/tenant checks are explicit below; search_path is pinned and every
+-- object is schema-qualified. Grants are execute-only.
+security definer
+set search_path = ''
+as $$
+declare
+  v_event_id uuid;
+  v_status text;
+  v_submission_id uuid;
+begin
+  if not private.is_platform_moderator() then
+    raise exception using errcode = '42501', message = 'moderator role required';
+  end if;
+
+  -- A supplier member must never approve or reject their own profile, even if
+  -- they also hold a platform moderator grant.
+  if private.has_org_role(
+    p_organization_id,
+    array['owner', 'admin', 'catalog_operator', 'order_operator']::text[]
+  ) then
+    raise exception using errcode = '42501', message = 'supplier cannot moderate own profile';
+  end if;
+
+  if p_decision not in ('approve', 'reject')
+     or char_length(btrim(coalesce(p_reason, ''))) not between 1 and 1000 then
+    raise exception using errcode = '23514', message = 'invalid moderation decision';
+  end if;
+
+  select profile.verification_status
+  into v_status
+  from public.supplier_profiles as profile
+  where profile.organization_id = p_organization_id
+  for update;
+
+  if v_status is distinct from 'pending' then
+    raise exception using errcode = '55000', message = 'profile is not pending';
+  end if;
+
+  -- Stale-application guard: the decision must name the application the
+  -- moderator reviewed. A resubmission changes the latest submission id, so a
+  -- decision from the old review is rejected instead of deciding the new one.
+  select application.submission_id
+  into v_submission_id
+  from private.supplier_profile_submissions as application
+  where application.organization_id = p_organization_id
+  order by application.submission_seq desc
+  limit 1;
+
+  if p_submission_id is distinct from v_submission_id then
+    raise exception using errcode = '55000', message = 'application_changed';
+  end if;
+
+  update public.supplier_profiles as profile
+     set verification_status = case p_decision
+           when 'approve' then 'approved'
+           else 'rejected'
+         end
+   where profile.organization_id = p_organization_id;
+
+  insert into private.platform_moderation_events (
+    supplier_organization_id, moderator_user_id, decision, reason, submission_id
+  )
+  values (
+    p_organization_id,
+    (select auth.uid()),
+    p_decision,
+    btrim(p_reason),
+    v_submission_id
+  )
+  returning event_id into v_event_id;
+
+  return v_event_id;
+end;
+$$;
+
+revoke all on function public.decide_supplier_verification(uuid, text, text, uuid) from public, anon;
+grant execute on function public.decide_supplier_verification(uuid, text, text, uuid) to authenticated;
+
+comment on function public.decide_supplier_verification(uuid, text, text, uuid) is
+  'Local prototype moderation only; not a legal verification, quality certification or supplier approval.';
+
+-- 6. Supplier-facing feedback: the acting owner/admin of a supplier
+--    organization can read the latest review outcome and reason. The
+--    moderator's identity and internal notes stay private.
+create or replace function public.latest_supplier_profile_review(
+  p_organization_id uuid
+)
+returns table (
+  decision text,
+  reason text,
+  decided_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.has_org_role(
+    p_organization_id,
+    array['owner', 'admin']::text[]
+  ) then
+    raise exception using errcode = '42501', message = 'supplier owner or admin required';
+  end if;
+
+  return query
+    select event.decision, event.reason, event.created_at
+    from private.platform_moderation_events as event
+    where event.supplier_organization_id = p_organization_id
+    order by event.decision_seq desc
+    limit 1;
+end;
+$$;
+
+revoke all on function public.latest_supplier_profile_review(uuid) from public, anon;
+grant execute on function public.latest_supplier_profile_review(uuid) to authenticated;
+
+comment on function public.latest_supplier_profile_review(uuid) is
+  'Local prototype feedback only; the latest review outcome shown to the supplier owner or admin.';
+
+-- 7. Submission history is immutable history: a login referenced by it is
 --    pseudonymized at account closure instead of deleted. Same body as the
 --    privacy migration's close_my_account with the added reference scan.
 create or replace function public.close_my_account(p_reason text)
