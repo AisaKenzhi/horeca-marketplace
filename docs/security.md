@@ -126,10 +126,14 @@ for a future ordering backend; account-specific facts are marked in the relevant
   must be rehearsed on staging/pilot before any live release.
 - Abuse limits are **local fixed windows only**: REL-ABUSE-01 guards the three
   side-effecting demo operations (basket submit, reorder into basket, CSV import
-  apply) in `Repository` with a pure-domain burst+quota limiter, and the account
-  path's database triggers (submit, import preview, import apply) consume an
-  atomic rate+quota pair in `private.local_abuse_windows` before the row is
-  written, raising typed `53400`/`rate_limited` on excess. Idempotent replays
+  apply) in `Repository` with a pure-domain burst+quota limiter driven by a real
+  wall clock (the frozen demo scenario timestamp would never roll a window), and
+  the account path's database triggers (submit, import preview, import apply)
+  consume an atomic rate+quota pair in `private.local_abuse_windows` before the
+  row is written, raising typed `53400`/`rate_limited` on excess. Each worker
+  also performs a non-consuming early peek after its idempotent replay lookup and
+  before parsing payloads or taking row locks, so a rejected call fails fast
+  while the triggers remain the authoritative consumer. Idempotent replays
   bypass both limiters and never create double records; a denial consumes no
   budget. The demo limiter is in-memory per browser session and is not a
   defence against a determined attacker; hosted, IP-level, registration and

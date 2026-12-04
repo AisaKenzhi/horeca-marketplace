@@ -451,5 +451,69 @@ select is(
   'the denied apply and its replay left the reserved burst counters unchanged'
 );
 
+-- ---------------------------------------------------------------------------
+-- Non-consuming early peek: over-limit calls fail before payload parsing or
+-- row locks, while the write-boundary triggers stay authoritative.
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claim.sub','ab000000-0000-4000-8000-000000000002',true);
+select lives_ok(
+  $$select private.peek_local_abuse_limit('abuse_peek_fresh',2,60,3,3600)$$,
+  'peek under a fresh scope does not raise'
+);
+select is(
+  (select count(*)::integer from private.local_abuse_windows where scope like 'abuse_peek_fresh%'),
+  0,
+  'peek never creates or modifies window rows'
+);
+
+with window_row as (
+  select pg_catalog.to_timestamp(
+    pg_catalog.floor(extract(epoch from pg_catalog.clock_timestamp())/60)*60
+  ) as start_ts
+), reserved as (
+  select 'abuse_peek_full_rate'::text as scope,'ab000000-0000-4000-8000-000000000002'::uuid as actor_id,window_row.start_ts as window_start,2 as hits from window_row
+  union all
+  select 'abuse_peek_full_rate','ab000000-0000-4000-8000-000000000002',window_row.start_ts+interval '60 seconds',2 from window_row
+)
+insert into private.local_abuse_windows (scope,actor_id,window_start,hits)
+select scope,actor_id,window_start,hits from reserved
+on conflict (scope,actor_id,window_start) do update set hits=excluded.hits;
+
+select throws_ok(
+  $$select private.peek_local_abuse_limit('abuse_peek_full',2,60,3,3600)$$,
+  '53400',
+  'local_rate_limit_exceeded',
+  'peek raises the typed SQLSTATE once the burst window is exhausted'
+);
+select is(
+  (select max(hits) from private.local_abuse_windows where scope='abuse_peek_full_rate' and actor_id='ab000000-0000-4000-8000-000000000002'),
+  2,
+  'peek did not consume the exhausted burst window'
+);
+select is(
+  (select count(*)::integer from private.local_abuse_windows where scope='abuse_peek_full_quota' and actor_id='ab000000-0000-4000-8000-000000000002'),
+  0,
+  'peek did not reserve the quota window'
+);
+select throws_ok(
+  $$select private.peek_local_abuse_limit('Bad-Scope',1,60,1,86400)$$,
+  '22023',
+  null,
+  'peek rejects a scope outside the allow-list pattern'
+);
+select set_config('request.jwt.claim.sub','',true);
+select throws_ok(
+  $$select private.peek_local_abuse_limit('abuse_peek_noauth',1,60,1,86400)$$,
+  '42501',
+  null,
+  'peek requires an authenticated actor'
+);
+select ok(
+  (select prosrc like '%peek_local_abuse_limit(''catalog_import_preview''%' from pg_proc where oid='private.preview_supplier_catalog_import_worker(uuid,uuid,jsonb)'::regprocedure)
+  and (select prosrc like '%peek_local_abuse_limit(''catalog_import_apply''%' from pg_proc where oid='private.apply_supplier_catalog_import_worker(uuid,uuid)'::regprocedure)
+  and (select prosrc like '%peek_local_abuse_limit(''buyer_request_submit''%' from pg_proc where oid='private.create_buyer_procurement_request(uuid,uuid,uuid)'::regprocedure),
+  'all three workers call the early peek after their replay lookup'
+);
+
 select * from finish();
 rollback;

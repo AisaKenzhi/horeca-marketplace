@@ -236,6 +236,14 @@ export class Repository {
   constructor(
     initial: RepositoryState,
     abusePolicyOverrides: Partial<Record<AbuseOperation, AbusePolicy>> = {},
+    /**
+     * Wall clock for the abuse windows only. The demo scenario clock
+     * (`SessionContext.nowIso`) is deliberately frozen so sample prices and
+     * availability keep predictable ages; reusing it here would mean a burst
+     * window never rolls over and "retry after N s" would be a lie. Injecting
+     * the clock keeps the limiter pure and testable.
+     */
+    private readonly abuseClock: () => number = () => Date.now(),
   ) {
     this.state = cloneState(initial);
     this.abusePolicies = { ...ABUSE_LIMITS, ...abusePolicyOverrides };
@@ -248,7 +256,7 @@ export class Repository {
    * and throws the typed `rate_limited` error before any state is written.
    */
   private guardAbuse(ctx: SessionContext, operation: AbuseOperation): void {
-    const nowMs = Date.parse(ctx.nowIso);
+    const nowMs = this.abuseClock();
     if (!Number.isFinite(nowMs)) {
       throw validationError("Некорректная отметка времени операции.");
     }

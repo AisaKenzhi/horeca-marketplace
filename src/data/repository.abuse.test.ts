@@ -23,6 +23,14 @@ import { asSupplierId } from "@/domain/ids";
 const catalogOperator = memberships.find((m) => m.id === "mem-sup-alpha-cat")!;
 const supplierAlphaId = asSupplierId("sup-alpha");
 
+/**
+ * The abuse limiter deliberately uses a wall clock rather than the frozen demo
+ * scenario timestamp, so tests advance this clock independently of `nowIso`.
+ * `context()` sets it to the attempt's timestamp by default; a test can move it
+ * on its own to prove that waiting unblocks while the demo clock stays frozen.
+ */
+let clockMs = Date.parse("2026-12-03T12:00:00.000Z");
+
 function makeRepo(
   overrides: ConstructorParameters<typeof Repository>[1] = {},
 ): Repository {
@@ -39,10 +47,12 @@ function makeRepo(
       notifications,
     }),
     overrides,
+    () => clockMs,
   );
 }
 
 function context(nowIso: string, idempotencyKey?: string): SessionContext {
+  clockMs = Date.parse(nowIso);
   return idempotencyKey
     ? { membership: catalogOperator, nowIso, idempotencyKey }
     : { membership: catalogOperator, nowIso };
@@ -155,6 +165,28 @@ describe("repository: local abuse limits", () => {
       ),
     ).toEqual(["rate_limited"]);
     apply(repo, context("2026-12-04T12:00:00.000Z", "quota-3"), [row("QUOTA-3")]);
+    expect(repo.getState().importJobs).toHaveLength(2);
+  });
+
+  it("unblocks after the burst window passes even while the demo timestamp stays frozen", () => {
+    const frozen = "2026-11-19T12:05:00.000Z";
+    const repo = makeRepo({
+      apply_catalog_import: {
+        rateWindowMs: 60_000,
+        rateMax: 1,
+        quotaWindowMs: 86_400_000,
+        quotaMax: 100,
+      },
+    });
+    apply(repo, context(frozen, "wait-1"), [row("WAIT-1")]);
+    expect(rateLimitCodes(() => apply(repo, context(frozen, "wait-2")))).toEqual([
+      "rate_limited",
+    ]);
+    // Real time moves (the injected wall clock) while the demo scenario clock
+    // stays frozen; waiting the announced window must actually unblock.
+    const afterWait = context(frozen, "wait-3");
+    clockMs += 61_000;
+    apply(repo, afterWait, [row("WAIT-3")]);
     expect(repo.getState().importJobs).toHaveLength(2);
   });
 
