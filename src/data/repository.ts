@@ -88,8 +88,18 @@ import {
   conflictError,
   forbiddenError,
   notFoundError,
+  rateLimitedError,
   validationError,
 } from "@/domain/errors";
+import {
+  ABUSE_LIMITS,
+  consumeAbuseBudget,
+  EMPTY_ABUSE_STATE,
+  type AbuseOperation,
+  type AbusePolicy,
+  type AbuseState,
+} from "@/domain/abuse";
+import { PERSISTENT_IMPORT_LIMITS } from "@/domain/catalogImport";
 
 /**
  * A fully validated, resolved import row ready to be written. Produced by
@@ -220,9 +230,60 @@ export class Repository {
   private state: RepositoryState;
   private readonly listeners = new Set<() => void>();
   private idCounter = 0;
+  private abuseState: AbuseState = EMPTY_ABUSE_STATE;
+  private readonly abusePolicies: Readonly<Record<AbuseOperation, AbusePolicy>>;
 
-  constructor(initial: RepositoryState) {
+  constructor(
+    initial: RepositoryState,
+    abusePolicyOverrides: Partial<Record<AbuseOperation, AbusePolicy>> = {},
+    /**
+     * Wall clock for the abuse windows only. The demo scenario clock
+     * (`SessionContext.nowIso`) is deliberately frozen so sample prices and
+     * availability keep predictable ages; reusing it here would mean a burst
+     * window never rolls over and "retry after N s" would be a lie. Injecting
+     * the clock keeps the limiter pure and testable.
+     */
+    private readonly abuseClock: () => number = () => Date.now(),
+  ) {
     this.state = cloneState(initial);
+    this.abusePolicies = { ...ABUSE_LIMITS, ...abusePolicyOverrides };
+  }
+
+  /**
+   * Enforce the local burst rate (per acting user) and daily quota (per acting
+   * organization) for a side-effecting operation. Called after an idempotent
+   * replay lookup, so retrying the exact same attempt never consumes budget,
+   * and throws the typed `rate_limited` error before any state is written.
+   */
+  private guardAbuse(ctx: SessionContext, operation: AbuseOperation): void {
+    const nowMs = this.abuseClock();
+    if (!Number.isFinite(nowMs)) {
+      throw validationError("Некорректная отметка времени операции.");
+    }
+    const decision = consumeAbuseBudget(
+      this.abuseState,
+      operation,
+      this.abusePolicies[operation],
+      { userKey: ctx.membership.userId, orgKey: ctx.membership.orgId },
+      nowMs,
+    );
+    this.abuseState = decision.state;
+    if (!decision.allowed) {
+      const message =
+        decision.reason === "rate"
+          ? `Слишком много операций за короткое время. Повторите через ${decision.retryAfterSeconds} с.`
+          : "Достигнут дневной лимит операций этой организации в демонстрационной среде. Повторите позже.";
+      throw rateLimitedError(message, {
+        nextStep:
+          decision.reason === "rate"
+            ? "Подождите указанное время и повторите действие."
+            : "Продолжите позже или используйте другую демонстрационную организацию.",
+        context: {
+          limit: decision.reason,
+          retryAfterSeconds: decision.retryAfterSeconds,
+        },
+      });
+    }
   }
 
   getState(): RepositoryState {
@@ -573,6 +634,7 @@ export class Repository {
         }
       }
     }
+    this.guardAbuse(ctx, "submit_basket");
     const location = this.getBasketLocation(ctx);
     if (!location) {
       throw forbiddenError("Выберите доступную точку доставки перед отправкой закупки.");
@@ -1240,6 +1302,7 @@ export class Repository {
         };
       }
     }
+    this.guardAbuse(ctx, "reorder_into_basket");
 
     const revision = this.state.revisions.find((r) => r.id === source.currentRevisionId);
     const sourceLines =
@@ -1327,6 +1390,20 @@ export class Repository {
         const job = this.state.importJobs.find((j) => j.id === prior.entityId);
         return { jobId: prior.entityId, appliedOfferIds: job?.appliedOfferIds ?? [] };
       }
+    }
+    this.guardAbuse(ctx, "apply_catalog_import");
+    // The persistent import parser already bounds the raw file; re-check the
+    // row count at the write boundary so a caller cannot bypass the CSV limit
+    // by constructing resolved rows directly.
+    if (resolved.length > PERSISTENT_IMPORT_LIMITS.maxRows) {
+      throw validationError(
+        `Импорт больше ${PERSISTENT_IMPORT_LIMITS.maxRows} строк: применение отменено.`,
+      );
+    }
+    if (parsedRows.length > PERSISTENT_IMPORT_LIMITS.maxRows) {
+      throw validationError(
+        `Файл содержит больше ${PERSISTENT_IMPORT_LIMITS.maxRows} строк: применение отменено.`,
+      );
     }
 
     const next = cloneState(this.state);
