@@ -29,6 +29,23 @@ import type { Messages } from "@/app/i18n";
 type ImportScreenCopy = Messages["supplierScreens"]["importScreen"];
 
 /**
+ * Fill every `{token}` in one pass with a callback. A callback replacement is
+ * used literally: a product title such as `Salt $& Pepper` or `Pack {price}`
+ * is never re-scanned, and `$&`/`$1` are not treated as replacement patterns.
+ * Chained `String.replace` calls would rewrite those titles, so the preview
+ * could show different values than the ones an apply actually writes.
+ */
+function fillTemplate(
+  template: string,
+  values: Readonly<Record<string, string>>,
+): string {
+  return template.replace(/\{(\w+)\}/gu, (token, name: string) => {
+    const value = values[name];
+    return value === undefined ? token : value;
+  });
+}
+
+/**
  * Import diagnostics come from the domain as stable codes. Render them from
  * the active locale catalogue so a Kazakh preview never prints a Russian
  * repair instruction; the validation rules themselves are unchanged.
@@ -37,7 +54,7 @@ function importIssueLabel(issue: CatalogImportIssue, copy: ImportScreenCopy): st
   const values = (issue.values ?? []).join(", ");
   switch (issue.code) {
     case "missing_columns":
-      return copy.issueMissingColumns.replace("{columns}", values);
+      return fillTemplate(copy.issueMissingColumns, { columns: values });
     case "sku_required":
       return copy.issueSkuRequired;
     case "units_positive":
@@ -62,26 +79,27 @@ function importIssueLabel(issue: CatalogImportIssue, copy: ImportScreenCopy): st
 function importChangeLabel(change: CatalogImportChange, copy: ImportScreenCopy): string {
   switch (change.kind) {
     case "new_position":
-      return copy.changeNewPosition
-        .replace("{title}", change.title)
-        .replace("{price}", String(change.price));
+      return fillTemplate(copy.changeNewPosition, {
+        title: change.title,
+        price: String(change.price),
+      });
     case "title":
-      return copy.changeTitle.replace("{from}", change.from).replace("{to}", change.to);
+      return fillTemplate(copy.changeTitle, { from: change.from, to: change.to });
     case "price":
-      return copy.changePrice
-        .replace(
-          "{from}",
-          change.from === null ? copy.changePriceUnknown : String(change.from),
-        )
-        .replace("{to}", String(change.to));
+      return fillTemplate(copy.changePrice, {
+        from: change.from === null ? copy.changePriceUnknown : String(change.from),
+        to: String(change.to),
+      });
     case "moq":
-      return copy.changeMoq
-        .replace("{from}", String(change.from))
-        .replace("{to}", String(change.to));
+      return fillTemplate(copy.changeMoq, {
+        from: String(change.from),
+        to: String(change.to),
+      });
     case "step":
-      return copy.changeStep
-        .replace("{from}", String(change.from))
-        .replace("{to}", String(change.to));
+      return fillTemplate(copy.changeStep, {
+        from: String(change.from),
+        to: String(change.to),
+      });
   }
 }
 
