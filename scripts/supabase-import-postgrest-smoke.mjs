@@ -61,17 +61,28 @@ function sqlString(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
 
+/**
+ * libpq connection settings travel through the environment, never as a
+ * password-bearing URL in argv (which any local user can read from /proc).
+ */
+function psqlEnvironment() {
+  return {
+    PGHOST: db.hostname.replace(/^\[|\]$/g, ""),
+    PGPORT: db.port || "5432",
+    PGUSER: decodeURIComponent(db.username) || "postgres",
+    PGPASSWORD: decodeURIComponent(db.password),
+    PGDATABASE: decodeURIComponent(db.pathname.replace(/^\//, "")) || "postgres",
+  };
+}
+
 function psql(args, options = {}) {
-  return execFileSync(
-    "psql",
-    [db.toString(), "-X", "--no-psqlrc", "--set=ON_ERROR_STOP=1", ...args],
-    {
-      cwd: root,
-      encoding: "utf8",
-      stdio: options.stdio ?? "pipe",
-      timeout: options.timeout ?? 30_000,
-    },
-  );
+  return execFileSync("psql", ["-X", "--no-psqlrc", "--set=ON_ERROR_STOP=1", ...args], {
+    cwd: root,
+    encoding: "utf8",
+    stdio: options.stdio ?? "pipe",
+    timeout: options.timeout ?? 30_000,
+    env: { ...process.env, ...psqlEnvironment() },
+  });
 }
 
 function queryDatabase(sql) {

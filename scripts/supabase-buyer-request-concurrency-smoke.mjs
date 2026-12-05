@@ -46,19 +46,31 @@ const ids = {
   workflowRejectKey: randomUUID(),
 };
 
-function connectionString(applicationName) {
-  const url = new URL(databaseUrl);
-  url.searchParams.set("application_name", applicationName);
-  return url.toString();
+/**
+ * libpq connection settings travel through the environment, never as a
+ * password-bearing URL in argv (which any local user can read from /proc).
+ * The per-session application name keeps the concurrent sessions
+ * distinguishable in pg_stat_activity.
+ */
+function connectionEnvironment(applicationName) {
+  return {
+    PGHOST: databaseUrl.hostname.replace(/^\[|\]$/g, ""),
+    PGPORT: databaseUrl.port || "5432",
+    PGUSER: decodeURIComponent(databaseUrl.username) || "postgres",
+    PGPASSWORD: decodeURIComponent(databaseUrl.password),
+    PGDATABASE: decodeURIComponent(databaseUrl.pathname.replace(/^\//, "")) || "postgres",
+    PGAPPNAME: applicationName,
+  };
 }
 
 function runPsqlSync(applicationName, args, timeout = 30_000) {
   try {
-    return execFileSync(
-      "psql",
-      [connectionString(applicationName), "-X", "-qAt", "--set=ON_ERROR_STOP=1", ...args],
-      { encoding: "utf8", stdio: "pipe", timeout },
-    );
+    return execFileSync("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=1", ...args], {
+      encoding: "utf8",
+      stdio: "pipe",
+      timeout,
+      env: { ...process.env, ...connectionEnvironment(applicationName) },
+    });
   } catch (error) {
     const details = [error.stderr, error.stdout]
       .filter(Boolean)
@@ -76,11 +88,10 @@ function queryDatabase(sql) {
 }
 
 function startPsql(applicationName) {
-  const child = spawn(
-    "psql",
-    [connectionString(applicationName), "-X", "-qAt", "--set=ON_ERROR_STOP=1"],
-    { stdio: ["pipe", "pipe", "pipe"] },
-  );
+  const child = spawn("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=1"], {
+    stdio: ["pipe", "pipe", "pipe"],
+    env: { ...process.env, ...connectionEnvironment(applicationName) },
+  });
   let stdout = "";
   let stderr = "";
   child.stdout.setEncoding("utf8");
