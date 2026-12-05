@@ -17,7 +17,7 @@ describe("about disclosure page (Product Ready layout)", () => {
     );
     const m = getMessages(defaultLocale()).about;
 
-    // The hero names the prototype for what it is.
+    // The hero states that this is an interface example, not a live venue.
     expect(
       screen.getByRole("heading", {
         level: 1,
@@ -25,7 +25,7 @@ describe("about disclosure page (Product Ready layout)", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/дизайн-прототип, не действующая площадка/),
+      screen.getByText(/пример интерфейса, а не действующая площадка/),
     ).toBeInTheDocument();
 
     // Every honest answer is present in the FAQ, disclosed on demand.

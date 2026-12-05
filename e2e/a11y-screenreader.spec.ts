@@ -714,7 +714,7 @@ async function switchPersonaByKeyboard(
   orca: OrcaSpeech,
   membershipId: string,
 ): Promise<{ steps: FocusStep[]; utterances: string[] }> {
-  const steps = await tabUntil(page, orca, /Выбор демонстрационной роли/, 30);
+  const steps = await tabUntil(page, orca, /Выбор роли/, 30);
   // ArrowDown changes the value immediately in the DOM; the announcements lag
   // behind by seconds, so they are collected over a fixed window afterwards.
   for (let i = 0; i < 20; i += 1) {
@@ -798,14 +798,10 @@ test("platform admin: moderation queue, audit journal and honest admin gate, 200
 
   const persona = await switchPersonaByKeyboard(page, orca, "mem-platform-mod");
   await expectWalkAnnounced(orca, persona.steps);
-  await expect(page.getByLabel("Выбор демонстрационной роли")).toHaveValue(
-    "mem-platform-mod",
-  );
+  await expect(page.getByLabel("Выбор роли")).toHaveValue("mem-platform-mod");
 
   await spaNavigate(page, "/operator");
-  await expect(
-    page.getByRole("heading", { name: /Кабинет оператора \(демо\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Кабинет оператора/ })).toBeVisible();
   await toDocumentStart(page);
   const queueSteps: FocusStep[] = [];
   for (let i = 0; i < 12; i += 1) {

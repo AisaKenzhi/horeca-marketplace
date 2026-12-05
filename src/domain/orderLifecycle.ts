@@ -110,7 +110,7 @@ export function canTransitionPayment(from: PaymentStatus, to: PaymentStatus): bo
 
 export const SUBORDER_STATUS_LABELS: Record<SuborderStatus, string> = {
   draft: "Черновик",
-  submitted: "Отправлено (демо)",
+  submitted: "Отправлено",
   awaiting_supplier: "Ожидает ответа поставщика",
   change_proposed: "Поставщик предложил изменение",
   awaiting_buyer_decision: "Ожидает решения покупателя",
@@ -132,6 +132,6 @@ export const FULFILLMENT_STATUS_LABELS: Record<FulfillmentStatus, string> = {
 };
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  not_processed: "Платёж в прототипе не обрабатывается",
-  not_applicable_demo: "Платёж — вне демонстрации",
+  not_processed: "Платёж не обрабатывается",
+  not_applicable_demo: "Платёж не выполняется",
 };

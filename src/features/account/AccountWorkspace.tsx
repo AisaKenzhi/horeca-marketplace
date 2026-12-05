@@ -70,10 +70,7 @@ export function AccountConfigurationNotice(): ReactNode {
       <section className="card account-card" aria-labelledby="account-title">
         <p className="eyebrow">Рабочий контур</p>
         <h1 id="account-title">Подключите тестовый Supabase</h1>
-        <p>
-          Рабочий аккаунт отделён от демонстрации и включается только при явной настройке
-          Supabase.
-        </p>
+        <p>Рабочий аккаунт включается только при явной настройке Supabase.</p>
         <Notice tone="warn">
           Задайте <code>VITE_SUPABASE_URL</code> и публичный{" "}
           <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (или legacy{" "}
@@ -81,8 +78,7 @@ export function AccountConfigurationNotice(): ReactNode {
           service-role или secret key.
         </Notice>
         <p className="small muted">
-          Этот экран не подключается к базе автоматически и не меняет работу
-          демонстрационного каталога.
+          Этот экран не подключается к базе автоматически и не меняет работу каталога.
         </p>
       </section>
     </main>
@@ -248,8 +244,8 @@ function AccountAuth({
           Прозрачные условия, привычные списки и ни одного изменения без вашего решения.
         </p>
         <Notice tone="demo">
-          Настоящая Supabase Auth-сессия. Демо-персоны не используются для определения
-          доступа.
+          Настоящая Supabase Auth-сессия. Для определения доступа выбранная роль не
+          используется.
         </Notice>
       </section>
       <section className="auth-form card" aria-labelledby="account-title">
@@ -389,7 +385,7 @@ export function AccountPasswordUpdate({
         <h1 id="password-update-title">Новый пароль</h1>
         <p className="small muted">
           Ссылка восстановления подтверждена. Новый пароль сохраняется через Supabase Auth
-          только для текущей сессии; демо-персоны здесь не используются.
+          только для текущей сессии; выбранная роль здесь не используется.
         </p>
         <form className="account-form" onSubmit={(event) => void submit(event)}>
           <label className="field" htmlFor="new-password">
@@ -691,7 +687,7 @@ export function AccountWorkspaceReady({
           <h2 className="card-title">Создайте организацию</h2>
           <p>
             Роль владельца назначится базой в той же транзакции, что и организация. Тип
-            организации нельзя будет вывести из демо-персоны.
+            организации нельзя будет вывести из выбранной роли.
           </p>
           <OrganizationForm
             busy={actionBusy}

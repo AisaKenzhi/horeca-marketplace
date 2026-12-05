@@ -73,7 +73,7 @@ function renderAt(
   );
 }
 
-/** Seed repo plus one submitted Alpha suborder (Beta is held back by the seed). */
+/** Seed repo plus one submitted Alpha suborder (Delta is held back by the seed). */
 function submittedSeed(): { repo: Repository; suborderId: SuborderId } {
   const repo = createRepository();
   const buyer = memberships.find((m) => m.id === BUYER_OWNER)!;
@@ -109,17 +109,17 @@ describe("SupplierOverview — own branch only", () => {
       "href",
       `/supplier/orders/${suborderId}`,
     );
-    expect(screen.queryByText(/Бета/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Дельта/)).not.toBeInTheDocument();
   });
 
-  it("keeps Beta's overview honestly empty and never shows Alpha's id", async () => {
+  it("keeps Delta's overview honestly empty and never shows Alpha's id", async () => {
     const { repo, suborderId } = submittedSeed();
     renderAt("/supplier", BETA_OWNER, repo);
 
     expect(
       await screen.findByRole("heading", { name: "Хороший день для новых заявок" }),
     ).toBeVisible();
-    expect(screen.getByText(/Новых демо-заявок нет/)).toBeVisible();
+    expect(screen.getByText(/Новых заявок нет/)).toBeVisible();
     expect(screen.queryByText(suborderId)).not.toBeInTheDocument();
     expect(screen.queryByText(/Поставщик «Альфа»/)).not.toBeInTheDocument();
   });
@@ -332,8 +332,8 @@ describe("SupplierCatalog and offer edit — separate states and role gates", ()
       "href",
       `/supplier/catalog/${ALPHA_OFFER_ID}`,
     );
-    expect(within(table).getAllByText("Черновик (демо)").length).toBeGreaterThan(0);
-    expect(within(table).queryByText(/Бета/)).not.toBeInTheDocument();
+    expect(within(table).getAllByText("Черновик").length).toBeGreaterThan(0);
+    expect(within(table).queryByText(/Дельта/)).not.toBeInTheDocument();
   });
 
   it("marks a stale availability observation instead of calling it current", async () => {
@@ -371,9 +371,7 @@ describe("SupplierCatalog and offer edit — separate states and role gates", ()
     renderAt(`/supplier/catalog/${ALPHA_OFFER_ID}`, ALPHA_CATALOG);
 
     expect(
-      await screen.findByText(
-        /Публикация и отправка на проверку в локальном демо не подключены/,
-      ),
+      await screen.findByText(/Публикация и отправка на проверку не подключены/),
     ).toBeVisible();
     const price = screen.getByLabelText("Цена за упаковку, ₸");
     await user.clear(price);
@@ -391,7 +389,7 @@ describe("SupplierImport, conditions and profile — honest states", () => {
 
     expect(
       await screen.findByText(
-        /Импорт доступен только демо-роли с правом редактирования каталога/,
+        /Импорт доступен только роли с правом редактирования каталога/,
       ),
     ).toBeVisible();
     expect(screen.queryByLabelText(/CSV \(шаблон/)).not.toBeInTheDocument();
@@ -429,7 +427,7 @@ describe("SupplierImport, conditions and profile — honest states", () => {
         .getState()
         .offers.some(
           (offer) =>
-            offer.supplierSku === "DEMO-SKU-1" &&
+            offer.supplierSku === "SAMPLE-SKU-1" &&
             offer.pricePerSellUnit.value?.amount === 3200,
         ),
     ).toBe(true);
@@ -448,7 +446,7 @@ describe("SupplierImport, conditions and profile — honest states", () => {
         .getState()
         .offers.some(
           (offer) =>
-            offer.supplierSku === "DEMO-SKU-1" &&
+            offer.supplierSku === "SAMPLE-SKU-1" &&
             offer.pricePerSellUnit.value?.amount === 3300,
         ),
     ).toBe(true);
@@ -486,7 +484,7 @@ describe("SupplierImport, conditions and profile — honest states", () => {
         .getState()
         .offers.some(
           (offer) =>
-            offer.supplierSku === "DEMO-SKU-1" &&
+            offer.supplierSku === "SAMPLE-SKU-1" &&
             offer.pricePerSellUnit.value?.amount === 3300,
         ),
     ).toBe(true);
@@ -568,9 +566,7 @@ describe("SupplierImport, conditions and profile — honest states", () => {
 
     expect(await screen.findByRole("heading", { name: "Условия и зоны" })).toBeVisible();
     expect(screen.getByText("Порог и минимум — разные вещи")).toBeVisible();
-    expect(
-      screen.getByText(/В локальном демо условия поставщика не редактируются/),
-    ).toBeVisible();
+    expect(screen.getByText(/Условия поставщика не редактируются здесь/)).toBeVisible();
     // Distinct fields keep distinct values: minimum, free-delivery threshold, fee.
     expect(screen.getByDisplayValue("15000")).toBeVisible();
     expect(screen.getByDisplayValue("50000 ₸")).toBeVisible();
@@ -597,7 +593,7 @@ describe("SupplierOrders — filters stay within the acting branch", () => {
 
     const table = await screen.findByRole("region", { name: "Заявки поставщика" });
     expect(within(table).getByText(suborderId)).toBeVisible();
-    expect(within(table).queryByText(/Бета/)).not.toBeInTheDocument();
+    expect(within(table).queryByText(/Дельта/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /На согласовании/ }));
     expect(screen.getByText("В этом фильтре заявок нет.")).toBeVisible();

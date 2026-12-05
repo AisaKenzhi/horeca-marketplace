@@ -31,7 +31,7 @@ describe("review delivery copy", () => {
 /**
  * LOC-01: `kk` used to be `kk: ru`. These assertions fail if the alias comes
  * back or if a critical-path key is silently left in Russian. Loanwords that
- * are genuinely identical (Каталог, Демо, Beta) are not asserted.
+ * are genuinely identical (Каталог, Алматы) are not asserted.
  */
 describe("kk is a real translation, not an alias of ru", () => {
   const kk = MESSAGES.kk;
@@ -48,7 +48,7 @@ describe("kk is a real translation, not an alias of ru", () => {
     expect(kk.nav.organization).toBe("Ұйым");
     expect(kk.shell.roleBuyer).toBe("САТЫП АЛУШЫ КАБИНЕТІ");
     expect(kk.shell.menu).toBe("Мәзір");
-    expect(kk.shell.notFound).toBe("Бет табылмады (демо).");
+    expect(kk.shell.notFound).toBe("Бет табылмады.");
   });
 
   it("translates the buyer, supplier and platform critical paths", () => {
@@ -57,19 +57,19 @@ describe("kk is a real translation, not an alias of ru", () => {
     expect(kk.review.heading).toBe("Сатып алуды тексеріңіз");
     expect(kk.procurement.heading).toBe("Сатып алулар");
     expect(kk.settings.title).toBe("Ұйым және нүктелер");
-    expect(kk.supplier.heading).toBe("Жеткізуші кабинеті (демо)");
+    expect(kk.supplier.heading).toBe("Жеткізуші кабинеті");
     expect(kk.admin.navOrganizations).toBe("Ұйымдар");
     expect(kk.statuses.fulfillment).toBe("Орындалу");
     expect(kk.format.availability.inStock).toBe("Қолжетімді");
     expect(kk.format.units.piece).toBe("дана");
   });
 
-  it("keeps the honest demo disclaimers", () => {
-    expect(kk.app.demoBanner).toMatch(/Демонстрациялық режим/);
+  it("keeps the honest operational disclaimers", () => {
+    expect(kk.app.demoBanner).toMatch(/ойдан шығарылған/);
     expect(kk.review.notAPayment).toMatch(/төленетін сома емес/);
     expect(kk.receiving.noRefundNote).toMatch(/қайтару/);
     expect(kk.notifications.unavailable).toMatch(/қосылмаған/);
-    expect(kk.about.lead).toMatch(/дизайн-прототип/);
+    expect(kk.about.lead).toMatch(/интерфейс үлгісі/);
   });
 
   it("localizes currency-adjacent and unit copy without adding FX", () => {

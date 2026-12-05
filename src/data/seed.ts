@@ -43,34 +43,34 @@ const hoursAgo = (h: number): string =>
 /* --------------------------- Organizations ---------------------------- */
 
 export const organizations: readonly Organization[] = [
-  { id: asOrgId("org-demo-cafe"), name: "Демо-кафе «Тулпар»", isDemo: true },
-  { id: asOrgId("org-demo-hotel"), name: "Демо-отель «Степь»", isDemo: true },
-  { id: asOrgId("org-sup-alpha"), name: "Поставщик «Альфа» (демо)", isDemo: true },
-  { id: asOrgId("org-sup-beta"), name: "Поставщик «Бета» (демо)", isDemo: true },
-  { id: asOrgId("org-sup-gamma"), name: "Поставщик «Гамма» (демо)", isDemo: true },
-  { id: asOrgId("org-platform"), name: "Платформа (демо)", isDemo: true },
+  { id: asOrgId("org-demo-cafe"), name: "Кафе «Тулпар»", isDemo: true },
+  { id: asOrgId("org-demo-hotel"), name: "Отель «Степь»", isDemo: true },
+  { id: asOrgId("org-sup-alpha"), name: "Поставщик «Альфа»", isDemo: true },
+  { id: asOrgId("org-sup-beta"), name: "Поставщик «Дельта»", isDemo: true },
+  { id: asOrgId("org-sup-gamma"), name: "Поставщик «Гамма»", isDemo: true },
+  { id: asOrgId("org-platform"), name: "Платформа", isDemo: true },
 ];
 
 export const buyerLocations: readonly BuyerLocation[] = [
   {
     id: asBuyerLocationId("loc-cafe-1"),
     orgId: asOrgId("org-demo-cafe"),
-    name: "Демо-точка на Абая",
-    addressDemo: "Демо-адрес, ул. Примерная 1 (не настоящий)",
+    name: "Точка на Абая",
+    addressDemo: "ул. Примерная 1 (пример адреса)",
     deliveryZone: "almaty-center",
   },
   {
     id: asBuyerLocationId("loc-cafe-2"),
     orgId: asOrgId("org-demo-cafe"),
-    name: "Демо-точка на Саина",
-    addressDemo: "Демо-адрес, ул. Примерная 2 (не настоящий)",
+    name: "Точка на Саина",
+    addressDemo: "ул. Примерная 2 (пример адреса)",
     deliveryZone: "almaty-north",
   },
   {
     id: asBuyerLocationId("loc-hotel-1"),
     orgId: asOrgId("org-demo-hotel"),
-    name: "Демо-кухня отеля",
-    addressDemo: "Демо-адрес, пр. Примерный 3 (не настоящий)",
+    name: "Кухня отеля",
+    addressDemo: "пр. Примерный 3 (пример адреса)",
     deliveryZone: "almaty-center",
   },
 ];
@@ -81,8 +81,8 @@ export const suppliers: readonly SupplierProfile[] = [
   {
     id: asSupplierId("sup-alpha"),
     orgId: asOrgId("org-sup-alpha"),
-    displayName: "Поставщик «Альфа» (демо)",
-    coverageDemo: "Демо-город",
+    displayName: "Поставщик «Альфа»",
+    coverageDemo: "Алматы",
     deliveryZones: ["almaty-center", "almaty-north"],
     minimumOrderValue: money(15_000),
     freeDeliveryThreshold: money(50_000),
@@ -94,8 +94,8 @@ export const suppliers: readonly SupplierProfile[] = [
   {
     id: asSupplierId("sup-beta"),
     orgId: asOrgId("org-sup-beta"),
-    displayName: "Поставщик «Бета» (демо)",
-    coverageDemo: "Демо-город",
+    displayName: "Поставщик «Дельта»",
+    coverageDemo: "Алматы",
     deliveryZones: ["almaty-center"],
     minimumOrderValue: money(10_000),
     freeDeliveryThreshold: null,
@@ -108,8 +108,8 @@ export const suppliers: readonly SupplierProfile[] = [
   {
     id: asSupplierId("sup-gamma"),
     orgId: asOrgId("org-sup-gamma"),
-    displayName: "Поставщик «Гамма» (демо)",
-    coverageDemo: "Демо-город",
+    displayName: "Поставщик «Гамма»",
+    coverageDemo: "Алматы",
     deliveryZones: ["almaty-north"],
     minimumOrderValue: money(8_000),
     freeDeliveryThreshold: money(30_000),
@@ -127,15 +127,15 @@ import type { NotificationEvent } from "@/domain/entities";
 export const products: readonly Product[] = [
   {
     id: asProductId("prod-flour"),
-    name: "Мука пшеничная высшего сорта (демо)",
+    name: "Мука пшеничная высшего сорта",
     category: "Бакалея",
     brandDemo: "Бренд-пример",
-    manufacturerDemo: "Демо-мелькомбинат",
-    countryOfOriginDemo: "Казахстан (демо)",
+    manufacturerDemo: "Мелькомбинат (пример)",
+    countryOfOriginDemo: "Казахстан",
   },
   {
     id: asProductId("prod-sugar"),
-    name: "Сахар-песок (демо)",
+    name: "Сахар-песок",
     category: "Бакалея",
     brandDemo: null,
     manufacturerDemo: null,
@@ -143,15 +143,15 @@ export const products: readonly Product[] = [
   },
   {
     id: asProductId("prod-oil"),
-    name: "Масло подсолнечное рафинированное (демо)",
+    name: "Масло подсолнечное рафинированное",
     category: "Масла",
     brandDemo: "Бренд-пример",
     manufacturerDemo: null,
-    countryOfOriginDemo: "Казахстан (демо)",
+    countryOfOriginDemo: "Казахстан",
   },
   {
     id: asProductId("prod-rice"),
-    name: "Рис длиннозёрный (демо)",
+    name: "Рис длиннозёрный",
     category: "Бакалея",
     brandDemo: null,
     manufacturerDemo: null,
@@ -159,15 +159,15 @@ export const products: readonly Product[] = [
   },
   {
     id: asProductId("prod-tomato"),
-    name: "Томатная паста 28% (демо)",
+    name: "Томатная паста 28%",
     category: "Консервация",
     brandDemo: null,
-    manufacturerDemo: "Демо-консервный завод",
-    countryOfOriginDemo: "Казахстан (демо)",
+    manufacturerDemo: "Консервный завод (пример)",
+    countryOfOriginDemo: "Казахстан",
   },
   {
     id: asProductId("prod-beef"),
-    name: "Говядина охлаждённая, лопатка (демо)",
+    name: "Говядина охлаждённая, лопатка",
     category: "Мясо",
     brandDemo: null,
     manufacturerDemo: null,
@@ -183,7 +183,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-alpha"),
     productId: asProductId("prod-flour"),
     supplierSku: "ALF-FLOUR-5",
-    title: "Мука пшеничная в/с, мешок 5 кг (демо)",
+    title: "Мука пшеничная в/с, мешок 5 кг",
     packaging: {
       sellUnit: {
         label: "мешок 5 кг",
@@ -197,10 +197,10 @@ export const offers: readonly SupplierOffer[] = [
     availability: { value: "in_stock", observedAt: hoursAgo(1) },
     priceValidUntil: null,
     foodInfo: {
-      ingredientsDemo: "Мука пшеничная хлебопекарная в/с (демо-описание)",
-      allergensDemo: ["глютен (пшеница, демо)"],
-      storageDemo: "Сухое прохладное место (демо)",
-      labelNotesDemo: "Демонстрационные данные, не подтверждённая маркировка",
+      ingredientsDemo: "Мука пшеничная хлебопекарная в/с (описание примера)",
+      allergensDemo: ["глютен (пшеница)"],
+      storageDemo: "Сухое прохладное место",
+      labelNotesDemo: "Пример данных, не подтверждённая маркировка",
       fieldsPresent: [
         "ingredientsDemo",
         "allergensDemo",
@@ -216,7 +216,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-alpha"),
     productId: asProductId("prod-sugar"),
     supplierSku: "ALF-SUGAR-50",
-    title: "Сахар-песок, мешок 50 кг (демо, устаревшая цена)",
+    title: "Сахар-песок, мешок 50 кг (устаревшая цена)",
     packaging: {
       sellUnit: {
         label: "мешок 50 кг",
@@ -238,7 +238,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-beta"),
     productId: asProductId("prod-oil"),
     supplierSku: "BET-OIL-1",
-    title: "Масло подсолнечное, бут. 1 л (демо)",
+    title: "Масло подсолнечное, бут. 1 л",
     packaging: {
       sellUnit: {
         label: "бут. 1 л",
@@ -252,10 +252,10 @@ export const offers: readonly SupplierOffer[] = [
     availability: { value: "low_stock", observedAt: hoursAgo(2) },
     priceValidUntil: null,
     foodInfo: {
-      ingredientsDemo: "Масло подсолнечное рафинированное (демо-описание)",
+      ingredientsDemo: "Масло подсолнечное рафинированное (описание примера)",
       allergensDemo: [],
       storageDemo: null,
-      labelNotesDemo: "Демонстрационные данные",
+      labelNotesDemo: "Пример данных",
       fieldsPresent: ["ingredientsDemo", "labelNotesDemo"],
     },
     archived: false,
@@ -266,7 +266,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-beta"),
     productId: asProductId("prod-tomato"),
     supplierSku: "BET-TOM-28",
-    title: "Томатная паста 28%, банка 1 кг (демо, цена не указана)",
+    title: "Томатная паста 28%, банка 1 кг (цена не указана)",
     packaging: {
       sellUnit: {
         label: "банка 1 кг",
@@ -288,7 +288,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-gamma"),
     productId: asProductId("prod-rice"),
     supplierSku: "GAM-RICE-10",
-    title: "Рис длиннозёрный, мешок 10 кг (демо)",
+    title: "Рис длиннозёрный, мешок 10 кг",
     packaging: {
       sellUnit: {
         label: "мешок 10 кг",
@@ -310,7 +310,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-gamma"),
     productId: asProductId("prod-beef"),
     supplierSku: "GAM-BEEF-1",
-    title: "Говядина охлаждённая, лопатка, 1 кг (демо)",
+    title: "Говядина охлаждённая, лопатка, 1 кг",
     packaging: {
       sellUnit: {
         label: "кг",
@@ -327,9 +327,8 @@ export const offers: readonly SupplierOffer[] = [
     foodInfo: {
       ingredientsDemo: null,
       allergensDemo: [],
-      storageDemo: "Холодильник 0…+4 °C (демо)",
-      labelNotesDemo:
-        "Демонстрационные данные; не подтверждает качество или соответствие",
+      storageDemo: "Холодильник 0…+4 °C",
+      labelNotesDemo: "Пример данных; не подтверждает качество или соответствие",
       fieldsPresent: ["storageDemo", "labelNotesDemo"],
     },
     archived: false,
@@ -340,7 +339,7 @@ export const offers: readonly SupplierOffer[] = [
     supplierId: asSupplierId("sup-alpha"),
     productId: asProductId("prod-flour"),
     supplierSku: "ALF-FLOUR-25-OLD",
-    title: "Мука пшеничная, мешок 25 кг (демо, снято с продажи)",
+    title: "Мука пшеничная, мешок 25 кг (снято с продажи)",
     packaging: {
       sellUnit: {
         label: "мешок 25 кг",
@@ -373,7 +372,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "buyer",
     role: "owner",
-    displayName: "Айдос — владелец кафе (демо)",
+    displayName: "Айдос — владелец кафе",
     isDemo: true,
   },
   {
@@ -383,7 +382,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "buyer",
     role: "buyer",
-    displayName: "Мадина — закупщик (демо)",
+    displayName: "Мадина — закупщик",
     isDemo: true,
   },
   {
@@ -393,7 +392,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "buyer",
     role: "receiver",
-    displayName: "Ерлан — приёмщик (демо)",
+    displayName: "Ерлан — приёмщик",
     isDemo: true,
   },
   {
@@ -403,7 +402,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "buyer",
     role: "viewer",
-    displayName: "Наблюдатель (демо)",
+    displayName: "Наблюдатель",
     isDemo: true,
   },
   {
@@ -413,7 +412,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "buyer",
     role: "owner",
-    displayName: "Отель «Степь» — владелец (демо)",
+    displayName: "Отель «Степь» — владелец",
     isDemo: true,
   },
   {
@@ -423,7 +422,7 @@ export const memberships: readonly Membership[] = [
     supplierId: asSupplierId("sup-alpha"),
     side: "supplier",
     role: "owner",
-    displayName: "Альфа — владелец витрины (демо)",
+    displayName: "Альфа — владелец витрины",
     isDemo: true,
   },
   {
@@ -433,7 +432,7 @@ export const memberships: readonly Membership[] = [
     supplierId: asSupplierId("sup-alpha"),
     side: "supplier",
     role: "catalog_operator",
-    displayName: "Альфа — оператор каталога (демо)",
+    displayName: "Альфа — оператор каталога",
     isDemo: true,
   },
   {
@@ -443,7 +442,7 @@ export const memberships: readonly Membership[] = [
     supplierId: asSupplierId("sup-alpha"),
     side: "supplier",
     role: "order_operator",
-    displayName: "Альфа — оператор заказов (демо)",
+    displayName: "Альфа — оператор заказов",
     isDemo: true,
   },
   {
@@ -453,7 +452,7 @@ export const memberships: readonly Membership[] = [
     supplierId: asSupplierId("sup-beta"),
     side: "supplier",
     role: "owner",
-    displayName: "Бета — владелец витрины (демо)",
+    displayName: "Дельта — владелец витрины",
     isDemo: true,
   },
   {
@@ -463,7 +462,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "platform",
     role: "moderator",
-    displayName: "Модератор платформы (демо)",
+    displayName: "Модератор платформы",
     isDemo: true,
   },
   {
@@ -473,7 +472,7 @@ export const memberships: readonly Membership[] = [
     supplierId: null,
     side: "platform",
     role: "support",
-    displayName: "Поддержка платформы (демо)",
+    displayName: "Поддержка платформы",
     isDemo: true,
   },
 ];
@@ -484,7 +483,7 @@ export const buyerLists: readonly BuyerList[] = [
   {
     id: asBuyerListId("list-cafe-weekly"),
     orgId: asOrgId("org-demo-cafe"),
-    name: "Демо-закупка на неделю",
+    name: "Закупка на неделю",
     offerIds: [asOfferId("off-alpha-flour"), asOfferId("off-beta-oil")],
   },
 ];
@@ -493,7 +492,7 @@ export const buyerLists: readonly BuyerList[] = [
 
 /*
  * ONE basket per buyer org. The café has an in-stock Alpha group that is
- * ready to submit and a low-stock Beta group that must be confirmed first; the
+ * ready to submit and a low-stock Delta group that must be confirmed first; the
  * hotel has an empty basket at a hotel location for a second-tenant demo.
  */
 export const baskets: readonly Basket[] = [
@@ -515,7 +514,7 @@ export const baskets: readonly Basket[] = [
         id: "bl-2" as Basket["lines"][number]["id"],
         offerId: asOfferId("off-beta-oil"),
         supplierId: asSupplierId("sup-beta"),
-        // The value meets Beta's minimum, but low_stock still needs confirmation.
+        // The value meets Delta's minimum, but low_stock still needs confirmation.
         quantity: 12,
         addedAtPriceSnapshot: money(900),
         addedAt: asIso(hoursAgo(2)),
@@ -540,10 +539,10 @@ export const notifications: readonly NotificationEvent[] = [
     id: "notif-1" as NotificationEvent["id"],
     channel: "inbox",
     audienceUserId: asUserId("user-buyer-purchaser"),
-    titleDemo: "Демонстрационное уведомление",
-    bodyDemo: "Это локальное демо-уведомление. Ничего наружу не отправлялось.",
+    titleDemo: "Уведомление",
+    bodyDemo: "Это локальное уведомление. Ничего наружу не отправлялось.",
     createdAt: asIso(hoursAgo(1)),
     read: false,
-    dedupKey: "demo-welcome-1",
+    dedupKey: "notification-welcome-1",
   },
 ];
