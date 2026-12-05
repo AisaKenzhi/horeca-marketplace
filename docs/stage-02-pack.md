@@ -73,7 +73,23 @@ npm run rehearse:release      # полная репетиция, evidence в tes
 
 ## Результаты (финальный прогон)
 
-<!-- results -->
+Прогон `aa81e5d97ab7` на чистом candidate `01a4713` (ветка
+`task/stage-02-2026-12-05`), база upgrade-пути `e2cdcf6`; evidence —
+[stage-02/rehearsal-aa81e5d97ab7.json](stage-02/rehearsal-aa81e5d97ab7.json).
+
+| Фаза                                                                 | Результат                                                                                                                       | Длительность |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Чистая установка и гейт (`git archive` + `npm ci` + format + verify) | pass; `dist/index.html` sha256 `c30b085a…`, 9 asset-файлов                                                                      | 286.4s       |
+| Upgrade миграций (`e2cdcf6` → candidate)                             | pass; 17 base + 2 новые (`20261203130000`, `20261203140000`), обе синтетические строки выжили, pgTAP на апгрейженной схеме pass | 14.8s        |
+| Rollback упавшей миграции + forward-fix                              | pass; объекты упавшей транзакции откатились, forward-fix применился                                                             | 0.6s         |
+| Backup/restore rehearsal                                             | pass (`scripts/supabase-backup-restore-rehearsal.mjs`, exit 0)                                                                  | 4.6s         |
+| PostgREST + concurrency smokes                                       | pass                                                                                                                            | 5.9s         |
+| Smoke собранного demo-артефакта                                      | 200 + SPA shell на `/`, `/catalog`, `/basket`, `/admin`, `/about`                                                               | 0.9s         |
+| Финальный reset + pgTAP                                              | 19 миграций, все тесты pass                                                                                                     | 65.9s        |
+
+Версии прогона: node `v26.12.1`, npm `12.0.2`, Supabase CLI `3.5.0`, psql
+`17.12` (Debian), Postgres `17.12`. Это **local**-результат на синтетических
+данных; hosted staging и production не проверялись, потому что их нет.
 
 ## Что это доказывает и что нет
 

@@ -1,0 +1,117 @@
+{
+  "task": "STAGE-02",
+  "environment": "local (loopback Supabase stack and preview); no hosted staging exists",
+  "runId": "aa81e5d97ab7",
+  "candidate": {
+    "sha": "01a47132f86af20ebf0ab464f459913ab7126bf7",
+    "workingTree": "clean"
+  },
+  "base": {
+    "sha": "e2cdcf6",
+    "purpose": "previous release candidate for the upgrade path"
+  },
+  "versions": {
+    "node": "v26.12.1",
+    "npm": "12.0.2",
+    "supabase": "3.5.0",
+    "psql": "17.12 (Debian 17.12-0+deb13u1)",
+    "database": "17.12"
+  },
+  "phases": [
+    {
+      "name": "clean install and local gate",
+      "status": "pass",
+      "durationMs": 286351,
+      "details": {
+        "checkout": "git archive HEAD (committed tree only)",
+        "distIndexSha256": "c30b085ac13a9ffb7fdeb6f39ecae6c42fccde38b2049e428fa006b85201362e",
+        "assetFiles": 9,
+        "gate": "npm ci + npm run format + npm run verify"
+      }
+    },
+    {
+      "name": "migration upgrade from the previous candidate",
+      "status": "pass",
+      "durationMs": 14814,
+      "details": {
+        "baseMigrations": 17,
+        "addedMigrations": [
+          "20261203130000",
+          "20261203140000"
+        ],
+        "fixtureRowsBefore": 2,
+        "fixtureRowsAfter": 2,
+        "pgtap": "pass on upgraded schema with pre-existing data"
+      }
+    },
+    {
+      "name": "failed migration rollback and forward-fix",
+      "status": "pass",
+      "durationMs": 622,
+      "details": {
+        "failureRolledBack": true,
+        "forwardFixApplied": true
+      }
+    },
+    {
+      "name": "backup and restore rehearsal",
+      "status": "pass",
+      "durationMs": 4552,
+      "details": {
+        "script": "scripts/supabase-backup-restore-rehearsal.mjs",
+        "exit": 0
+      }
+    },
+    {
+      "name": "PostgREST and concurrency smokes",
+      "status": "pass",
+      "durationMs": 5932,
+      "details": {
+        "postgrest": "pass",
+        "concurrency": "pass"
+      }
+    },
+    {
+      "name": "demo artifact smoke",
+      "status": "pass",
+      "durationMs": 876,
+      "details": {
+        "routes": [
+          "/",
+          "/catalog",
+          "/basket",
+          "/admin",
+          "/about"
+        ]
+      }
+    },
+    {
+      "name": "final reset and pgTAP",
+      "status": "pass",
+      "durationMs": 65884,
+      "details": {
+        "migrations": 19,
+        "pgtap": "pass on clean reset"
+      }
+    }
+  ],
+  "summary": {
+    "cleanInstall": "npm ci + npm run format + npm run verify",
+    "upgrade": "17 base + 2 new migrations",
+    "forwardFix": "rollback and forward-fix verified",
+    "restore": "pass",
+    "postgrest": "pass",
+    "artifact": [
+      "/",
+      "/catalog",
+      "/basket",
+      "/admin",
+      "/about"
+    ],
+    "finalPgTap": "pass"
+  },
+  "artifact": {
+    "distIndexSha256": "c30b085ac13a9ffb7fdeb6f39ecae6c42fccde38b2049e428fa006b85201362e",
+    "assetFiles": 9
+  }
+}
