@@ -318,7 +318,9 @@ function AppShell(): ReactNode {
         aria-modal={navOpen && isMobileNav ? true : undefined}
         aria-label={roleLabel(membership)}
       >
-        <Brand />
+        {/* UI-POLISH-01: the 218px sidebar cannot fit the two-line tagline,
+            so it is omitted instead of being clipped mid-word. */}
+        <Brand compact />
         <p className="role-label">{roleLabel(membership)}</p>
         <nav
           id="primary-nav"

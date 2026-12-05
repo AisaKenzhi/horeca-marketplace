@@ -79,3 +79,18 @@ describe("BuyerMobileNav — keyboard-modality of the «Ещё» sheet", () => {
     expect(more).toHaveFocus();
   });
 });
+
+describe("BuyerMobileNav — basket icon (UI-POLISH-01)", () => {
+  it("renders the basket link with an SVG icon, not the 🗑 emoji", () => {
+    // Regression: the 🗑 emoji rendered as tofu on some Linux systems and as
+    // a bin on macOS/mobile. The decorative mark must come from the shared
+    // icon set, and the visible label still carries the meaning.
+    renderNav();
+
+    const basket = screen.getByRole("link", { name: "Корзина" });
+    expect(basket.querySelector("svg")).not.toBeNull();
+    expect(basket.textContent).not.toContain("🗑");
+    // The icon is decorative: no accessible name is added on top of the label.
+    expect(basket.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+});
