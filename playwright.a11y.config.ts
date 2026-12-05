@@ -15,6 +15,9 @@ import { defineConfig } from "@playwright/test";
  * evidence collected by an agent, not an automated gate, and an automated pass
  * never replaces listening with a real screen-reader user.
  */
+export const A11Y_PORT = 4180;
+export const A11Y_DIST = "test-results/a11y-runtime/dist";
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 480_000,
@@ -25,7 +28,7 @@ export default defineConfig({
   reporter: [["list"]],
   outputDir: "test-results/a11y",
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: `http://127.0.0.1:${A11Y_PORT}`,
     trace: "retain-on-failure",
     screenshot: "off",
   },
@@ -40,9 +43,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run preview",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: true,
+    // Serves only the dedicated bundle built by scripts/a11y-screenreader-run.mjs
+    // from the current checkout in demo mode — never the default dist/, which
+    // `npm run e2e:ci` may have filled with a Supabase-enabled build, and
+    // never an unrelated server that happens to listen on the port.
+    command: `npm run preview -- --outDir ${A11Y_DIST} --port ${A11Y_PORT} --strictPort`,
+    url: `http://127.0.0.1:${A11Y_PORT}`,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

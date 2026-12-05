@@ -28,6 +28,30 @@ const ORCA_LOG = process.env.A11Y_ORCA_LOG ?? "";
 const TRANSCRIPT_DIR = process.env.A11Y_TRANSCRIPT_DIR ?? "test-results/a11y/transcripts";
 const SHOT_DIR = process.env.A11Y_SHOT_DIR ?? "test-results/a11y/shots";
 
+/** Which checkout and build mode the evidence was collected against. */
+function readBuildInfo() {
+  const manifestPath = process.env.A11Y_BUILD_MANIFEST;
+  if (!manifestPath) {
+    return { revision: "unrecorded", workingTree: "unrecorded", buildMode: "unrecorded" };
+  }
+  try {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<
+      string,
+      unknown
+    >;
+    return {
+      revision: typeof manifest.revision === "string" ? manifest.revision : "unrecorded",
+      workingTree:
+        typeof manifest.workingTree === "string" ? manifest.workingTree : "unrecorded",
+      buildMode:
+        typeof manifest.buildMode === "string" ? manifest.buildMode : "unrecorded",
+    };
+  } catch {
+    return { revision: "unrecorded", workingTree: "unrecorded", buildMode: "unrecorded" };
+  }
+}
+const BUILD_INFO = readBuildInfo();
+
 test.skip(!ENABLED, "set A11Y_SCREEN_READER=1 via scripts/a11y-screenreader-run.mjs");
 test.skip(ENABLED && !ORCA_LOG, "A11Y_ORCA_LOG must point at the Orca debug log");
 
@@ -48,6 +72,12 @@ interface FocusStep {
 interface SurfaceTranscript {
   surface: string;
   url: string;
+  /** The checkout and build mode this evidence was collected against (filled in by writeTranscript). */
+  build?: {
+    revision: string;
+    workingTree: string;
+    buildMode: string;
+  };
   loadAnnouncement: string;
   landmarks: number;
   headings: number;
@@ -565,7 +595,7 @@ function writeTranscript(transcript: SurfaceTranscript): void {
   mkdirSync(TRANSCRIPT_DIR, { recursive: true });
   writeFileSync(
     join(TRANSCRIPT_DIR, `${transcript.surface}.json`),
-    JSON.stringify(transcript, null, 2),
+    JSON.stringify({ ...transcript, build: BUILD_INFO }, null, 2),
   );
 }
 

@@ -23,9 +23,13 @@ env) на loopback preview, синтетические seed-данные, нич
 ## 1. Метод
 
 `scripts/a11y-screenreader-run.mjs` поднимает локальный стек (Xvfb,
-пользовательский speech-dispatcher с dummy-модулем и no-op заглушкой `paplay`,
-Orca с debug-логом, preview-сервер) и запускает
-`e2e/a11y-screenreader.spec.ts` через `playwright.a11y.config.ts`.
+**приватный** speech-dispatcher с dummy-модулем и no-op заглушкой `paplay` на
+отдельном unix-сокете — рабочий стол пользователя не затрагивается, Orca с
+debug-логом, свежая demo-сборка текущего checkout в отдельный каталог и
+preview-сервер на отдельном порту) и запускает
+`e2e/a11y-screenreader.spec.ts` через `playwright.a11y.config.ts`. Транскрипты
+записывают revision, состояние рабочего дерева и режим сборки, против которых
+собрано доказательство.
 
 - **Что считается доказательством.** Строки `SPEECH OUTPUT` из debug-лога
   Orca — это ровно те строки, которые screen reader отправляет синтезатору.
