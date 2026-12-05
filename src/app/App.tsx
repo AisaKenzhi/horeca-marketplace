@@ -45,6 +45,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
 import type { Membership } from "@/domain/entities";
 import type { Messages } from "@/app/i18n";
+import { MESSAGES } from "@/app/i18n";
 
 const AccountWorkspace = lazy(async () => {
   const module = await import("@/features/account/AccountWorkspace");
@@ -447,22 +448,25 @@ function BuyerCatalogRoute(): ReactNode {
 }
 
 export function App(): ReactNode {
-  const { messages } = useApp();
-
   return (
     <Routes>
       <Route
         path="/account/*"
         element={
-          <Suspense
-            fallback={
-              <main className="account-page">
-                <p className="loading">{messages.common.loading}</p>
-              </main>
-            }
-          >
-            <AccountWorkspace />
-          </Suspense>
+          // The account path is Russian-only in this slice. Mark the whole
+          // subtree `lang="ru"` so assistive tech never reads Russian account
+          // controls with the Kazakh document language chosen on the demo.
+          <div lang="ru" className="account-lang-scope">
+            <Suspense
+              fallback={
+                <main className="account-page">
+                  <p className="loading">{MESSAGES.ru.common.loading}</p>
+                </main>
+              }
+            >
+              <AccountWorkspace />
+            </Suspense>
+          </div>
         }
       />
 

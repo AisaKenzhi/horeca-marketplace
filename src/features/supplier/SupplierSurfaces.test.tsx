@@ -492,6 +492,28 @@ describe("SupplierImport, conditions and profile — honest states", () => {
     ).toBe(true);
   });
 
+  it("renders CSV validation and change text in Kazakh when the locale is kk", async () => {
+    localStorage.setItem("horeca.locale", "kk");
+    try {
+      const user = userEvent.setup();
+      renderAt("/supplier/import", ALPHA_CATALOG);
+
+      const csv = await screen.findByLabelText(/CSV \(/);
+      fireEvent.change(csv, { target: { value: CSV_TEMPLATE.replace(",3200,", ",0,") } });
+      await user.click(
+        screen.getByRole("button", { name: "Алдын ала қарау және тексеру" }),
+      );
+
+      // The blocking price error must be Kazakh, not the domain's Russian text.
+      expect(
+        await screen.findByText("price_per_sell_unit: бүтін оң сан (теңге) болуы керек"),
+      ).toBeVisible();
+      expect(screen.getByText("Қате")).toBeVisible();
+    } finally {
+      localStorage.removeItem("horeca.locale");
+    }
+  });
+
   it("keeps minimum, free-delivery threshold and fee as distinct values", async () => {
     renderAt("/supplier/conditions", ALPHA_CATALOG);
 

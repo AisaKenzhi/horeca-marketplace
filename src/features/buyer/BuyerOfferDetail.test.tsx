@@ -245,4 +245,24 @@ describe("BuyerOfferDetail — BUY-SCREENS-01 product page", () => {
       screen.getByRole("heading", { name: /Предложение не найдено или снято/ }),
     ).toBeVisible();
   });
+
+  it("explains a below-MOQ quantity in Kazakh when the locale is kk", async () => {
+    localStorage.setItem("horeca.locale", "kk");
+    try {
+      const user = userEvent.setup();
+      renderDetail(offerAlphaFlour);
+
+      const quantity = screen.getByLabelText(/Саны/);
+      await user.clear(quantity);
+      await user.type(quantity, "1");
+
+      // MOQ is 2: the typed line is below it, so the repair text must be Kazakh.
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Позиция бойынша ең аз тапсырыс: 2.",
+      );
+      expect(screen.getByRole("button", { name: /Себетке/ })).toBeDisabled();
+    } finally {
+      localStorage.removeItem("horeca.locale");
+    }
+  });
 });

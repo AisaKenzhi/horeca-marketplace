@@ -60,6 +60,29 @@ test("public pages switch to Kazakh, persist, and set the document language", as
   await expect(page.getByRole("link", { name: "Кіру" })).toBeVisible();
 });
 
+test("Russian-only account path is marked lang=ru while the demo stays Kazakh", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await switchPublicLocale(page, "kk");
+  await expect(page.locator("html")).toHaveAttribute("lang", "kk");
+
+  await page.getByRole("link", { name: "Кіру" }).click();
+  await expect(page).toHaveURL(/\/account/);
+
+  // The account path is out of the LOC-01 slice and renders Russian; its
+  // subtree must not inherit the Kazakh document language.
+  await expect(page.locator(".account-lang-scope")).toHaveAttribute("lang", "ru");
+  await expect(page.locator("html")).toHaveAttribute("lang", "kk");
+  await expect(
+    page
+      .getByRole("heading", {
+        name: /Подключите тестовый Supabase|Вход в HoReCa|Вход в аккаунт/,
+      })
+      .first(),
+  ).toBeVisible();
+});
+
 test("buyer workspace renders Kazakh navigation, role label and availability", async ({
   page,
 }) => {

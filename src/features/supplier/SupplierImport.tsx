@@ -14,6 +14,9 @@ import {
   CSV_TEMPLATE,
   parseCatalogCsv,
   resolveImportRows,
+  type CatalogImportChange,
+  type CatalogImportIssue,
+  type EnrichedRowStatus,
   type ExistingOfferSnapshot,
   type ResolvedImport,
 } from "@/domain/catalogImport";
@@ -21,6 +24,79 @@ import { toSafeError } from "@/domain/errors";
 import { canEditSupplierCatalog } from "@/domain/authorization";
 import { actingSupplierId, ownOffers } from "@/features/supplier/supplierData";
 import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
+import type { Messages } from "@/app/i18n";
+
+type ImportScreenCopy = Messages["supplierScreens"]["importScreen"];
+
+/**
+ * Import diagnostics come from the domain as stable codes. Render them from
+ * the active locale catalogue so a Kazakh preview never prints a Russian
+ * repair instruction; the validation rules themselves are unchanged.
+ */
+function importIssueLabel(issue: CatalogImportIssue, copy: ImportScreenCopy): string {
+  const values = (issue.values ?? []).join(", ");
+  switch (issue.code) {
+    case "missing_columns":
+      return copy.issueMissingColumns.replace("{columns}", values);
+    case "sku_required":
+      return copy.issueSkuRequired;
+    case "units_positive":
+      return copy.issueUnitsPositive;
+    case "pack_amount_positive":
+      return copy.issuePackAmountPositive;
+    case "base_unit_invalid":
+      return copy.issueBaseUnitInvalid;
+    case "price_positive":
+      return copy.issuePricePositive;
+    case "price_fraction":
+      return copy.issuePriceFraction;
+    case "moq_positive":
+      return copy.issueMoqPositive;
+    case "step_positive":
+      return copy.issueStepPositive;
+    case "availability_invalid":
+      return copy.issueAvailabilityInvalid;
+  }
+}
+
+function importChangeLabel(change: CatalogImportChange, copy: ImportScreenCopy): string {
+  switch (change.kind) {
+    case "new_position":
+      return copy.changeNewPosition
+        .replace("{title}", change.title)
+        .replace("{price}", String(change.price));
+    case "title":
+      return copy.changeTitle.replace("{from}", change.from).replace("{to}", change.to);
+    case "price":
+      return copy.changePrice
+        .replace(
+          "{from}",
+          change.from === null ? copy.changePriceUnknown : String(change.from),
+        )
+        .replace("{to}", String(change.to));
+    case "moq":
+      return copy.changeMoq
+        .replace("{from}", String(change.from))
+        .replace("{to}", String(change.to));
+    case "step":
+      return copy.changeStep
+        .replace("{from}", String(change.from))
+        .replace("{to}", String(change.to));
+  }
+}
+
+function importStatusLabel(status: EnrichedRowStatus, copy: ImportScreenCopy): string {
+  switch (status) {
+    case "added":
+      return copy.statusAdded;
+    case "updated":
+      return copy.statusUpdated;
+    case "unchanged":
+      return copy.statusUnchanged;
+    case "error":
+      return copy.statusError;
+  }
+}
 
 /**
  * A preview id must be unique for the whole browser session, not just for one
@@ -210,12 +286,22 @@ export function SupplierImport(): ReactNode {
                         <tr key={row.rowNumber}>
                           <td data-label={upload.colRow}>{row.rowNumber}</td>
                           <td data-label={upload.colSku}>{row.sku ?? "—"}</td>
-                          <td data-label={upload.colStatus}>{row.status}</td>
+                          <td data-label={upload.colStatus}>
+                            {importStatusLabel(row.status, upload)}
+                          </td>
                           <td data-label={upload.colChanges}>
-                            {row.changes.join("; ") || "—"}
+                            {row.changeDetails.length > 0
+                              ? row.changeDetails
+                                  .map((change) => importChangeLabel(change, upload))
+                                  .join("; ")
+                              : row.changes.join("; ") || "—"}
                           </td>
                           <td data-label={upload.colErrors}>
-                            {row.errors.join("; ") || "—"}
+                            {row.issues.length > 0
+                              ? row.issues
+                                  .map((issue) => importIssueLabel(issue, upload))
+                                  .join("; ")
+                              : row.errors.join("; ") || "—"}
                           </td>
                         </tr>
                       ))}

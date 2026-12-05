@@ -17,7 +17,9 @@ import {
   checkOrderQuantity,
   defaultOrderQuantity,
   unitPrice,
+  type PackagingSpec,
   type QuantityCheck,
+  type QuantityProblem,
 } from "@/domain/packaging";
 import { availabilityLabel, describePackaging } from "@/components/format";
 import { ProductArt } from "@/components/ProductArt";
@@ -32,6 +34,27 @@ import {
 } from "@/components/primitives";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 import { toSafeError } from "@/domain/errors";
+import type { Messages } from "@/app/i18n";
+
+/**
+ * The domain keeps typed quantity problems and Russian fallback messages.
+ * Present the same problem from the active locale catalogue so a Kazakh form
+ * never prints a Russian repair instruction.
+ */
+function quantityProblemMessage(
+  reason: QuantityProblem,
+  spec: PackagingSpec,
+  copy: Messages["buyerScreens"]["offerDetail"],
+): string {
+  switch (reason) {
+    case "not_positive_integer":
+      return copy.invalidQuantity;
+    case "below_moq":
+      return copy.belowMoq.replace("{moq}", String(spec.moq));
+    case "not_step_multiple":
+      return copy.stepMultiple.replace("{step}", String(spec.orderStep));
+  }
+}
 
 function observedAtLabel(observedAt: string | null, unknownLabel: string): string {
   return observedAt ? new Date(observedAt).toLocaleString("ru-KZ") : unknownLabel;
@@ -92,7 +115,7 @@ export function BuyerOfferDetail(): ReactNode {
   // top of five, or one unit that rounds an off-step seven up to eight) is
   // never rejected as if it were the whole line.
   const parsedIncrement = quantityInput.trim() === "" ? NaN : Number(quantityInput);
-  const incrementCheck: QuantityCheck =
+  const baseCheck: QuantityCheck =
     !Number.isInteger(parsedIncrement) || parsedIncrement <= 0
       ? {
           ok: false,
@@ -100,6 +123,12 @@ export function BuyerOfferDetail(): ReactNode {
           message: b.offerDetail.invalidQuantity,
         }
       : checkOrderQuantity(existingQuantity + parsedIncrement, offer.packaging);
+  const incrementCheck: QuantityCheck = baseCheck.ok
+    ? baseCheck
+    : {
+        ...baseCheck,
+        message: quantityProblemMessage(baseCheck.reason, offer.packaging, b.offerDetail),
+      };
   const lineTotal =
     price && incrementCheck.ok ? multiplyMoney(price, parsedIncrement) : null;
 

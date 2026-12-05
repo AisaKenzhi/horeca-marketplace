@@ -203,6 +203,26 @@ export interface SupplierMessages {
     readonly colStatus: string;
     readonly colChanges: string;
     readonly colErrors: string;
+    readonly statusAdded: string;
+    readonly statusUpdated: string;
+    readonly statusUnchanged: string;
+    readonly statusError: string;
+    readonly issueMissingColumns: string;
+    readonly issueSkuRequired: string;
+    readonly issueUnitsPositive: string;
+    readonly issuePackAmountPositive: string;
+    readonly issueBaseUnitInvalid: string;
+    readonly issuePricePositive: string;
+    readonly issuePriceFraction: string;
+    readonly issueMoqPositive: string;
+    readonly issueStepPositive: string;
+    readonly issueAvailabilityInvalid: string;
+    readonly changeNewPosition: string;
+    readonly changeTitle: string;
+    readonly changePrice: string;
+    readonly changePriceUnknown: string;
+    readonly changeMoq: string;
+    readonly changeStep: string;
     readonly errorsPrefix: string;
     readonly errorsSuffixFull: string;
     readonly noChanges: string;
@@ -548,6 +568,29 @@ export const supplierRu: SupplierMessages = {
     colStatus: "Статус",
     colChanges: "Изменения",
     colErrors: "Ошибки",
+    statusAdded: "Добавлено",
+    statusUpdated: "Обновлено",
+    statusUnchanged: "Без изменений",
+    statusError: "Ошибка",
+    issueMissingColumns: "Отсутствуют обязательные колонки: {columns}",
+    issueSkuRequired: "sku: обязательное значение",
+    issueUnitsPositive: "units_per_sell_unit: должно быть целым положительным числом",
+    issuePackAmountPositive: "pack_amount: должно быть положительным числом",
+    issueBaseUnitInvalid: "pack_base_unit: ожидается kg, l или piece",
+    issuePricePositive:
+      "price_per_sell_unit: должно быть целым положительным числом (тенге)",
+    issuePriceFraction:
+      "price_per_sell_unit: не принимаем дробную цену без явного подтверждения",
+    issueMoqPositive: "moq: должно быть целым положительным числом",
+    issueStepPositive: "order_step: должно быть целым положительным числом",
+    issueAvailabilityInvalid:
+      "availability: ожидается in_stock, low_stock, out_of_stock или on_request",
+    changeNewPosition: "новая позиция: {title}, цена {price}",
+    changeTitle: "название: «{from}» → «{to}»",
+    changePrice: "цена: {from} → {to}",
+    changePriceUnknown: "не указана",
+    changeMoq: "MOQ: {from} → {to}",
+    changeStep: "шаг: {from} → {to}",
     errorsPrefix: "Импорт не применён. Исправьте ошибки в ",
     errorsSuffixFull: " строках. Каталог не меняется.",
     noChanges: "Изменений нет. Повтор файла не создаёт дубликаты.",
@@ -905,6 +948,28 @@ export const supplierKk: SupplierMessages = {
     colStatus: "Мәртебе",
     colChanges: "Өзгерістер",
     colErrors: "Қателер",
+    statusAdded: "Қосылды",
+    statusUpdated: "Жаңартылды",
+    statusUnchanged: "Өзгеріссіз",
+    statusError: "Қате",
+    issueMissingColumns: "Міндетті бағандар жоқ: {columns}",
+    issueSkuRequired: "sku: міндетті мән",
+    issueUnitsPositive: "units_per_sell_unit: бүтін оң сан болуы керек",
+    issuePackAmountPositive: "pack_amount: оң сан болуы керек",
+    issueBaseUnitInvalid: "pack_base_unit: kg, l немесе piece күтіледі",
+    issuePricePositive: "price_per_sell_unit: бүтін оң сан (теңге) болуы керек",
+    issuePriceFraction:
+      "price_per_sell_unit: бөлшек бағаны нақты растаусыз қабылдамаймыз",
+    issueMoqPositive: "moq: бүтін оң сан болуы керек",
+    issueStepPositive: "order_step: бүтін оң сан болуы керек",
+    issueAvailabilityInvalid:
+      "availability: in_stock, low_stock, out_of_stock немесе on_request күтіледі",
+    changeNewPosition: "жаңа позиция: {title}, бағасы {price}",
+    changeTitle: "атауы: «{from}» → «{to}»",
+    changePrice: "бағасы: {from} → {to}",
+    changePriceUnknown: "көрсетілмеген",
+    changeMoq: "MOQ: {from} → {to}",
+    changeStep: "қадам: {from} → {to}",
     errorsPrefix: "Импорт қолданылмады. ",
     errorsSuffixFull: " жолдағы қателерді түзетіңіз. Каталог өзгермейді.",
     noChanges: "Өзгерістер жоқ. Файлды қайталау көшірме жасамайды.",

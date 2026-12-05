@@ -78,6 +78,8 @@ export interface BuyerMessages {
   readonly offerDetail: {
     readonly observedUnknown: string;
     readonly invalidQuantity: string;
+    readonly belowMoq: string;
+    readonly stepMultiple: string;
     readonly eyebrow: string;
     readonly priceAndTerms: string;
     readonly roleCannotEditBasket: string;
@@ -259,6 +261,8 @@ export const buyerRu: BuyerMessages = {
   offerDetail: {
     observedUnknown: "неизвестно",
     invalidQuantity: "Количество должно быть целым положительным числом.",
+    belowMoq: "Минимальный заказ по позиции: {moq}.",
+    stepMultiple: "Количество должно быть кратно шагу {step}.",
     eyebrow: "Каталог",
     priceAndTerms: "Цена и условия",
     roleCannotEditBasket:
@@ -451,6 +455,8 @@ export const buyerKk: BuyerMessages = {
   offerDetail: {
     observedUnknown: "белгісіз",
     invalidQuantity: "Саны бүтін оң сан болуы керек.",
+    belowMoq: "Позиция бойынша ең аз тапсырыс: {moq}.",
+    stepMultiple: "Саны {step} қадамына еселі болуы керек.",
     eyebrow: "Каталог",
     priceAndTerms: "Баға және шарттар",
     roleCannotEditBasket:

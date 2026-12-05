@@ -853,6 +853,9 @@ textarea:disabled {
 }
 
 /* Separate authenticated account vertical; it intentionally has no demo banner or persona switcher. */
+.account-lang-scope {
+  display: contents;
+}
 .account-page {
   width: min(calc(100% - 2rem), 760px);
   margin: 1.25rem auto 2rem;
