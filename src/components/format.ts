@@ -23,7 +23,27 @@ const BASE_UNIT_LABELS: Record<BaseUnit, string> = {
 };
 
 function normalize(text: string): string {
-  return text.toLowerCase().replace(/,/g, ".").replace(/\s+/g, " ").trim();
+  return text
+    .toLowerCase()
+    .replace(/,/g, ".")
+    .replace(/[×]/g, "x")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Matches a token sequence, not an arbitrary substring: `1 л` must not match
+ * inside `бутылка` (the letter `л`) or `1000 л`, and `6 × 1 кг` must not match
+ * inside `16 × 1 кг`. Digits, letters and decimal separators are token
+ * boundaries; `×`/`x` are equivalent and whitespace is flexible (`1л`, `1 л`).
+ */
+function mentionsSequence(normalizedLabel: string, sequence: string): boolean {
+  const pattern = normalize(sequence).split(" ").map(escapeRegex).join("\\s*");
+  return new RegExp(`(?<![0-9a-zа-яё])${pattern}(?![0-9a-zа-яё])`).test(normalizedLabel);
 }
 
 /**
@@ -34,15 +54,11 @@ function normalize(text: string): string {
  */
 function labelMentionsSize(label: string, amount: number, unitLabel: string): boolean {
   const normalized = normalize(label);
-  const amountText = String(amount);
-  if (
-    normalized.includes(`${amountText} ${unitLabel}`) ||
-    normalized.includes(`${amountText}${unitLabel}`)
-  ) {
-    return true;
-  }
-  // A bare unit label ("кг", "л") for a single-unit pack already states it.
-  return amount === 1 && normalized.includes(unitLabel);
+  // A bare unit label ("кг", "л", "шт.") states the size only for a
+  // single-unit pack, and only as the whole label: substring matching would
+  // read the `л` inside "бутылка" as "1 л".
+  if (amount === 1 && normalized === unitLabel) return true;
+  return mentionsSequence(normalized, `${amount} ${unitLabel}`);
 }
 
 /**
@@ -57,7 +73,7 @@ export function describePackaging(offer: SupplierOffer): string {
 
   if (sellUnit.unitsPerSellUnit > 1) {
     const descriptor = `${sellUnit.unitsPerSellUnit} × ${amountText}`;
-    return normalize(sellUnit.label).includes(normalize(descriptor))
+    return mentionsSequence(normalize(sellUnit.label), descriptor)
       ? sellUnit.label
       : `${sellUnit.label} · ${descriptor}`;
   }

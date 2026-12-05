@@ -65,4 +65,23 @@ describe("describePackaging — UI-POLISH-01 pack badge", () => {
       "бут. 0,5 л",
     );
   });
+
+  it("does not treat a unit letter inside a word as the stated size", () => {
+    // Devin Review regression: `л` inside "бутылка" used to hide `1 л`.
+    expect(describePackaging(offerWith(packagingWith("бутылка", 1, 1, "l")))).toBe(
+      "бутылка · 1 л",
+    );
+  });
+
+  it("does not match a size inside a larger amount", () => {
+    expect(describePackaging(offerWith(packagingWith("мешок 15 кг", 1, 5, "kg")))).toBe(
+      "мешок 15 кг · 5 кг",
+    );
+  });
+
+  it("does not match a multipack descriptor inside a larger count", () => {
+    expect(
+      describePackaging(offerWith(packagingWith("короб 16 × 1 кг", 6, 1, "kg"))),
+    ).toBe("короб 16 × 1 кг · 6 × 1 кг");
+  });
 });
