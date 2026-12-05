@@ -1,0 +1,66 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-05T23:37:40.788Z",
+  "screens": {
+    "1440-landing": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "description": "B2B-закупки для кафе, ресторанов и отелей: каталог, сравнение фасовок и согласование условий.",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/",
+      "ogLocale": "ru_RU",
+      "jsonLd": true
+    },
+    "1440-about": {
+      "htmlLang": "ru",
+      "title": "Как устроены закупки — HoReCa Marketplace",
+      "description": "Как HoReCa собирает потребность заведения, сравнивает предложения и явно согласует изменения. Честные границы интерфейса.",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about",
+      "ogLocale": "ru_RU",
+      "jsonLd": false
+    },
+    "1440-for-suppliers": {
+      "htmlLang": "ru",
+      "title": "Поставщикам HoReCa — HoReCa Marketplace",
+      "description": "Каталог, заявки и согласование условий для поставщиков HoReCa в одном рабочем пространстве.",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers",
+      "ogLocale": "ru_RU",
+      "jsonLd": false
+    },
+    "390-landing": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "description": "B2B-закупки для кафе, ресторанов и отелей: каталог, сравнение фасовок и согласование условий.",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/",
+      "ogLocale": "ru_RU",
+      "jsonLd": true
+    },
+    "390-about": {
+      "htmlLang": "ru",
+      "title": "Как устроены закупки — HoReCa Marketplace",
+      "description": "Как HoReCa собирает потребность заведения, сравнивает предложения и явно согласует изменения. Честные границы интерфейса.",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about",
+      "ogLocale": "ru_RU",
+      "jsonLd": false
+    },
+    "390-for-suppliers": {
+      "htmlLang": "ru",
+      "title": "Поставщикам HoReCa — HoReCa Marketplace",
+      "description": "Каталог, заявки и согласование условий для поставщиков HoReCa в одном рабочем пространстве.",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers",
+      "ogLocale": "ru_RU",
+      "jsonLd": false
+    }
+  },
+  "artifacts": {
+    "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /catalog\nDisallow: /basket\nDisallow: /lists\nDisallow: /documents\nDisallow: /procurement\nDisallow: /notifications\nDisallow: /settings\nDisallow: /team\nDisallow: /supplier\nDisallow: /operator\nDisallow: /admin\nDisallow: /demo\n\nSitemap: http://localhost:4173/sitemap.xml\n",
+    "sitemapXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>http://localhost:4173/</loc>\n    <lastmod>2026-12-05</lastmod>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>http://localhost:4173/about</loc>\n    <lastmod>2026-12-05</lastmod>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>http://localhost:4173/for-suppliers</loc>\n    <lastmod>2026-12-05</lastmod>\n    <priority>0.8</priority>\n  </url>\n</urlset>\n"
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}
