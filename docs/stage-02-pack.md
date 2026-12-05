@@ -1,0 +1,106 @@
+# STAGE-02 — локальная репетиция release candidate
+
+Пакет задачи roadmap **17 · STAGE-02**. Среда доказательств — **local**:
+локальный Supabase стек (loopback), свежая сборка текущего checkout,
+loopback preview. Hosted staging и production не существуют и здесь не
+появляются: владелец scoped STAGE-01 на «Supabase, но только локальный стек»
+(см. [blocker-decision-briefs.md](blocker-decision-briefs.md)). Поэтому это
+доказательство уровня **local**, а не staging или production.
+
+## Что сдаёт задача
+
+- **Скрипт** `scripts/release-candidate-rehearsal.mjs` (`npm run rehearse:release`)
+  — единственный источник процедуры. Он прогоняет на одном candidate SHA:
+
+  1. **Чистая установка и локальный гейт** — `git archive HEAD` в отдельный
+     каталог (никогда не рабочее дерево и не `.env`-файлы), `npm ci`,
+     `npm run format`, `npm run verify` (lint → typecheck → unit tests →
+     build). Фиксируется sha256 `dist/index.html` и число asset-файлов.
+  2. **Upgrade миграций** — БД пересобирается в схему **предыдущего**
+     candidate (merge REL-BACKUP-01 `e2cdcf6`, 17 миграций), затем в неё
+     вставляются синтетические строки (buyer- и supplier-организация под
+     фиктивным `auth.users`, вставка от имени этого пользователя как в
+     существующих smoke), после чего накатываются **новые** миграции
+     candidate (`20261203130000`, `20261203140000`) отдельными
+     транзакциями — как при деплое. Проверяется: строки выжили, новая
+     таблица `private.local_abuse_windows` появилась, история миграций
+     содержит ровно base + новые, а **pgTAP candidate проходит на
+     апгрейженной схеме с уже существующими данными**.
+  3. **Rollback упавшей миграции и forward-fix** — файл миграции с ошибкой
+     посередине применяется одной транзакцией: Postgres откатывает его
+     целиком (проверяется, что объектов не осталось), затем исправленный
+     forward-fix применяется успешно. Supabase миграции forward-only, поэтому
+     «откат» здесь — атомарный rollback транзакции + forward-fix, а не
+     down-миграции.
+  4. **Backup/restore rehearsal** — существующая процедура REL-BACKUP-01
+     (`scripts/supabase-backup-restore-rehearsal.mjs`) перезапускается на этом
+     candidate: дамп `public` + `private`, восстановление в изолированную БД,
+     построчная сверка, RLS/политики/grants.
+  5. **PostgREST и конкурентность** — `supabase-import-postgrest-smoke.mjs`
+     и `supabase-buyer-request-concurrency-smoke.mjs` на том же стеке.
+  6. **Smoke собранного demo-артефакта** — loopback `vite preview` отдаёт
+     `/`, `/catalog`, `/basket`, `/admin`, `/about` (200 + SPA shell).
+  7. **Финальное состояние** — `supabase db reset` и `supabase test db`
+     возвращают локальный стек в чистое состояние candidate и подтверждают
+     pgTAP.
+
+- **Evidence JSON** — `docs/stage-02/rehearsal-<runId>.json` (run id, SHA
+  candidate и base, версии node/npm/Supabase CLI/psql/Postgres, каждая фаза с
+  длительностью и деталями, sha256 артефакта). Скрипт пишет его в
+  `test-results/stage-02/`, финальный прогон копируется в `docs/stage-02/`.
+
+- **Guard'ы**: `DB_URL`/`API_URL` только loopback (hosted отклоняется до любых
+  действий), connection settings передаются через env (`PG*`), а не argv;
+  lock-файл не даёт двум прогонам одновременно ресетить общий локальный стек;
+  секреты/URL редактируются в сообщениях об ошибках.
+
+## Как запускать
+
+```bash
+npx supabase start            # локальный стек
+npm run rehearse:release      # полная репетиция, evidence в test-results/stage-02/
+```
+
+Переменные: `STAGE02_BASE_SHA` (по умолчанию `e2cdcf6` — предыдущий candidate
+для upgrade-пути), `DB_URL`/`API_URL`/`ANON_KEY`/`JWT_SECRET` (иначе берутся из
+`supabase status -o env`). `STAGE02_REUSE_CLEAN_INSTALL=1` — только для
+разработки самого скрипта (переиспользует прошлую чистую установку); в
+доказательном прогоне не используется.
+
+Зависимости хоста: `psql`/`pg_dump` 17 (postgresql-client) — версия клиента
+совпадает с локальным Postgres 17.12; сам скрипт fail-fast'ит с понятной
+ошибкой, если клиента нет.
+
+## Результаты (финальный прогон)
+
+<!-- results -->
+
+## Что это доказывает и что нет
+
+**Доказывает (local):** release candidate собирается из committed-дерева
+чистой установкой; миграции candidate накатываются на схему предыдущего
+candidate с данными и не теряют строки; pgTAP проходит на апгрейженной БД;
+упавшая миграция откатывается атомарно, forward-fix работает; backup/restore,
+PostgREST и concurrency smokes проходят; собранный demo-артефакт отвечает на
+ключевые маршруты; финальный reset возвращает чистое состояние.
+
+**Не доказывает:** hosted staging/production deploy, реальные нагрузки и
+данные, off-site backup, RPO/RTO продакшена, безопасность инфраструктуры,
+юридическую или платёжную готовность. CI (`ci.yml`, `supabase-db.yml`) на
+каждом push отдельно прогоняет clean build, ephemeral pgTAP/PostgREST и
+backup/restore; локальная репетиция добавляет upgrade/forward-fix и
+согласованность артефакта с candidate SHA.
+
+## Recovery / rollback
+
+- **Миграция candidate сломалась на локальном/эфемерном стеке:** Postgres
+  откатывает файл транзакцией (проверено фазой 3); исправление выпускается
+  forward-fix миграцией, down-миграции не используются.
+- **Данные повреждены:** `scripts/supabase-backup-restore-rehearsal.mjs`
+  восстанавливает снимок в изолированную БД и сверяет его построчно; на
+  локальном стеке чистое состояние возвращается `npx supabase db reset`.
+- **Плохой demo-артефакт:** демо — статика; откат — пересобрать предыдущий
+  integration SHA и заменить `/var/www/horeca-demo` (никаких серверных
+  данных и миграций не затрагивается).
+- **Hosted staging:** отсутствует по решению владельца; появится только
+  отдельным PR с доступами, секретами и runbook, без изменения этого контракта.
