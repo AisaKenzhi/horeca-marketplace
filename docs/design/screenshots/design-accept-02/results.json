@@ -1,0 +1,411 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-05T17:36:38.349Z",
+  "build": "local mocked Supabase (VITE_SUPABASE_URL=http://127.0.0.1:4173)",
+  "shots": [
+    {
+      "name": "buyer-catalog",
+      "width": 1440,
+      "height": 900,
+      "file": "buyer-catalog-1440.png"
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 390,
+      "height": 844,
+      "file": "buyer-catalog-390.png"
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 320,
+      "height": 568,
+      "file": "buyer-catalog-320.png"
+    },
+    {
+      "name": "buyer-sidebar-brand",
+      "width": 1440,
+      "file": "buyer-sidebar-brand-1440.png"
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 1440,
+      "height": 900,
+      "file": "buyer-catalog-kk-1440.png"
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 390,
+      "height": 844,
+      "file": "buyer-catalog-kk-390.png"
+    },
+    {
+      "name": "buyer-mobile-nav-kk",
+      "width": 390,
+      "file": "buyer-mobile-nav-kk-390.png"
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 1440,
+      "height": 900,
+      "file": "buyer-notifications-1440.png"
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 390,
+      "height": 844,
+      "file": "buyer-notifications-390.png"
+    },
+    {
+      "name": "buyer-notifications-kk",
+      "width": 390,
+      "height": 844,
+      "file": "buyer-notifications-kk-390.png"
+    },
+    {
+      "name": "admin-health",
+      "width": 1440,
+      "height": 900,
+      "file": "admin-health-1440.png"
+    },
+    {
+      "name": "admin-health",
+      "width": 390,
+      "height": 844,
+      "file": "admin-health-390.png"
+    },
+    {
+      "name": "admin-health",
+      "width": 320,
+      "height": 568,
+      "file": "admin-health-320.png"
+    },
+    {
+      "name": "admin-cases",
+      "width": 1440,
+      "height": 900,
+      "file": "admin-cases-1440.png"
+    },
+    {
+      "name": "admin-cases",
+      "width": 390,
+      "height": 844,
+      "file": "admin-cases-390.png"
+    },
+    {
+      "name": "admin-cases",
+      "width": 320,
+      "height": 568,
+      "file": "admin-cases-320.png"
+    },
+    {
+      "name": "account-privacy",
+      "width": 1440,
+      "file": "account-privacy-1440.png"
+    },
+    {
+      "name": "account-privacy",
+      "width": 390,
+      "file": "account-privacy-390.png"
+    },
+    {
+      "name": "account-close-confirm",
+      "width": 1440,
+      "file": "account-close-confirm-1440.png"
+    }
+  ],
+  "overflow": [
+    {
+      "name": "buyer-catalog",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "buyer-catalog-kk",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "buyer-notifications",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "admin-health",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 320,
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 390,
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 430,
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 768,
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 1024,
+      "documentWidth": 1024,
+      "viewportWidth": 1024,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 1440,
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "ok": true
+    },
+    {
+      "name": "admin-cases",
+      "width": 640,
+      "documentWidth": 640,
+      "viewportWidth": 640,
+      "ok": true
+    }
+  ],
+  "semantics": {
+    "buyerCatalogRu": {
+      "heading": "Всё для вашей кухни",
+      "packagingUnit": "мешок 5 кг",
+      "noLatinUnit": true
+    },
+    "sidebarBrand": {
+      "visible": true,
+      "sidebarWidth": 181,
+      "compactTaglineHidden": true,
+      "name": "horeca."
+    },
+    "mobileNav": {
+      "visible": true,
+      "labels": [
+        "▤Каталог",
+        "Себет",
+        "→Сатып алулар"
+      ],
+      "svgIcon": true
+    },
+    "notificationsRu": {
+      "heading": "Уведомления",
+      "emptyState": "Демо-"
+    },
+    "notificationsKk": {
+      "heading": "Хабарламалар"
+    },
+    "adminHealth": {
+      "heading": "Наблюдаемость",
+      "overall": "Недоступно",
+      "honestBoundary": "Внешний мониторинг, оповещения, пейджер и сбор логов не подключены. Экран показывает только доступность локальных вызовов из текущей сессии; это не health-эндпоинт staging или prod"
+    },
+    "adminCases": {
+      "heading": "Обращения",
+      "emptyOrList": "Открыть обращение"
+    },
+    "accountPrivacy": {
+      "heading": "Данные и конфиденциальность",
+      "noticeVersion": "Версия уведомления: 2026-12-02. Вы вошли как acceptance.buyer@example.test. Экспорт отдаёт только собственные строки; чужие организации, участники и приглашения в него не попадают.",
+      "closureTitle": "Закрытие аккаунта",
+      "closeDisabledBeforeConfirmation": true,
+      "closeDisabledAfterConfirmation": false
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "finishedAt": "2026-12-05T17:36:54.616Z"
+}
