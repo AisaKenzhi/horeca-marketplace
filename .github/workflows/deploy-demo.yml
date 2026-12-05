@@ -68,6 +68,10 @@ jobs:
           VITE_BASE: "/${{ github.event.repository.name }}/"
         run: npm run build
 
+      # This Pages deployment is a preview, not the indexed production origin.
+      # The built artifact is indexable, so keep the preview out of search
+      # indexes explicitly (VITE_NOINDEX is not used here because the deploy
+      # workflow must also work for local preview builds).
       - name: Copy SPA fallback and block search indexing
         run: |
           cp dist/index.html dist/404.html

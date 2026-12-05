@@ -47,6 +47,7 @@ import type { Membership } from "@/domain/entities";
 import type { Messages } from "@/app/i18n";
 import { MESSAGES } from "@/app/i18n";
 import { DEMO_TOOLS_ENABLED } from "@/app/demoTools";
+import { SeoManager } from "@/app/SeoManager";
 
 const AccountWorkspace = lazy(async () => {
   const module = await import("@/features/account/AccountWorkspace");
@@ -448,64 +449,67 @@ function BuyerCatalogRoute(): ReactNode {
 
 export function App(): ReactNode {
   return (
-    <Routes>
-      <Route
-        path="/account/*"
-        element={
-          // The account path is Russian-only in this slice. Mark the whole
-          // subtree `lang="ru"` so assistive tech never reads Russian account
-          // controls with the Kazakh document language chosen on the demo.
-          <div lang="ru" className="account-lang-scope">
-            <Suspense
-              fallback={
-                <main className="account-page">
-                  <p className="loading">{MESSAGES.ru.common.loading}</p>
-                </main>
-              }
-            >
-              <AccountWorkspace />
-            </Suspense>
-          </div>
-        }
-      />
-
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Landing />} />
-        <Route path="/demo" element={<Navigate to="/" replace />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/for-suppliers" element={<ForSuppliers />} />
-      </Route>
-
-      <Route element={<AppShell />}>
-        <Route path="/catalog" element={<BuyerCatalogRoute />} />
-        <Route path="/catalog/:offerId" element={<BuyerOfferDetail />} />
-        <Route path="/basket" element={<BuyerBasket />} />
-        <Route path="/basket/review" element={<BasketReview />} />
-        <Route path="/lists" element={<BuyerLists />} />
-        <Route path="/documents" element={<DocumentsPage />} />
-        <Route path="/procurement" element={<BuyerProcurement />} />
-        <Route path="/procurement/:id" element={<BuyerProcurementDetail />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="/settings" element={<BuyerSettings />} />
-        <Route path="/team" element={<BuyerTeam />} />
-        <Route path="/supplier" element={<SupplierOverview />} />
-        <Route path="/supplier/orders" element={<SupplierOrders />} />
-        <Route path="/supplier/orders/:suborderId" element={<SupplierOrderDetail />} />
+    <>
+      <SeoManager />
+      <Routes>
         <Route
-          path="/supplier/orders/:suborderId/fulfillment"
-          element={<SupplierFulfillment />}
+          path="/account/*"
+          element={
+            // The account path is Russian-only in this slice. Mark the whole
+            // subtree `lang="ru"` so assistive tech never reads Russian account
+            // controls with the Kazakh document language chosen on the demo.
+            <div lang="ru" className="account-lang-scope">
+              <Suspense
+                fallback={
+                  <main className="account-page">
+                    <p className="loading">{MESSAGES.ru.common.loading}</p>
+                  </main>
+                }
+              >
+                <AccountWorkspace />
+              </Suspense>
+            </div>
+          }
         />
-        <Route path="/supplier/catalog" element={<SupplierCatalog />} />
-        <Route path="/supplier/catalog/:offerId" element={<SupplierOfferEdit />} />
-        <Route path="/supplier/import" element={<SupplierImport />} />
-        <Route path="/supplier/conditions" element={<SupplierConditions />} />
-        <Route path="/supplier/profile" element={<SupplierProfilePage />} />
-        <Route path="/operator" element={<OperatorCockpit />} />
-        <Route path="/operator/audit" element={<AuditPage />} />
-        <Route path="/admin/*" element={<AdminGate />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/demo" element={<Navigate to="/" replace />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/for-suppliers" element={<ForSuppliers />} />
+        </Route>
+
+        <Route element={<AppShell />}>
+          <Route path="/catalog" element={<BuyerCatalogRoute />} />
+          <Route path="/catalog/:offerId" element={<BuyerOfferDetail />} />
+          <Route path="/basket" element={<BuyerBasket />} />
+          <Route path="/basket/review" element={<BasketReview />} />
+          <Route path="/lists" element={<BuyerLists />} />
+          <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/procurement" element={<BuyerProcurement />} />
+          <Route path="/procurement/:id" element={<BuyerProcurementDetail />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/settings" element={<BuyerSettings />} />
+          <Route path="/team" element={<BuyerTeam />} />
+          <Route path="/supplier" element={<SupplierOverview />} />
+          <Route path="/supplier/orders" element={<SupplierOrders />} />
+          <Route path="/supplier/orders/:suborderId" element={<SupplierOrderDetail />} />
+          <Route
+            path="/supplier/orders/:suborderId/fulfillment"
+            element={<SupplierFulfillment />}
+          />
+          <Route path="/supplier/catalog" element={<SupplierCatalog />} />
+          <Route path="/supplier/catalog/:offerId" element={<SupplierOfferEdit />} />
+          <Route path="/supplier/import" element={<SupplierImport />} />
+          <Route path="/supplier/conditions" element={<SupplierConditions />} />
+          <Route path="/supplier/profile" element={<SupplierProfilePage />} />
+          <Route path="/operator" element={<OperatorCockpit />} />
+          <Route path="/operator/audit" element={<AuditPage />} />
+          <Route path="/admin/*" element={<AdminGate />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
 

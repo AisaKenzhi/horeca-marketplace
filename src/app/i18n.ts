@@ -555,6 +555,13 @@ export interface Messages {
     readonly openQueue: string;
     readonly about: string;
   };
+  /** SEO-01: per-route document metadata for the public pages. */
+  readonly seo: {
+    readonly siteName: string;
+    readonly home: { readonly title: string; readonly description: string };
+    readonly about: { readonly title: string; readonly description: string };
+    readonly forSuppliers: { readonly title: string; readonly description: string };
+  };
   /** Strings extracted from buyer screens by LOC-01. */
   readonly buyerScreens: BuyerMessages;
   /** Strings extracted from supplier screens by LOC-01. */
@@ -1191,6 +1198,24 @@ const ru: Messages = {
     queueHint: "Синтетическую очередь можно открыть отдельно.",
     openQueue: "Открыть очередь оператора",
     about: "О проекте",
+  },
+  seo: {
+    siteName: "HoReCa Marketplace",
+    home: {
+      title: "HoReCa Marketplace — закупки для заведений",
+      description:
+        "B2B-закупки для кафе, ресторанов и отелей: каталог, сравнение фасовок и согласование условий.",
+    },
+    about: {
+      title: "Как устроены закупки — HoReCa Marketplace",
+      description:
+        "Как HoReCa собирает потребность заведения, сравнивает предложения и явно согласует изменения. Честные границы интерфейса.",
+    },
+    forSuppliers: {
+      title: "Поставщикам HoReCa — HoReCa Marketplace",
+      description:
+        "Каталог, заявки и согласование условий для поставщиков HoReCa в одном рабочем пространстве.",
+    },
   },
   buyerScreens: buyerRu,
   supplierScreens: supplierRu,

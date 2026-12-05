@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /catalog
+Disallow: /basket
+Disallow: /lists
+Disallow: /documents
+Disallow: /procurement
+Disallow: /notifications
+Disallow: /settings
+Disallow: /team
+Disallow: /supplier
+Disallow: /operator
+Disallow: /admin
+Disallow: /demo
+
+Sitemap: http://localhost:4173/sitemap.xml
