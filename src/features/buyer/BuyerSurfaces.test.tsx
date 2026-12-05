@@ -46,7 +46,7 @@ describe("DocumentsPage — BUY-SCREENS-01 honest empty surface", () => {
 
     expect(screen.getByRole("heading", { name: "Документы", level: 1 })).toBeVisible();
     expect(
-      screen.getByText(/счета, накладные и реальные файлы не создаются/),
+      screen.getByText(/Счета, накладные и реальные файлы не создаются/),
     ).toBeVisible();
     expect(screen.getByText(/не показывать «Скачать»/)).toBeVisible();
     expect(screen.getByRole("link", { name: "К закупкам" })).toHaveAttribute(

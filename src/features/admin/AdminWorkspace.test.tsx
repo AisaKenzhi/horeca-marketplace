@@ -91,7 +91,7 @@ const overview: AdminOverview = {
         id: "40000000-0000-4000-8000-000000000001",
         supplier_organization_id: supplierOrgId,
         product_id: null,
-        supplier_sku: "DEMO-SKU-1",
+        supplier_sku: "SAMPLE-SKU-1",
         title: "Синтетический рис",
         category: "Бакалея",
         sell_unit_label: "мешок 5 кг",
@@ -326,7 +326,7 @@ describe("Admin read-only sections", () => {
 
     const table = await screen.findByRole("region", { name: "Видимые заявки" });
     expect(within(table).getByText("Synthetic buyer org")).toBeVisible();
-    expect(within(table).getByText("Отправлена (демо)")).toBeVisible();
+    expect(within(table).getByText("Отправлена")).toBeVisible();
     expect(within(table).getByText("3")).toBeVisible();
     expect(within(table).queryAllByRole("link")).toHaveLength(0);
     expect(

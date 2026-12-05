@@ -24,7 +24,6 @@ export function Landing(): ReactNode {
     <div className="landing">
       <section className="hero" aria-labelledby="landing-title">
         <div className="hero-copy">
-          <p className="hero-badge">{m.heroBadge}</p>
           <p className="eyebrow">{m.heroEyebrow}</p>
           <h1 id="landing-title">
             {m.heroTitle}

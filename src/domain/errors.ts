@@ -97,5 +97,5 @@ export function toSafeError(e: unknown): {
       : { code: e.code, message: e.message };
   }
   // Anything else is internal: never leak the raw message to the user.
-  return { code: "internal", message: "Произошла внутренняя ошибка (демо)." };
+  return { code: "internal", message: "Произошла внутренняя ошибка." };
 }

@@ -138,7 +138,7 @@ export function SupplierOfferEdit(): ReactNode {
             <label className="field">
               <span>{edit.coefficientLabel}</span>
               <input
-                value={`${baseUnits} ${offer.packaging.sellUnit.packSize.baseUnit}`}
+                value={`${baseUnits} ${messages.format.units[offer.packaging.sellUnit.packSize.baseUnit]}`}
                 readOnly
                 disabled
               />
@@ -159,7 +159,7 @@ export function SupplierOfferEdit(): ReactNode {
             <label className="field">
               <span>
                 {edit.pricePerPrefix}
-                {offer.packaging.sellUnit.packSize.baseUnit}
+                {messages.format.units[offer.packaging.sellUnit.packSize.baseUnit]}
               </span>
               <input
                 value={

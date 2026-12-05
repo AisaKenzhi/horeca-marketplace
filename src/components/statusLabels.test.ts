@@ -63,11 +63,11 @@ describe("status labels follow the active locale", () => {
     );
   });
 
-  it("covers every payment state and keeps the demo disclaimer", () => {
+  it("covers every payment state and keeps the payment disclaimer", () => {
     for (const status of paymentStates) {
       expect(paymentStatusLabel(status, MESSAGES.ru)).toBeTruthy();
       expect(paymentStatusLabel(status, MESSAGES.kk)).toBeTruthy();
     }
-    expect(paymentStatusLabel("not_processed", MESSAGES.kk)).toMatch(/Прототипте/);
+    expect(paymentStatusLabel("not_processed", MESSAGES.kk)).toMatch(/өңделмейді/);
   });
 });

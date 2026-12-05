@@ -66,7 +66,7 @@ test("demo entry opens the isolated account route and explains missing local con
     page.getByText("VITE_SUPABASE_PUBLISHABLE_KEY", { exact: false }),
   ).toBeVisible();
   await expect(page.getByText(/service-role или secret key/)).toBeVisible();
-  await expect(page.getByLabel("Выбор демонстрационной роли")).toHaveCount(0);
+  await expect(page.getByLabel("Выбор роли")).toHaveCount(0);
   await expect(page.getByText(/Демонстрационный режим/)).toHaveCount(0);
 });
 

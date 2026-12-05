@@ -229,7 +229,7 @@ export function BuyerOfferDetail(): ReactNode {
           </div>
           <p className="muted small offer-meta">
             {up && up.comparable
-              ? `${formatMoney({ amount: up.perBaseUnitMinor, currency: "KZT" })} / ${up.baseUnit}${up.exactlyDivisible ? "" : b.shared.roundedSuffix} · `
+              ? `${formatMoney({ amount: up.perBaseUnitMinor, currency: "KZT" })} / ${messages.format.units[up.baseUnit]}${up.exactlyDivisible ? "" : b.shared.roundedSuffix} · `
               : ""}
             {describePackaging(offer, messages)} · {messages.common.moq}{" "}
             {offer.packaging.moq} · {messages.common.orderStep}{" "}

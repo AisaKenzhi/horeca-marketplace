@@ -198,13 +198,12 @@ export const buyerRu: BuyerMessages = {
     problemPriceStale: "Цена устарела — подтвердите",
     problemPriceMissing: "Цена не указана",
     freeBecauseThreshold: "бесплатно (достигнут порог)",
-    insufficientRights: "Недостаточно прав (демо-роль)",
-    roleCannotSubmit:
-      "Ваша демо-роль не может отправлять закупки (только просмотр/приёмка).",
+    insufficientRights: "Недостаточно прав для этой роли",
+    roleCannotSubmit: "Ваша роль не может отправлять закупки (только просмотр/приёмка).",
     locationMetaSuffix: "адрес примера, не реальное место",
     locationNotSpecified: "точка не указана",
     positionColumn: "Позиция",
-    addedToBasket: "Позиция добавлена в корзину (демо).",
+    addedToBasket: "Позиция добавлена в корзину.",
     roundedSuffix: " (округлено)",
   },
   catalog: {
@@ -213,7 +212,7 @@ export const buyerRu: BuyerMessages = {
     snapshotAge: "Возраст снимка:",
     deliveryTerms: "Условия доставки",
     clarifyTerms: "Уточнить условия",
-    eyebrow: "Каталог · Алматы · демо",
+    eyebrow: "Каталог · Алматы",
     lead: "Выберите товары. Условия каждой группы будут видны до отправки.",
     searchLabel: "Поиск по каталогу",
     searchPlaceholder: "Товар, категория или поставщик",
@@ -237,7 +236,7 @@ export const buyerRu: BuyerMessages = {
   },
   basket: {
     eyebrow: "Закупка · черновик",
-    empty: "Корзина пуста (демо). Добавьте позиции из каталога.",
+    empty: "Корзина пуста. Добавьте позиции из каталога.",
     locationLabel: "Точка доставки (ваша организация)",
     locationPlaceholder: "— выберите точку —",
     deliveryCheckNote:
@@ -265,8 +264,7 @@ export const buyerRu: BuyerMessages = {
     stepMultiple: "Количество должно быть кратно шагу {step}.",
     eyebrow: "Каталог",
     priceAndTerms: "Цена и условия",
-    roleCannotEditBasket:
-      "Ваша демо-роль не может менять корзину (только просмотр/приёмка).",
+    roleCannotEditBasket: "Ваша роль не может менять корзину (только просмотр/приёмка).",
     deliveryAvailabilityNote:
       "Доставка и доступность для вашей точки проверяются в корзине. Наличие не означает резерв.",
   },
@@ -285,9 +283,9 @@ export const buyerRu: BuyerMessages = {
   procurement: {
     eyebrow: "Закупки · локальный пример",
     parentEyebrow: "Закупка",
-    empty: "Закупок пока нет (демо). Соберите корзину и отправьте её.",
+    empty: "Закупок пока нет. Соберите корзину и отправьте её.",
     dateUnknown: "дата неизвестна",
-    readOnlyNotice: "Эта демо-роль в режиме просмотра. Действия по закупке недоступны.",
+    readOnlyNotice: "Эта роль в режиме просмотра. Действия по закупке недоступны.",
     statuses: {
       draft: "Черновик",
       awaiting_supplier: "Ожидает ответа поставщика",
@@ -300,7 +298,7 @@ export const buyerRu: BuyerMessages = {
     },
   },
   procurementDetail: {
-    notFound: "Закупка не найдена или недоступна (демо).",
+    notFound: "Закупка не найдена или недоступна.",
     timelineSubmitted: "Заявка отправлена",
     localExample: "локальный пример",
     newRevision: "Новая редакция условий",
@@ -329,7 +327,7 @@ export const buyerRu: BuyerMessages = {
     sourceSuffix: "· условия независимы от соседних подзаказов",
     versionPrefix: "Версия подзаказа:",
     deliveryLocationPrefix: "Точка доставки:",
-    notChosenDemo: "не выбрана (демо)",
+    notChosenDemo: "не выбрана",
     sellerPrefix: "Продавец:",
     confirmedLinesCaption: "Подтверждённые позиции",
     columnQuantityShort: "Кол-во",
@@ -344,8 +342,7 @@ export const buyerRu: BuyerMessages = {
     outcomeRejected: "отклонено",
     siblingNote: "Изменение одного подзаказа не влияет на остальные.",
     receivingPrefix: "Приёмка ·",
-    fulfillmentNote:
-      "Исполнение — отдельное измерение. Оплата в прототипе не обрабатывается.",
+    fulfillmentNote: "Исполнение — отдельное измерение. Оплата не обрабатывается.",
     notPaymentTitle: "Приёмка ≠ оплата",
     notPaymentBody:
       "Наблюдение о количестве не создаёт возврат денег, акт, счёт или автоматическое согласие с заменой.",
@@ -353,8 +350,8 @@ export const buyerRu: BuyerMessages = {
     goodsOfGroup: "Товары этой группы",
     unknownGoodsNotice:
       "По одной из групп стоимость товаров неизвестна и не показана как ноль.",
-    cancelReason: "Отменено покупателем (демо)",
-    rejectReason: "Отклонено в демо",
+    cancelReason: "Отменено покупателем",
+    rejectReason: "Отклонено",
   },
   receiving: {
     positionColumn: "Позиция",
@@ -392,13 +389,13 @@ export const buyerKk: BuyerMessages = {
     problemPriceStale: "Баға ескірді — растаңыз",
     problemPriceMissing: "Баға көрсетілмеген",
     freeBecauseThreshold: "тегін (шекті мәнге жетті)",
-    insufficientRights: "Құқықтар жеткіліксіз (демо-роль)",
+    insufficientRights: "Бұл рөл үшін құқықтар жеткіліксіз",
     roleCannotSubmit:
-      "Сіздің демо-роліңіз сатып алуларды жібере алмайды (тек қарау/қабылдау).",
+      "Сіздің рөліңіз сатып алуларды жібере алмайды (тек қарау/қабылдау).",
     locationMetaSuffix: "мысал мекенжай, нақты орын емес",
     locationNotSpecified: "нүкте көрсетілмеген",
     positionColumn: "Позиция",
-    addedToBasket: "Позиция себетке қосылды (демо).",
+    addedToBasket: "Позиция себетке қосылды.",
     roundedSuffix: " (дөңгелектелген)",
   },
   catalog: {
@@ -407,7 +404,7 @@ export const buyerKk: BuyerMessages = {
     snapshotAge: "Түсірілім жасы:",
     deliveryTerms: "Жеткізу шарттары",
     clarifyTerms: "Шарттарды нақтылау",
-    eyebrow: "Каталог · Алматы · демо",
+    eyebrow: "Каталог · Алматы",
     lead: "Тауарларды таңдаңыз. Әр топтың шарттары жіберуге дейін көрінеді.",
     searchLabel: "Каталогтан іздеу",
     searchPlaceholder: "Өнім, санат немесе жеткізуші",
@@ -431,7 +428,7 @@ export const buyerKk: BuyerMessages = {
   },
   basket: {
     eyebrow: "Сатып алу · жоба",
-    empty: "Себет бос (демо). Каталогтан позициялар қосыңыз.",
+    empty: "Себет бос. Каталогтан позициялар қосыңыз.",
     locationLabel: "Жеткізу нүктесі (сіздің ұйымыңыз)",
     locationPlaceholder: "— нүктені таңдаңыз —",
     deliveryCheckNote:
@@ -459,8 +456,7 @@ export const buyerKk: BuyerMessages = {
     stepMultiple: "Саны {step} қадамына еселі болуы керек.",
     eyebrow: "Каталог",
     priceAndTerms: "Баға және шарттар",
-    roleCannotEditBasket:
-      "Сіздің демо-роліңіз себетті өзгерте алмайды (тек қарау/қабылдау).",
+    roleCannotEditBasket: "Сіздің рөліңіз себетті өзгерте алмайды (тек қарау/қабылдау).",
     deliveryAvailabilityNote:
       "Жеткізу мен қолжетімділік сіздің нүктеңіз үшін себетте тексеріледі. Қолжетімділік брондауды білдірмейді.",
   },
@@ -479,10 +475,9 @@ export const buyerKk: BuyerMessages = {
   procurement: {
     eyebrow: "Сатып алулар · жергілікті мысал",
     parentEyebrow: "Сатып алу",
-    empty: "Әзірге сатып алулар жоқ (демо). Себетті жинап, оны жіберіңіз.",
+    empty: "Әзірге сатып алулар жоқ. Себетті жинап, оны жіберіңіз.",
     dateUnknown: "күні белгісіз",
-    readOnlyNotice:
-      "Бұл демо-роль қарау режимінде. Сатып алу бойынша әрекеттер қолжетімсіз.",
+    readOnlyNotice: "Бұл рөл қарау режимінде. Сатып алу бойынша әрекеттер қолжетімсіз.",
     statuses: {
       draft: "Жоба",
       awaiting_supplier: "Жеткізушінің жауабын күтеді",
@@ -495,7 +490,7 @@ export const buyerKk: BuyerMessages = {
     },
   },
   procurementDetail: {
-    notFound: "Сатып алу табылмады немесе қолжетімсіз (демо).",
+    notFound: "Сатып алу табылмады немесе қолжетімсіз.",
     timelineSubmitted: "Өтінім жіберілді",
     localExample: "жергілікті мысал",
     newRevision: "Шарттардың жаңа нұсқасы",
@@ -524,7 +519,7 @@ export const buyerKk: BuyerMessages = {
     sourceSuffix: "· шарттар көршілес қосалқы тапсырыстардан тәуелсіз",
     versionPrefix: "Қосалқы тапсырыс нұсқасы:",
     deliveryLocationPrefix: "Жеткізу нүктесі:",
-    notChosenDemo: "таңдалмаған (демо)",
+    notChosenDemo: "таңдалмаған",
     sellerPrefix: "Сатушы:",
     confirmedLinesCaption: "Расталған позициялар",
     columnQuantityShort: "Саны",
@@ -539,7 +534,7 @@ export const buyerKk: BuyerMessages = {
     outcomeRejected: "қабылданбады",
     siblingNote: "Бір қосалқы тапсырысты өзгерту қалғандарына әсер етпейді.",
     receivingPrefix: "Қабылдау ·",
-    fulfillmentNote: "Орындалу — жеке өлшем. Прототипте төлем өңделмейді.",
+    fulfillmentNote: "Орындалу — жеке өлшем. Төлем өңделмейді.",
     notPaymentTitle: "Қабылдау ≠ төлем",
     notPaymentBody:
       "Сан туралы байқау ақшаны қайтару, акт, шот немесе ауыстыруға автоматты келісім жасамайды.",
@@ -547,8 +542,8 @@ export const buyerKk: BuyerMessages = {
     goodsOfGroup: "Осы топтың тауарлары",
     unknownGoodsNotice:
       "Топтардың бірі бойынша тауар құны белгісіз және нөл ретінде көрсетілмеген.",
-    cancelReason: "Сатып алушы бас тартты (демо)",
-    rejectReason: "Демода қабылданбады",
+    cancelReason: "Сатып алушы бас тартты",
+    rejectReason: "Қабылданбады",
   },
   receiving: {
     positionColumn: "Позиция",

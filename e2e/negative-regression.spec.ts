@@ -92,7 +92,7 @@ async function mockAuth(page: Page, user: Record<string, unknown>): Promise<void
 }
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
-  const select = page.getByLabel("Выбор демонстрационной роли");
+  const select = page.getByLabel("Выбор роли");
   const options = select.locator("option");
   const count = await options.count();
   for (let i = 0; i < count; i += 1) {
@@ -475,7 +475,7 @@ async function submitViaReview(page: Page): Promise<void> {
       name: "Я проверил товары, количество и условия по группам",
     })
     .check();
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await page.getByRole("button", { name: "Отправить" }).click();
 }
 
 test.describe("tenant isolation in the client-only demo path", () => {
@@ -500,27 +500,25 @@ test.describe("tenant isolation in the client-only demo path", () => {
     const parentText = await parentHeading.textContent();
     const parentId = parentText?.split(":").at(-1)?.trim() ?? "";
     expect(parentId).not.toBe("");
-    await expect(page.getByText(/Поставщик «Альфа» \(демо\)/).first()).toBeVisible();
+    await expect(page.getByText(/Поставщик «Альфа»/).first()).toBeVisible();
 
     // A different buyer organisation has its own empty tenant scope.
     await switchPersona(page, /отель «степь»/i);
     await navTo(page, "Закупки");
     await expect(
-      page.getByText("Закупок пока нет (демо). Соберите корзину и отправьте её."),
+      page.getByText("Закупок пока нет. Соберите корзину и отправьте её."),
     ).toBeVisible();
     await expect(page.getByText(parentId)).toHaveCount(0);
     await navTo(page, "Корзина");
-    await expect(page.getByText(/Поставщик «Альфа» \(демо\)/)).toHaveCount(0);
-    await expect(page.getByText(/Поставщик «Бета» \(демо\)/)).toHaveCount(0);
+    await expect(page.getByText(/Поставщик «Альфа»/)).toHaveCount(0);
+    await expect(page.getByText(/Поставщик «Дельта»/)).toHaveCount(0);
 
     // Guessing the parent id while state is still in memory shows a safe
     // not-found, with no foreign supplier/location data in the detail view.
     await clientNavigate(page, `/procurement/${parentId}`);
-    await expect(
-      page.getByText("Закупка не найдена или недоступна (демо)."),
-    ).toBeVisible();
-    await expect(page.getByText(/Поставщик «Альфа» \(демо\)/)).toHaveCount(0);
-    await expect(page.getByText(/Демо-кафе «Тулпар»/)).toHaveCount(0);
+    await expect(page.getByText("Закупка не найдена или недоступна.")).toBeVisible();
+    await expect(page.getByText(/Поставщик «Альфа»/)).toHaveCount(0);
+    await expect(page.getByText(/Кафе «Тулпар»/)).toHaveCount(0);
   });
 
   test("supplier workspace shows only its own suborder id", async ({ page }) => {
@@ -534,9 +532,9 @@ test.describe("tenant isolation in the client-only demo path", () => {
     const headingText = await heading.textContent();
     const alphaSubId = headingText?.match(/sub-[\w-]+/)?.[0] ?? "";
     expect(alphaSubId).not.toBe("");
-    await expect(page.getByText(/Поставщик «Альфа» \(демо\)/).first()).toBeVisible();
+    await expect(page.getByText(/Поставщик «Альфа»/).first()).toBeVisible();
 
-    await switchPersona(page, /Бета — владелец витрины/i);
+    await switchPersona(page, /Дельта — владелец витрины/i);
     await navTo(page, "Обзор");
     const main = page.locator("main#main");
     // Beta's demo line is held back by low_stock, so its inbox is honestly
@@ -544,9 +542,9 @@ test.describe("tenant isolation in the client-only demo path", () => {
     await expect(
       main.getByRole("heading", { name: "Хороший день для новых заявок" }),
     ).toBeVisible();
-    await expect(main.getByText(/Новых демо-заявок нет/)).toBeVisible();
+    await expect(main.getByText(/Новых заявок нет/)).toBeVisible();
     await expect(main.getByText(alphaSubId)).toHaveCount(0);
-    await expect(main.getByText(/Поставщик «Альфа» \(демо\)/)).toHaveCount(0);
+    await expect(main.getByText(/Поставщик «Альфа»/)).toHaveCount(0);
   });
 });
 

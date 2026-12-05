@@ -34,7 +34,7 @@ const buyerPurchaser: Membership = {
   id: asMembershipId("mem-buyer-purchaser"),
   userId: asUserId("user-buyer-purchaser"),
   role: "buyer",
-  displayName: "Закупщик (демо)",
+  displayName: "Закупщик",
 };
 
 /** Six sell units meet Alpha's demo minimum (6 x 3 200 >= 15 000). */
@@ -112,7 +112,7 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     const repo = makeRepo([line]);
     renderReview(repo);
 
-    const submit = screen.getByRole("button", { name: "Отправить (демо)" });
+    const submit = screen.getByRole("button", { name: "Отправить" });
     expect(submit).toBeDisabled();
 
     await user.click(consentCheckbox());
@@ -129,7 +129,7 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     expect(
       screen.getByText(/Никаких списаний, резервов и реальных заявок/),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Отправить (демо)" }));
+    await user.click(screen.getByRole("button", { name: "Отправить" }));
 
     const parent = repo.getState().parents;
     expect(parent).toHaveLength(1);
@@ -156,7 +156,7 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     });
 
     expect(screen.getByText(/Условия изменились после вашей проверки/)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Отправить" })).toBeDisabled();
   });
 
   it("requires new consent when a different buyer of the same org takes over", async () => {
@@ -165,7 +165,7 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     renderReview(repo, <MembershipSwitch />);
 
     await user.click(consentCheckbox());
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Отправить" })).toBeEnabled();
 
     // Same org, same basket, different person: their confirmation is not the
     // one that was reviewed.
@@ -173,15 +173,15 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
 
     expect(screen.getByText(/Условия изменились после вашей проверки/)).toBeVisible();
     expect(consentCheckbox()).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Отправить" })).toBeDisabled();
   });
 
   it("summarises only the ready groups and keeps held ones with reasons", async () => {
     const user = userEvent.setup();
     const alphaLine = makeBasketLine("line-review-alpha", offerAlphaFlour, 6);
-    // 12 x 900 = 10 800 >= Beta minimum, but low_stock keeps the group held.
-    const betaLine = makeBasketLine("line-review-beta", offerBetaOil, 12);
-    const repo = makeRepo([alphaLine, betaLine], {
+    // 12 x 900 = 10 800 >= Delta minimum, but low_stock keeps the group held.
+    const deltaLine = makeBasketLine("line-review-beta", offerBetaOil, 12);
+    const repo = makeRepo([alphaLine, deltaLine], {
       suppliers: [supplierAlpha, supplierBeta],
       offers: [offerAlphaFlour, offerBetaOil],
     });
@@ -199,11 +199,11 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     expect(summary.getByText(/2\s?500/)).toBeVisible();
     expect(summary.queryByText(/30\s?000/)).not.toBeInTheDocument();
     // The held group is named with its exact reason, not silently counted.
-    expect(summary.getByText(/Поставщик «Бета»/)).toBeVisible();
+    expect(summary.getByText(/Поставщик «Дельта»/)).toBeVisible();
     expect(summary.getByText(/не подтверждает достаточное количество/)).toBeVisible();
 
     await user.click(consentCheckbox());
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Отправить" })).toBeEnabled();
   });
 
   it("does not block a ready group whose delivery fee is unknown", async () => {
@@ -229,8 +229,8 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     expect(screen.getByText(/не считается нулевой/)).toBeVisible();
 
     await user.click(consentCheckbox());
-    expect(screen.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
-    await user.click(screen.getByRole("button", { name: "Отправить (демо)" }));
+    expect(screen.getByRole("button", { name: "Отправить" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Отправить" }));
     expect(repo.getState().parents).toHaveLength(1);
   });
 
@@ -240,7 +240,7 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
 
     const first = renderReview(repo);
     await user.click(consentCheckbox());
-    await user.click(screen.getByRole("button", { name: "Отправить (демо)" }));
+    await user.click(screen.getByRole("button", { name: "Отправить" }));
     expect(repo.getState().parents).toHaveLength(1);
     first.unmount();
 
@@ -254,7 +254,7 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     });
     renderReview(repo);
     await user.click(consentCheckbox());
-    await user.click(screen.getByRole("button", { name: "Отправить (демо)" }));
+    await user.click(screen.getByRole("button", { name: "Отправить" }));
 
     expect(repo.getState().parents).toHaveLength(2);
     expect(repo.getState().baskets[0]?.lines).toHaveLength(0);
@@ -263,8 +263,6 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
   it("shows an honest empty state when there is nothing to review", () => {
     renderReview(makeRepo([]));
     expect(screen.getByRole("link", { name: "Открыть каталог" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Отправить (демо)" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Отправить" })).not.toBeInTheDocument();
   });
 });
