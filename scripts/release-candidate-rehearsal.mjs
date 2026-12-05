@@ -214,17 +214,18 @@ function psqlQuery(sql) {
 }
 
 /**
- * Count existing rows in every table of the public schema. The committed seed
- * is empty on purpose, so any row here is someone's local account workspace
- * data (organizations, carts, requests…) — the exact data the destructive
- * rebuild would erase.
+ * Count existing rows in every application table of the public and private
+ * schemas. The committed seed is empty on purpose, so any row here is
+ * someone's local account workspace data — organizations and carts in
+ * `public`, saved privacy decisions and other account state in `private` —
+ * the exact data the destructive rebuild would erase.
  */
 function applicationRows() {
   const query = psqlQuery(
     "select string_agg(" +
-      "format('select %L as t, count(*) as n from public.%I', " +
-      "'public.' || tablename, tablename), ' union all ') " +
-      "from pg_tables where schemaname = 'public'",
+      "format('select %L as t, count(*) as n from %s.%I', " +
+      "schemaname || '.' || tablename, schemaname, tablename), ' union all ') " +
+      "from pg_tables where schemaname in ('public', 'private')",
   );
   if (!query) return { total: 0, tables: [] };
   const tables = psqlQuery(query)
@@ -328,9 +329,10 @@ async function main() {
 
   // Pre-flight data guard: the rehearsal rebuilds the schema and finally
   // resets the stack, which erases any local account workspace data on the
-  // target. The committed seed is empty, so any existing application rows
-  // mean the stack holds someone's data — refuse unless the operator
-  // explicitly acknowledges the loss.
+  // target. The committed seed is empty, so any existing application rows —
+  // in `public` (organizations, carts, requests) or in `private` (saved
+  // privacy decisions, account state) — mean the stack holds someone's data;
+  // refuse unless the operator explicitly acknowledges the loss.
   const allowDataLoss = process.env.STAGE02_ALLOW_DATA_LOSS === "1";
   const existingRows = applicationRows();
   if (existingRows.total > 0 && !allowDataLoss) {
