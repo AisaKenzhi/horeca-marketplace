@@ -98,22 +98,23 @@ CLI (например `SUPABASE_STACK`), а не переменными подк
 
 ## Результаты (финальный прогон)
 
-Прогон `d2002b99de3c` на чистом candidate `82c5fc1` (ветка
+Прогон `028ce4c0a541` на чистом candidate `8ea6c16` (ветка
 `task/stage-02-2026-12-05`), база upgrade-пути `e2cdcf6`; evidence —
-[stage-02/rehearsal-d2002b99de3c.json](stage-02/rehearsal-d2002b99de3c.json).
+[stage-02/rehearsal-028ce4c0a541.json](stage-02/rehearsal-028ce4c0a541.json).
 Pre-flight: `existingApplicationRows: 0` на целевом стеке (reseed перед
-прогоном), guard данных подтверждён отдельным негативным тестом (отказ при
-существующих строках без `STAGE02_ALLOW_DATA_LOSS`).
+прогоном), guard данных подтверждён двумя негативными тестами — отказ при
+существующих строках в `public` и отдельно при строке только в `private`
+(сохранённое privacy-решение) без `STAGE02_ALLOW_DATA_LOSS`.
 
 | Фаза                                                                 | Результат                                                                                                                       | Длительность |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Чистая установка и гейт (`git archive` + `npm ci` + format + verify) | pass; `dist/index.html` sha256 `c30b085a…`, 9 asset-файлов                                                                      | 277.7s       |
-| Upgrade миграций (`e2cdcf6` → candidate)                             | pass; 17 base + 2 новые (`20261203130000`, `20261203140000`), обе синтетические строки выжили, pgTAP на апгрейженной схеме pass | 14.7s        |
-| Rollback упавшей миграции + forward-fix                              | pass; объекты упавшей транзакции откатились, forward-fix применился                                                             | 0.6s         |
-| Backup/restore rehearsal                                             | pass (`scripts/supabase-backup-restore-rehearsal.mjs`, exit 0)                                                                  | 5.3s         |
-| PostgREST + concurrency smokes                                       | pass                                                                                                                            | 5.4s         |
-| Smoke собранного demo-артефакта                                      | 200 + SPA shell на `/`, `/catalog`, `/basket`, `/admin`, `/about`                                                               | 0.6s         |
-| Финальный reset + pgTAP                                              | 19 миграций, все тесты pass                                                                                                     | 68.3s        |
+| Чистая установка и гейт (`git archive` + `npm ci` + format + verify) | pass; `dist/index.html` sha256 `c30b085a…`, 9 asset-файлов                                                                      | 283.8s       |
+| Upgrade миграций (`e2cdcf6` → candidate)                             | pass; 17 base + 2 новые (`20261203130000`, `20261203140000`), обе синтетические строки выжили, pgTAP на апгрейженной схеме pass | 16.4s        |
+| Rollback упавшей миграции + forward-fix                              | pass; объекты упавшей транзакции откатились, forward-fix применился                                                             | 0.5s         |
+| Backup/restore rehearsal                                             | pass (`scripts/supabase-backup-restore-rehearsal.mjs`, exit 0)                                                                  | 5.1s         |
+| PostgREST + concurrency smokes                                       | pass                                                                                                                            | 5.2s         |
+| Smoke собранного demo-артефакта                                      | 200 + SPA shell на `/`, `/catalog`, `/basket`, `/admin`, `/about`                                                               | 0.5s         |
+| Финальный reset + pgTAP                                              | 19 миграций, все тесты pass                                                                                                     | 66.0s        |
 
 Версии прогона: node `v26.12.1`, npm `12.0.2`, Supabase CLI `3.5.0`, psql
 `17.12` (Debian), Postgres `17.12`. Это **local**-результат на синтетических

@@ -1,9 +1,9 @@
 {
   "task": "STAGE-02",
   "environment": "local (loopback Supabase stack and preview); no hosted staging exists",
-  "runId": "d2002b99de3c",
+  "runId": "028ce4c0a541",
   "candidate": {
-    "sha": "82c5fc1e552518dd4f67c7c498822089b41ac3f0",
+    "sha": "8ea6c167e77e5a6f0d905c2ccedceb846b6477c3",
     "workingTree": "clean"
   },
   "base": {
@@ -26,7 +26,7 @@
     {
       "name": "clean install and local gate",
       "status": "pass",
-      "durationMs": 277688,
+      "durationMs": 283841,
       "details": {
         "checkout": "git archive HEAD (committed tree only)",
         "distIndexSha256": "c30b085ac13a9ffb7fdeb6f39ecae6c42fccde38b2049e428fa006b85201362e",
@@ -37,7 +37,7 @@
     {
       "name": "migration upgrade from the previous candidate",
       "status": "pass",
-      "durationMs": 14674,
+      "durationMs": 16375,
       "details": {
         "baseMigrations": 17,
         "addedMigrations": [
@@ -52,7 +52,7 @@
     {
       "name": "failed migration rollback and forward-fix",
       "status": "pass",
-      "durationMs": 605,
+      "durationMs": 462,
       "details": {
         "failureRolledBack": true,
         "forwardFixApplied": true
@@ -61,7 +61,7 @@
     {
       "name": "backup and restore rehearsal",
       "status": "pass",
-      "durationMs": 5288,
+      "durationMs": 5053,
       "details": {
         "script": "scripts/supabase-backup-restore-rehearsal.mjs",
         "exit": 0
@@ -70,7 +70,7 @@
     {
       "name": "PostgREST and concurrency smokes",
       "status": "pass",
-      "durationMs": 5438,
+      "durationMs": 5196,
       "details": {
         "postgrest": "pass",
         "concurrency": "pass"
@@ -79,7 +79,7 @@
     {
       "name": "demo artifact smoke",
       "status": "pass",
-      "durationMs": 569,
+      "durationMs": 529,
       "details": {
         "routes": [
           "/",
@@ -93,7 +93,7 @@
     {
       "name": "final reset and pgTAP",
       "status": "pass",
-      "durationMs": 68314,
+      "durationMs": 65973,
       "details": {
         "migrations": 19,
         "pgtap": "pass on clean reset"
