@@ -1,0 +1,393 @@
+{
+  "surface": "supplier",
+  "url": "/catalog → /supplier/import",
+  "loadAnnouncement": "Page has 7 landmarks, 9 headings, 4 visited links, 16 unvisited links.",
+  "landmarks": 7,
+  "headings": 9,
+  "steps": [
+    {
+      "key": "Tab",
+      "utterances": [
+        "Перейти к содержимому link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Перейти к содержимому",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "clickable."
+      ],
+      "refocused": false,
+      "tag": "aside",
+      "role": null,
+      "type": null,
+      "name": "КАБИНЕТ ПОКУПАТЕЛЯ",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "horeca.закупкидля вашего дела",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Каталог visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Каталог",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Корзина 18 visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Корзина18",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Закупки link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Закупки",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Списки закупок link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Списки закупок",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Документы link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Документы",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Организация link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Организация",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "О проекте link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "О проекте",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Выбор демонстрационной роли combo box Айдос — владелец кафе (демо) · buyer/owner.",
+        "opens popup"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Выбор демонстрационной роли",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link.",
+        "О проекте link.",
+        "Профиль link.",
+        "Условия и зоны link.",
+        "Обзор link.",
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
+        "leaving information.",
+        "Перейти к содержимому link.",
+        "complementary content КАБИНЕТ ПОСТАВЩИКА.",
+        "clickable."
+      ],
+      "refocused": false,
+      "tag": "aside",
+      "role": null,
+      "type": null,
+      "name": "КАБИНЕТ ПОСТАВЩИКА",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
+        "clickable."
+      ],
+      "refocused": true,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "horeca.закупкидля вашего дела",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
+        "navigation Основная навигация",
+        "Обзор link.",
+        "leaving navigation.",
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
+        "navigation Основная навигация",
+        "Обзор link."
+      ],
+      "refocused": true,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Обзор",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Заявки link.",
+        "Обзор link.",
+        "Заявки link."
+      ],
+      "refocused": true,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Заявки",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Мой каталог link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Мой каталог",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Импорт visited link.",
+        "Мой каталог link."
+      ],
+      "refocused": true,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Импорт",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Импорт visited link.",
+        "Условия и зоны link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Условия и зоны",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Профиль link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Профиль",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "leaving navigation.",
+        "О проекте link.",
+        "navigation Основная навигация",
+        "Профиль link.",
+        "leaving navigation.",
+        "О проекте link."
+      ],
+      "refocused": true,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "О проекте",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "leaving complementary content.",
+        "banner",
+        "Уведомления link.",
+        "leaving banner.",
+        "complementary content КАБИНЕТ ПОСТАВЩИКА",
+        "О проекте link.",
+        "leaving complementary content.",
+        "banner",
+        "Уведомления link."
+      ],
+      "refocused": true,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Выбор демонстрационной роли combo box Альфа — владелец витрины (демо) · supplier/owner.",
+        "opens popup",
+        "Focus mode"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Выбор демонстрационной роли",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "leaving banner.",
+        "main content",
+        "Мой каталог link.",
+        "Browse mode"
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Мой каталог",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Вставьте CSV landmark",
+        "CSV (шаблон уже заполнен демо-строкой) entry sku,title,category,sell_unit_label,units_per_sell_unit,pack_amount,pack_base_unit,price_per_sell_unit,moq,order_step,availability",
+        "Focus mode"
+      ],
+      "refocused": false,
+      "tag": "textarea",
+      "role": null,
+      "type": null,
+      "name": "CSV (шаблон уже заполнен демо-строкой)",
+      "url": "/supplier/import"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Предпросмотр и проверка button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Предпросмотр и проверка",
+      "url": "/supplier/import"
+    }
+  ],
+  "activations": [
+    {
+      "action": "ArrowDown through the demo persona combobox",
+      "utterances": []
+    }
+  ],
+  "zoom": [
+    {
+      "level": "200%",
+      "innerWidth": 720,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "horizontalOverflow": 0,
+      "shot": "test-results/a11y/shots/supplier-import-200.png"
+    }
+  ],
+  "shots": [
+    "test-results/a11y/shots/supplier-import.png"
+  ]
+}
