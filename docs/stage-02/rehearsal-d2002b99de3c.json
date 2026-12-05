@@ -1,14 +1,19 @@
 {
   "task": "STAGE-02",
   "environment": "local (loopback Supabase stack and preview); no hosted staging exists",
-  "runId": "aa81e5d97ab7",
+  "runId": "d2002b99de3c",
   "candidate": {
-    "sha": "01a47132f86af20ebf0ab464f459913ab7126bf7",
+    "sha": "82c5fc1e552518dd4f67c7c498822089b41ac3f0",
     "workingTree": "clean"
   },
   "base": {
     "sha": "e2cdcf6",
     "purpose": "previous release candidate for the upgrade path"
+  },
+  "preflight": {
+    "existingApplicationRows": 0,
+    "existingRowsByTable": [],
+    "allowDataLossAcknowledged": false
   },
   "versions": {
     "node": "v26.12.1",
@@ -21,7 +26,7 @@
     {
       "name": "clean install and local gate",
       "status": "pass",
-      "durationMs": 286351,
+      "durationMs": 277688,
       "details": {
         "checkout": "git archive HEAD (committed tree only)",
         "distIndexSha256": "c30b085ac13a9ffb7fdeb6f39ecae6c42fccde38b2049e428fa006b85201362e",
@@ -32,7 +37,7 @@
     {
       "name": "migration upgrade from the previous candidate",
       "status": "pass",
-      "durationMs": 14814,
+      "durationMs": 14674,
       "details": {
         "baseMigrations": 17,
         "addedMigrations": [
@@ -47,7 +52,7 @@
     {
       "name": "failed migration rollback and forward-fix",
       "status": "pass",
-      "durationMs": 622,
+      "durationMs": 605,
       "details": {
         "failureRolledBack": true,
         "forwardFixApplied": true
@@ -56,7 +61,7 @@
     {
       "name": "backup and restore rehearsal",
       "status": "pass",
-      "durationMs": 4552,
+      "durationMs": 5288,
       "details": {
         "script": "scripts/supabase-backup-restore-rehearsal.mjs",
         "exit": 0
@@ -65,7 +70,7 @@
     {
       "name": "PostgREST and concurrency smokes",
       "status": "pass",
-      "durationMs": 5932,
+      "durationMs": 5438,
       "details": {
         "postgrest": "pass",
         "concurrency": "pass"
@@ -74,7 +79,7 @@
     {
       "name": "demo artifact smoke",
       "status": "pass",
-      "durationMs": 876,
+      "durationMs": 569,
       "details": {
         "routes": [
           "/",
@@ -88,7 +93,7 @@
     {
       "name": "final reset and pgTAP",
       "status": "pass",
-      "durationMs": 65884,
+      "durationMs": 68314,
       "details": {
         "migrations": 19,
         "pgtap": "pass on clean reset"
