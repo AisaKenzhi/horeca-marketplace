@@ -1,0 +1,518 @@
+{
+  "surface": "buyer",
+  "url": "/catalog → /basket",
+  "loadAnnouncement": "Page has 7 landmarks, 9 headings, 2 visited links, 18 unvisited links. / Page has 9 landmarks, 8 headings, 4 visited links, 10 unvisited links.",
+  "landmarks": 7,
+  "headings": 9,
+  "steps": [
+    {
+      "key": "Tab",
+      "utterances": [
+        "Перейти к содержимому link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Перейти к содержимому",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "horeca. visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "horeca.",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Каталог visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Каталог",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Корзина 18 link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Корзина18",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Закупки link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Закупки",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Списки закупок link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Списки закупок",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Документы link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Документы",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Организация link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Организация",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "О проекте link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "О проекте",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Выбор демонстрационной роли combo box Айдос — владелец кафе (демо) · buyer/owner.",
+        "opens popup"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Выбор демонстрационной роли",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Язык интерфейса combo box Русский.",
+        "opens popup"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Язык интерфейса",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Корзина · 18 link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Корзина · 18",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Поиск по каталогу entry Товар, категория или поставщик."
+      ],
+      "refocused": false,
+      "tag": "input",
+      "role": null,
+      "type": "search",
+      "name": "Поиск по каталогу",
+      "url": "/catalog"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Перейти к содержимому link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Перейти к содержимому",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "horeca. visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "horeca.",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Каталог visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Каталог",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Корзина 18 visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Корзина18",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Закупки link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Закупки",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Списки закупок link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Списки закупок",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Документы link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Документы",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Организация link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Организация",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "О проекте link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "О проекте",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уведомления link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Уведомления",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Выбор демонстрационной роли combo box Айдос — владелец кафе (демо) · buyer/owner.",
+        "opens popup"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Выбор демонстрационной роли",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Язык интерфейса combo box Русский.",
+        "opens popup"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Язык интерфейса",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Продолжить покупки visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Продолжить покупки",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Изменить link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Изменить",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Точка доставки (ваша организация) combo box Демо-точка на Абая · зона almaty-center.",
+        "opens popup"
+      ],
+      "refocused": false,
+      "tag": "select",
+      "role": null,
+      "type": null,
+      "name": "Точка доставки (ваша организация)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уменьшить: Мука пшеничная в/с, мешок 5 кг (демо) button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Уменьшить: Мука пшеничная в/с, мешок 5 кг (демо)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Количество: Мука пшеничная в/с, мешок 5 кг (демо) spin button 6."
+      ],
+      "refocused": false,
+      "tag": "input",
+      "role": null,
+      "type": "number",
+      "name": "Количество: Мука пшеничная в/с, мешок 5 кг (демо)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Увеличить: Мука пшеничная в/с, мешок 5 кг (демо) button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Увеличить: Мука пшеничная в/с, мешок 5 кг (демо)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Удалить button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Удалить",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Уменьшить: Масло подсолнечное, бут. 1 л (демо) button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Уменьшить: Масло подсолнечное, бут. 1 л (демо)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Количество: Масло подсолнечное, бут. 1 л (демо) spin button 12."
+      ],
+      "refocused": false,
+      "tag": "input",
+      "role": null,
+      "type": "number",
+      "name": "Количество: Масло подсолнечное, бут. 1 л (демо)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Увеличить: Масло подсолнечное, бут. 1 л (демо) button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Увеличить: Масло подсолнечное, бут. 1 л (демо)",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Удалить button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Удалить",
+      "url": "/basket"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Проверить закупку button."
+      ],
+      "refocused": false,
+      "tag": "button",
+      "role": null,
+      "type": "button",
+      "name": "Проверить закупку",
+      "url": "/basket"
+    }
+  ],
+  "activations": [
+    {
+      "action": "type \"рис\" into the announced search field",
+      "utterances": []
+    }
+  ],
+  "zoom": [
+    {
+      "level": "200%",
+      "innerWidth": 720,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "horizontalOverflow": 0,
+      "shot": "test-results/a11y/shots/buyer-basket-200.png"
+    }
+  ],
+  "shots": [
+    "test-results/a11y/shots/buyer-basket.png"
+  ],
+  "build": {
+    "revision": "5a28cb4de74064717e0d1fef2eb0e8eea2fe1117",
+    "workingTree": "clean",
+    "buildMode": "demo (no env files, VITE_SUPABASE_* stripped)"
+  }
+}
