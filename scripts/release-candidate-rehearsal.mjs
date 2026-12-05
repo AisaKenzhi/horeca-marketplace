@@ -143,15 +143,14 @@ function assertLoopback(raw, label) {
 }
 
 function loadStackEnv() {
-  if (process.env.DB_URL && process.env.API_URL) {
-    stackEnv = {
-      DB_URL: process.env.DB_URL,
-      API_URL: process.env.API_URL,
-      ANON_KEY: process.env.ANON_KEY ?? "",
-      JWT_SECRET: process.env.JWT_SECRET ?? "",
-    };
-    return;
-  }
+  // Single target: everything (psql, pgTAP, db reset) must run against the
+  // one stack the Supabase CLI currently resolves. The connection details
+  // always come from `supabase status -o env`, so an env override pointing
+  // at a *different* stack is a setup error: psql phases would hit one
+  // database while the CLI resets another. Conflicting overrides are
+  // rejected before any write. (Use the CLI's own stack selection, e.g.
+  // SUPABASE_STACK, to rehearse against a different disposable stack; then
+  // status reports that stack and every phase agrees.)
   const status = run("npx", ["supabase", "status", "-o", "env"], { timeout: 120_000 });
   const parsed = {};
   for (const line of status.stdout.split("\n")) {
@@ -164,6 +163,16 @@ function loadStackEnv() {
     ANON_KEY: parsed.ANON_KEY,
     JWT_SECRET: parsed.JWT_SECRET,
   };
+  for (const key of ["DB_URL", "API_URL"]) {
+    if (process.env[key] && process.env[key] !== stackEnv[key]) {
+      fail(
+        `${key} points at a different target than the stack the Supabase CLI ` +
+          `resolves. The rehearsal uses one stack for every phase (psql, ` +
+          `pgTAP, db reset); unset ${key}, or select the stack through the CLI ` +
+          `(e.g. SUPABASE_STACK) so all phases agree.`,
+      );
+    }
+  }
 }
 
 function connectionEnvironment() {
@@ -202,6 +211,32 @@ function psqlQuery(sql) {
     .map((line) => line.trim())
     .filter(Boolean)
     .join("\n");
+}
+
+/**
+ * Count existing rows in every table of the public schema. The committed seed
+ * is empty on purpose, so any row here is someone's local account workspace
+ * data (organizations, carts, requests…) — the exact data the destructive
+ * rebuild would erase.
+ */
+function applicationRows() {
+  const query = psqlQuery(
+    "select string_agg(" +
+      "format('select %L as t, count(*) as n from public.%I', " +
+      "'public.' || tablename, tablename), ' union all ') " +
+      "from pg_tables where schemaname = 'public'",
+  );
+  if (!query) return { total: 0, tables: [] };
+  const tables = psqlQuery(query)
+    .split("\n")
+    .map((line) => line.split("|"))
+    .filter((parts) => parts.length === 2)
+    .map(([name, count]) => ({ name, rows: Number.parseInt(count, 10) }))
+    .filter((entry) => Number.isFinite(entry.rows) && entry.rows > 0);
+  return {
+    total: tables.reduce((sum, entry) => sum + entry.rows, 0),
+    tables: tables.map((entry) => `${entry.name}=${entry.rows}`),
+  };
 }
 
 /** Write a git-archive of one commit path into a directory, binary-safe. */
@@ -266,14 +301,15 @@ async function waitForPreview(url, deadlineMs = 20_000) {
 async function main() {
   acquireLock();
   const candidateSha = run("git", ["rev-parse", "HEAD"]).stdout.trim();
+  // Untracked files count as dirty: an untracked migration would otherwise be
+  // applied by the upgrade while the evidence calls the checkout clean.
   const dirty =
-    run("git", ["status", "--porcelain", "-uno"]).stdout.trim() === ""
-      ? "clean"
-      : "dirty";
+    run("git", ["status", "--porcelain"]).stdout.trim() === "" ? "clean" : "dirty";
   if (dirty === "dirty") {
     console.error(
-      "[stage-02] warning: the working tree is dirty; the rehearsal does not fully " +
-        "describe the recorded candidate revision",
+      "[stage-02] warning: the working tree is dirty (including untracked " +
+        "files); the rehearsal does not fully describe the recorded candidate " +
+        "revision",
     );
   }
   run("git", ["cat-file", "-e", BASE_SHA]);
@@ -289,6 +325,31 @@ async function main() {
       .replace(/^psql \(PostgreSQL\) /, ""),
     database: psqlQuery("show server_version"),
   };
+
+  // Pre-flight data guard: the rehearsal rebuilds the schema and finally
+  // resets the stack, which erases any local account workspace data on the
+  // target. The committed seed is empty, so any existing application rows
+  // mean the stack holds someone's data — refuse unless the operator
+  // explicitly acknowledges the loss.
+  const allowDataLoss = process.env.STAGE02_ALLOW_DATA_LOSS === "1";
+  const existingRows = applicationRows();
+  if (existingRows.total > 0 && !allowDataLoss) {
+    fail(
+      `the target database already holds ${existingRows.total} application rows ` +
+        `(${existingRows.tables.join(", ")}). The rehearsal rebuilds the schema and ` +
+        `finally resets the stack, which would erase them. Rehearse against a ` +
+        `disposable stack (select it through the Supabase CLI), or export/back up ` +
+        `the data first; to acknowledge the loss explicitly, set ` +
+        `STAGE02_ALLOW_DATA_LOSS=1 (recorded in the evidence).`,
+    );
+  }
+  if (existingRows.total > 0) {
+    console.error(
+      `[stage-02] warning: STAGE02_ALLOW_DATA_LOSS=1 set; the rehearsal will erase ` +
+        `${existingRows.total} existing application rows (${existingRows.tables.join(", ")})`,
+    );
+  }
+
   console.log(
     `[stage-02] candidate ${candidateSha.slice(0, 7)} (${dirty}), base ${BASE_SHA}, run ${RUN_ID}`,
   );
@@ -298,10 +359,22 @@ async function main() {
   const cleanInstall = await phase("clean install and local gate", () => {
     // Development aid only: the committed evidence run never sets this. It
     // lets a script author iterate on later phases without a fresh npm ci.
+    // The clean install is also the source of the candidate's committed
+    // migrations and tests, so reuse is only allowed when it was extracted
+    // from exactly this candidate SHA.
     if (
       process.env.STAGE02_REUSE_CLEAN_INSTALL === "1" &&
       existsSync(join(CLEAN_DIR, "dist/index.html"))
     ) {
+      const marker = join(CLEAN_DIR, ".stage-02-clean-install-sha");
+      const recorded = existsSync(marker) ? readFileSync(marker, "utf8").trim() : "";
+      assert.equal(
+        recorded,
+        candidateSha,
+        "STAGE02_REUSE_CLEAN_INSTALL=1 but the existing clean install was built " +
+          "from a different SHA; the upgrade would rehearse the wrong tree. " +
+          "Unset the variable and let the rehearsal extract the current HEAD.",
+      );
       return {
         reused: true,
         distIndexSha256: sha256(join(CLEAN_DIR, "dist/index.html")),
@@ -321,6 +394,7 @@ async function main() {
       maxBuffer: 512 * 1024 * 1024,
     });
     assert.equal(untar.status, 0, "failed to extract the committed tree");
+    writeFileSync(join(CLEAN_DIR, ".stage-02-clean-install-sha"), `${candidateSha}\n`);
 
     const install = spawnSync("npm", ["ci", "--no-audit", "--no-fund"], {
       cwd: CLEAN_DIR,
@@ -438,8 +512,10 @@ async function main() {
     );
     assert.equal(beforeCount, 2, "the upgrade fixture rows were not inserted");
 
-    // Apply this candidate's new migrations, exactly as a deploy would.
-    const headDir = join(ROOT, "supabase/migrations");
+    // Apply this candidate's new migrations, exactly as a deploy would. The
+    // files come from the archived HEAD tree, not the working directory, so
+    // an untracked or modified migration can never pass as committed.
+    const headDir = join(CLEAN_DIR, "supabase/migrations");
     const headFiles = migrationFiles(headDir);
     const added = headFiles.filter((file) => !baseFiles.includes(file));
     assert.ok(added.length > 0, "the candidate adds no migrations on top of the base");
@@ -463,9 +539,10 @@ async function main() {
       "the candidate's abuse-limit table is missing after upgrade",
     );
 
-    // pgTAP against the upgraded database: the candidate's tests must pass on
-    // data written by the previous candidate.
-    run("npx", ["supabase", "test", "db"], { timeout: 900_000 });
+    // pgTAP against the upgraded database: the candidate's committed tests
+    // (from the archived tree, not the working directory) must pass on data
+    // written by the previous candidate.
+    run("npx", ["supabase", "test", "db"], { timeout: 900_000, cwd: CLEAN_DIR });
 
     // Remove the fixture so the stack returns to synthetic seed state.
     psql(null, {
@@ -546,19 +623,22 @@ async function main() {
     return { postgrest: "pass", concurrency: "pass" };
   });
 
-  // 6. Smoke the built demo artifact on a loopback preview.
+  // 6. Smoke the built demo artifact on a loopback preview. Vite comes from
+  // the clean install's own node_modules and runs with that checkout as cwd,
+  // so the phase works even when the source checkout has no dependencies
+  // installed.
   const artifact = await phase("demo artifact smoke", async () => {
+    const viteBin = join(CLEAN_DIR, "node_modules/.bin/vite");
+    if (!existsSync(viteBin)) {
+      fail(
+        "the clean install did not produce node_modules/.bin/vite; " +
+          "run without STAGE02_REUSE_CLEAN_INSTALL",
+      );
+    }
     const server = spawn(
-      join(ROOT, "node_modules/.bin/vite"),
-      [
-        "preview",
-        "--outDir",
-        join(CLEAN_DIR, "dist"),
-        "--port",
-        String(PREVIEW_PORT),
-        "--strictPort",
-      ],
-      { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], detached: true },
+      viteBin,
+      ["preview", "--outDir", "dist", "--port", String(PREVIEW_PORT), "--strictPort"],
+      { cwd: CLEAN_DIR, stdio: ["ignore", "pipe", "pipe"], detached: true },
     );
     let output = "";
     server.stdout.on("data", (chunk) => {
@@ -596,9 +676,11 @@ async function main() {
   });
 
   // 7. Leave the local stack in the candidate's clean state and re-run pgTAP.
+  // Both run in the archived tree, so the committed migrations, seed and
+  // tests define the final state, not the working directory.
   const finalState = await phase("final reset and pgTAP", () => {
-    run("npx", ["supabase", "db", "reset"], { timeout: 600_000 });
-    run("npx", ["supabase", "test", "db"], { timeout: 900_000 });
+    run("npx", ["supabase", "db", "reset"], { timeout: 600_000, cwd: CLEAN_DIR });
+    run("npx", ["supabase", "test", "db"], { timeout: 900_000, cwd: CLEAN_DIR });
     return { migrations: appliedVersions().length, pgtap: "pass on clean reset" };
   });
 
@@ -608,6 +690,11 @@ async function main() {
     runId: RUN_ID,
     candidate: { sha: candidateSha, workingTree: dirty },
     base: { sha: BASE_SHA, purpose: "previous release candidate for the upgrade path" },
+    preflight: {
+      existingApplicationRows: existingRows.total,
+      existingRowsByTable: existingRows.tables,
+      allowDataLossAcknowledged: allowDataLoss,
+    },
     versions,
     phases,
     summary: {
