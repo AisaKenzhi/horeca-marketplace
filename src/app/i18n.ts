@@ -550,6 +550,8 @@ export interface Messages {
     readonly title: string;
     readonly description: string;
     readonly notice: string;
+    /** Shown only in the opt-in review build (VITE_ENABLE_DEMO_TOOLS). */
+    readonly queueHint: string;
     readonly openQueue: string;
     readonly about: string;
   };
@@ -1185,7 +1187,8 @@ const ru: Messages = {
     title: "Панель платформы",
     description: "Доступ выдаётся только доверенной серверной ролью модератора.",
     notice:
-      "Админ-зона доступна только с локальным Supabase-контуром. Локальные данные здесь не показывают чужие организации. Синтетическую очередь можно открыть отдельно.",
+      "Админ-зона доступна только с локальным Supabase-контуром. Локальные данные здесь не показывают чужие организации.",
+    queueHint: "Синтетическую очередь можно открыть отдельно.",
     openQueue: "Открыть очередь оператора",
     about: "О проекте",
   },

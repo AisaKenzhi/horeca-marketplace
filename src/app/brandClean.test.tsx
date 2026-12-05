@@ -149,4 +149,17 @@ describe("brand-clean — default build DOM", () => {
     expect(value?.textContent).toMatch(/\/\s*кг/);
     expect(value?.textContent).not.toMatch(/\/\s*kg/);
   });
+
+  // Devin review (PR #119): without the opt-in review tools the unconfigured
+  // admin gate must not offer the operator queue — a buyer-role visitor would
+  // only reach an access denial with no switcher to recover.
+  it("keeps the operator queue offer off the unconfigured admin gate", async () => {
+    renderAt("/admin");
+    expect(
+      await screen.findByRole("heading", { name: "Панель платформы" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Открыть очередь оператора" })).toBeNull();
+    expect(screen.queryByText(/Синтетическую очередь можно открыть/)).toBeNull();
+    expect(screen.getAllByRole("link", { name: "О проекте" }).length).toBeGreaterThan(0);
+  });
 });

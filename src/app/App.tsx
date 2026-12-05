@@ -521,11 +521,16 @@ function AdminGate(): ReactNode {
           title={gate.title}
           description={gate.description}
         />
-        <Notice tone="warn">{gate.notice}</Notice>
+        <Notice tone="warn">
+          {gate.notice}
+          {DEMO_TOOLS_ENABLED ? ` ${gate.queueHint}` : null}
+        </Notice>
         <div className="action-row">
-          <ButtonLink to="/operator" variant="outline">
-            {gate.openQueue}
-          </ButtonLink>
+          {DEMO_TOOLS_ENABLED ? (
+            <ButtonLink to="/operator" variant="outline">
+              {gate.openQueue}
+            </ButtonLink>
+          ) : null}
           <ButtonLink to="/about" variant="ghost">
             {gate.about}
           </ButtonLink>
