@@ -12,14 +12,14 @@ loopback preview и ephemeral CI на синтетических данных. �
 реального спроса, законности, живых расчётов, поставок, hosted-провайдеров или
 production RPO/RTO.
 
-| Параметр        | Значение                                                                                                    |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| Кандидат (SHA)  | `CANDIDATE_SHA` (ветка `task/pilot-02-2026-12-05`, base `c918cbe`)                                          |
-| База интеграции | `c918cbe` (`feat/horeca-unified-delivery-2026-11-24`, после merge PR #105 и #106)                           |
-| Дата            | 2026-12-05                                                                                                  |
-| Исполнитель     | агент OpenCode (автономно по [AGENTS.md](../AGENTS.md) и правилу push-evidence)                             |
-| Среда           | **local** Supabase стек + loopback preview + **ephemeral CI**; синтетические данные; внешних вызовов нет    |
-| Участники       | синтетические (`src/domain/pilot.ts`, `PILOT_BASELINE`); реальные контакты, компании и платежи не затронуты |
+| Параметр        | Значение                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| Кандидат (SHA)  | `06a725f` (full `06a725fcec3db4e00a1f70a91636a91167f9126e`; ветка `task/pilot-02-2026-12-05`, base `c918cbe`) |
+| База интеграции | `c918cbe` (`feat/horeca-unified-delivery-2026-11-24`, после merge PR #105 и #106)                             |
+| Дата            | 2026-12-05                                                                                                    |
+| Исполнитель     | агент OpenCode (автономно по [AGENTS.md](../AGENTS.md) и правилу push-evidence)                               |
+| Среда           | **local** Supabase стек + loopback preview + **ephemeral CI**; синтетические данные; внешних вызовов нет      |
+| Участники       | синтетические (`src/domain/pilot.ts`, `PILOT_BASELINE`); реальные контакты, компании и платежи не затронуты   |
 
 ## 1. Gate-by-gate
 
@@ -93,7 +93,7 @@ production RPO/RTO.
 
 ## 7. Свежие локальные гейты на кандидате
 
-| Гейт                                                                 | Результат (candidate `CANDIDATE_SHA`)                                                                          |
+| Гейт                                                                 | Результат (candidate `06a725f`)                                                                                |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `npm run verify:full` (format → lint → typecheck → coverage → build) | PASS; 656 unit-тестов, coverage 85.36% stmts; 0 errors (2 pre-existing `react-refresh` warnings в `store.tsx`) |
 | `npm run e2e:ci` (mock Supabase build, desktop + mobile)             | PASS; **121 passed, 13 skipped**                                                                               |
@@ -112,7 +112,19 @@ screen-reader прогон (Orca + Firefox) зафиксирован на `fe60f
 кандидата. Результаты `pull_request` записаны отдельно и **не** используются как
 доказательство проверок на SHA кандидата.
 
-PUSH_CI_LINKS
+| Workflow события `push`       | Run                                                                                             | Результат |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- | --------- |
+| CI (lint/typecheck/unit/E2E)  | [06a725f · CI](https://github.com/AisaKenzhi/horeca-marketplace/actions/runs/47503525656)       | success   |
+| Local Supabase database tests | [06a725f · Supabase](https://github.com/AisaKenzhi/horeca-marketplace/actions/runs/47503525751) | success   |
+
+`06a725f` (`06a725fcec3db4e00a1f70a91636a91167f9126e`) — коммит кандидата, содержащий весь продуктовый/тестовый
+код и этот пакет. После push в `task/pilot-02-2026-12-05` оба прогона события
+`push` завершились успешно. Последующий коммит ветки — **docs-only**: он
+дописывает только эти ссылки и SHA, а `git diff <candidate>..<docs-commit> --
+src tests e2e supabase scripts package.json` пуст, поэтому проверенный кандидат
+не меняется. Результаты события `pull_request` (синтетический merge-коммит)
+записаны в описании PR отдельно и **не** используются как доказательство
+проверок на SHA кандидата.
 
 ## 9. Verdict
 
