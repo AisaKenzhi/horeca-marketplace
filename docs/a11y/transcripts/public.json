@@ -1,0 +1,69 @@
+{
+  "surface": "public",
+  "url": "/",
+  "loadAnnouncement": "Page has 8 landmarks, 7 headings, 1 visited link, 16 unvisited links.",
+  "landmarks": 8,
+  "headings": 7,
+  "steps": [
+    {
+      "key": "Tab",
+      "utterances": [
+        "Перейти к содержимому link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Перейти к содержимому",
+      "url": "/"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "horeca.закупкидля вашего дела",
+      "url": "/"
+    },
+    {
+      "key": "Tab",
+      "utterances": [
+        "Каталог link."
+      ],
+      "refocused": false,
+      "tag": "a",
+      "role": null,
+      "type": null,
+      "name": "Каталог",
+      "url": "/"
+    }
+  ],
+  "activations": [
+    {
+      "action": "Enter on Каталог link",
+      "utterances": []
+    }
+  ],
+  "zoom": [
+    {
+      "level": "200%",
+      "innerWidth": 720,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "horizontalOverflow": 0,
+      "shot": "test-results/a11y/shots/public-landing-200.png"
+    }
+  ],
+  "shots": [
+    "test-results/a11y/shots/public-landing.png"
+  ],
+  "build": {
+    "revision": "fe60f5ba6f118ef296791fea3cadf513d56ae44f",
+    "workingTree": "clean",
+    "buildMode": "demo (no env files, VITE_SUPABASE_* stripped)"
+  }
+}
