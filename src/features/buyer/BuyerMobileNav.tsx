@@ -23,7 +23,9 @@ export function BuyerMobileNav(): ReactNode {
       closeLabel={m.close}
       primary={[
         { to: "/catalog", label: messages.nav.catalog, symbol: "▤" },
-        { to: "/basket", label: messages.nav.basket, symbol: "🗑" },
+        // UI-POLISH-01: a real SVG icon instead of the `🗑` emoji, which
+        // renders as tofu on some Linux systems and as a bin on macOS/mobile.
+        { to: "/basket", label: messages.nav.basket, icon: "basket" },
         { to: "/procurement", label: messages.nav.procurement, symbol: "→" },
       ]}
       more={[

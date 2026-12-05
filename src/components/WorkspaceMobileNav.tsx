@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
+import { Icon, type IconName } from "@/components/icons";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -17,6 +18,8 @@ export interface WorkspaceMobileNavItem {
   readonly label: string;
   /** Decorative glyph; the visible label carries the meaning. */
   readonly symbol?: string;
+  /** Decorative SVG icon from the shared set; preferred over `symbol`. */
+  readonly icon?: IconName;
   readonly end?: boolean;
 }
 
@@ -127,7 +130,11 @@ export function WorkspaceMobileNav({
       <nav className="bottom-nav" aria-label={ariaLabel}>
         {primary.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end ?? false}>
-            {item.symbol ? <span aria-hidden="true">{item.symbol}</span> : null}
+            {item.icon ? (
+              <Icon name={item.icon} size={20} />
+            ) : item.symbol ? (
+              <span aria-hidden="true">{item.symbol}</span>
+            ) : null}
             {item.label}
           </NavLink>
         ))}

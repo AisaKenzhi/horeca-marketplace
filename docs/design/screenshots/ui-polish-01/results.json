@@ -1,0 +1,42 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-05T14:54:43.729Z",
+  "semantics": {
+    "buyerPackBadges1440": [
+      "бут. 1 л",
+      "мешок 5 кг",
+      "мешок 10 кг",
+      "кг",
+      "мешок 50 кг",
+      "банка 1 кг"
+    ],
+    "buyerSidebar1440": {
+      "hasTagline": false,
+      "brandText": "horeca.",
+      "sidebarOverflow": 0
+    },
+    "supplierSidebar1440": {
+      "hasTagline": false,
+      "brandText": "horeca.",
+      "sidebarOverflow": 0
+    },
+    "operatorSidebar1440": {
+      "hasTagline": false,
+      "brandText": "horeca.",
+      "sidebarOverflow": 0
+    },
+    "buyerPackBadges390": [
+      "бут. 1 л",
+      "мешок 5 кг",
+      "мешок 10 кг",
+      "кг"
+    ],
+    "basketIcon": {
+      "ariaHidden": "true",
+      "viewBox": "0 0 24 24"
+    },
+    "basketLinkText": "Корзина"
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}
