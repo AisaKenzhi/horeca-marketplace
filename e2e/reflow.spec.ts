@@ -15,7 +15,7 @@ import { expectNoHorizontalOverflowAtSpecWidths } from "./helpers/reflow";
  */
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
-  const select = page.getByLabel("Выбор демонстрационной роли");
+  const select = page.getByLabel("Выбор роли");
   const options = select.locator("option");
   const count = await options.count();
   for (let i = 0; i < count; i += 1) {
@@ -83,7 +83,7 @@ test("demo surfaces stay inside every design-spec width", async ({ page }, testI
       name: "Я проверил товары, количество и условия по группам",
     })
     .check();
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await page.getByRole("button", { name: "Отправить" }).click();
   await page.waitForURL(/\/procurement\//);
   await expect(page.getByText(/Родительская закупка/)).toBeVisible();
   await expectNoHorizontalOverflowAtSpecWidths(page, "procurement detail");
@@ -144,9 +144,7 @@ test("demo surfaces stay inside every design-spec width", async ({ page }, testI
   // no-local-Supabase admin gate.
   await switchPersona(page, /Модератор платформы/);
   await clientNavigate(page, "/operator");
-  await expect(
-    page.getByRole("heading", { name: /Кабинет оператора \(демо\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Кабинет оператора/ })).toBeVisible();
   await expectNoHorizontalOverflowAtSpecWidths(page, "operator queue");
 
   await clientNavigate(page, "/operator/audit");

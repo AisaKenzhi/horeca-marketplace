@@ -100,7 +100,7 @@ function CatalogCard({
               {up && up.comparable ? (
                 <>
                   {formatMoney({ amount: up.perBaseUnitMinor, currency: "KZT" })} /{" "}
-                  {up.baseUnit}
+                  {messages.format.units[up.baseUnit]}
                   {!up.exactlyDivisible ? b.shared.roundedSuffix : ""}
                 </>
               ) : (

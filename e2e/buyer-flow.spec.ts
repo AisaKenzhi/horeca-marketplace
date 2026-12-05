@@ -13,7 +13,7 @@ import { navTo } from "./helpers/nav";
  */
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
-  const select = page.getByLabel("Выбор демонстрационной роли");
+  const select = page.getByLabel("Выбор роли");
   const options = select.locator("option");
   const count = await options.count();
   for (let i = 0; i < count; i += 1) {
@@ -45,7 +45,7 @@ async function submitViaReview(page: Page): Promise<void> {
       name: "Я проверил товары, количество и условия по группам",
     })
     .check();
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await page.getByRole("button", { name: "Отправить" }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -55,12 +55,8 @@ test.beforeEach(async ({ page }) => {
 test("buyer sees per-supplier grouping in the basket, not one bill", async ({ page }) => {
   await navTo(page, "Корзина");
   await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: /Поставщик «Альфа» \(демо\)/ }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: /Поставщик «Бета» \(демо\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Поставщик «Альфа»/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Поставщик «Дельта»/ })).toBeVisible();
   await expect(page.getByText(/стоимость доставки не указана/).first()).toBeVisible();
 });
 
@@ -85,7 +81,7 @@ test("full negotiation flow: submit, supplier change, buyer acceptance", async (
   const priceField = page.getByLabel(/Цена за упаковку:/).first();
   const currentPrice = Number(await priceField.inputValue());
   await priceField.fill(String(currentPrice + 100));
-  await page.getByLabel("Причина изменения").fill("Изменение цены поставщиком (демо)");
+  await page.getByLabel("Причина изменения").fill("Изменение цены поставщиком");
   await page.getByRole("button", { name: /Предложить редакцию/ }).click();
   await expect(page.getByText(/Редакция отправлена покупателю/)).toBeVisible();
 
@@ -146,8 +142,8 @@ test("supplier cannot see another supplier's suborders", async ({ page }) => {
   await navTo(page, "Заявки");
   const main = page.locator("main#main");
   await expect(main.locator(".suborder-item").first()).toBeVisible();
-  // Beta's name must never appear in Alpha's workspace main area.
-  await expect(main.getByText(/Бета/)).toHaveCount(0);
+  // Delta's name must never appear in Alpha's workspace main area.
+  await expect(main.getByText(/Дельта/)).toHaveCount(0);
 });
 
 test("catalog accessibility: keyboard can reach and activate add-to-basket", async ({
@@ -176,7 +172,7 @@ test("buyer must choose a location and zone coverage is enforced per supplier", 
   const selector = page.getByLabel(/Точка доставки/);
   await expect(selector).toBeVisible();
   await expect(selector.locator("option").first()).toBeAttached();
-  // Selecting the north location drops Beta (center-only) coverage; its group
+  // Selecting the north location drops Delta (center-only) coverage; its group
   // gets a zone blocker instead of silently shipping.
   await selector.selectOption("loc-cafe-2");
   await expect(page.getByText(/не покрывает|зону/i).first()).toBeVisible();

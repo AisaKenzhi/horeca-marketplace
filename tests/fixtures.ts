@@ -37,23 +37,23 @@ export const TWO_DAYS_AGO: string = "2026-11-17T12:00:00.000Z";
 
 export const demoOrg: Organization = {
   id: asOrgId("org-demo-cafe"),
-  name: "Демо-кафе «Тулпар»",
+  name: "Кафе «Тулпар»",
   isDemo: true,
 };
 
 export const demoLocation: BuyerLocation = {
   id: asBuyerLocationId("loc-demo-1"),
   orgId: demoOrg.id,
-  name: "Демо-точка на Абая",
-  addressDemo: "Демо-адрес, ул. Примерная 1",
+  name: "Точка на Абая",
+  addressDemo: "ул. Примерная 1",
   deliveryZone: "almaty-center",
 };
 
 export const supplierAlpha: SupplierProfile = {
   id: asSupplierId("sup-alpha"),
   orgId: asOrgId("org-sup-alpha"),
-  displayName: "Поставщик «Альфа» (демо)",
-  coverageDemo: "Демо",
+  displayName: "Поставщик «Альфа»",
+  coverageDemo: "Алматы",
   deliveryZones: ["almaty-center", "almaty-north"],
   minimumOrderValue: money(15_000),
   freeDeliveryThreshold: money(50_000),
@@ -66,8 +66,8 @@ export const supplierAlpha: SupplierProfile = {
 export const supplierBeta: SupplierProfile = {
   id: asSupplierId("sup-beta"),
   orgId: asOrgId("org-sup-beta"),
-  displayName: "Поставщик «Бета» (демо)",
-  coverageDemo: "Демо",
+  displayName: "Поставщик «Дельта»",
+  coverageDemo: "Алматы",
   deliveryZones: ["almaty-center"],
   minimumOrderValue: money(10_000),
   freeDeliveryThreshold: null,
@@ -83,7 +83,7 @@ export const offerAlphaFlour: SupplierOffer = {
   supplierId: supplierAlpha.id,
   productId: asProductId("prod-flour"),
   supplierSku: "ALF-FLOUR-5",
-  title: "Мука пшеничная, мешок 5 кг (демо)",
+  title: "Мука пшеничная, мешок 5 кг",
   packaging: {
     sellUnit: {
       label: "мешок 5 кг",
@@ -104,7 +104,7 @@ export const offerAlphaFlour: SupplierOffer = {
 export const offerAlphaStale: SupplierOffer = {
   ...offerAlphaFlour,
   id: asOfferId("offer-alpha-stale"),
-  title: "Сахар, мешок 50 кг (демо, устаревшая цена)",
+  title: "Сахар, мешок 50 кг (устаревшая цена)",
   supplierSku: "ALF-SUGAR-50",
   packaging: {
     sellUnit: {
@@ -124,7 +124,7 @@ export const offerBetaUnknownPrice: SupplierOffer = {
   supplierId: supplierBeta.id,
   productId: asProductId("prod-oil"),
   supplierSku: "BET-OIL-1",
-  title: "Масло подсолнечное, бут. 1 л (демо, без цены)",
+  title: "Масло подсолнечное, бут. 1 л (без цены)",
   packaging: {
     sellUnit: {
       label: "бут. 1 л",
@@ -145,7 +145,7 @@ export const offerBetaUnknownPrice: SupplierOffer = {
 export const offerBetaOil: SupplierOffer = {
   ...offerBetaUnknownPrice,
   id: asOfferId("offer-beta-oil"),
-  title: "Масло подсолнечное, бут. 1 л (демо)",
+  title: "Масло подсолнечное, бут. 1 л",
   supplierSku: "BET-OIL-2",
   pricePerSellUnit: { value: money(900), observedAt: ONE_HOUR_AGO },
   availability: { value: "low_stock", observedAt: ONE_HOUR_AGO },
@@ -191,7 +191,7 @@ export const buyerOwner: Membership = {
   supplierId: null,
   side: "buyer",
   role: "owner",
-  displayName: "Владелец (демо)",
+  displayName: "Айдос — владелец кафе",
   isDemo: true,
 };
 
@@ -200,7 +200,7 @@ export const buyerViewer: Membership = {
   id: asMembershipId("mem-buyer-viewer"),
   userId: asUserId("user-buyer-viewer"),
   role: "viewer",
-  displayName: "Наблюдатель (демо)",
+  displayName: "Асель — наблюдатель",
 };
 
 export const supplierAlphaOperator: Membership = {
@@ -210,7 +210,7 @@ export const supplierAlphaOperator: Membership = {
   supplierId: supplierAlpha.id,
   side: "supplier",
   role: "order_operator",
-  displayName: "Оператор поставщика Альфа (демо)",
+  displayName: "Оператор поставщика Альфа",
   isDemo: true,
 };
 
@@ -220,7 +220,7 @@ export const supplierBetaOperator: Membership = {
   userId: asUserId("user-sup-beta"),
   orgId: supplierBeta.orgId,
   supplierId: supplierBeta.id,
-  displayName: "Оператор поставщика Бета (демо)",
+  displayName: "Оператор поставщика Дельта",
 };
 
 export const platformModerator: Membership = {
@@ -230,7 +230,7 @@ export const platformModerator: Membership = {
   supplierId: null,
   side: "platform",
   role: "moderator",
-  displayName: "Модератор платформы (демо)",
+  displayName: "Модератор платформы",
   isDemo: true,
 };
 

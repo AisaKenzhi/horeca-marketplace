@@ -170,7 +170,7 @@ async function primaryNav(page: Page): Promise<Locator> {
 }
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
-  const select = page.getByLabel("Выбор демонстрационной роли");
+  const select = page.getByLabel("Выбор роли");
   const options = select.locator("option");
   const count = await options.count();
   for (let i = 0; i < count; i += 1) {
@@ -810,7 +810,7 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   page,
 }) => {
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  await expect(page.getByText("Beta", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Концепт · синтетические данные/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Вход", exact: true })).toBeVisible();
   expect(await page.locator(".notice-demo").count()).toBe(0);
 
@@ -973,23 +973,21 @@ test("admin menu is limited to the trusted platform persona", async ({ page }) =
   await expect(page.getByText(/platform admin/i)).toHaveCount(0);
 });
 
-test("demo admin route gives an untrusted persona a safe refusal", async ({ page }) => {
+test("operator route gives an untrusted role a safe refusal", async ({ page }) => {
   await switchPersona(page, /Айдос — владелец кафе/i);
   await clientNavigate(page, "/operator");
   await expect(
-    page.getByText(/Текущая демо-роль не имеет доступа к кабинету оператора/),
+    page.getByText(/Текущая роль не имеет доступа к кабинету оператора/),
   ).toBeVisible();
-  await expect(page.getByText(/Очередь демо-поставщиков/)).toHaveCount(0);
+  await expect(page.getByText(/Очередь поставщиков/)).toHaveCount(0);
 
   await clientNavigate(page, "/operator/audit");
-  await expect(page.getByText(/Доступ к журналу ограничен \(демо\)/)).toBeVisible();
+  await expect(page.getByText(/Доступ к журналу ограничен/)).toBeVisible();
 
   await clientNavigate(page, "/");
   await switchPersona(page, /Модератор платформы/i);
   await clientNavigate(page, "/operator");
-  await expect(
-    page.getByRole("heading", { name: /Кабинет оператора \(демо\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Кабинет оператора/ })).toBeVisible();
 });
 
 test("account moderation queue is hidden from a non-trusted role", async ({ page }) => {
@@ -1330,7 +1328,7 @@ test("mobile catalog filter disclosure exposes the supplier filter", async ({ pa
 
   const panel = page.locator("#catalog-filter-panel");
   await expect(panel).toBeVisible();
-  await panel.getByRole("radio", { name: "Поставщик «Гамма» (демо)" }).check();
+  await panel.getByRole("radio", { name: "Поставщик «Гамма»" }).check();
   await expect(page.getByRole("article")).toHaveCount(2);
   await expect(page.getByRole("article", { name: /Мука пшеничная/ })).toHaveCount(0);
 
@@ -1440,7 +1438,7 @@ test("full disclosure lives on /about, not on working screens", async ({ page })
   ).toBeVisible();
   await page.getByText("Можно ли оплатить или заказать доставку?").click();
   await expect(
-    page.getByText(/В этом прототипе нет оплат, реальных заявок, сообщений и доставки/),
+    page.getByText(/Здесь нет оплат, реальных заявок, сообщений и доставки/),
   ).toBeVisible();
   await page.getByText("Какие товары доступны?").click();
   await expect(page.getByText(/вымышленные примеры товаров/)).toBeVisible();

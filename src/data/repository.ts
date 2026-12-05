@@ -272,12 +272,12 @@ export class Repository {
       const message =
         decision.reason === "rate"
           ? `Слишком много операций за короткое время. Повторите через ${decision.retryAfterSeconds} с.`
-          : "Достигнут дневной лимит операций этой организации в демонстрационной среде. Повторите позже.";
+          : "Достигнут дневной лимит операций этой организации. Повторите позже.";
       throw rateLimitedError(message, {
         nextStep:
           decision.reason === "rate"
             ? "Подождите указанное время и повторите действие."
-            : "Продолжите позже или используйте другую демонстрационную организацию.",
+            : "Продолжите позже или используйте другую организацию.",
         context: {
           limit: decision.reason,
           retryAfterSeconds: decision.retryAfterSeconds,
@@ -706,7 +706,7 @@ export class Repository {
             sellUnitLabelAfter: offer?.packaging.sellUnit.label ?? null,
             substitutedFromOfferId: null,
             substitutedToOfferId: null,
-            reasonDemo: "Первоначальный запрос покупателя (демо)",
+            reasonDemo: "Первоначальный запрос покупателя",
           };
         }),
       };
@@ -1233,7 +1233,7 @@ export class Repository {
           id: asIssueId(this.nextId("issue")),
           suborderId,
           reason,
-          descriptionDemo: `Демонстрационное расхождение: ${reason}`,
+          descriptionDemo: `Пример расхождения: ${reason}`,
           openedBy: ctx.membership.userId,
           openedAt: now,
           state: "open_demo",
@@ -1568,7 +1568,7 @@ export class Repository {
 
   /** Explicit deny: operators/others must not mutate order terms here. */
   static assertOperatorCannotEditTerms(): never {
-    throw new Error("Operators cannot edit order terms in the prototype.");
+    throw new Error("Operators cannot edit order terms.");
   }
 }
 

@@ -3,11 +3,12 @@
  *
  * Every number is a count over rows the server already returned to this trusted
  * moderator. The screen never claims GMV, real transactions or a production
- * connection, and it links to the synthetic demo queue separately.
+ * connection, and it links to the synthetic operator queue separately.
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "@/app/store";
+import { DEMO_TOOLS_ENABLED } from "@/app/demoTools";
 import {
   ButtonLink,
   EmptyState,
@@ -154,13 +155,15 @@ export function AdminOverviewPage({
             </Link>
           </section>
 
-          <section className="card">
-            <h2 className="card-title">{copy.demoToolsTitle}</h2>
-            <p className="small muted">{copy.demoToolsBody}</p>
-            <Link to="/operator" className="textlink">
-              {copy.demoQueueLink}
-            </Link>
-          </section>
+          {DEMO_TOOLS_ENABLED ? (
+            <section className="card">
+              <h2 className="card-title">{copy.demoToolsTitle}</h2>
+              <p className="small muted">{copy.demoToolsBody}</p>
+              <Link to="/operator" className="textlink">
+                {copy.demoQueueLink}
+              </Link>
+            </section>
+          ) : null}
 
           <Notice tone="info">{copy.accessNotice}</Notice>
         </aside>

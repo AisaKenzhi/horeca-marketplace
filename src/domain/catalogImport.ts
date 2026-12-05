@@ -319,7 +319,7 @@ export function parseCatalogCsv(
 /** A ready-to-edit template with a single synthetic example row. */
 export const CSV_TEMPLATE = [
   IMPORT_COLUMNS.join(","),
-  "DEMO-SKU-1,Демо товар,Бакалея,мешок 5 кг,1,5,kg,3200,2,2,in_stock",
+  "SAMPLE-SKU-1,Пример товара,Бакалея,мешок 5 кг,1,5,kg,3200,2,2,in_stock",
 ].join("\n");
 
 /* ------------------------------------------------------------------ */

@@ -42,23 +42,23 @@ import { NotificationsPage } from "./NotificationsPage";
 const secondLocation: BuyerLocation = {
   id: asBuyerLocationId("loc-demo-2"),
   orgId: demoOrg.id,
-  name: "Демо-точка на Саина",
-  addressDemo: "Демо-адрес, ул. Примерная 2",
+  name: "Точка на Саина",
+  addressDemo: "ул. Примерная 2",
   deliveryZone: "almaty-north",
 };
 
 const foreignLocation: BuyerLocation = {
   id: asBuyerLocationId("loc-hotel-1"),
   orgId: asOrgId("org-demo-hotel"),
-  name: "Демо-кухня отеля",
-  addressDemo: "Демо-адрес, пр. Примерный 3",
+  name: "Кухня отеля",
+  addressDemo: "пр. Примерный 3",
   deliveryZone: "almaty-center",
 };
 
 const weeklyList: BuyerList = {
   id: asBuyerListId("list-weekly"),
   orgId: demoOrg.id,
-  name: "Демо-закупка на неделю",
+  name: "Закупка на неделю",
   offerIds: [offerAlphaFlour.id, offerBetaOil.id],
 };
 
@@ -67,7 +67,7 @@ const notification: NotificationEvent = {
   channel: "inbox",
   audienceUserId: buyerOwner.userId,
   titleDemo: "Требуется решение",
-  bodyDemo: "Локальное событие демо. Внешние каналы не подключены.",
+  bodyDemo: "Локальное событие. Внешние каналы не подключены.",
   createdAt: asIso(NOW),
   read: false,
   dedupKey: "notif-test-dedup-1",
@@ -80,7 +80,7 @@ const hotelOwner: Membership = {
   supplierId: null,
   side: "buyer",
   role: "owner",
-  displayName: "Отель «Степь» — владелец (демо)",
+  displayName: "Отель «Степь» — владелец",
   isDemo: true,
 };
 
@@ -196,11 +196,9 @@ describe("BuyerTeam — own roster, last owner and unavailable invites", () => {
     renderPage("/team", <BuyerTeam />, repo);
 
     const table = screen.getByRole("table", { name: "Участники организации" });
-    expect(within(table).getByText("Владелец (демо)")).toBeVisible();
-    expect(within(table).getByText("Наблюдатель (демо)")).toBeVisible();
-    expect(
-      within(table).queryByText("Отель «Степь» — владелец (демо)"),
-    ).not.toBeInTheDocument();
+    expect(within(table).getByText("Айдос — владелец кафе")).toBeVisible();
+    expect(within(table).getByText("Асель — наблюдатель")).toBeVisible();
+    expect(within(table).queryByText("Отель «Степь» — владелец")).not.toBeInTheDocument();
     expect(within(table).getByText("Последний владелец защищён")).toBeVisible();
     // Role changes and real invitations are not implemented locally.
     expect(screen.getByRole("button", { name: "Пригласить участника" })).toBeDisabled();

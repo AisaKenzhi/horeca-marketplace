@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Link, NavLink, Outlet, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { Button, ButtonLink, Notice, PageHeader } from "@/components/primitives";
 import { Icon, type IconName } from "@/components/icons";
@@ -46,6 +46,7 @@ import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorizat
 import type { Membership } from "@/domain/entities";
 import type { Messages } from "@/app/i18n";
 import { MESSAGES } from "@/app/i18n";
+import { DEMO_TOOLS_ENABLED } from "@/app/demoTools";
 
 const AccountWorkspace = lazy(async () => {
   const module = await import("@/features/account/AccountWorkspace");
@@ -116,7 +117,7 @@ function PublicLayout(): ReactNode {
           </nav>
         </div>
         <div className="public-demo-bar">
-          <PersonaSwitcher />
+          {DEMO_TOOLS_ENABLED ? <PersonaSwitcher /> : null}
           <LocaleSwitcher />
         </div>
       </header>
@@ -158,8 +159,7 @@ function roleLabel(membership: Membership, messages: Messages): string {
 
 function initials(displayName: string, fallback: string): string {
   const parts = displayName
-    .replace(/\(демо\)/g, "")
-    .split(/[\s—-]+/)
+    .split(/[\s—–-]+/)
     .filter((part) => part.length > 0 && /^[A-Za-zА-Яа-яЁё]/.test(part));
   return (parts[0]?.[0] ?? fallback) + (parts[1]?.[0] ?? "").toUpperCase();
 }
@@ -415,10 +415,9 @@ function AppShell(): ReactNode {
               {initials(membership.displayName, messages.shell.initialsFallback)}
             </span>
           </div>
-          <PersonaSwitcher />
+          {DEMO_TOOLS_ENABLED ? <PersonaSwitcher /> : null}
           <LocaleSwitcher />
         </header>
-
         <main id="main" className="workspace-main">
           <Outlet />
         </main>
@@ -472,7 +471,7 @@ export function App(): ReactNode {
 
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Landing />} />
-        <Route path="/demo" element={<Landing />} />
+        <Route path="/demo" element={<Navigate to="/" replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/for-suppliers" element={<ForSuppliers />} />
       </Route>
@@ -522,11 +521,16 @@ function AdminGate(): ReactNode {
           title={gate.title}
           description={gate.description}
         />
-        <Notice tone="warn">{gate.notice}</Notice>
+        <Notice tone="warn">
+          {gate.notice}
+          {DEMO_TOOLS_ENABLED ? ` ${gate.queueHint}` : null}
+        </Notice>
         <div className="action-row">
-          <ButtonLink to="/operator" variant="outline">
-            {gate.openQueue}
-          </ButtonLink>
+          {DEMO_TOOLS_ENABLED ? (
+            <ButtonLink to="/operator" variant="outline">
+              {gate.openQueue}
+            </ButtonLink>
+          ) : null}
           <ButtonLink to="/about" variant="ghost">
             {gate.about}
           </ButtonLink>

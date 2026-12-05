@@ -355,6 +355,9 @@ function ensureBuild() {
   for (const key of Object.keys(demoEnv)) {
     if (/^VITE_SUPABASE_/i.test(key)) delete demoEnv[key];
   }
+  // The screen-reader pass exercises every persona, so this evidence build is
+  // the explicit opt-in that shows the persona switcher (BRAND-CLEAN-01).
+  demoEnv.VITE_ENABLE_DEMO_TOOLS = "true";
   const emptyEnvDir = join(RUNTIME, "env");
   mkdirSync(emptyEnvDir, { recursive: true });
   console.log(

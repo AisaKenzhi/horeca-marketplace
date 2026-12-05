@@ -33,7 +33,7 @@ const confirmedLines: readonly SuborderLineSnapshot[] = [
   {
     id: asSuborderLineId("line-recv-1"),
     offerId: offerAlphaFlour.id,
-    title: "Мука пшеничная, мешок 5 кг (демо)",
+    title: "Мука пшеничная, мешок 5 кг",
     quantity: 4,
     pricePerSellUnit: money(3_200),
     sellUnitLabel: "мешок 5 кг",
@@ -105,20 +105,20 @@ describe("ReceivingRecord — RECEIVE-01 local slice", () => {
 
     expect(screen.getByText(/Локальная фиксация наблюдения/)).toBeInTheDocument();
     expect(screen.getByText(/не создаёт возврат/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Записать приёмку (демо)" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Записать приёмку" })).toBeEnabled();
 
     const received = screen.getByLabelText(/Получено: Мука/);
     await user.clear(received);
     await user.type(received, "2");
     await user.click(screen.getByRole("checkbox", { name: "Повреждение" }));
-    await user.click(screen.getByRole("button", { name: "Записать приёмку (демо)" }));
+    await user.click(screen.getByRole("button", { name: "Записать приёмку" }));
 
     expect(await screen.findByText(/Приёмка записана локально/)).toBeInTheDocument();
     expect(screen.getAllByText(/недостача/).length).toBeGreaterThan(0);
     expect(screen.getByText("Повреждение")).toBeInTheDocument();
     // Append-only: the form is replaced by the history, not edited in place.
     expect(
-      screen.queryByRole("button", { name: "Записать приёмку (демо)" }),
+      screen.queryByRole("button", { name: "Записать приёмку" }),
     ).not.toBeInTheDocument();
   });
 
@@ -126,10 +126,10 @@ describe("ReceivingRecord — RECEIVE-01 local slice", () => {
     renderRecord({ membership: buyerViewer });
 
     expect(
-      screen.getByText(/Ваша демо-роль не может фиксировать приёмку/),
+      screen.getByText(/Ваша роль не может фиксировать приёмку/),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Записать приёмку (демо)" }),
+      screen.queryByRole("button", { name: "Записать приёмку" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
@@ -138,7 +138,7 @@ describe("ReceivingRecord — RECEIVE-01 local slice", () => {
     renderRecord({ membership: supplierAlphaOperator });
 
     expect(
-      screen.getByText(/Ваша демо-роль не может фиксировать приёмку/),
+      screen.getByText(/Ваша роль не может фиксировать приёмку/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
@@ -150,7 +150,7 @@ describe("ReceivingRecord — RECEIVE-01 local slice", () => {
 
     expect(screen.getByText(/только на этапе «Приёмка»/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Записать приёмку (демо)" }),
+      screen.queryByRole("button", { name: "Записать приёмку" }),
     ).not.toBeInTheDocument();
   });
 
@@ -184,7 +184,7 @@ describe("ReceivingRecord — RECEIVE-01 local slice", () => {
     expect(screen.getByText(/Повреждение/)).toBeInTheDocument();
     expect(screen.getAllByText(/недостача/).length).toBeGreaterThan(0);
     expect(
-      screen.queryByRole("button", { name: "Записать приёмку (демо)" }),
+      screen.queryByRole("button", { name: "Записать приёмку" }),
     ).not.toBeInTheDocument();
   });
 

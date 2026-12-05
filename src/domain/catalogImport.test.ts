@@ -14,7 +14,7 @@ describe("csv catalog import", () => {
     const result = parseCatalogCsv(CSV_TEMPLATE);
     expect(result.summary.added).toBe(1);
     expect(result.summary.errors).toBe(0);
-    expect(result.rows[0]!.sku).toBe("DEMO-SKU-1");
+    expect(result.rows[0]!.sku).toBe("SAMPLE-SKU-1");
   });
 
   it("reports the row number and field for a bad price", () => {
@@ -57,7 +57,7 @@ describe("csv catalog import", () => {
   });
 
   it("treats an existing SKU as an update, not an error", () => {
-    const result = parseCatalogCsv(CSV_TEMPLATE, { existingSkus: ["DEMO-SKU-1"] });
+    const result = parseCatalogCsv(CSV_TEMPLATE, { existingSkus: ["SAMPLE-SKU-1"] });
     expect(result.summary.updated).toBe(1);
     expect(result.summary.added).toBe(0);
   });
