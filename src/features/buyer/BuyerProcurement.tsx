@@ -3,18 +3,14 @@ import { Link } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { EmptyState, Notice, StatusPill } from "@/components/primitives";
 import {
-  FULFILLMENT_STATUS_LABELS,
-  PAYMENT_STATUS_LABELS,
-  SUBORDER_STATUS_LABELS,
-} from "@/domain/orderLifecycle";
+  fulfillmentStatusLabel,
+  paymentStatusLabel,
+  suborderStatusLabel,
+} from "@/components/statusLabels";
 import { canManageProcurement, visibleSubordersForBuyer } from "@/domain/authorization";
 import { addMoney, formatMoney, zero, type Money } from "@/domain/money";
 import { formatProcurementDate, suborderGoods } from "@/features/buyer/procurementGoods";
-import type {
-  BuyerLocation,
-  ParentProcurement,
-  SupplierSuborder,
-} from "@/domain/entities";
+import type { BuyerLocation, SupplierSuborder } from "@/domain/entities";
 
 type StatusTone = "neutral" | "info" | "warn" | "ok" | "bad";
 
@@ -37,17 +33,6 @@ function statusTone(status: string): StatusTone {
 
 const TERMINAL: ReadonlySet<string> = new Set(["rejected", "expired", "cancelled"]);
 
-const PROCUREMENT_STATUS_LABELS: Record<ParentProcurement["status"], string> = {
-  draft: "Черновик",
-  awaiting_supplier: "Ожидает ответа поставщика",
-  awaiting_buyer_decision: "Ожидает решения покупателя",
-  confirmed: "Подтверждено",
-  partially_confirmed: "Подтверждено частично",
-  rejected: "Отклонено",
-  expired: "Истекло",
-  cancelled: "Отменено",
-};
-
 function needsDecision(suborder: SupplierSuborder): boolean {
   return (
     suborder.status === "awaiting_buyer_decision" || suborder.status === "change_proposed"
@@ -63,6 +48,7 @@ type ProcurementTab = "all" | "decision" | "receiving";
 export function BuyerProcurement(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
   const m = messages.procurement;
+  const b = messages.buyerScreens;
   const [tab, setTab] = useState<ProcurementTab>("all");
 
   const locationsById = useMemo(
@@ -116,7 +102,7 @@ export function BuyerProcurement(): ReactNode {
       <div className="stack">
         <div className="pagehead">
           <div className="pagehead-text">
-            <p className="eyebrow">Закупки · локальный пример</p>
+            <p className="eyebrow">{b.procurement.eyebrow}</p>
             <h1>{m.title}</h1>
             <p className="pagehead-lead">{m.lead}</p>
           </div>
@@ -127,7 +113,7 @@ export function BuyerProcurement(): ReactNode {
           </div>
         </div>
         <section className="card">
-          <EmptyState message="Закупок пока нет (демо). Соберите корзину и отправьте её." />
+          <EmptyState message={b.procurement.empty} />
         </section>
       </div>
     );
@@ -137,7 +123,7 @@ export function BuyerProcurement(): ReactNode {
     <div className="stack">
       <div className="pagehead">
         <div className="pagehead-text">
-          <p className="eyebrow">Закупки · локальный пример</p>
+          <p className="eyebrow">{b.procurement.eyebrow}</p>
           <h1>{m.title}</h1>
           <p className="pagehead-lead">{m.lead}</p>
         </div>
@@ -221,20 +207,23 @@ export function BuyerProcurement(): ReactNode {
           >
             <div className="between">
               <div>
-                <p className="eyebrow">Закупка · {m.subordersLabel}</p>
+                <p className="eyebrow">
+                  {b.procurement.parentEyebrow} · {m.subordersLabel}
+                </p>
                 <h2 id={`proc-${procurementId}`}>
                   {m.parentLabel}: {procurementId}
                 </h2>
                 <p className="muted small">
                   {formatProcurementDate(
                     parent?.createdAt ?? suborders[0]?.createdAt ?? "",
+                    messages,
                   )}{" "}
-                  · {location?.name ?? "точка не указана"} · {m.subordersLabel}:{" "}
-                  {suborders.length}
+                  · {location?.name ?? b.shared.locationNotSpecified} · {m.subordersLabel}
+                  : {suborders.length}
                 </p>
               </div>
               <StatusPill
-                label={parent ? PROCUREMENT_STATUS_LABELS[parent.status] : "—"}
+                label={parent ? b.procurement.statuses[parent.status] : "—"}
                 tone={parent ? statusTone(parent.status) : "neutral"}
               />
             </div>
@@ -265,15 +254,15 @@ export function BuyerProcurement(): ReactNode {
                         <td data-label={m.colState}>
                           <div className="pill-row">
                             <StatusPill
-                              label={`${messages.statuses.agreement}: ${SUBORDER_STATUS_LABELS[s.status]}`}
+                              label={`${messages.statuses.agreement}: ${suborderStatusLabel(s.status, messages)}`}
                               tone={statusTone(s.status)}
                             />
                             <StatusPill
-                              label={`${messages.statuses.fulfillment}: ${FULFILLMENT_STATUS_LABELS[s.fulfillmentStatus]}`}
+                              label={`${messages.statuses.fulfillment}: ${fulfillmentStatusLabel(s.fulfillmentStatus, messages)}`}
                               tone="neutral"
                             />
                             <StatusPill
-                              label={`${messages.statuses.payment}: ${PAYMENT_STATUS_LABELS[s.paymentStatus]}`}
+                              label={`${messages.statuses.payment}: ${paymentStatusLabel(s.paymentStatus, messages)}`}
                               tone="neutral"
                             />
                           </div>
@@ -309,9 +298,7 @@ export function BuyerProcurement(): ReactNode {
       })}
 
       {!canManageProcurement(membership, membership.orgId) ? (
-        <Notice tone="info">
-          Эта демо-роль в режиме просмотра. Действия по закупке недоступны.
-        </Notice>
+        <Notice tone="info">{b.procurement.readOnlyNotice}</Notice>
       ) : null}
     </div>
   );

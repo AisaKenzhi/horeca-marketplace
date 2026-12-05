@@ -16,6 +16,7 @@ import type { BasketLineId } from "@/domain/ids";
 
 export function BuyerBasket(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
+  const b = messages.buyerScreens;
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
@@ -69,7 +70,7 @@ export function BuyerBasket(): ReactNode {
     <div className="stack">
       <div className="pagehead">
         <div className="pagehead-text">
-          <p className="eyebrow">Закупка · черновик</p>
+          <p className="eyebrow">{b.basket.eyebrow}</p>
           <h1>{messages.basket.title}</h1>
           <p className="pagehead-lead">{messages.basket.lead}</p>
         </div>
@@ -82,7 +83,7 @@ export function BuyerBasket(): ReactNode {
 
       {basket.lines.length === 0 ? (
         <section className="card">
-          <EmptyState message="Корзина пуста (демо). Добавьте позиции из каталога." />
+          <EmptyState message={b.basket.empty} />
           <Link className="btn btn-primary" to="/catalog">
             {messages.review.openCatalog}
           </Link>
@@ -101,16 +102,18 @@ export function BuyerBasket(): ReactNode {
               </div>
               <div className="field">
                 <label className="field">
-                  <span>Точка доставки (ваша организация)</span>
+                  <span>{b.basket.locationLabel}</span>
                   <select
                     value={location?.id ?? ""}
                     onChange={(e) => handleSetLocation(e.target.value)}
                     disabled={!canEditBasket}
                   >
-                    {location ? null : <option value="">— выберите точку —</option>}
+                    {location ? null : (
+                      <option value="">{b.basket.locationPlaceholder}</option>
+                    )}
                     {orgLocations.map((l) => (
                       <option key={l.id} value={l.id}>
-                        {l.name} · зона {l.deliveryZone}
+                        {l.name} · {b.shared.zoneWord} {l.deliveryZone}
                       </option>
                     ))}
                   </select>
@@ -121,20 +124,18 @@ export function BuyerBasket(): ReactNode {
                     <div>
                       <strong className="small">{location.name}</strong>
                       <p className="muted small">
-                        зона {location.deliveryZone} · адрес примера, не реальное место
+                        {b.shared.zoneWord} {location.deliveryZone} ·{" "}
+                        {b.shared.locationMetaSuffix}
                       </p>
                     </div>
-                    <StatusPill label="Выбрана" tone="ok" />
+                    <StatusPill label={b.shared.selected} tone="ok" />
                   </div>
                 ) : (
                   <p className="warn small" role="note">
                     {messages.delivery.locationUnknown}
                   </p>
                 )}
-                <p className="muted small">
-                  Доставка проверяется поставщиком по зоне выбранной точки. Пока зона не
-                  подтверждена, группа не отправляется.
-                </p>
+                <p className="muted small">{b.basket.deliveryCheckNote}</p>
               </div>
             </section>
 
@@ -145,13 +146,13 @@ export function BuyerBasket(): ReactNode {
               <section
                 key={group.supplierId}
                 className="suborder-preview"
-                aria-label={`Подзаказ: ${group.supplier.displayName}`}
+                aria-label={`${b.shared.suborderAriaLabel}: ${group.supplier.displayName}`}
               >
                 <header className="suborder-preview-header">
                   <div>
                     <h3>
                       {group.supplier.displayName}{" "}
-                      <span className="muted small">· источник поставки</span>
+                      <span className="muted small">{b.shared.supplySource}</span>
                     </h3>
                     <p className="muted small">
                       {messages.common.minimumOrderValue}:{" "}
@@ -189,7 +190,7 @@ export function BuyerBasket(): ReactNode {
                         <div className="lineitem-main">
                           <h3>{offer.title}</h3>
                           <p className="muted small">
-                            {describePackaging(offer)} ·{" "}
+                            {describePackaging(offer, messages)} ·{" "}
                             <MoneyText value={offer.pricePerSellUnit.value} />
                           </p>
                           {problem ? (
@@ -197,17 +198,17 @@ export function BuyerBasket(): ReactNode {
                               {problem.kind === "quantity"
                                 ? problem.message
                                 : problem.kind === "archived"
-                                  ? "Позиция снята с продажи"
+                                  ? b.shared.problemArchived
                                   : problem.kind === "price_stale"
-                                    ? "Цена устарела — подтвердите"
-                                    : "Цена не указана"}
+                                    ? b.shared.problemPriceStale
+                                    : b.shared.problemPriceMissing}
                             </span>
                           ) : null}
                         </div>
                         <div className="qty">
                           <button
                             type="button"
-                            aria-label={`Уменьшить: ${offer.title}`}
+                            aria-label={`${b.shared.decreaseAria}: ${offer.title}`}
                             disabled={!canEditBasket || previousQuantity === null}
                             onClick={() => {
                               if (previousQuantity !== null) {
@@ -226,11 +227,11 @@ export function BuyerBasket(): ReactNode {
                             onChange={(e) =>
                               handleQuantity(line.id, Math.max(1, Number(e.target.value)))
                             }
-                            aria-label={`Количество: ${offer.title}`}
+                            aria-label={`${b.shared.quantityAria}: ${offer.title}`}
                           />
                           <button
                             type="button"
-                            aria-label={`Увеличить: ${offer.title}`}
+                            aria-label={`${b.shared.increaseAria}: ${offer.title}`}
                             disabled={!canEditBasket || nextQuantity === null}
                             onClick={() => {
                               if (nextQuantity !== null) {
@@ -289,7 +290,7 @@ export function BuyerBasket(): ReactNode {
                     <dd>
                       <MoneyText value={group.minimumOrderValue} />
                       {group.minimumMet ? (
-                        <span className="ok small"> · достигнут</span>
+                        <span className="ok small"> {b.basket.minimumReached}</span>
                       ) : (
                         <span className="warn small">
                           {" "}
@@ -304,7 +305,7 @@ export function BuyerBasket(): ReactNode {
                     <dd>
                       {group.delivery.known ? (
                         group.delivery.freeBecauseThresholdMet ? (
-                          <span className="ok">бесплатно (достигнут порог)</span>
+                          <span className="ok">{b.shared.freeBecauseThreshold}</span>
                         ) : (
                           <MoneyText value={group.delivery.fee} />
                         )
@@ -342,7 +343,7 @@ export function BuyerBasket(): ReactNode {
                 <div className="between group-total">
                   <span className="small muted">
                     {group.minimumMet
-                      ? "Минимум группы набран"
+                      ? b.basket.minimumReachedGroup
                       : `${messages.basket.amountToMinimumPrefix} ${formatMoney(group.amountToMinimum)}`}
                   </span>
                   <strong>
@@ -360,10 +361,7 @@ export function BuyerBasket(): ReactNode {
             ) : null}
 
             {anyUnknownDelivery ? (
-              <Notice tone="warn">
-                По одному или нескольким поставщикам стоимость доставки неизвестна. Итог
-                показан без неё и не считается как «бесплатно».
-              </Notice>
+              <Notice tone="warn">{b.basket.unknownDeliveryNotice}</Notice>
             ) : null}
           </div>
 
@@ -385,7 +383,7 @@ export function BuyerBasket(): ReactNode {
               <span className="muted">{messages.review.delivery}</span>
               <span>
                 {anyUnknownDelivery ? (
-                  <StatusPill label="Требует уточнения" tone="warn" />
+                  <StatusPill label={b.basket.requiresClarification} tone="warn" />
                 ) : (
                   <MoneyText value={knownDelivery} />
                 )}
@@ -397,9 +395,7 @@ export function BuyerBasket(): ReactNode {
                 <MoneyText value={goods} />
               </span>
             </div>
-            <p className="muted small">
-              Это не сумма к оплате. Доставка не включена; подтверждённого заказа ещё нет.
-            </p>
+            <p className="muted small">{b.basket.notPaymentNote}</p>
             <button
               type="button"
               className="btn btn-primary btn-block"
@@ -407,9 +403,9 @@ export function BuyerBasket(): ReactNode {
               onClick={() => void navigate("/basket/review")}
               title={
                 !canManageProcurement(membership, basket.orgId)
-                  ? "Недостаточно прав (демо-роль)"
+                  ? b.shared.insufficientRights
                   : location === undefined
-                    ? "Сначала выберите точку доставки"
+                    ? b.basket.chooseLocationFirst
                     : !anyReady
                       ? messages.basket.reviewDisabledReason
                       : undefined
@@ -417,15 +413,9 @@ export function BuyerBasket(): ReactNode {
             >
               {messages.basket.reviewCta}
             </button>
-            <p className="muted small">
-              Отправляются только готовые группы поставщиков. Группы, где не достигнут
-              минимум, есть проблема с ценой или не подтверждена зона, остаются в корзине.
-              Реальные заказы не создаются.
-            </p>
+            <p className="muted small">{b.basket.submitScopeNote}</p>
             {!canManageProcurement(membership, basket.orgId) ? (
-              <p className="muted small">
-                Ваша демо-роль не может отправлять закупки (только просмотр/приёмка).
-              </p>
+              <p className="muted small">{b.shared.roleCannotSubmit}</p>
             ) : null}
             {error ? (
               <p className="error" role="alert">

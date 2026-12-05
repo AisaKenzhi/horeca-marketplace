@@ -1,5 +1,6 @@
 import { addMoney, multiplyMoney, zero, type Money } from "@/domain/money";
 import type { SuborderRevision, SupplierSuborder } from "@/domain/entities";
+import type { Messages } from "@/app/i18n";
 
 /**
  * Best-effort goods value of one suborder using only EFFECTIVE terms:
@@ -56,9 +57,11 @@ export function suborderProposedGoods(
 }
 
 /** Human short date used by the procurement screens. */
-export function formatProcurementDate(iso: string): string {
+export function formatProcurementDate(iso: string, messages: Messages): string {
   const parsed = new Date(iso);
-  if (Number.isNaN(parsed.valueOf())) return "дата неизвестна";
+  if (Number.isNaN(parsed.valueOf())) {
+    return messages.buyerScreens.procurement.dateUnknown;
+  }
   return parsed.toLocaleString("ru-KZ", {
     day: "2-digit",
     month: "2-digit",

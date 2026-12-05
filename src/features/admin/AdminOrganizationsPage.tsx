@@ -6,6 +6,7 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "@/app/store";
 import {
   DataTable,
   EmptyState,
@@ -32,6 +33,9 @@ export function AdminOrganizationsPage({
 }: {
   readonly data: AdminPageData;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.organizations;
   const { overview, loading, error, onRetry } = data;
   const [query, setQuery] = useState("");
   const [type, setType] = useState<"" | "buyer" | "supplier">("");
@@ -48,29 +52,29 @@ export function AdminOrganizationsPage({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Организации"
-        description="Профиль организации, участники и решение о доступе — отдельные сущности. Здесь только сводка, доступная через RLS."
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
       />
 
       {error ? <AdminDataError message={error} onRetry={onRetry} /> : null}
       {loading ? (
         <p className="loading" role="status">
-          Загружаем организации…
+          {copy.loading}
         </p>
       ) : null}
 
       <div className="filters">
         <div className="search">
           <input
-            aria-label="Поиск организаций"
-            placeholder="Название организации"
+            aria-label={copy.searchAria}
+            placeholder={copy.searchPlaceholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
         <select
-          aria-label="Тип организации"
+          aria-label={copy.typeAria}
           value={type}
           onChange={(event) =>
             setType(
@@ -80,58 +84,53 @@ export function AdminOrganizationsPage({
             )
           }
         >
-          <option value="">Все типы</option>
-          <option value="buyer">Покупатель</option>
-          <option value="supplier">Поставщик</option>
+          <option value="">{copy.allTypes}</option>
+          <option value="buyer">{m.shared.typeBuyer}</option>
+          <option value="supplier">{m.shared.typeSupplier}</option>
         </select>
       </div>
 
       {!overview ? (
         loading ? null : (
-          <EmptyState message="Данные ещё не загружены." />
+          <EmptyState message={m.shared.notLoaded} />
         )
       ) : visible.length === 0 ? (
-        <EmptyState message="По этому фильтру организаций нет." />
+        <EmptyState message={copy.empty} />
       ) : (
-        <DataTable label="Организации и доступ">
-          <caption className="sr-only">
-            Организации, видимые текущей учётной записи
-          </caption>
+        <DataTable label={copy.tableLabel}>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Организация</th>
-              <th scope="col">Тип</th>
-              <th scope="col">Моя роль</th>
-              <th scope="col">Проверка</th>
-              <th scope="col">Доступ</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{m.shared.organization}</th>
+              <th scope="col">{m.shared.type}</th>
+              <th scope="col">{copy.myRole}</th>
+              <th scope="col">{m.shared.verificationHeader}</th>
+              <th scope="col">{copy.access}</th>
+              <th scope="col">{m.shared.action}</th>
             </tr>
           </thead>
           <tbody>
             {visible.map((row) => (
               <tr key={row.id}>
-                <td data-label="Организация">{row.name}</td>
-                <td data-label="Тип">
-                  {row.type === "buyer" ? "Покупатель" : "Поставщик"}
+                <td data-label={m.shared.organization}>{row.name}</td>
+                <td data-label={m.shared.type}>
+                  {row.type === "buyer" ? m.shared.typeBuyer : m.shared.typeSupplier}
                 </td>
-                <td data-label="Моя роль">{membershipRoleLabel(row.role)}</td>
-                <td data-label="Проверка">
+                <td data-label={copy.myRole}>{membershipRoleLabel(row.role)}</td>
+                <td data-label={m.shared.verificationHeader}>
                   <StatusBadge
-                    label={verificationLabel(row.verification)}
+                    label={verificationLabel(row.verification, m)}
                     tone={verificationTone(row.verification)}
                   />
                 </td>
-                <td data-label="Доступ">{accessLabel(row)}</td>
-                <td data-label="Действие">
+                <td data-label={copy.access}>{accessLabel(row, m)}</td>
+                <td data-label={m.shared.action}>
                   {row.isPendingSupplier ? (
                     <Link className="btn btn-outline" to={`/admin/moderation/${row.id}`}>
-                      Проверить
+                      {m.shared.verify}
                     </Link>
                   ) : (
-                    <DisabledAction
-                      label="Нет экрана этой записи"
-                      reason="Детальный экран организации не подключён в локальном демо."
-                    />
+                    <DisabledAction label={copy.noScreen} reason={copy.noScreenReason} />
                   )}
                 </td>
               </tr>
@@ -140,10 +139,7 @@ export function AdminOrganizationsPage({
         </DataTable>
       )}
 
-      <Notice tone="info">
-        Тип организации и роль назначены базой. Администратор не становится покупателем
-        или поставщиком для просмотра деталей и не меняет роли из клиентских metadata.
-      </Notice>
+      <Notice tone="info">{copy.notice}</Notice>
     </div>
   );
 }

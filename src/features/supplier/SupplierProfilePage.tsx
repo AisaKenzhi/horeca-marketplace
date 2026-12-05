@@ -18,6 +18,8 @@ import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
 
 export function SupplierProfilePage(): ReactNode {
   const { state, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const profile = messages.supplierScreens.profile;
   const supplierId = actingSupplierId(membership);
 
   if (supplierId === null) return <SupplierNoAccess />;
@@ -36,9 +38,9 @@ export function SupplierProfilePage(): ReactNode {
   if (!supplier) {
     return (
       <div className="stack">
-        <PageHeader title="Профиль поставщика" />
+        <PageHeader title={profile.title} />
         <section className="card">
-          <EmptyState message="Профиль поставщика не найден в демо-данных." />
+          <EmptyState message={profile.emptyProfile} />
         </section>
       </div>
     );
@@ -47,10 +49,10 @@ export function SupplierProfilePage(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Кабинет поставщика"
-        title="Профиль поставщика"
-        description="Состояние профиля отдельно от публикации каталога."
-        actions={<StatusBadge label="Не проверен · черновик" tone="warning" />}
+        eyebrow={copy.cabinetEyebrow}
+        title={profile.title}
+        description={profile.description}
+        actions={<StatusBadge label={copy.unverifiedDraft} tone="warning" />}
       />
 
       <Notice tone="demo">{messages.supplier.draftStorefront}</Notice>
@@ -58,75 +60,61 @@ export function SupplierProfilePage(): ReactNode {
       <div className="two-col">
         <section className="card" aria-labelledby="supplier-public-profile">
           <h2 className="card-title" id="supplier-public-profile">
-            Публичные данные
+            {profile.publicDataHeading}
           </h2>
           <div className="formgrid mt16">
             <label className="field">
-              <span>Название</span>
+              <span>{profile.nameLabel}</span>
               <input value={supplier.displayName} readOnly disabled />
             </label>
             <label className="field">
-              <span>Город / покрытие</span>
+              <span>{profile.cityCoverageLabel}</span>
               <input value={supplier.coverageDemo} readOnly disabled />
             </label>
             <label className="field">
-              <span>Категории</span>
-              <input value={categories.join(", ") || "Не указаны"} readOnly disabled />
+              <span>{profile.categoriesLabel}</span>
+              <input value={categories.join(", ") || copy.notListed} readOnly disabled />
             </label>
             <label className="field">
-              <span>Контакт</span>
-              <input value="В прототипе не собирается" readOnly disabled />
-              <small>Не вводите реальные контактные данные.</small>
+              <span>{profile.contactLabel}</span>
+              <input value={profile.contactNotCollected} readOnly disabled />
+              <small>{profile.contactHint}</small>
             </label>
             <label className="field full">
-              <span>Описание</span>
-              <textarea
-                value="Синтетический поставщик товаров длительного хранения для демонстрации интерфейса."
-                readOnly
-                disabled
-                rows={3}
-              />
+              <span>{profile.descriptionLabel}</span>
+              <textarea value={profile.descriptionSample} readOnly disabled rows={3} />
             </label>
           </div>
-          <p className="muted small mt16">
-            Редактирование профиля в локальном демо не подключено. Реальные контактные и
-            налоговые данные не собираются.
-          </p>
+          <p className="muted small mt16">{profile.editingNote}</p>
         </section>
 
         <aside className="stack">
           <section className="card" aria-labelledby="supplier-review-progress">
             <h2 className="card-title" id="supplier-review-progress">
-              Проверка профиля
+              {profile.reviewHeading}
             </h2>
             <ul className="list-simple mt16">
               <li>
-                <strong>Данные заполнены</strong>
-                <span className="muted small">Синтетический профиль</span>
+                <strong>{profile.dataFilled}</strong>
+                <span className="muted small">{profile.syntheticProfile}</span>
               </li>
               <li>
-                <strong>Проверка оператором</strong>
-                <span className="muted small">Не выполнялась в демо</span>
+                <strong>{profile.operatorReview}</strong>
+                <span className="muted small">{profile.notPerformedInDemo}</span>
               </li>
               <li>
-                <strong>Решение</strong>
-                <span className="muted small">Пока отсутствует</span>
+                <strong>{profile.decision}</strong>
+                <span className="muted small">{profile.noDecisionYet}</span>
               </li>
             </ul>
-            <Notice tone="info">
-              Бейдж «Проверен» не показывается без отдельного решения по профилю. Проверка
-              профиля не подтверждает качество или пищевую безопасность товара.
-            </Notice>
+            <Notice tone="info">{profile.reviewNotice}</Notice>
           </section>
 
           <section className="card">
-            <h2 className="card-title">Что дальше</h2>
-            <p className="muted small mt16">
-              Публикация каталога и проверка профиля — разные процессы. В демо каталог
-              остаётся черновиком.
-            </p>
+            <h2 className="card-title">{profile.nextHeading}</h2>
+            <p className="muted small mt16">{profile.nextNote}</p>
             <Link className="textlink" to="/supplier/catalog">
-              Открыть мой каталог →
+              {profile.openCatalogLink}
             </Link>
           </section>
         </aside>

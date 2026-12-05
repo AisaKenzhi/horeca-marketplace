@@ -24,7 +24,9 @@ import {
 import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
 
 export function SupplierConditions(): ReactNode {
-  const { state, membership } = useApp();
+  const { state, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const conditions = messages.supplierScreens.conditions;
   const supplierId = actingSupplierId(membership);
 
   if (supplierId === null) return <SupplierNoAccess />;
@@ -35,9 +37,9 @@ export function SupplierConditions(): ReactNode {
   if (!supplier) {
     return (
       <div className="stack">
-        <PageHeader title="Условия и зоны" />
+        <PageHeader title={conditions.title} />
         <section className="card">
-          <EmptyState message="Профиль поставщика не найден в демо-данных." />
+          <EmptyState message={conditions.emptyProfile} />
         </section>
       </div>
     );
@@ -46,134 +48,125 @@ export function SupplierConditions(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        title="Условия и зоны"
-        description="Покрытие, стоимость и сроки не выводятся друг из друга."
+        title={conditions.title}
+        description={conditions.description}
         actions={
           <Link className="btn btn-ghost" to="/supplier/catalog">
-            Мой каталог
+            {copy.myCatalog}
           </Link>
         }
       />
 
-      <Notice tone="info">
-        В локальном демо условия поставщика не редактируются: изменение тарифа, порога или
-        зон требует отдельного согласованного шага. Текущие значения синтетические.
-      </Notice>
+      <Notice tone="info">{conditions.notice}</Notice>
 
       <div className="two-even">
         <section className="card" aria-labelledby="supplier-conditions-heading">
           <h2 className="card-title" id="supplier-conditions-heading">
-            Условия группы
+            {conditions.groupHeading}
           </h2>
           <div className="formgrid mt16">
             <label className="field">
-              <span>Минимум группы, ₸</span>
+              <span>{conditions.minimumLabel}</span>
               <input value={supplier.minimumOrderValue.amount} readOnly disabled />
-              <small>Синтетическое значение; не заменяет MOQ строки.</small>
+              <small>{conditions.minimumHint}</small>
             </label>
             <label className="field">
-              <span>Порог бесплатной доставки</span>
+              <span>{conditions.freeDeliveryLabel}</span>
               <input
                 value={
                   supplier.freeDeliveryThreshold
                     ? `${supplier.freeDeliveryThreshold.amount} ₸`
-                    : "Не определён"
+                    : copy.notDefinedM
                 }
                 readOnly
                 disabled
               />
-              <small>Не подменять минимумом группы.</small>
+              <small>{conditions.freeDeliveryHint}</small>
             </label>
             <label className="field">
-              <span>Стоимость доставки</span>
+              <span>{conditions.deliveryFeeLabel}</span>
               <input
                 value={
                   supplier.deliveryFee
                     ? `${supplier.deliveryFee.amount} ₸`
-                    : "Не определена"
+                    : copy.notDefinedF
                 }
                 readOnly
                 disabled
               />
-              <small>Не считать нулём.</small>
+              <small>{conditions.deliveryFeeHint}</small>
             </label>
             <label className="field">
-              <span>Срок ответа</span>
-              <input value="Не установлен" readOnly disabled />
-              <small>Не обещать SLA.</small>
+              <span>{conditions.responseWindowLabel}</span>
+              <input value={copy.notSet} readOnly disabled />
+              <small>{conditions.responseWindowHint}</small>
             </label>
             <label className="field">
-              <span>Дни доставки (демо)</span>
+              <span>{conditions.deliveryDaysLabel}</span>
               <input
-                value={supplier.deliveryDaysDemo.join(", ") || "Не указаны"}
+                value={supplier.deliveryDaysDemo.join(", ") || copy.notListed}
                 readOnly
                 disabled
               />
             </label>
             <label className="field">
-              <span>Окна доставки (демо)</span>
+              <span>{conditions.deliveryWindowsLabel}</span>
               <input
-                value={supplier.deliveryWindowsDemo.join(", ") || "Не указаны"}
+                value={supplier.deliveryWindowsDemo.join(", ") || copy.notListed}
                 readOnly
                 disabled
               />
             </label>
           </div>
           <div className="costrow mt16">
-            <span>Предложений в демо-каталоге</span>
+            <span>{conditions.offersInCatalog}</span>
             <strong>{offers.length}</strong>
           </div>
-          <p className="muted small mt16">
-            Изменение условий в прототипе не подключено. Минимум группы и стоимость
-            доставки остаются разными полями.
-          </p>
+          <p className="muted small mt16">{conditions.notEditableNote}</p>
         </section>
 
         <section className="card" aria-labelledby="supplier-zones-heading">
           <div className="between">
             <h2 className="card-title" id="supplier-zones-heading">
-              Зоны покрытия
+              {conditions.zonesHeading}
             </h2>
-            <StatusBadge label="Только примеры" tone="demo" />
+            <StatusBadge label={conditions.examplesOnly} tone="demo" />
           </div>
           {supplier.deliveryZones.length === 0 ? (
-            <EmptyState message="Зоны покрытия не указаны: доставка не определена." />
+            <EmptyState message={conditions.emptyZones} />
           ) : (
             <ul className="listcard-list mt16">
               {supplier.deliveryZones.map((zone) => (
                 <li className="listcard" key={zone}>
                   <div className="grow">
                     <h3 className="listcard-title">{zone}</h3>
-                    <p className="muted small">Покрытие заявлено в демо-примере</p>
+                    <p className="muted small">{conditions.coverageDemo}</p>
                   </div>
-                  <StatusBadge label="Заявлено" tone="info" />
+                  <StatusBadge label={conditions.declared} tone="info" />
                 </li>
               ))}
             </ul>
           )}
-          <p className="muted small mt16">
-            Точный адрес не заменяется названием города. Смена точки у покупателя требует
-            новой проверки покрытия.
-          </p>
+          <p className="muted small mt16">{conditions.coverageNote}</p>
           <div className="costrow">
-            <span>Город / покрытие</span>
+            <span>{conditions.cityCoverage}</span>
             <span>{supplier.coverageDemo}</span>
           </div>
         </section>
       </div>
 
       <section className="card">
-        <h2 className="card-title">Порог и минимум — разные вещи</h2>
+        <h2 className="card-title">{conditions.thresholdHeading}</h2>
         <div className="costrow mt16">
-          <span>Минимум группы</span>
+          <span>{conditions.groupMinimum}</span>
           <MoneyText value={supplier.minimumOrderValue} />
         </div>
         <div className="costrow">
-          <span>Бесплатная доставка от</span>
+          <span>{conditions.freeDeliveryFrom}</span>
           <MoneyText value={supplier.freeDeliveryThreshold} />
         </div>
         <div className="costrow">
-          <span>Тариф доставки</span>
+          <span>{conditions.deliveryTariff}</span>
           <MoneyText value={supplier.deliveryFee} />
         </div>
       </section>

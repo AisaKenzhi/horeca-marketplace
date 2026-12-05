@@ -41,6 +41,7 @@ function CatalogCard({
   onAdd,
 }: CatalogCardProps): ReactNode {
   const { messages, config } = useApp();
+  const b = messages.buyerScreens;
   // Same rule as the detail page: the untouched default must already satisfy
   // MOQ and the order step, so one click never creates an invalid line.
   const [quantity, setQuantity] = useState<number>(() =>
@@ -72,7 +73,7 @@ function CatalogCard({
     <article className="catalog-row product-card" aria-label={offer.title}>
       <div className="product-art">
         <ProductArt kind={packKindForCategory(category)} />
-        <span className="badge pack-badge">{describePackaging(offer)}</span>
+        <span className="badge pack-badge">{describePackaging(offer, messages)}</span>
       </div>
 
       <div className="product-body">
@@ -89,7 +90,7 @@ function CatalogCard({
             <small> / {offer.packaging.sellUnit.label}</small>
           </p>
         ) : (
-          <p className="price price-unknown">Цена по запросу</p>
+          <p className="price price-unknown">{b.catalog.priceOnRequest}</p>
         )}
 
         <dl className="terms">
@@ -100,7 +101,7 @@ function CatalogCard({
                 <>
                   {formatMoney({ amount: up.perBaseUnitMinor, currency: "KZT" })} /{" "}
                   {up.baseUnit}
-                  {!up.exactlyDivisible ? " (округлено)" : ""}
+                  {!up.exactlyDivisible ? b.shared.roundedSuffix : ""}
                 </>
               ) : (
                 <span className="muted">{messages.common.incomparable}</span>
@@ -108,14 +109,14 @@ function CatalogCard({
             </dd>
           </div>
           <div>
-            <dt>Мин. / шаг</dt>
+            <dt>{b.catalog.minStep}</dt>
             <dd>
               {offer.packaging.moq} / {offer.packaging.orderStep}
             </dd>
           </div>
           <div>
             <dt>{messages.common.availability}</dt>
-            <dd>{availabilityLabel(offer.availability)}</dd>
+            <dd>{availabilityLabel(offer.availability, messages)}</dd>
           </div>
         </dl>
 
@@ -136,11 +137,12 @@ function CatalogCard({
           />
         </div>
         <p className="muted tiny">
-          Возраст снимка: {relativeAge(offer.pricePerSellUnit.observedAt, nowIso)}
+          {b.catalog.snapshotAge}{" "}
+          {relativeAge(offer.pricePerSellUnit.observedAt, nowIso, messages)}
         </p>
 
         <details className="product-terms">
-          <summary>Условия доставки</summary>
+          <summary>{b.catalog.deliveryTerms}</summary>
           {supplier ? (
             <DeliveryDisclosure supplier={supplier} context="catalog" />
           ) : (
@@ -175,7 +177,7 @@ function CatalogCard({
             </Button>
           ) : (
             <ButtonLink to={`/catalog/${offer.id as string}`} variant="outline">
-              Уточнить условия
+              {b.catalog.clarifyTerms}
             </ButtonLink>
           )}
         </div>
@@ -191,6 +193,7 @@ function CatalogCard({
 
 export function BuyerCatalog(): ReactNode {
   const { state, repo, session, config, messages } = useApp();
+  const b = messages.buyerScreens;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [supplierId, setSupplierId] = useState<string>("__all__");
@@ -254,7 +257,7 @@ export function BuyerCatalog(): ReactNode {
 
   function handleAdd(offerId: string, quantity: number): void {
     repo.addToBasket(session, offerId, quantity);
-    setMessage("Позиция добавлена в корзину (демо).");
+    setMessage(b.shared.addedToBasket);
   }
 
   function resetFilters(): void {
@@ -268,9 +271,9 @@ export function BuyerCatalog(): ReactNode {
   return (
     <div className="catalog-page">
       <PageHeader
-        eyebrow="Каталог · Алматы · демо"
+        eyebrow={b.catalog.eyebrow}
         title={messages.catalog.heading}
-        description="Выберите товары. Условия каждой группы будут видны до отправки."
+        description={b.catalog.lead}
         actions={
           <ButtonLink to="/basket" variant="outline">
             {messages.nav.basket} · {basketCount}
@@ -286,7 +289,7 @@ export function BuyerCatalog(): ReactNode {
           <Icon name="search" size={18} />
           <Field
             htmlFor="catalog-search"
-            label="Поиск по каталогу"
+            label={b.catalog.searchLabel}
             hideLabel
             className="search-field"
           >
@@ -295,11 +298,16 @@ export function BuyerCatalog(): ReactNode {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Товар, категория или поставщик"
+              placeholder={b.catalog.searchPlaceholder}
             />
           </Field>
         </div>
-        <Field htmlFor="catalog-sort" label="Сортировка" hideLabel className="sort-field">
+        <Field
+          htmlFor="catalog-sort"
+          label={b.catalog.sortLabel}
+          hideLabel
+          className="sort-field"
+        >
           <select
             id="catalog-sort"
             value={sort}
@@ -307,20 +315,20 @@ export function BuyerCatalog(): ReactNode {
               setSort(e.target.value === "unitPrice" ? "unitPrice" : "fresh")
             }
           >
-            <option value="fresh">Сначала актуальные</option>
-            <option value="unitPrice">Цена за кг/л</option>
+            <option value="fresh">{b.catalog.sortFresh}</option>
+            <option value="unitPrice">{b.catalog.sortUnitPrice}</option>
           </select>
         </Field>
       </div>
 
-      <div className="chips" aria-label="Категории">
+      <div className="chips" aria-label={b.catalog.categoriesLabel}>
         <button
           type="button"
           className={`chip ${category === null ? "active" : ""}`}
           aria-pressed={category === null}
           onClick={() => setCategory(null)}
         >
-          Все товары
+          {b.catalog.allProducts}
         </button>
         {categories.map((c) => (
           <button
@@ -350,8 +358,10 @@ export function BuyerCatalog(): ReactNode {
           onClick={() => setFiltersOpen((open) => !open)}
         >
           <Icon name="filter" size={15} />
-          {filtersOpen ? "Скрыть фильтры" : "Фильтры"}
-          {supplierId !== "__all__" || category !== null ? " · выбрано" : ""}
+          {filtersOpen ? b.catalog.hideFilters : b.catalog.filters}
+          {supplierId !== "__all__" || category !== null
+            ? ` · ${b.catalog.filterSelected}`
+            : ""}
         </Button>
       </div>
 
@@ -359,9 +369,9 @@ export function BuyerCatalog(): ReactNode {
         <aside
           id="catalog-filter-panel"
           className={`filter-panel ${filtersOpen ? "filter-panel-open" : ""}`}
-          aria-label="Фильтры каталога"
+          aria-label={b.catalog.filtersLabel}
         >
-          <h4>Поставщик</h4>
+          <h4>{b.catalog.supplierGroup}</h4>
           <label>
             <input
               type="radio"
@@ -369,7 +379,7 @@ export function BuyerCatalog(): ReactNode {
               checked={supplierId === "__all__"}
               onChange={() => setSupplierId("__all__")}
             />
-            Все поставщики
+            {b.catalog.allSuppliers}
           </label>
           {state.suppliers.map((supplier) => (
             <label key={supplier.id}>
@@ -385,25 +395,27 @@ export function BuyerCatalog(): ReactNode {
 
           <div className="divider" />
 
-          <h4>Точка получения</h4>
-          <p className="filter-location">{location?.name ?? "Точка не выбрана"}</p>
-          <p className="muted tiny">
-            Покрытие и стоимость доставки проверяются в корзине.
+          <h4>{b.catalog.locationGroup}</h4>
+          <p className="filter-location">
+            {location?.name ?? b.catalog.locationNotChosen}
           </p>
+          <p className="muted tiny">{b.catalog.coverageNote}</p>
         </aside>
 
         <div className="catalog-results">
           <div className="results-head">
-            <span className="muted small">{rows.length} предложений · примеры</span>
+            <span className="muted small">
+              {rows.length} {b.catalog.resultsSuffix}
+            </span>
             <StatusBadge label="₸ · KZT" tone="neutral" />
           </div>
 
           {rows.length === 0 ? (
             <EmptyState
-              message="Ничего не нашли — попробуйте другое название или сбросьте фильтры."
+              message={b.catalog.empty}
               action={
                 <Button variant="outline" onClick={resetFilters}>
-                  Сбросить фильтры
+                  {b.catalog.resetFilters}
                 </Button>
               }
             />

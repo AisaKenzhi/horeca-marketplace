@@ -9,21 +9,25 @@ import {
 } from "@/components/primitives";
 import { isBuyerSide } from "@/domain/authorization";
 import type { Membership } from "@/domain/entities";
+import type { Messages } from "@/app/i18n";
 import { OrgTabs } from "@/features/buyer/OrgTabs";
 
 /** Organisation roles shown on the buyer team screen. Never a permission check. */
-function buyerRoleLabel(role: Membership["role"]): string {
+function buyerRoleLabel(
+  role: Membership["role"],
+  roles: Messages["buyerScreens"]["team"]["roles"],
+): string {
   switch (role) {
     case "owner":
-      return "Владелец";
+      return roles.owner;
     case "admin":
-      return "Администратор";
+      return roles.admin;
     case "buyer":
-      return "Закупщик";
+      return roles.buyer;
     case "viewer":
-      return "Наблюдатель";
+      return roles.viewer;
     case "receiver":
-      return "Приёмщик";
+      return roles.receiver;
     default:
       return "—";
   }
@@ -80,7 +84,9 @@ export function BuyerTeam(): ReactNode {
                           <span className="sub">{m.you}</span>
                         ) : null}
                       </td>
-                      <td data-label={m.colRole}>{buyerRoleLabel(member.role)}</td>
+                      <td data-label={m.colRole}>
+                        {buyerRoleLabel(member.role, messages.buyerScreens.team.roles)}
+                      </td>
                       <td data-label={m.colStatus}>
                         <StatusPill label={m.active} tone="ok" />
                       </td>

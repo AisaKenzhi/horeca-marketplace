@@ -21,6 +21,7 @@ import {
 } from "@/components/primitives";
 import { Icon } from "@/components/icons";
 import { availabilityLabel, describePackaging } from "@/components/format";
+import type { Messages } from "@/app/i18n";
 import { canEditSupplierCatalog } from "@/domain/authorization";
 import type {
   AvailabilityStatus,
@@ -35,10 +36,13 @@ import {
 } from "@/features/supplier/supplierData";
 import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
 
-function freshnessLabel(state: "fresh" | "stale" | "unknown"): string {
-  if (state === "fresh") return "Цена актуальна";
-  if (state === "stale") return "Цена устарела";
-  return "Время обновления неизвестно";
+function freshnessLabel(
+  state: "fresh" | "stale" | "unknown",
+  messages: Messages,
+): string {
+  if (state === "fresh") return messages.supplierScreens.catalog.priceFresh;
+  if (state === "stale") return messages.supplierScreens.catalog.priceStale;
+  return messages.supplierScreens.common.updatedUnknown;
 }
 
 /**
@@ -49,21 +53,25 @@ function freshnessLabel(state: "fresh" | "stale" | "unknown"): string {
 function availabilityText(
   state: FreshnessState,
   availability: TimestampedValue<AvailabilityStatus>,
+  messages: Messages,
 ): string {
-  const label = availabilityLabel(availability);
-  if (state === "unknown") return "Наличие не подтверждено";
-  if (state === "stale") return `Требует проверки: было «${label}»`;
+  const copy = messages.supplierScreens.catalog;
+  const label = availabilityLabel(availability, messages);
+  if (state === "unknown") return copy.availabilityUnconfirmed;
+  if (state === "stale") return `${copy.availabilityStalePrefix}${label}»`;
   return label;
 }
 
-function availabilityFreshnessLabel(state: FreshnessState): string {
-  if (state === "fresh") return "актуально";
-  if (state === "stale") return "устарело — нужно подтвердить";
-  return "время обновления неизвестно";
+function availabilityFreshnessLabel(state: FreshnessState, messages: Messages): string {
+  if (state === "fresh") return messages.supplierScreens.catalog.availabilityFresh;
+  if (state === "stale") return messages.supplierScreens.catalog.availabilityStale;
+  return messages.supplierScreens.catalog.availabilityUnknown;
 }
 
 export function SupplierCatalog(): ReactNode {
   const { state, session, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const catalog = messages.supplierScreens.catalog;
   const supplierId = actingSupplierId(membership);
   const [query, setQuery] = useState("");
 
@@ -84,8 +92,8 @@ export function SupplierCatalog(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        title="Мой каталог"
-        description="Цена, наличие и публикация — отдельные состояния предложения."
+        title={copy.myCatalog}
+        description={catalog.description}
         actions={
           <ButtonLink to="/supplier/import" variant="primary">
             {messages.supplier.navImport} CSV
@@ -93,18 +101,14 @@ export function SupplierCatalog(): ReactNode {
         }
       />
 
-      <Notice tone="info">
-        Новое предложение добавляется через импорт CSV. Отдельная форма добавления в
-        локальном демо не подключена. Редактирование цены и наличия создаёт новую версию
-        строки; уже отправленная заявка проходит отдельное согласование.
-      </Notice>
+      <Notice tone="info">{catalog.notice}</Notice>
 
       <div className="catalog-filters" role="search">
         <div className="catalog-search">
           <Icon name="search" size={18} />
           <Field
             htmlFor="supplier-catalog-search"
-            label="Поиск в каталоге поставщика"
+            label={catalog.searchLabel}
             hideLabel
             className="search-field"
           >
@@ -113,7 +117,7 @@ export function SupplierCatalog(): ReactNode {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Название или SKU"
+              placeholder={catalog.searchPlaceholder}
             />
           </Field>
         </div>
@@ -122,27 +126,27 @@ export function SupplierCatalog(): ReactNode {
       {offers.length === 0 ? (
         <section className="card">
           <EmptyState
-            message="В демо-каталоге пока нет предложений. Загрузите CSV, чтобы добавить строки."
+            message={catalog.emptyCatalog}
             action={
               <Link className="btn btn-primary" to="/supplier/import">
-                Перейти к импорту
+                {catalog.goToImport}
               </Link>
             }
           />
         </section>
       ) : visible.length === 0 ? (
         <section className="card">
-          <EmptyState message="Ничего не нашли. Сбросьте поиск." />
+          <EmptyState message={catalog.emptySearch} />
         </section>
       ) : (
-        <DataTable label="Каталог поставщика">
+        <DataTable label={catalog.tableLabel}>
           <thead>
             <tr>
-              <th scope="col">Предложение</th>
-              <th scope="col">Цена за упаковку</th>
-              <th scope="col">Наличие обновлено</th>
-              <th scope="col">Публикация</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{catalog.colOffer}</th>
+              <th scope="col">{catalog.colPricePack}</th>
+              <th scope="col">{catalog.colAvailabilityUpdated}</th>
+              <th scope="col">{catalog.colPublication}</th>
+              <th scope="col">{catalog.colAction}</th>
             </tr>
           </thead>
           <tbody>
@@ -151,42 +155,51 @@ export function SupplierCatalog(): ReactNode {
               const price = offer.pricePerSellUnit.value;
               return (
                 <tr key={offer.id}>
-                  <td data-label="Предложение">
+                  <td data-label={catalog.colOffer}>
                     <strong>{offer.title}</strong>
                     <span className="sub">
-                      SKU {offer.supplierSku} · {describePackaging(offer)}
+                      SKU {offer.supplierSku} · {describePackaging(offer, messages)}
                     </span>
                     <span className="sub">
-                      Мин. {offer.packaging.moq} · шаг {offer.packaging.orderStep}
+                      {catalog.minPrefix}
+                      {offer.packaging.moq}
+                      {catalog.stepInfix}
+                      {offer.packaging.orderStep}
                     </span>
                   </td>
-                  <td data-label="Цена за упаковку">
+                  <td data-label={catalog.colPricePack}>
                     <MoneyText value={price} />
                     <span className="sub">
-                      {price ? formatObservedAt(offer.pricePerSellUnit.observedAt) : "—"}{" "}
-                      · {freshnessLabel(freshness.price.state)}
+                      {price
+                        ? formatObservedAt(offer.pricePerSellUnit.observedAt, messages)
+                        : "—"}{" "}
+                      · {freshnessLabel(freshness.price.state, messages)}
                     </span>
                   </td>
-                  <td data-label="Наличие обновлено">
-                    {availabilityText(freshness.availability.state, offer.availability)}
+                  <td data-label={catalog.colAvailabilityUpdated}>
+                    {availabilityText(
+                      freshness.availability.state,
+                      offer.availability,
+                      messages,
+                    )}
                     <span className="sub">
-                      {formatObservedAt(offer.availability.observedAt)} ·{" "}
-                      {availabilityFreshnessLabel(freshness.availability.state)}
+                      {formatObservedAt(offer.availability.observedAt, messages)} ·{" "}
+                      {availabilityFreshnessLabel(freshness.availability.state, messages)}
                     </span>
                   </td>
-                  <td data-label="Публикация">
-                    <StatusBadge label="Черновик (демо)" tone="demo" />
+                  <td data-label={catalog.colPublication}>
+                    <StatusBadge label={copy.draftDemo} tone="demo" />
                   </td>
-                  <td data-label="Действие">
+                  <td data-label={catalog.colAction}>
                     {canEdit ? (
                       <Link
                         className="btn btn-ghost"
                         to={`/supplier/catalog/${offer.id}`}
                       >
-                        Изменить
+                        {catalog.edit}
                       </Link>
                     ) : (
-                      <span className="muted small">Только просмотр</span>
+                      <span className="muted small">{catalog.readOnly}</span>
                     )}
                   </td>
                 </tr>

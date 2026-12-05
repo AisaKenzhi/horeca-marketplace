@@ -1,26 +1,16 @@
 /**
- * Display helpers. Pure formatting only; keep user-facing text in i18n.
+ * Display helpers. Pure formatting only; user-facing text comes from i18n.
  */
 
-import {
-  AVAILABILITY_LABELS,
-  type AvailabilityStatus,
-  type TimestampedValue,
-} from "@/domain/freshness";
+import type { Messages } from "@/app/i18n";
+import { type AvailabilityStatus, type TimestampedValue } from "@/domain/freshness";
 import type { BaseUnit } from "@/domain/packaging";
 import type { SupplierOffer } from "@/domain/entities";
 
-/**
- * Base units are shown in Russian, not the storage token: `kg`/`l` are
- * implementation values from the domain model and read as English in the UI.
- * UI-POLISH-01 localized them to `кг`/`л`/`шт.`; LOC-01 makes the labels
- * locale-aware.
- */
-const BASE_UNIT_LABELS: Record<BaseUnit, string> = {
-  kg: "кг",
-  l: "л",
-  piece: "шт.",
-};
+function baseUnitLabel(unit: BaseUnit, messages: Messages): string {
+  const units = messages.format.units;
+  return unit === "kg" ? units.kg : unit === "l" ? units.l : units.piece;
+}
 
 function normalize(text: string): string {
   return text
@@ -66,9 +56,9 @@ function labelMentionsSize(label: string, amount: number, unitLabel: string): bo
  * `Короб · 6 × 1 кг`. It never repeats what the label already says and never
  * appends a redundant `= total` line for a single-unit pack.
  */
-export function describePackaging(offer: SupplierOffer): string {
+export function describePackaging(offer: SupplierOffer, messages: Messages): string {
   const { sellUnit } = offer.packaging;
-  const unitLabel = BASE_UNIT_LABELS[sellUnit.packSize.baseUnit];
+  const unitLabel = baseUnitLabel(sellUnit.packSize.baseUnit, messages);
   const amountText = `${sellUnit.packSize.amount} ${unitLabel}`;
 
   if (sellUnit.unitsPerSellUnit > 1) {
@@ -83,18 +73,34 @@ export function describePackaging(offer: SupplierOffer): string {
     : `${sellUnit.label} · ${amountText}`;
 }
 
-export function availabilityLabel(a: TimestampedValue<AvailabilityStatus>): string {
-  if (a.value === null) return "наличие не указано";
-  return AVAILABILITY_LABELS[a.value];
+export function availabilityLabel(
+  a: TimestampedValue<AvailabilityStatus>,
+  messages: Messages,
+): string {
+  if (a.value === null) return messages.format.availabilityUnknown;
+  switch (a.value) {
+    case "in_stock":
+      return messages.format.availability.inStock;
+    case "low_stock":
+      return messages.format.availability.lowStock;
+    case "out_of_stock":
+      return messages.format.availability.outOfStock;
+    case "on_request":
+      return messages.format.availability.onRequest;
+  }
 }
 
-export function relativeAge(observedAt: string | null, nowIso: string): string {
+export function relativeAge(
+  observedAt: string | null,
+  nowIso: string,
+  messages: Messages,
+): string {
   if (observedAt === null) return "—";
   const diffMs = Date.parse(nowIso) - Date.parse(observedAt);
   if (!Number.isFinite(diffMs) || diffMs < 0) return "—";
   const hours = Math.floor(diffMs / 3_600_000);
-  if (hours < 1) return "только что (демо)";
-  if (hours < 24) return `${hours} ч назад (демо)`;
+  if (hours < 1) return messages.format.justNow;
+  if (hours < 24) return `${hours} ${messages.format.hoursAgoSuffix}`;
   const days = Math.floor(hours / 24);
-  return `${days} дн. назад (демо)`;
+  return `${days} ${messages.format.daysAgoSuffix}`;
 }

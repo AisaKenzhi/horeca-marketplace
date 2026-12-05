@@ -8,6 +8,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "@/app/store";
+import type { Messages } from "@/app/i18n";
 import {
   Button,
   EmptyState,
@@ -17,10 +18,7 @@ import {
   StatusPill,
 } from "@/components/primitives";
 import { toSafeError } from "@/domain/errors";
-import {
-  FULFILLMENT_STATUS_LABELS,
-  SUBORDER_STATUS_LABELS,
-} from "@/domain/orderLifecycle";
+import { fulfillmentStatusLabel, suborderStatusLabel } from "@/components/statusLabels";
 import { canRespondToSuborder } from "@/domain/authorization";
 import { multiplyMoney, zero, addMoney } from "@/domain/money";
 import {
@@ -39,18 +37,20 @@ type NextStep = {
   readonly label: string;
 };
 
-function nextStep(status: string): NextStep | null {
-  if (status === "not_started") return { to: "packing", label: "Начать сборку" };
+function nextStep(status: string, messages: Messages): NextStep | null {
+  const copy = messages.supplierScreens.fulfillment;
+  if (status === "not_started") return { to: "packing", label: copy.startPacking };
   if (status === "packing")
-    return { to: "ready_for_handover", label: "Готово к передаче" };
-  if (status === "ready_for_handover")
-    return { to: "shipped", label: "Передать (отгрузить)" };
+    return { to: "ready_for_handover", label: copy.readyForHandover };
+  if (status === "ready_for_handover") return { to: "shipped", label: copy.handOverShip };
   return null;
 }
 
 export function SupplierFulfillment(): ReactNode {
   const { suborderId } = useParams();
-  const { state, repo, session, membership } = useApp();
+  const { state, repo, session, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const fulfillment = messages.supplierScreens.fulfillment;
   const supplierId = actingSupplierId(membership);
   const suborder = findOwnSuborder(state, supplierId, suborderId);
   const [message, setMessage] = useState<string | null>(null);
@@ -61,12 +61,12 @@ export function SupplierFulfillment(): ReactNode {
   const activeSuborder = suborder;
 
   const revision = currentRevision(state, activeSuborder);
-  const lines = supplierOrderLines(state, activeSuborder, revision);
+  const lines = supplierOrderLines(state, activeSuborder, revision, messages);
   const canRespond = canRespondToSuborder(membership, supplierId);
   const confirmed =
     activeSuborder.status === "confirmed" ||
     activeSuborder.status === "partially_confirmed";
-  const step = confirmed ? nextStep(activeSuborder.fulfillmentStatus) : null;
+  const step = confirmed ? nextStep(activeSuborder.fulfillmentStatus, messages) : null;
   const compositionTotal = lines.reduce(
     (sum, line) =>
       line.price ? addMoney(sum, multiplyMoney(line.price, line.quantity)) : sum,
@@ -80,10 +80,10 @@ export function SupplierFulfillment(): ReactNode {
       repo.advanceFulfillment(session, activeSuborder.id, to, activeSuborder.version);
       setMessage(
         to === "packing"
-          ? "Сборка начата. Это не передача и не доставка."
+          ? fulfillment.messagePackingStarted
           : to === "ready_for_handover"
-            ? "Отмечено «готово к передаче». Это ещё не отгрузка."
-            : "Отмечена передача. Получение подтверждает покупатель отдельно.",
+            ? fulfillment.messageReady
+            : fulfillment.messageShipped,
       );
     } catch (e) {
       setError(toSafeError(e).message);
@@ -93,12 +93,12 @@ export function SupplierFulfillment(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Кабинет поставщика"
-        title={`Сборка · ${activeSuborder.id}`}
-        description="Отмечайте только согласованный состав. Передача не равна получению."
+        eyebrow={copy.cabinetEyebrow}
+        title={`${fulfillment.titlePrefix}${activeSuborder.id}`}
+        description={fulfillment.description}
         actions={
           <Link className="btn btn-ghost" to="/supplier/orders">
-            Все заявки
+            {copy.allRequests}
           </Link>
         }
       />
@@ -114,46 +114,43 @@ export function SupplierFulfillment(): ReactNode {
         <section className="card" aria-labelledby="supplier-composition-heading">
           <div className="between wrap">
             <h2 className="card-title" id="supplier-composition-heading">
-              Комплектация
+              {fulfillment.compositionHeading}
             </h2>
             <StatusPill
-              label={FULFILLMENT_STATUS_LABELS[activeSuborder.fulfillmentStatus]}
+              label={fulfillmentStatusLabel(activeSuborder.fulfillmentStatus, messages)}
               tone={activeSuborder.fulfillmentStatus === "completed" ? "ok" : "info"}
             />
           </div>
 
           {!confirmed ? (
-            <Notice tone="warn">
-              Сборка недоступна: условия ещё не подтверждены покупателем. Нельзя собирать
-              непринятую редакцию.
-            </Notice>
+            <Notice tone="warn">{fulfillment.blockedNotConfirmed}</Notice>
           ) : lines.length === 0 ? (
-            <EmptyState message="Нет подтверждённых позиций: собирать нечего." />
+            <EmptyState message={fulfillment.emptyConfirmed} />
           ) : (
             <>
               <div
                 className="table-wrap mt16"
                 role="region"
-                aria-label="Согласованный состав"
+                aria-label={fulfillment.compositionAria}
               >
                 <table className="table">
-                  <caption className="sr-only">Согласованный состав подзаказа</caption>
+                  <caption className="sr-only">{fulfillment.compositionCaption}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Товар</th>
-                      <th scope="col">Количество</th>
-                      <th scope="col">Цена за упаковку</th>
+                      <th scope="col">{fulfillment.colProduct}</th>
+                      <th scope="col">{fulfillment.colQuantity}</th>
+                      <th scope="col">{fulfillment.colPricePack}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {lines.map((line) => (
                       <tr key={line.offerId}>
-                        <td data-label="Товар">
+                        <td data-label={fulfillment.colProduct}>
                           <strong>{line.title}</strong>
                           <span className="sub">{line.sellUnitLabel}</span>
                         </td>
-                        <td data-label="Количество">{line.quantity}</td>
-                        <td data-label="Цена за упаковку">
+                        <td data-label={fulfillment.colQuantity}>{line.quantity}</td>
+                        <td data-label={fulfillment.colPricePack}>
                           <MoneyText value={line.price} />
                         </td>
                       </tr>
@@ -162,15 +159,12 @@ export function SupplierFulfillment(): ReactNode {
                 </table>
               </div>
               <div className="costrow mt16">
-                <span>Согласованные товары</span>
+                <span>{fulfillment.agreedGoods}</span>
                 <strong>
                   <MoneyText value={compositionTotal} />
                 </strong>
               </div>
-              <Notice tone="info">
-                Сборка не означает передачу, доставку или оплату. Переходы доступны только
-                после подтверждения согласованных условий.
-              </Notice>
+              <Notice tone="info">{fulfillment.assemblyDisclaimer}</Notice>
               {canRespond && step ? (
                 <div className="action-row mt">
                   <Button variant="primary" onClick={() => advance(step.to)}>
@@ -180,8 +174,8 @@ export function SupplierFulfillment(): ReactNode {
               ) : (
                 <Notice tone="neutral">
                   {canRespond
-                    ? "Дальнейшие переходы для этого состояния недоступны."
-                    : "Ваша демо-роль не может менять исполнение (только просмотр)."}
+                    ? fulfillment.noFurtherTransitions
+                    : fulfillment.noFulfillmentRole}
                 </Notice>
               )}
             </>
@@ -191,24 +185,23 @@ export function SupplierFulfillment(): ReactNode {
         <aside className="stack">
           <section className="card" aria-labelledby="supplier-fulfilment-status">
             <h2 className="card-title" id="supplier-fulfilment-status">
-              Статусы отдельно
+              {fulfillment.statusesHeading}
             </h2>
             <div className="costrow mt16">
-              <span>Согласование</span>
-              <strong>{SUBORDER_STATUS_LABELS[activeSuborder.status]}</strong>
+              <span>{fulfillment.agreement}</span>
+              <strong>{suborderStatusLabel(activeSuborder.status, messages)}</strong>
             </div>
             <div className="costrow">
-              <span>Исполнение</span>
-              <span>{FULFILLMENT_STATUS_LABELS[activeSuborder.fulfillmentStatus]}</span>
+              <span>{fulfillment.fulfillment}</span>
+              <span>
+                {fulfillmentStatusLabel(activeSuborder.fulfillmentStatus, messages)}
+              </span>
             </div>
             <div className="costrow">
-              <span>Оплата</span>
-              <span>Не предусмотрена прототипом</span>
+              <span>{fulfillment.payment}</span>
+              <span>{fulfillment.paymentNotInPrototype}</span>
             </div>
-            <p className="muted small mt16">
-              «Готово к передаче» ≠ «отгружено» ≠ «получено». Приёмку фиксирует
-              покупатель.
-            </p>
+            <p className="muted small mt16">{fulfillment.statusDistinction}</p>
           </section>
         </aside>
       </div>

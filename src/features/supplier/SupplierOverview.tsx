@@ -40,6 +40,8 @@ function needsAttention(suborder: SupplierSuborder): boolean {
 
 export function SupplierOverview(): ReactNode {
   const { state, session, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const overview = messages.supplierScreens.overview;
   const supplierId = actingSupplierId(membership);
 
   const offers = useMemo(() => ownOffers(state, supplierId), [state, supplierId]);
@@ -64,9 +66,9 @@ export function SupplierOverview(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Поставщик · демо"
-        title="Хороший день для новых заявок"
-        description="Сначала — требующие решения. Все значения ниже синтетические."
+        eyebrow={copy.supplierDemoEyebrow}
+        title={overview.title}
+        description={overview.description}
         actions={
           <ButtonLink to="/supplier/import" variant="primary">
             {messages.supplier.navImport}
@@ -74,21 +76,21 @@ export function SupplierOverview(): ReactNode {
         }
       />
 
-      <div className="summary" role="group" aria-label="Сводка заявок поставщика">
+      <div className="summary" role="group" aria-label={overview.summaryAria}>
         <div className={`stat ${newRequests.length > 0 ? "highlight" : ""}`}>
-          <p className="eyebrow">Новые заявки</p>
+          <p className="eyebrow">{overview.newRequests}</p>
           <p className="value">{newRequests.length}</p>
-          <p className="label">Ждут ответа в демо</p>
+          <p className="label">{overview.awaitingReplyDemo}</p>
         </div>
         <div className="stat">
-          <p className="eyebrow">В сборке</p>
+          <p className="eyebrow">{overview.inAssembly}</p>
           <p className="value">{inProgress.length}</p>
-          <p className="label">Независимые группы</p>
+          <p className="label">{overview.independentGroups}</p>
         </div>
         <div className="stat">
-          <p className="eyebrow">Нужно обновить цены</p>
+          <p className="eyebrow">{overview.needPriceUpdate}</p>
           <p className="value">{stalePrices.length}</p>
-          <p className="label">Не публикуем как актуальные</p>
+          <p className="label">{overview.notPublishedAsCurrent}</p>
         </div>
       </div>
 
@@ -96,14 +98,14 @@ export function SupplierOverview(): ReactNode {
         <section className="card" aria-labelledby="supplier-attention">
           <div className="between mb">
             <h2 className="card-title" id="supplier-attention">
-              Требуют внимания
+              {overview.attentionHeading}
             </h2>
             <Link className="textlink" to="/supplier/orders">
-              Все заявки →
+              {overview.allRequestsLink}
             </Link>
           </div>
           {attention.length === 0 ? (
-            <EmptyState message="Новых демо-заявок нет. Отправьте корзину под ролью покупателя." />
+            <EmptyState message={overview.emptyAttention} />
           ) : (
             <ul className="listcard-list">
               {attention.map((suborder) => {
@@ -116,16 +118,16 @@ export function SupplierOverview(): ReactNode {
                     <div className="grow">
                       <strong>{suborder.id}</strong>
                       <p className="muted small">
-                        {formatObservedAt(suborder.createdAt)} · {lines}{" "}
-                        {lines === 1 ? "строка" : "строк"} ·{" "}
-                        {goods ? <MoneyText value={goods} /> : "Сумма не определена"}
+                        {formatObservedAt(suborder.createdAt, messages)} · {lines}{" "}
+                        {lines === 1 ? copy.lineSingular : copy.linePlural} ·{" "}
+                        {goods ? <MoneyText value={goods} /> : copy.amountUndefined}
                       </p>
                     </div>
                     <StatusPill
                       label={
                         suborder.status === "awaiting_supplier"
-                          ? "Новая"
-                          : "Ожидает решения покупателя"
+                          ? overview.statusNew
+                          : overview.statusAwaitingBuyer
                       }
                       tone={suborder.status === "awaiting_supplier" ? "info" : "warn"}
                     />
@@ -133,7 +135,9 @@ export function SupplierOverview(): ReactNode {
                       className="btn btn-ghost"
                       to={assemblyRoute(suborder) ?? `/supplier/orders/${suborder.id}`}
                     >
-                      {assemblyRoute(suborder) ? "Сборка" : "Рассмотреть"}
+                      {assemblyRoute(suborder)
+                        ? messages.supplierScreens.orders.actionAssembly
+                        : messages.supplierScreens.orders.actionReview}
                     </Link>
                   </li>
                 );
@@ -146,41 +150,40 @@ export function SupplierOverview(): ReactNode {
           <section className="card" aria-labelledby="supplier-catalog-summary">
             <div className="between">
               <h2 className="card-title" id="supplier-catalog-summary">
-                Каталог
+                {overview.catalogHeading}
               </h2>
-              <StatusBadge label="Черновик (демо)" tone="demo" />
+              <StatusBadge label={copy.draftDemo} tone="demo" />
             </div>
             <div className="costrow mt16">
-              <span>Предложений в демо</span>
+              <span>{overview.offersInDemo}</span>
               <strong>{offers.length}</strong>
             </div>
             <div className="costrow">
-              <span>С устаревшей ценой</span>
+              <span>{overview.withStalePrice}</span>
               <StatusBadge
                 label={String(stalePrices.length)}
                 tone={stalePrices.length > 0 ? "warning" : "neutral"}
               />
             </div>
             <Link className="textlink" to="/supplier/catalog">
-              Проверить предложения →
+              {overview.checkOffersLink}
             </Link>
           </section>
 
           <section className="card soft" aria-labelledby="supplier-profile-summary">
             <h2 className="card-title" id="supplier-profile-summary">
-              Ваш профиль
+              {overview.profileHeading}
             </h2>
-            <p className="small muted mt16">
-              Проверка профиля и проверка качества товара — разные процессы.
-            </p>
+            <p className="small muted mt16">{overview.profileQualityNote}</p>
             <p className="mt16">
-              <StatusBadge label="Не проверен · черновик" tone="warning" />
+              <StatusBadge label={copy.unverifiedDraft} tone="warning" />
             </p>
             <p className="muted small mt8">
-              {supplier?.displayName ?? "Демо-поставщик"} · витрина не опубликована
+              {supplier?.displayName ?? overview.demoSupplier} ·{" "}
+              {overview.storefrontNotPublished}
             </p>
             <Link className="textlink" to="/supplier/profile">
-              Открыть профиль →
+              {overview.openProfileLink}
             </Link>
           </section>
         </aside>

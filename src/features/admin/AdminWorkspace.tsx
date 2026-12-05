@@ -10,6 +10,7 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Route, Routes } from "react-router-dom";
+import { useApp } from "@/app/store";
 import {
   Button,
   ButtonLink,
@@ -61,6 +62,8 @@ export function AdminWorkspace({
   loadOverview = loadAdminOverview,
   nowIso = new Date().toISOString(),
 }: AdminWorkspaceProps): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens.shared;
   const [verdict, setVerdict] = useState<boolean | null>(null);
   const [gateError, setGateError] = useState("");
   const [gateKey, setGateKey] = useState(0);
@@ -117,19 +120,19 @@ export function AdminWorkspace({
     return (
       <div className="stack">
         <PageHeader
-          eyebrow="Администратор · локальный контур"
-          title="Панель платформы"
-          description="Доступ выдаётся только доверенной серверной ролью модератора."
+          eyebrow={m.eyebrow}
+          title={m.panelTitle}
+          description={m.panelDescription}
         />
         <Notice tone="danger">
           <span role="alert">{gateError}</span>
         </Notice>
         <div className="action-row">
           <Button onClick={() => setGateKey((value) => value + 1)}>
-            Повторить проверку полномочий
+            {m.retryAccess}
           </Button>
           <ButtonLink to="/" variant="ghost">
-            На главную
+            {m.toHome}
           </ButtonLink>
         </div>
       </div>
@@ -140,16 +143,13 @@ export function AdminWorkspace({
     return (
       <div className="stack">
         <PageHeader
-          eyebrow="Администратор · локальный контур"
-          title="Панель платформы"
-          description="Доступ выдаётся только доверенной серверной ролью модератора."
+          eyebrow={m.eyebrow}
+          title={m.panelTitle}
+          description={m.panelDescription}
         />
-        <Notice tone="warn">
-          Доступ к панели платформы ограничен: у этой учётной записи нет доверенной роли
-          модератора. Клиентские флаги, metadata и демо-персоны полномочий не выдают.
-        </Notice>
+        <Notice tone="warn">{m.accessRestricted}</Notice>
         <Link to="/" className="textlink">
-          Вернуться на главную →
+          {m.backHome}
         </Link>
       </div>
     );
@@ -158,9 +158,9 @@ export function AdminWorkspace({
   if (verdict === null) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Администратор · локальный контур" title="Панель платформы" />
+        <PageHeader eyebrow={m.eyebrow} title={m.panelTitle} />
         <p className="loading" role="status">
-          Проверяем полномочия администратора…
+          {m.checkingAccess}
         </p>
       </div>
     );
@@ -201,15 +201,15 @@ export function AdminWorkspace({
         element={
           <div className="stack">
             <PageHeader
-              eyebrow="Администратор · локальный контур"
-              title="Раздел не найден"
-              description="Такого раздела админ-панели нет в локальном демо."
+              eyebrow={m.eyebrow}
+              title={m.notFoundTitle}
+              description={m.notFoundDescription}
             />
             <EmptyState
-              message="Раздел не найден."
+              message={m.notFoundMessage}
               action={
                 <ButtonLink to="/admin" variant="primary">
-                  К обзору платформы
+                  {m.toOverview}
                 </ButtonLink>
               }
             />

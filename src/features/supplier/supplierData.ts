@@ -6,6 +6,7 @@
  * not-found/forbidden state without ever exposing another supplier's name or
  * branch id. No mutation or permission decision lives here.
  */
+import type { Messages } from "@/app/i18n";
 import type { RepositoryState } from "@/data/repository";
 import type { Membership } from "@/domain/entities";
 import type {
@@ -17,7 +18,7 @@ import type {
 import { evaluateFreshness, type Freshness } from "@/domain/freshness";
 import type { SupplierId } from "@/domain/ids";
 import { isSupplierSide } from "@/domain/authorization";
-import { SUBORDER_STATUS_LABELS } from "@/domain/orderLifecycle";
+import { suborderStatusLabel } from "@/components/statusLabels";
 
 /** The supplier id this membership acts for, or null for non-supplier roles. */
 export function actingSupplierId(membership: Membership): SupplierId | null {
@@ -97,7 +98,11 @@ export interface SupplierOrderLine {
   readonly changeLabel: string;
 }
 
-function proposalLabel(line: SuborderRevision["lines"][number]): string {
+function proposalLabel(
+  line: SuborderRevision["lines"][number],
+  messages: Messages,
+): string {
+  const copy = messages.supplierScreens.orderLines;
   const beforeQuantity = line.quantityBefore ?? 0;
   const afterQuantity = line.quantityAfter ?? beforeQuantity;
   const beforeAmount = line.priceBefore?.amount ?? null;
@@ -105,14 +110,15 @@ function proposalLabel(line: SuborderRevision["lines"][number]): string {
   const quantityChanged = afterQuantity !== beforeQuantity;
   const priceChanged = afterAmount !== beforeAmount;
   if (line.changeKind === "unchanged" || (!quantityChanged && !priceChanged)) {
-    return "Без изменений";
+    return copy.noChanges;
   }
   const parts: string[] = [];
-  if (quantityChanged) parts.push(`кол-во ${afterQuantity}`);
-  if (priceChanged && line.priceAfter) parts.push(`цена ${line.priceAfter.amount} ₸`);
+  if (quantityChanged) parts.push(`${copy.quantityPrefix}${afterQuantity}`);
+  if (priceChanged && line.priceAfter)
+    parts.push(`${copy.pricePrefix}${line.priceAfter.amount}${copy.tengeSuffix}`);
   return parts.length > 0
-    ? `Предложено: ${parts.join(" · ")} · ждёт решения покупателя`
-    : "Изменение ждёт решения покупателя";
+    ? `${copy.proposedPrefix}${parts.join(" · ")}${copy.pendingBuyerSuffix}`
+    : copy.changePendingBuyer;
 }
 
 /**
@@ -126,7 +132,9 @@ export function supplierOrderLines(
   state: RepositoryState,
   suborder: SupplierSuborder,
   revision: SuborderRevision | null,
+  messages: Messages,
 ): readonly SupplierOrderLine[] {
+  const copy = messages.supplierScreens.orderLines;
   if (suborder.confirmedLines && suborder.confirmedLines.length > 0) {
     return suborder.confirmedLines.map((line) => ({
       offerId: line.offerId,
@@ -136,7 +144,7 @@ export function supplierOrderLines(
       sellUnitLabel: line.sellUnitLabel,
       proposedQuantity: null,
       proposedPrice: null,
-      changeLabel: "Подтверждено покупателем",
+      changeLabel: copy.confirmedByBuyer,
     }));
   }
   if (!revision) return [];
@@ -147,11 +155,11 @@ export function supplierOrderLines(
       : null;
     const quantityBefore = line.quantityBefore ?? 0;
     const priceBefore = line.priceBefore;
-    const changeLabel = proposalLabel(line);
+    const changeLabel = proposalLabel(line, messages);
     const pending = line.changeKind !== "unchanged";
     return {
       offerId: line.offerId,
-      title: product?.name ?? offer?.title ?? "Позиция",
+      title: product?.name ?? offer?.title ?? copy.fallbackPosition,
       quantity: quantityBefore,
       price: priceBefore,
       sellUnitLabel: line.sellUnitLabelBefore ?? "—",
@@ -162,8 +170,8 @@ export function supplierOrderLines(
   });
 }
 
-export function orderStatusLabel(suborder: SupplierSuborder): string {
-  return SUBORDER_STATUS_LABELS[suborder.status];
+export function orderStatusLabel(suborder: SupplierSuborder, messages: Messages): string {
+  return suborderStatusLabel(suborder.status, messages);
 }
 
 /**
@@ -191,10 +199,11 @@ export function offerFreshness(
   };
 }
 
-export function formatObservedAt(iso: string | null): string {
-  if (!iso) return "Время обновления неизвестно";
+export function formatObservedAt(iso: string | null, messages: Messages): string {
+  if (!iso) return messages.supplierScreens.common.updatedUnknown;
   const parsed = new Date(iso);
-  if (Number.isNaN(parsed.valueOf())) return "Время обновления неизвестно";
+  if (Number.isNaN(parsed.valueOf()))
+    return messages.supplierScreens.common.updatedUnknown;
   return parsed.toLocaleString("ru-RU", {
     day: "2-digit",
     month: "2-digit",

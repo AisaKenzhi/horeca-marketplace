@@ -36,6 +36,7 @@ function dayLabel(value: string): string {
 
 export function AuditPage(): ReactNode {
   const { state, membership, messages } = useApp();
+  const copy = messages.adminScreens.audit;
   const [query, setQuery] = useState("");
   const [day, setDay] = useState("");
 
@@ -70,8 +71,8 @@ export function AuditPage(): ReactNode {
   if (!canModerateContent(membership)) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Оператор · локальный контур" title={messages.nav.audit} />
-        <Notice tone="warn">Доступ к журналу ограничен (демо).</Notice>
+        <PageHeader eyebrow={copy.eyebrow} title={messages.nav.audit} />
+        <Notice tone="warn">{copy.accessRestricted}</Notice>
       </div>
     );
   }
@@ -79,31 +80,28 @@ export function AuditPage(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Оператор · локальный контур"
-        title="Журнал действий"
-        description="Неизменяемая история локальной демо-сессии. Исправления — новыми компенсирующими событиями."
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        description={copy.description}
       />
 
-      <Notice tone="info">
-        Журнал только добавляется. Он не содержит секретов, токенов, персональных
-        контактов, SQL и чужих данных; время указано в локальной демо-зоне.
-      </Notice>
+      <Notice tone="info">{copy.notice}</Notice>
 
       <div className="filters">
         <div className="search">
           <input
-            aria-label="Поиск в журнале"
-            placeholder="Сущность или тип события"
+            aria-label={copy.searchAria}
+            placeholder={copy.searchPlaceholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
         <select
-          aria-label="Период журнала"
+          aria-label={copy.periodAria}
           value={day}
           onChange={(event) => setDay(event.target.value)}
         >
-          <option value="">Все даты</option>
+          <option value="">{copy.allDates}</option>
           {periods.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -114,35 +112,33 @@ export function AuditPage(): ReactNode {
 
       {events.length === 0 ? (
         <EmptyState
-          message={
-            state.audit.length === 0
-              ? "Событий пока нет. Совершите действие под другой демо-ролью."
-              : "По этому фильтру событий нет."
-          }
+          message={state.audit.length === 0 ? copy.emptyNoEvents : copy.emptyFiltered}
         />
       ) : (
-        <DataTable label="Журнал событий">
-          <caption className="sr-only">Журнал событий локальной демо-сессии</caption>
+        <DataTable label={copy.tableLabel}>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Время · локальная зона</th>
-              <th scope="col">Событие</th>
-              <th scope="col">Субъект</th>
-              <th scope="col">Сущность / версия</th>
-              <th scope="col">Итог</th>
+              <th scope="col">{copy.timeHeader}</th>
+              <th scope="col">{copy.event}</th>
+              <th scope="col">{copy.actor}</th>
+              <th scope="col">{copy.entity}</th>
+              <th scope="col">{copy.result}</th>
             </tr>
           </thead>
           <tbody>
             {events.map((event) => (
               <tr key={event.id}>
-                <td data-label="Время">{new Date(event.at).toLocaleString("ru-KZ")}</td>
-                <td data-label="Событие">{event.action}</td>
-                <td data-label="Субъект">{event.actorRole ?? "—"}</td>
-                <td data-label="Сущность / версия">
+                <td data-label={copy.dataTime}>
+                  {new Date(event.at).toLocaleString("ru-KZ")}
+                </td>
+                <td data-label={copy.event}>{event.action}</td>
+                <td data-label={copy.actor}>{event.actorRole ?? "—"}</td>
+                <td data-label={copy.entity}>
                   {event.entityType}:{event.entityId}
                 </td>
-                <td data-label="Итог">
-                  <StatusBadge label="Записано" tone="success" />
+                <td data-label={copy.result}>
+                  <StatusBadge label={copy.recorded} tone="success" />
                 </td>
               </tr>
             ))}
@@ -150,9 +146,7 @@ export function AuditPage(): ReactNode {
         </DataTable>
       )}
 
-      <p className="footer-note">
-        Журнал не показывает секреты, токены, персональные контакты, SQL и чужие данные.
-      </p>
+      <p className="footer-note">{copy.footer}</p>
     </div>
   );
 }

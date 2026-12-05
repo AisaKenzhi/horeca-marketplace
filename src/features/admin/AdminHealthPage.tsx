@@ -6,6 +6,7 @@
  * alerting, paging or log sink is connected, and no external message is sent.
  */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useApp } from "@/app/store";
 import {
   Button,
   DataTable,
@@ -66,6 +67,9 @@ export function AdminHealthPage({
   client,
   run = defaultRun,
 }: AdminHealthPageProps): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.health;
   const [result, setResult] = useState<ObservabilityRun | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -86,7 +90,7 @@ export function AdminHealthPage({
         if (!active) return;
         setResult(null);
         setEvaluatedAt("");
-        setError("Не удалось выполнить локальную проверку наблюдаемости.");
+        setError(copy.error);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -94,7 +98,7 @@ export function AdminHealthPage({
     return () => {
       active = false;
     };
-  }, [client, refreshKey, run]);
+  }, [client, copy.error, refreshKey, run]);
 
   useEffect(() => {
     if (!result) return undefined;
@@ -112,22 +116,18 @@ export function AdminHealthPage({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Наблюдаемость"
-        description="Проверка доступности локального контура из этой сессии и редактированный журнал."
-        actions={<Button onClick={reload}>Перепроверить</Button>}
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
+        actions={<Button onClick={reload}>{copy.recheck}</Button>}
       />
 
-      <Notice tone="demo">
-        Внешний мониторинг, оповещения, пейджер и сбор логов не подключены. Экран
-        показывает только доступность локальных вызовов из текущей сессии; это не
-        health-эндпоинт staging или production и не доказательство их работы.
-      </Notice>
+      <Notice tone="demo">{copy.notice}</Notice>
 
       {error ? <ErrorState message={error} /> : null}
       {loading ? (
         <p className="loading" role="status">
-          Выполняем локальную проверку…
+          {copy.loading}
         </p>
       ) : null}
 
@@ -137,12 +137,14 @@ export function AdminHealthPage({
             <div className="account-section-heading">
               <div>
                 <h2 className="card-title" id="observability-overall">
-                  Состояние локального контура
+                  {copy.overallTitle}
                 </h2>
                 <p className="small muted">
-                  Снимок: {formatAdminDate(result.snapshot.observedAt)} · оценка свежести:{" "}
-                  {formatAdminDate(evaluatedAt)}. Свежесть ограничена: старое наблюдение
-                  не считается текущим; оценка обновляется без новых вызовов.
+                  {copy.snapshotPrefix}
+                  {formatAdminDate(result.snapshot.observedAt)}
+                  {copy.snapshotFreshnessPrefix}
+                  {formatAdminDate(evaluatedAt)}
+                  {copy.snapshotFreshnessNote}
                 </p>
               </div>
               <StatusBadge
@@ -151,41 +153,41 @@ export function AdminHealthPage({
               />
             </div>
 
-            <DataTable label="Состояние зависимостей локального контура">
-              <caption className="sr-only">
-                Доступность зависимостей и безопасная причина
-              </caption>
+            <DataTable label={copy.dependenciesTable}>
+              <caption className="sr-only">{copy.caption}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Контур</th>
-                  <th scope="col">Состояние</th>
-                  <th scope="col">Задержка</th>
-                  <th scope="col">Наблюдение</th>
-                  <th scope="col">Причина</th>
+                  <th scope="col">{copy.contour}</th>
+                  <th scope="col">{copy.state}</th>
+                  <th scope="col">{copy.latency}</th>
+                  <th scope="col">{copy.observed}</th>
+                  <th scope="col">{copy.reason}</th>
                 </tr>
               </thead>
               <tbody>
                 {derived.snapshot.dependencies.map((dependency) => (
                   <tr key={dependency.id}>
-                    <td data-label="Контур">
+                    <td data-label={copy.contour}>
                       {DEPENDENCY_LABELS[dependency.id]}
-                      {dependency.required ? "" : " · необязательный"}
+                      {dependency.required ? "" : copy.optionalSuffix}
                     </td>
-                    <td data-label="Состояние">
+                    <td data-label={copy.state}>
                       <StatusBadge
                         label={STATUS_LABELS[dependency.effectiveStatus]}
                         tone={STATUS_TONE[dependency.effectiveStatus]}
                       />
                     </td>
-                    <td data-label="Задержка">
-                      {dependency.latencyMs === null ? "—" : `${dependency.latencyMs} мс`}
+                    <td data-label={copy.latency}>
+                      {dependency.latencyMs === null
+                        ? "—"
+                        : `${dependency.latencyMs}${copy.latencySuffix}`}
                     </td>
-                    <td data-label="Наблюдение">
+                    <td data-label={copy.observed}>
                       {formatAdminDate(dependency.observedAt)}
                     </td>
-                    <td data-label="Причина">
+                    <td data-label={copy.reason}>
                       {REASON_LABELS[dependency.reasonCode]}
-                      {dependency.stale ? " · устарело" : ""}
+                      {dependency.stale ? copy.staleSuffix : ""}
                     </td>
                   </tr>
                 ))}
@@ -195,20 +197,20 @@ export function AdminHealthPage({
 
           <section className="card" aria-labelledby="observability-alerts">
             <h2 className="card-title" id="observability-alerts">
-              Локальные предупреждения
+              {copy.alertsTitle}
             </h2>
-            <p className="small muted">
-              Правила вычисляются на этой странице. Уведомления никому не отправляются.
-            </p>
+            <p className="small muted">{copy.alertsBody}</p>
             {derived.alerts.length === 0 ? (
-              <EmptyState message="Локальных предупреждений нет." />
+              <EmptyState message={copy.noAlerts} />
             ) : (
-              <ul className="list-simple" aria-label="Локальные предупреждения">
+              <ul className="list-simple" aria-label={copy.alertsAria}>
                 {derived.alerts.map((alert) => (
                   <li key={`${alert.rule}-${alert.dependencyId}`}>
                     <div className="badge-row">
                       <StatusBadge
-                        label={alert.severity === "critical" ? "Критично" : "Внимание"}
+                        label={
+                          alert.severity === "critical" ? copy.critical : copy.attention
+                        }
                         tone={alert.severity === "critical" ? "error" : "warning"}
                       />
                       <span className="badge badge-unknown">
@@ -224,28 +226,17 @@ export function AdminHealthPage({
 
           <section className="card" aria-labelledby="observability-log">
             <h2 className="card-title" id="observability-log">
-              Редактированный локальный журнал
+              {copy.logTitle}
             </h2>
-            <p className="small muted">
-              Только разрешённые поля: уровень, событие, correlation id, маршрут,
-              безопасный код ошибки, длительность и счётчик. Почта, токены, payload и
-              свободный текст отбрасываются до отображения.
-            </p>
-            <pre
-              className="code-block"
-              aria-label="Редактированные события локального журнала"
-            >
+            <p className="small muted">{copy.logBody}</p>
+            <pre className="code-block" aria-label={copy.logAria}>
               {result.logEvents.map((event) => JSON.stringify(event)).join("\n")}
             </pre>
           </section>
         </>
       ) : null}
 
-      <p className="footer-note">
-        Экран не заменяет мониторинг, дежурство, retention и оповещения. Подключение
-        реального провайдера требует отдельного решения владельца и проверки на
-        staging/pilot.
-      </p>
+      <p className="footer-note">{copy.footer}</p>
     </div>
   );
 }

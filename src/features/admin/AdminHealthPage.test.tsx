@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppProvider } from "@/app/store";
 import type { Database } from "@/data/supabase/database.types";
 import type { ObservabilityRun } from "@/data/observability";
 import {
@@ -88,6 +89,14 @@ function makeRun(
   };
 }
 
+function renderPage(run: () => Promise<ObservabilityRun>): ReturnType<typeof render> {
+  return render(
+    <AppProvider>
+      <AdminHealthPage client={client} run={run} />
+    </AppProvider>,
+  );
+}
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -96,7 +105,7 @@ afterEach(() => {
 describe("AdminHealthPage", () => {
   it("shows local readiness and only allow-listed log fields", async () => {
     const run = vi.fn(() => Promise.resolve(makeRun()));
-    render(<AdminHealthPage client={client} run={run} />);
+    renderPage(run);
 
     expect(await screen.findByRole("heading", { name: "Наблюдаемость" })).toBeVisible();
     expect(screen.getAllByText("В норме").length).toBeGreaterThan(0);
@@ -126,7 +135,7 @@ describe("AdminHealthPage", () => {
         ]),
       ),
     );
-    render(<AdminHealthPage client={client} run={run} />);
+    renderPage(run);
 
     expect((await screen.findAllByText("Недоступно")).length).toBeGreaterThan(0);
     expect(screen.getByText("Критично")).toBeVisible();
@@ -148,7 +157,7 @@ describe("AdminHealthPage", () => {
         ]),
       ),
     );
-    render(<AdminHealthPage client={client} run={run} />);
+    renderPage(run);
 
     expect(await screen.findByText("Сессия недействительна")).toBeVisible();
     expect(screen.getByText("Критично")).toBeVisible();
@@ -160,7 +169,7 @@ describe("AdminHealthPage", () => {
       .fn<() => Promise<ObservabilityRun>>()
       .mockResolvedValueOnce(makeRun())
       .mockRejectedValueOnce(new Error("permission denied for table secrets"));
-    render(<AdminHealthPage client={client} run={run} />);
+    renderPage(run);
 
     await screen.findByText("Локальных предупреждений нет.");
     await user.click(screen.getByRole("button", { name: "Перепроверить" }));
@@ -182,7 +191,7 @@ describe("AdminHealthPage", () => {
         ]),
       ),
     );
-    render(<AdminHealthPage client={client} run={run} />);
+    renderPage(run);
 
     await waitFor(() =>
       expect(screen.getAllByText(/устарело/).length).toBeGreaterThan(0),
@@ -207,7 +216,7 @@ describe("AdminHealthPage", () => {
         ),
       ),
     );
-    render(<AdminHealthPage client={client} run={run} />);
+    renderPage(run);
 
     expect(await screen.findByText("Локальных предупреждений нет.")).toBeVisible();
 

@@ -16,6 +16,8 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useParams } from "react-router-dom";
+import type { AdminMessages } from "@/app/i18n/admin";
+import { useApp } from "@/app/store";
 import {
   Button,
   DataTable,
@@ -93,10 +95,10 @@ function usePendingProfiles(
   return { rows, allowed, loading, error, reload };
 }
 
-function verificationStatusLabel(status: string): string {
-  if (status === "pending") return "На рассмотрении";
-  if (status === "approved") return "Одобрен";
-  if (status === "rejected") return "Отклонён";
+function verificationStatusLabel(status: string, messages: AdminMessages): string {
+  if (status === "pending") return messages.shared.verification.pending;
+  if (status === "approved") return messages.shared.verification.approved;
+  if (status === "rejected") return messages.shared.verification.rejected;
   return status;
 }
 
@@ -107,6 +109,9 @@ export function AdminModerationQueue({
   readonly client: WorkspaceClient;
   readonly adapter?: ModerationAdapter | undefined;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.moderation;
   const { rows, allowed, loading, error } = usePendingProfiles(client, adapter);
 
   // A denied verdict renders nothing: the queue itself is not a public screen.
@@ -117,52 +122,49 @@ export function AdminModerationQueue({
       <div className="between wrap">
         <div>
           <h2 className="card-title" id="admin-moderation-title">
-            Очередь модерации
+            {copy.queueTitle}
           </h2>
-          <p className="small muted">
-            Профили, ожидающие решения. Доступ подтверждает доверенная серверная роль, а
-            не клиентский флаг.
-          </p>
+          <p className="small muted">{copy.queueBody}</p>
         </div>
-        <StatusPill label="Доступ по серверной роли" tone="info" />
+        <StatusPill label={copy.serverRolePill} tone="info" />
       </div>
 
       {loading ? (
         <p className="loading" role="status">
-          Проверяем полномочия…
+          {copy.checkingAccess}
         </p>
       ) : null}
       {error ? <ErrorState message={error} /> : null}
       {allowed && !loading && rows.length === 0 ? (
-        <EmptyState message="Ожидающих проверки профилей нет." />
+        <EmptyState message={copy.queueEmpty} />
       ) : null}
       {allowed && rows.length > 0 ? (
-        <DataTable label="Очередь проверки поставщиков">
-          <caption className="sr-only">Очередь проверки поставщиков</caption>
+        <DataTable label={copy.queueTable}>
+          <caption className="sr-only">{copy.queueTable}</caption>
           <thead>
             <tr>
-              <th scope="col">Организация</th>
-              <th scope="col">Тип</th>
-              <th scope="col">Состояние</th>
-              <th scope="col">Подана</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{m.shared.organization}</th>
+              <th scope="col">{m.shared.type}</th>
+              <th scope="col">{m.shared.state}</th>
+              <th scope="col">{copy.submitted}</th>
+              <th scope="col">{m.shared.action}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((profile) => (
               <tr key={profile.organizationId}>
-                <td data-label="Организация">{profile.displayName}</td>
-                <td data-label="Тип">Поставщик</td>
-                <td data-label="Состояние">
-                  <StatusBadge label="На рассмотрении" tone="warning" />
+                <td data-label={m.shared.organization}>{profile.displayName}</td>
+                <td data-label={m.shared.type}>{m.shared.typeSupplier}</td>
+                <td data-label={m.shared.state}>
+                  <StatusBadge label={m.shared.verification.pending} tone="warning" />
                 </td>
-                <td data-label="Подана">{formatAdminDate(profile.createdAt)}</td>
-                <td data-label="Действие">
+                <td data-label={copy.submitted}>{formatAdminDate(profile.createdAt)}</td>
+                <td data-label={m.shared.action}>
                   <Link
                     className="btn btn-outline"
                     to={`/admin/moderation/${profile.organizationId}`}
                   >
-                    Проверить
+                    {m.shared.verify}
                   </Link>
                 </td>
               </tr>
@@ -170,12 +172,7 @@ export function AdminModerationQueue({
           </tbody>
         </DataTable>
       ) : null}
-      {allowed ? (
-        <p className="footer-note">
-          Решение — внутренний статус локального прототипа. Оно не является юридической
-          верификацией, сертификацией качества или разрешением на реальные закупки.
-        </p>
-      ) : null}
+      {allowed ? <p className="footer-note">{copy.queueFooter}</p> : null}
     </section>
   );
 }
@@ -194,6 +191,9 @@ export function AdminModerationDetail({
   readonly client: WorkspaceClient;
   readonly adapter?: ModerationAdapter | undefined;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.moderation;
   const { organizationId = "" } = useParams();
   const { rows, allowed, loading, error, reload } = usePendingProfiles(client, adapter);
   const [reason, setReason] = useState("");
@@ -256,20 +256,22 @@ export function AdminModerationDetail({
     return (
       <div className="stack">
         <PageHeader
-          eyebrow="Модерация / профиль"
-          title="Профиль рассмотрен"
-          description="Решение записано в append-only журнал локального контура."
+          eyebrow={copy.eyebrow}
+          title={copy.receiptTitle}
+          description={copy.receiptDescription}
         />
         <Notice tone="success">
-          {receipt.decision === "approve" ? "Профиль одобрен" : "Профиль отклонён"}:
-          решение записано (событие {receipt.eventId.slice(-8)}).
+          {receipt.decision === "approve" ? copy.receiptApproved : copy.receiptRejected}
+          {copy.receiptSuffixPrefix}
+          {receipt.eventId.slice(-8)}
+          {copy.receiptSuffixEnd}
         </Notice>
         <div className="action-row">
           <Link className="btn btn-primary" to="/admin">
-            К обзору платформы
+            {m.shared.toOverview}
           </Link>
           <Link className="btn btn-ghost" to="/admin/organizations">
-            Все организации
+            {m.shared.allOrganizations}
           </Link>
         </div>
       </div>
@@ -279,9 +281,9 @@ export function AdminModerationDetail({
   if (loading) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Модерация / профиль" title="Проверка поставщика" />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.detailTitle} />
         <p className="loading" role="status">
-          Загружаем профиль…
+          {copy.detailLoading}
         </p>
       </div>
     );
@@ -290,10 +292,10 @@ export function AdminModerationDetail({
   if (error) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Модерация / профиль" title="Проверка поставщика" />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.detailTitle} />
         <ErrorState message={error} />
         <Link className="btn btn-ghost" to="/admin">
-          К обзору платформы
+          {m.shared.toOverview}
         </Link>
       </div>
     );
@@ -302,11 +304,8 @@ export function AdminModerationDetail({
   if (allowed === false) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Модерация / профиль" title="Проверка поставщика" />
-        <Notice tone="warn">
-          Доступ к проверке профиля ограничен: у этой учётной записи нет доверенной роли
-          модератора.
-        </Notice>
+        <PageHeader eyebrow={copy.eyebrow} title={copy.detailTitle} />
+        <Notice tone="warn">{copy.accessRestricted}</Notice>
       </div>
     );
   }
@@ -315,15 +314,15 @@ export function AdminModerationDetail({
     return (
       <div className="stack">
         <PageHeader
-          eyebrow="Модерация / профиль"
-          title="Профиль недоступен"
-          description="Профиль не найден, уже рассмотрен или находится вне вашего доступа."
+          eyebrow={copy.eyebrow}
+          title={copy.notFoundTitle}
+          description={copy.notFoundDescription}
         />
         <EmptyState
-          message="Профиль недоступен или уже рассмотрен."
+          message={copy.notFoundMessage}
           action={
             <Link className="btn btn-ghost" to="/admin">
-              К обзору платформы
+              {m.shared.toOverview}
             </Link>
           }
         />
@@ -334,51 +333,48 @@ export function AdminModerationDetail({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Модерация / профиль"
-        title={`Проверка · ${profile.displayName}`}
-        description={`Организация ${profile.organizationId.slice(-8)} · заявка профиля локального демо-контура`}
+        eyebrow={copy.eyebrow}
+        title={`${copy.headingPrefix}${profile.displayName}`}
+        description={`${copy.descriptionPrefix}${profile.organizationId.slice(-8)}${copy.descriptionSuffix}`}
         actions={
           <Link className="btn btn-ghost" to="/admin/organizations">
-            Все организации
+            {m.shared.allOrganizations}
           </Link>
         }
       />
 
-      <Notice tone="warn">
-        В локальном контуре нет реальной бизнес-проверки, документов или реестров. Ни одно
-        действие здесь не удостоверяет качество товара и не разрешает реальные закупки.
-      </Notice>
+      <Notice tone="warn">{copy.orgNotice}</Notice>
 
       <div className="two-col">
         <section className="card" aria-labelledby="admin-moderation-data-title">
           <div className="between wrap">
             <h2 className="card-title" id="admin-moderation-data-title">
-              Данные на рассмотрении
+              {copy.dataTitle}
             </h2>
             <StatusBadge
-              label={verificationStatusLabel(profile.verificationStatus)}
+              label={verificationStatusLabel(profile.verificationStatus, m)}
               tone="warning"
             />
           </div>
           <div className="costrow mt16">
-            <span>Тип</span>
-            <strong>Поставщик</strong>
+            <span>{m.shared.type}</span>
+            <strong>{m.shared.typeSupplier}</strong>
           </div>
           <div className="costrow">
-            <span>Организация</span>
+            <span>{m.shared.organization}</span>
             <strong>{profile.organizationId.slice(-8)}</strong>
           </div>
           <div className="costrow">
-            <span>Город</span>
-            <span className="muted">Не указан в локальном профиле</span>
+            <span>{copy.cityLabel}</span>
+            <span className="muted">{copy.cityUnknown}</span>
           </div>
           <div className="costrow">
-            <span>Категории</span>
-            <span className="muted">Не указаны в локальном профиле</span>
+            <span>{copy.categoriesLabel}</span>
+            <span className="muted">{copy.categoriesUnknown}</span>
           </div>
           <div className="costrow">
-            <span>Документы</span>
-            <span className="muted">Не загружались</span>
+            <span>{copy.documentsLabel}</span>
+            <span className="muted">{copy.documentsUnknown}</span>
           </div>
           <div className="divider" />
 
@@ -390,13 +386,13 @@ export function AdminModerationDetail({
 
           <form className="account-form" onSubmit={submit}>
             <label className="field" htmlFor="moderation-reason">
-              Причина решения
+              {copy.reasonLabel}
               <textarea
                 id="moderation-reason"
                 rows={3}
                 maxLength={1000}
                 required
-                placeholder="Причина обязательна для одобрения и отклонения"
+                placeholder={copy.reasonPlaceholder}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />
@@ -407,7 +403,7 @@ export function AdminModerationDetail({
                 variant="primary"
                 disabled={busy || reason.trim().length === 0}
               >
-                Одобрить
+                {copy.approve}
               </Button>
               <Button
                 type="button"
@@ -415,45 +411,39 @@ export function AdminModerationDetail({
                 disabled={busy || reason.trim().length === 0}
                 onClick={() => void decide("reject")}
               >
-                Отклонить
+                {copy.reject}
               </Button>
-              <DisabledAction
-                label="Запросить сведения"
-                reason="В локальном демо адаптер поддерживает только одобрение и отклонение: запрос сведений не подключён."
-              />
+              <DisabledAction label={copy.requestInfo} reason={copy.requestInfoReason} />
             </div>
-            <p className="small muted mt16">
-              Причина обязательна и записывается в append-only журнал. Исправление —
-              только новым компенсирующим событием.
-            </p>
+            <p className="small muted mt16">{copy.reasonNote}</p>
           </form>
         </section>
 
         <aside className="card">
-          <h2 className="card-title">История проверки</h2>
+          <h2 className="card-title">{copy.historyTitle}</h2>
           <div className="timeline">
             <div className="timeline-item">
               <span className="timeline-dot" aria-hidden="true" />
               <div>
-                <strong>Заявка профиля создана</strong>
-                <p>{formatAdminDate(profile.createdAt)} · поставщик</p>
+                <strong>{copy.historyCreated}</strong>
+                <p>
+                  {formatAdminDate(profile.createdAt)}
+                  {copy.historyCreatedSuffix}
+                </p>
               </div>
             </div>
             <div className="timeline-item">
               <span className="timeline-dot" aria-hidden="true" />
               <div>
-                <strong>Ожидает решения модератора</strong>
+                <strong>{copy.historyWaiting}</strong>
                 <p>
-                  {verificationStatusLabel(profile.verificationStatus)} · синтетический
-                  локальный пример
+                  {verificationStatusLabel(profile.verificationStatus, m)}
+                  {copy.historyWaitingSuffix}
                 </p>
               </div>
             </div>
           </div>
-          <p className="footer-note">
-            Реальная история решений хранится в приватной append-only схеме; экран
-            показывает только безопасный статус.
-          </p>
+          <p className="footer-note">{copy.historyFooter}</p>
         </aside>
       </div>
     </div>

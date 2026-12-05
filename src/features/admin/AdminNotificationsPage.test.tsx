@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppProvider } from "@/app/store";
 import type { Database } from "@/data/supabase/database.types";
 import {
   NotificationError,
@@ -100,6 +101,14 @@ function makeAdapter(overrides: Partial<Spies> = {}): {
   return { adapter, spies };
 }
 
+function renderPage(adapter: NotificationsAdapter): ReturnType<typeof render> {
+  return render(
+    <AppProvider>
+      <AdminNotificationsPage client={client} adapter={adapter} />
+    </AppProvider>,
+  );
+}
+
 afterEach(() => {
   cleanup();
 });
@@ -107,7 +116,7 @@ afterEach(() => {
 describe("AdminNotificationsPage", () => {
   it("shows the moderator projection without a recipient user id", async () => {
     const { adapter } = makeAdapter();
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     expect(
       await screen.findByText("Новый подзаказ: нужен ответ поставщика"),
@@ -123,7 +132,7 @@ describe("AdminNotificationsPage", () => {
   it("delivers locally with the observed attempt count", async () => {
     const user = userEvent.setup();
     const { adapter, spies } = makeAdapter();
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     await screen.findByText("Новый подзаказ: нужен ответ поставщика");
     await user.click(screen.getByRole("button", { name: "Доставить локально" }));
@@ -136,7 +145,7 @@ describe("AdminNotificationsPage", () => {
   it("records a local failure with a reason and reports the attempt", async () => {
     const user = userEvent.setup();
     const { adapter, spies } = makeAdapter();
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     await screen.findByText("Новый подзаказ: нужен ответ поставщика");
     await user.click(screen.getByRole("button", { name: "Ошибка" }));
@@ -161,7 +170,7 @@ describe("AdminNotificationsPage", () => {
       .fn<NotificationsAdapter["recordFailure"]>()
       .mockResolvedValue({ state: "dead_letter", attempts: 3 });
     const { adapter } = makeAdapter({ recordFailure });
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     await screen.findByText("Новый подзаказ: нужен ответ поставщика");
     await user.click(screen.getByRole("button", { name: "Ошибка" }));
@@ -177,7 +186,7 @@ describe("AdminNotificationsPage", () => {
       .fn<NotificationsAdapter["acknowledgeDelivery"]>()
       .mockRejectedValue(new NotificationError("notification_changed"));
     const { adapter, spies } = makeAdapter({ acknowledgeDelivery });
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     await screen.findByText("Новый подзаказ: нужен ответ поставщика");
     await user.click(screen.getByRole("button", { name: "Доставить локально" }));
@@ -190,7 +199,7 @@ describe("AdminNotificationsPage", () => {
     const { adapter } = makeAdapter({
       listOutbox: vi.fn<NotificationsAdapter["listOutbox"]>().mockResolvedValue([]),
     });
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
     expect(await screen.findByText("Локальная очередь уведомлений пуста.")).toBeVisible();
 
     cleanup();
@@ -200,7 +209,7 @@ describe("AdminNotificationsPage", () => {
         .fn<NotificationsAdapter["listOutbox"]>()
         .mockResolvedValue(onlyFinished),
     });
-    render(<AdminNotificationsPage client={client} adapter={second.adapter} />);
+    renderPage(second.adapter);
     expect(await screen.findByText("Поставщик принял условия")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Доставить локально" })).toBeNull();
     expect(screen.getByText("Попыток больше нет")).toBeVisible();
@@ -212,7 +221,7 @@ describe("AdminNotificationsPage", () => {
         .fn<NotificationsAdapter["listOutbox"]>()
         .mockRejectedValue(new NotificationError("forbidden")),
     });
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
     expect(await screen.findByRole("alert")).toHaveTextContent(/нет прав/);
   });
 
@@ -223,7 +232,7 @@ describe("AdminNotificationsPage", () => {
       .mockResolvedValueOnce(rows)
       .mockResolvedValueOnce(rows.filter((row) => row.state === "pending"));
     const { adapter } = makeAdapter({ listOutbox });
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     await screen.findByText("Новый подзаказ: нужен ответ поставщика");
     await user.click(screen.getByLabelText("Только требующие действия"));
@@ -247,7 +256,7 @@ describe("AdminNotificationsPage", () => {
       .mockResolvedValueOnce(firstPage)
       .mockResolvedValueOnce(secondPage);
     const { adapter } = makeAdapter({ listOutbox });
-    render(<AdminNotificationsPage client={client} adapter={adapter} />);
+    renderPage(adapter);
 
     await user.click(await screen.findByRole("button", { name: "Показать ещё" }));
 

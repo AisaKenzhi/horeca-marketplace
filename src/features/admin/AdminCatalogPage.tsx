@@ -6,6 +6,8 @@
  * never presents a stale/unknown observation as current.
  */
 import { useMemo, type ReactNode } from "react";
+import type { AdminMessages } from "@/app/i18n/admin";
+import { useApp } from "@/app/store";
 import {
   DataTable,
   EmptyState,
@@ -13,7 +15,6 @@ import {
   PageHeader,
   StatusBadge,
 } from "@/components/primitives";
-import { AVAILABILITY_LABELS } from "@/domain/freshness";
 import { AdminDataError, DisabledAction } from "./AdminStates";
 import {
   adminCatalogRows,
@@ -24,19 +25,28 @@ import {
 } from "./adminData";
 import type { AdminPageData } from "./adminTypes";
 
-function priceLabel(row: AdminCatalogRow): string {
-  if (row.price.state === "fresh") return "Цена актуальна";
-  if (row.price.state === "stale") return "Цена устарела — нужно подтвердить";
-  return "Время обновления неизвестно";
+function priceLabel(row: AdminCatalogRow, messages: AdminMessages): string {
+  if (row.price.state === "fresh") return messages.catalog.priceFresh;
+  if (row.price.state === "stale") return messages.catalog.priceStale;
+  return messages.catalog.priceUnknown;
 }
 
-function availabilityLabel(row: AdminCatalogRow): string {
-  if (row.availability === "unknown") return "Наличие не указано";
-  const label = AVAILABILITY_LABELS[row.availability];
+function availabilityLabel(row: AdminCatalogRow, messages: AdminMessages): string {
+  if (row.availability === "unknown") return messages.catalog.availabilityUnknown;
+  const label =
+    row.availability === "in_stock"
+      ? messages.catalog.availInStock
+      : row.availability === "low_stock"
+        ? messages.catalog.availLowStock
+        : row.availability === "out_of_stock"
+          ? messages.catalog.availOutOfStock
+          : messages.catalog.availOnRequest;
   if (row.availabilityFreshness.state === "stale") {
-    return `Требует проверки: было «${label}»`;
+    return `${messages.catalog.availabilityStalePrefix}${label}${messages.catalog.availabilityStaleSuffix}`;
   }
-  if (row.availabilityFreshness.state === "unknown") return "Наличие не подтверждено";
+  if (row.availabilityFreshness.state === "unknown") {
+    return messages.catalog.availabilityUnconfirmed;
+  }
   return label;
 }
 
@@ -47,83 +57,81 @@ export function AdminCatalogPage({
   readonly data: AdminPageData;
   readonly nowIso: string;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.catalog;
   const { overview, loading, error, onRetry } = data;
   const rows = useMemo(
-    () => adminCatalogRows(overview?.snapshot, nowIso),
-    [overview, nowIso],
+    () => adminCatalogRows(overview?.snapshot, nowIso, m),
+    [overview, nowIso, m],
   );
 
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Каталог на проверке"
-        description="Публикация и актуальность наблюдений — разные оси. Решение по товару не заменяет проверку поставщика."
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
       />
 
-      <Notice tone="info">
-        Показывать основание публикации и актуальность наблюдений. Не маркировать товар
-        как безопасный, сертифицированный или зарезервированный.
-      </Notice>
+      <Notice tone="info">{copy.noticeInfo}</Notice>
 
       {error ? <AdminDataError message={error} onRetry={onRetry} /> : null}
       {loading ? (
         <p className="loading" role="status">
-          Загружаем предложения…
+          {copy.loading}
         </p>
       ) : null}
 
       {!overview ? (
         loading ? null : (
-          <EmptyState message="Данные ещё не загружены." />
+          <EmptyState message={m.shared.notLoaded} />
         )
       ) : rows.length === 0 ? (
-        <EmptyState message="Видимых предложений каталога нет." />
+        <EmptyState message={copy.empty} />
       ) : (
-        <DataTable label="Предложения на проверке">
-          <caption className="sr-only">
-            Предложения, видимые текущей учётной записи
-          </caption>
+        <DataTable label={copy.tableLabel}>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Предложение</th>
-              <th scope="col">Источник</th>
-              <th scope="col">Редакция</th>
-              <th scope="col">Публикация</th>
-              <th scope="col">Цена</th>
-              <th scope="col">Наличие</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{copy.offer}</th>
+              <th scope="col">{copy.source}</th>
+              <th scope="col">{copy.revision}</th>
+              <th scope="col">{copy.publication}</th>
+              <th scope="col">{copy.price}</th>
+              <th scope="col">{copy.availability}</th>
+              <th scope="col">{m.shared.action}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
-                <td data-label="Предложение">{row.title}</td>
-                <td data-label="Источник">{row.supplierName}</td>
-                <td data-label="Редакция">v{row.version}</td>
-                <td data-label="Публикация">
+                <td data-label={copy.offer}>{row.title}</td>
+                <td data-label={copy.source}>{row.supplierName}</td>
+                <td data-label={copy.revision}>v{row.version}</td>
+                <td data-label={copy.publication}>
                   <StatusBadge
-                    label={row.isPublished ? "Опубликовано" : "Черновик"}
+                    label={row.isPublished ? copy.published : copy.draft}
                     tone={row.isPublished ? "success" : "neutral"}
                   />
                 </td>
-                <td data-label="Цена">
-                  {formatAdminPrice(row.priceAmount)}
+                <td data-label={copy.price}>
+                  {formatAdminPrice(row.priceAmount, m)}
                   <span className="sub">
-                    {priceLabel(row)} · {formatAdminDate(row.priceObservedAt)}
+                    {priceLabel(row, m)} · {formatAdminDate(row.priceObservedAt)}
                   </span>
                 </td>
-                <td data-label="Наличие">
-                  {availabilityLabel(row)}
+                <td data-label={copy.availability}>
+                  {availabilityLabel(row, m)}
                   <span className="sub">
-                    {freshnessNote(row.availabilityFreshness)} ·{" "}
+                    {freshnessNote(row.availabilityFreshness, m)} ·{" "}
                     {formatAdminDate(row.availabilityObservedAt)}
                   </span>
                 </td>
-                <td data-label="Действие">
+                <td data-label={m.shared.action}>
                   <DisabledAction
-                    label="Запросить исправление"
-                    reason="Решение по каталогу не подключено в локальном демо: доступен только просмотр."
+                    label={copy.requestFix}
+                    reason={copy.requestFixReason}
                   />
                 </td>
               </tr>
@@ -132,10 +140,7 @@ export function AdminCatalogPage({
         </DataTable>
       )}
 
-      <Notice tone="warn">
-        Одобрение профиля поставщика не публикует товар автоматически. В локальном контуре
-        нет действия публикации, исправления или снятия с публикации.
-      </Notice>
+      <Notice tone="warn">{copy.noticeWarn}</Notice>
     </div>
   );
 }

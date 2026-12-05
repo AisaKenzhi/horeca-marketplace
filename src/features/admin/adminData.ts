@@ -6,6 +6,7 @@
  * permission shortcut: it only derives display values, so an administrator can
  * never widen their server-side reach by opening a screen.
  */
+import type { AdminGateId, AdminMessages } from "@/app/i18n/admin";
 import type {
   CatalogAvailability,
   MembershipRole,
@@ -30,26 +31,29 @@ export interface AdminOrganizationRow {
   readonly isPendingSupplier: boolean;
 }
 
-export function verificationLabel(status: VerificationStatus | null): string {
+export function verificationLabel(
+  status: VerificationStatus | null,
+  messages: AdminMessages,
+): string {
   switch (status) {
     case "draft":
-      return "Черновик";
+      return messages.shared.verification.draft;
     case "pending":
-      return "На рассмотрении";
+      return messages.shared.verification.pending;
     case "approved":
-      return "Одобрен";
+      return messages.shared.verification.approved;
     case "rejected":
-      return "Отклонён";
+      return messages.shared.verification.rejected;
     default:
-      return "Не заявлена";
+      return messages.shared.verification.notDeclared;
   }
 }
 
-export function accessLabel(row: AdminOrganizationRow): string {
+export function accessLabel(row: AdminOrganizationRow, messages: AdminMessages): string {
   if (row.type === "buyer" || row.verification === "approved") {
-    return "Локальный пример";
+    return messages.organizations.accessLocalExample;
   }
-  return "Без публичной публикации";
+  return messages.organizations.accessNoPublicPublication;
 }
 
 /** Organizations visible under RLS, joined with the visible supplier profile. */
@@ -103,6 +107,7 @@ function availabilityValue(value: CatalogAvailability): AvailabilityStatus | nul
 export function adminCatalogRows(
   snapshot: WorkspaceSnapshot | undefined,
   nowIso: string,
+  messages: AdminMessages,
 ): readonly AdminCatalogRow[] {
   if (!snapshot) return [];
   const supplierNames = new Map(
@@ -120,7 +125,8 @@ export function adminCatalogRows(
     return {
       id: offer.id,
       title: offer.title,
-      supplierName: supplierNames.get(offer.supplier_organization_id) ?? "Поставщик",
+      supplierName:
+        supplierNames.get(offer.supplier_organization_id) ?? messages.shared.typeSupplier,
       version: offer.version,
       isPublished: offer.is_published,
       priceAmount: offer.price_amount,
@@ -133,18 +139,18 @@ export function adminCatalogRows(
   });
 }
 
-export function formatAdminPrice(amount: number | null): string {
-  return amount === null ? "Не указана" : formatMoney(money(amount));
+export function formatAdminPrice(amount: number | null, messages: AdminMessages): string {
+  return amount === null ? messages.catalog.priceUnspecified : formatMoney(money(amount));
 }
 
-export function freshnessNote(freshness: Freshness): string {
-  if (freshness.state === "fresh") return "наблюдение актуально";
-  if (freshness.state === "stale") return "устарело — нужно подтвердить";
-  return "время обновления неизвестно";
+export function freshnessNote(freshness: Freshness, messages: AdminMessages): string {
+  if (freshness.state === "fresh") return messages.catalog.freshnessFresh;
+  if (freshness.state === "stale") return messages.catalog.freshnessStale;
+  return messages.catalog.freshnessUnknown;
 }
 
-export function requestStatusLabel(status: string): string {
-  return status === "submitted" ? "Отправлена (демо)" : status;
+export function requestStatusLabel(status: string, messages: AdminMessages): string {
+  return status === "submitted" ? messages.requests.statusSubmitted : status;
 }
 
 export interface AdminSummary {
@@ -171,59 +177,20 @@ export function adminSummary(
 }
 
 export interface AdminGateRow {
-  readonly id: string;
-  readonly area: string;
+  readonly id: AdminGateId;
   readonly state: "demo" | "off";
-  readonly stateLabel: string;
-  readonly available: string;
-  readonly nextStep: string;
 }
 
 /**
  * Read-only readiness table. There is no production toggle: every state here
- * describes the local contour only.
+ * describes the local contour only. The copy lives in the i18n catalogue.
  */
 export const ADMIN_GATES: readonly AdminGateRow[] = [
-  {
-    id: "catalog",
-    area: "Каталог и закупки",
-    state: "demo",
-    stateLabel: "Локальный пример",
-    available: "Синтетические сценарии",
-    nextStep: "Локальные проверки",
-  },
-  {
-    id: "payments",
-    area: "Платежи",
-    state: "off",
-    stateLabel: "Не подключены",
-    available: "Никаких списаний и возвратов",
-    nextStep: "Юридическая и провайдерская готовность",
-  },
-  {
-    id: "delivery",
-    area: "Доставка",
-    state: "off",
-    stateLabel: "Не подключена",
-    available: "Условия как данные, не обещание",
-    nextStep: "Подтверждённый процесс и допуск",
-  },
-  {
-    id: "messages",
-    area: "Сообщения",
-    state: "demo",
-    stateLabel: "Только локально",
-    available: "Никаких внешних отправок",
-    nextStep: "Провайдер и согласие получателя",
-  },
-  {
-    id: "verification",
-    area: "Проверка поставщиков",
-    state: "demo",
-    stateLabel: "Локальный статус",
-    available: "Синтетические профили",
-    nextStep: "Реальная бизнес-проверка и документы",
-  },
+  { id: "catalog", state: "demo" },
+  { id: "payments", state: "off" },
+  { id: "delivery", state: "off" },
+  { id: "messages", state: "demo" },
+  { id: "verification", state: "demo" },
 ];
 
 export function formatAdminDate(value: string | null): string {

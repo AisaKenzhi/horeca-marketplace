@@ -7,6 +7,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "@/app/store";
+import type { Messages } from "@/app/i18n";
 import { DataTable, EmptyState, PageHeader, StatusPill } from "@/components/primitives";
 import {
   actingSupplierId,
@@ -17,17 +18,25 @@ import {
   ownSuborders,
 } from "@/features/supplier/supplierData";
 import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
-import { FULFILLMENT_STATUS_LABELS } from "@/domain/orderLifecycle";
+import { fulfillmentStatusLabel } from "@/components/statusLabels";
 import type { SupplierSuborder } from "@/domain/entities";
 
 type OrdersFilter = "all" | "new" | "in_progress" | "decision";
 
-const FILTERS: readonly { id: OrdersFilter; label: string }[] = [
-  { id: "all", label: "Все" },
-  { id: "new", label: "Новые" },
-  { id: "in_progress", label: "В работе" },
-  { id: "decision", label: "На согласовании" },
-];
+const FILTERS: readonly OrdersFilter[] = ["all", "new", "in_progress", "decision"];
+
+function filterLabel(filter: OrdersFilter, messages: Messages): string {
+  switch (filter) {
+    case "all":
+      return messages.supplierScreens.orders.filterAll;
+    case "new":
+      return messages.supplierScreens.orders.filterNew;
+    case "in_progress":
+      return messages.supplierScreens.orders.filterInProgress;
+    case "decision":
+      return messages.supplierScreens.orders.filterDecision;
+  }
+}
 
 function inProgress(suborder: SupplierSuborder): boolean {
   return assemblyRoute(suborder) !== null;
@@ -45,16 +54,24 @@ function matchesFilter(suborder: SupplierSuborder, filter: OrdersFilter): boolea
   return true;
 }
 
-function actionFor(suborder: SupplierSuborder): { to: string; label: string } {
+function actionFor(
+  suborder: SupplierSuborder,
+  messages: Messages,
+): { to: string; label: string } {
   const assembly = assemblyRoute(suborder);
   if (assembly) {
-    return { to: assembly, label: "Сборка" };
+    return { to: assembly, label: messages.supplierScreens.orders.actionAssembly };
   }
-  return { to: `/supplier/orders/${suborder.id}`, label: "Рассмотреть" };
+  return {
+    to: `/supplier/orders/${suborder.id}`,
+    label: messages.supplierScreens.orders.actionReview,
+  };
 }
 
 export function SupplierOrders(): ReactNode {
-  const { state, membership } = useApp();
+  const { state, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const orders = messages.supplierScreens.orders;
   const supplierId = actingSupplierId(membership);
   const [filter, setFilter] = useState<OrdersFilter>("all");
 
@@ -72,22 +89,19 @@ export function SupplierOrders(): ReactNode {
 
   return (
     <div className="stack">
-      <PageHeader
-        title="Заявки"
-        description="Видны только группы вашей организации. Соседние поставщики недоступны."
-      />
+      <PageHeader title={orders.title} description={orders.description} />
 
-      <div className="chips" role="group" aria-label="Фильтр заявок поставщика">
+      <div className="chips" role="group" aria-label={orders.filterAria}>
         {FILTERS.map((item) => (
           <button
-            key={item.id}
+            key={item}
             type="button"
-            className={`chip ${filter === item.id ? "active" : ""}`}
-            aria-pressed={filter === item.id}
-            onClick={() => setFilter(item.id)}
+            className={`chip ${filter === item ? "active" : ""}`}
+            aria-pressed={filter === item}
+            onClick={() => setFilter(item)}
           >
-            {item.label}
-            {item.id === "new" && suborders.some((s) => s.status === "awaiting_supplier")
+            {filterLabel(item, messages)}
+            {item === "new" && suborders.some((s) => s.status === "awaiting_supplier")
               ? ` · ${suborders.filter((s) => s.status === "awaiting_supplier").length}`
               : ""}
           </button>
@@ -96,22 +110,22 @@ export function SupplierOrders(): ReactNode {
 
       {suborders.length === 0 ? (
         <section className="card">
-          <EmptyState message="Входящих демо-заявок нет. Отправьте корзину под ролью покупателя." />
+          <EmptyState message={orders.emptyAll} />
         </section>
       ) : visible.length === 0 ? (
         <section className="card">
-          <EmptyState message="В этом фильтре заявок нет." />
+          <EmptyState message={orders.emptyFiltered} />
         </section>
       ) : (
-        <DataTable label="Заявки поставщика">
+        <DataTable label={orders.tableLabel}>
           <thead>
             <tr>
-              <th scope="col">Заявка</th>
-              <th scope="col">Получена</th>
-              <th scope="col">Состав</th>
-              <th scope="col">Согласование</th>
-              <th scope="col">Исполнение</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{orders.colRequest}</th>
+              <th scope="col">{orders.colReceived}</th>
+              <th scope="col">{orders.colComposition}</th>
+              <th scope="col">{orders.colAgreement}</th>
+              <th scope="col">{orders.colFulfillment}</th>
+              <th scope="col">{orders.colAction}</th>
             </tr>
           </thead>
           <tbody>
@@ -119,20 +133,22 @@ export function SupplierOrders(): ReactNode {
               const revision = currentRevision(state, suborder);
               const lines =
                 suborder.confirmedLines?.length ?? revision?.lines.length ?? 0;
-              const action = actionFor(suborder);
+              const action = actionFor(suborder, messages);
               return (
                 <tr key={suborder.id} className="suborder-item">
-                  <td data-label="Заявка">
+                  <td data-label={orders.colRequest}>
                     <strong>{suborder.id}</strong>
-                    <span className="sub">Только ваша группа</span>
+                    <span className="sub">{orders.ownGroupOnly}</span>
                   </td>
-                  <td data-label="Получена">{formatObservedAt(suborder.createdAt)}</td>
-                  <td data-label="Состав">
-                    {lines} {lines === 1 ? "строка" : "строк"}
+                  <td data-label={orders.colReceived}>
+                    {formatObservedAt(suborder.createdAt, messages)}
                   </td>
-                  <td data-label="Согласование">
+                  <td data-label={orders.colComposition}>
+                    {lines} {lines === 1 ? copy.lineSingular : copy.linePlural}
+                  </td>
+                  <td data-label={orders.colAgreement}>
                     <StatusPill
-                      label={orderStatusLabel(suborder)}
+                      label={orderStatusLabel(suborder, messages)}
                       tone={
                         suborder.status === "awaiting_supplier"
                           ? "info"
@@ -143,10 +159,10 @@ export function SupplierOrders(): ReactNode {
                       }
                     />
                   </td>
-                  <td data-label="Исполнение">
-                    {FULFILLMENT_STATUS_LABELS[suborder.fulfillmentStatus]}
+                  <td data-label={orders.colFulfillment}>
+                    {fulfillmentStatusLabel(suborder.fulfillmentStatus, messages)}
                   </td>{" "}
-                  <td data-label="Действие">
+                  <td data-label={orders.colAction}>
                     <Link className="btn btn-ghost" to={action.to}>
                       {action.label}
                     </Link>

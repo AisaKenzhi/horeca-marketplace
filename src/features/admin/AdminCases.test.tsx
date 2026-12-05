@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppProvider } from "@/app/store";
 import type { Database } from "@/data/supabase/database.types";
 import {
   SupportCaseError,
@@ -88,18 +89,20 @@ function makeAdapter(overrides: Partial<SupportCasesAdapter> = {}): SupportCases
 
 function renderAt(path: string, adapter: SupportCasesAdapter): ReturnType<typeof render> {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route
-          path="/admin/cases/:caseId"
-          element={<AdminCaseDetail client={client} adapter={adapter} />}
-        />
-        <Route
-          path="/admin/cases"
-          element={<AdminCasesPage client={client} adapter={adapter} />}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <AppProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route
+            path="/admin/cases/:caseId"
+            element={<AdminCaseDetail client={client} adapter={adapter} />}
+          />
+          <Route
+            path="/admin/cases"
+            element={<AdminCasesPage client={client} adapter={adapter} />}
+          />
+        </Routes>
+      </MemoryRouter>
+    </AppProvider>,
   );
 }
 

@@ -1,10 +1,19 @@
 /**
- * Minimal i18n scaffold.
+ * UI message catalogue.
  *
- * UI strings are not hard-coded in components. Russian is the default for the
- * demo (a reversible assumption), and Kazakh is stubbed so the structure for a
- * second locale exists. Terminology is marked as needing review, not finalised.
+ * All user-facing strings for the demo surfaces live here (LOC-01 moved the
+ * remaining hard-coded Russian copy out of components). Russian is the default;
+ * Kazakh is a real translation of the critical path, still pending a
+ * native-speaker pass before a live pilot — it is never an alias of Russian.
  */
+
+import type { BuyerMessages } from "@/app/i18n/buyer";
+import { buyerKk, buyerRu } from "@/app/i18n/buyer";
+import type { SupplierMessages } from "@/app/i18n/supplier";
+import { supplierKk, supplierRu } from "@/app/i18n/supplier";
+import type { AdminMessages } from "@/app/i18n/admin";
+import { adminKk, adminRu } from "@/app/i18n/admin";
+import { kkBase } from "@/app/i18n/kk";
 
 export type Locale = "ru" | "kk";
 
@@ -370,6 +379,56 @@ export interface Messages {
     readonly payment: string;
   };
   /**
+   * Locale-aware names for domain lifecycle states. The domain keeps the
+   * canonical state values; presentation labels live here so a Kazakh view
+   * never prints Russian status text.
+   */
+  readonly statusLabels: {
+    readonly suborder: {
+      readonly draft: string;
+      readonly submitted: string;
+      readonly awaiting_supplier: string;
+      readonly change_proposed: string;
+      readonly awaiting_buyer_decision: string;
+      readonly confirmed: string;
+      readonly partially_confirmed: string;
+      readonly rejected: string;
+      readonly expired: string;
+      readonly cancelled: string;
+    };
+    readonly fulfillment: {
+      readonly not_started: string;
+      readonly packing: string;
+      readonly ready_for_handover: string;
+      readonly shipped: string;
+      readonly delivered: string;
+      readonly receiving: string;
+      readonly completed: string;
+    };
+    readonly payment: {
+      readonly not_processed: string;
+      readonly not_applicable_demo: string;
+    };
+  };
+  /** Locale-aware labels for timestamped observations and pack badges. */
+  readonly format: {
+    readonly availability: {
+      readonly inStock: string;
+      readonly lowStock: string;
+      readonly outOfStock: string;
+      readonly onRequest: string;
+    };
+    readonly availabilityUnknown: string;
+    readonly units: {
+      readonly kg: string;
+      readonly l: string;
+      readonly piece: string;
+    };
+    readonly justNow: string;
+    readonly hoursAgoSuffix: string;
+    readonly daysAgoSuffix: string;
+  };
+  /**
    * Public buyer landing. Every claim is about a local, synthetic prototype;
    * nothing here advertises a live marketplace or a real transaction.
    */
@@ -447,6 +506,60 @@ export interface Messages {
     readonly skipToContent: string;
     readonly liveRegion: string;
   };
+  /** Shell chrome shared by the public site and all three workspace sides. */
+  readonly shell: {
+    readonly roleBuyer: string;
+    readonly roleSupplier: string;
+    readonly roleOperator: string;
+    readonly primaryNav: string;
+    readonly menu: string;
+    readonly demoSpace: string;
+    readonly notifications: string;
+    readonly notificationsUnreadPrefix: string;
+    readonly helpTitle: string;
+    readonly helpBody: string;
+    readonly about: string;
+    readonly sidebarFootLine1: string;
+    readonly sidebarFootLine2: string;
+    readonly footerConcept: string;
+    readonly notFound: string;
+    readonly personaLabel: string;
+    readonly personaRoleLabel: string;
+    readonly locationNotChosen: string;
+    readonly initialsFallback: string;
+    readonly languageLabel: string;
+    readonly languageRu: string;
+    readonly languageKk: string;
+    readonly brandTaglineFirst: string;
+    readonly brandTaglineSecond: string;
+  };
+  /** Public chrome above and below the landing pages. */
+  readonly publicChrome: {
+    readonly catalog: string;
+    readonly suppliers: string;
+    readonly howItWorks: string;
+    readonly login: string;
+    readonly startBuying: string;
+    readonly footerNote: string;
+    readonly about: string;
+    readonly rulesPrivacy: string;
+    readonly country: string;
+  };
+  /** Honest empty state when the local Supabase admin contour is absent. */
+  readonly adminGate: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly description: string;
+    readonly notice: string;
+    readonly openQueue: string;
+    readonly about: string;
+  };
+  /** Strings extracted from buyer screens by LOC-01. */
+  readonly buyerScreens: BuyerMessages;
+  /** Strings extracted from supplier screens by LOC-01. */
+  readonly supplierScreens: SupplierMessages;
+  /** Strings extracted from platform and session screens by LOC-01. */
+  readonly adminScreens: AdminMessages;
 }
 
 const ru: Messages = {
@@ -832,6 +945,46 @@ const ru: Messages = {
     agreement: "Согласование",
     payment: "Оплата",
   },
+  statusLabels: {
+    suborder: {
+      draft: "Черновик",
+      submitted: "Отправлено (демо)",
+      awaiting_supplier: "Ожидает ответа поставщика",
+      change_proposed: "Поставщик предложил изменение",
+      awaiting_buyer_decision: "Ожидает решения покупателя",
+      confirmed: "Подтверждено",
+      partially_confirmed: "Подтверждено частично",
+      rejected: "Отклонено",
+      expired: "Истекло",
+      cancelled: "Отменено",
+    },
+    fulfillment: {
+      not_started: "Не начато",
+      packing: "Сборка",
+      ready_for_handover: "Готово к передаче",
+      shipped: "Отгружено поставщиком",
+      delivered: "Доставлено",
+      receiving: "Приёмка",
+      completed: "Завершено",
+    },
+    payment: {
+      not_processed: "Платёж в прототипе не обрабатывается",
+      not_applicable_demo: "Платёж — вне демонстрации",
+    },
+  },
+  format: {
+    availability: {
+      inStock: "В наличии",
+      lowStock: "Мало",
+      outOfStock: "Нет в наличии",
+      onRequest: "Под заказ",
+    },
+    availabilityUnknown: "наличие не указано",
+    units: { kg: "кг", l: "л", piece: "шт." },
+    justNow: "только что (демо)",
+    hoursAgoSuffix: "ч назад (демо)",
+    daysAgoSuffix: "дн. назад (демо)",
+  },
   landing: {
     heroBadge: "Beta",
     authLabel: "Вход",
@@ -994,12 +1147,65 @@ const ru: Messages = {
     skipToContent: "Перейти к содержимому",
     liveRegion: "Обновления интерфейса",
   },
+  shell: {
+    roleBuyer: "КАБИНЕТ ПОКУПАТЕЛЯ",
+    roleSupplier: "КАБИНЕТ ПОСТАВЩИКА",
+    roleOperator: "КАБИНЕТ ОПЕРАТОРА",
+    primaryNav: "Основная навигация",
+    menu: "Меню",
+    demoSpace: "демо-пространство",
+    notifications: "Уведомления",
+    notificationsUnreadPrefix: "Уведомления, непрочитанных:",
+    helpTitle: "Всё под рукой",
+    helpBody: "Условия, статусы и изменения — в одном месте.",
+    about: "О проекте",
+    sidebarFootLine1: "Локальный демо-концепт.",
+    sidebarFootLine2: "Не реальные организации.",
+    footerConcept: "Концепт · вымышленные данные · реальные действия недоступны",
+    notFound: "Страница не найдена (демо).",
+    personaLabel: "Выбор демонстрационной роли",
+    personaRoleLabel: "Демо-роль:",
+    locationNotChosen: "Точка не выбрана",
+    initialsFallback: "Д",
+    languageLabel: "Язык интерфейса",
+    languageRu: "Русский",
+    languageKk: "Қазақша",
+    brandTaglineFirst: "закупки",
+    brandTaglineSecond: "для вашего дела",
+  },
+  publicChrome: {
+    catalog: "Каталог",
+    suppliers: "Поставщикам",
+    howItWorks: "Как это работает",
+    login: "Войти",
+    startBuying: "Начать закупку",
+    footerNote: "Дизайн будущего продукта. Все примеры вымышлены.",
+    about: "О проекте",
+    rulesPrivacy: "Правила и конфиденциальность",
+    country: "Казахстан",
+  },
+  adminGate: {
+    eyebrow: "Администратор · локальный контур",
+    title: "Панель платформы",
+    description: "Доступ выдаётся только доверенной серверной ролью модератора.",
+    notice:
+      "Админ-зона доступна только с локальным Supabase-контуром. Демо-данные здесь не показывают чужие организации. Синтетическую очередь можно открыть отдельно.",
+    openQueue: "Открыть демо-очередь оператора",
+    about: "О проекте",
+  },
+  buyerScreens: buyerRu,
+  supplierScreens: supplierRu,
+  adminScreens: adminRu,
 };
 
 export const MESSAGES: Record<Locale, Messages> = {
   ru,
-  // Kazakh is intentionally a partial scaffold; strings fall back to Russian.
-  kk: ru,
+  kk: {
+    ...kkBase,
+    buyerScreens: buyerKk,
+    supplierScreens: supplierKk,
+    adminScreens: adminKk,
+  },
 };
 
 export function getMessages(locale: Locale): Messages {

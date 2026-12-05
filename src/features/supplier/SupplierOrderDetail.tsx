@@ -17,10 +17,7 @@ import {
   StatusPill,
 } from "@/components/primitives";
 import { toSafeError } from "@/domain/errors";
-import {
-  FULFILLMENT_STATUS_LABELS,
-  SUBORDER_STATUS_LABELS,
-} from "@/domain/orderLifecycle";
+import { fulfillmentStatusLabel, suborderStatusLabel } from "@/components/statusLabels";
 import { canRespondToSuborder } from "@/domain/authorization";
 import { money } from "@/domain/money";
 import type { RevisionLineInput } from "@/domain/revisions";
@@ -71,7 +68,9 @@ function draftsFromLines(
 
 export function SupplierOrderDetail(): ReactNode {
   const { suborderId } = useParams();
-  const { state, repo, session, membership } = useApp();
+  const { state, repo, session, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const detail = messages.supplierScreens.orderDetail;
   const supplierId = actingSupplierId(membership);
   const suborder = findOwnSuborder(state, supplierId, suborderId);
   const [drafts, setDrafts] = useState<readonly DraftLine[] | null>(null);
@@ -84,7 +83,7 @@ export function SupplierOrderDetail(): ReactNode {
   const activeSuborder = suborder;
 
   const revision = currentRevision(state, suborder);
-  const lines = supplierOrderLines(state, suborder, revision);
+  const lines = supplierOrderLines(state, suborder, revision, messages);
   const editable =
     canRespondToSuborder(membership, supplierId) &&
     activeSuborder.status === "awaiting_supplier" &&
@@ -111,17 +110,17 @@ export function SupplierOrderDetail(): ReactNode {
       const quantity = Number(row.quantity);
       const price = Number(row.price);
       if (!Number.isInteger(quantity) || quantity <= 0) {
-        setError(`«${row.title}»: количество должно быть целым положительным числом.`);
+        setError(`«${row.title}»: ${detail.quantityError}`);
         return;
       }
       if (!Number.isInteger(price) || price <= 0) {
-        setError(`«${row.title}»: цена должна быть целым положительным числом тенге.`);
+        setError(`«${row.title}»: ${detail.priceError}`);
         return;
       }
       parsed.push({ row, quantity, price });
     }
     if (!reason.trim()) {
-      setError("Опишите причину изменения — покупатель увидит её в редакции.");
+      setError(detail.reasonRequired);
       return;
     }
     const changed = parsed.some(
@@ -129,9 +128,7 @@ export function SupplierOrderDetail(): ReactNode {
         quantity !== row.quantityBefore || price !== row.priceBefore,
     );
     if (!changed) {
-      setError(
-        "Ничего не изменено. Для подтверждения исходных условий используйте «Подтвердить без изменений».",
-      );
+      setError(detail.nothingChanged);
       return;
     }
     const nextLines: RevisionLineInput[] = parsed.map(({ row, quantity, price }) => {
@@ -166,7 +163,7 @@ export function SupplierOrderDetail(): ReactNode {
       );
       setDrafts(null);
       setReason("");
-      setMessage("Редакция отправлена покупателю. Старые условия действуют до решения.");
+      setMessage(detail.revisionSent);
     } catch (e) {
       setError(toSafeError(e).message);
     }
@@ -177,7 +174,7 @@ export function SupplierOrderDetail(): ReactNode {
     setMessage(null);
     try {
       repo.confirmSuborderNoChange(session, activeSuborder.id, activeSuborder.version);
-      setMessage("Заявка подтверждена без изменений.");
+      setMessage(detail.confirmedNoChange);
     } catch (e) {
       setError(toSafeError(e).message);
     }
@@ -190,10 +187,10 @@ export function SupplierOrderDetail(): ReactNode {
       repo.cancelSuborder(
         session,
         activeSuborder.id,
-        "Отменено поставщиком (демо)",
+        detail.cancelReason,
         activeSuborder.version,
       );
-      setMessage("Подзаказ отменён. Это не влияет на соседние группы.");
+      setMessage(detail.cancelled);
     } catch (e) {
       setError(toSafeError(e).message);
     }
@@ -202,20 +199,20 @@ export function SupplierOrderDetail(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Кабинет поставщика"
-        title={`Заявка ${activeSuborder.id}`}
-        description={`Только ваша группа · ${lines.length} ${
-          lines.length === 1 ? "позиция" : "позиции"
-        } · редакция ${revision?.revisionNumber ?? "—"}. Соседние поставщики недоступны.`}
+        eyebrow={copy.cabinetEyebrow}
+        title={`${detail.titlePrefix}${activeSuborder.id}`}
+        description={`${detail.descGroupPrefix}${lines.length} ${
+          lines.length === 1 ? detail.positionSingular : detail.positionPlural
+        }${detail.descRevisionPrefix}${revision?.revisionNumber ?? "—"}${detail.descSuffix}`}
         actions={
           <div className="action-row">
             {assemblyRoute(activeSuborder) ? (
               <Link className="btn btn-primary" to={assemblyRoute(activeSuborder)!}>
-                К сборке
+                {detail.toAssembly}
               </Link>
             ) : null}
             <Link className="btn btn-ghost" to="/supplier/orders">
-              Все заявки
+              {copy.allRequests}
             </Link>
           </div>
         }
@@ -232,51 +229,50 @@ export function SupplierOrderDetail(): ReactNode {
         <section className="card" aria-labelledby="supplier-response-heading">
           <div className="between wrap">
             <h2 className="card-title" id="supplier-response-heading">
-              Ответ по строкам
+              {detail.responseHeading}
             </h2>
             <StatusPill
-              label={SUBORDER_STATUS_LABELS[activeSuborder.status]}
+              label={suborderStatusLabel(activeSuborder.status, messages)}
               tone={activeSuborder.status === "awaiting_supplier" ? "info" : "warn"}
             />
           </div>
 
           {lines.length === 0 ? (
-            <Notice tone="warn">
-              В этой группе нет сохранённых строк. Ответить нельзя.
-            </Notice>
+            <Notice tone="warn">{detail.noLines}</Notice>
           ) : (
             <>
               {activeSuborder.status === "awaiting_buyer_decision" ? (
-                <Notice tone="info">
-                  Отправленная редакция ждёт решения покупателя. Ниже показаны
-                  предложенные значения, но действуют прежние условия — до принятия новой
-                  редакции.
-                </Notice>
+                <Notice tone="info">{detail.pendingRevision}</Notice>
               ) : null}
-              <div className="table-wrap mt16" role="region" aria-label="Строки заявки">
+              <div
+                className="table-wrap mt16"
+                role="region"
+                aria-label={detail.linesAria}
+              >
                 <table className="table">
-                  <caption className="sr-only">Строки заявки поставщика</caption>
+                  <caption className="sr-only">{detail.linesCaption}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Товар</th>
-                      <th scope="col">Запрошено</th>
-                      <th scope="col">Доступно (предложение)</th>
-                      <th scope="col">Цена за упаковку, ₸</th>
+                      <th scope="col">{detail.colProduct}</th>
+                      <th scope="col">{detail.colRequested}</th>
+                      <th scope="col">{detail.colAvailable}</th>
+                      <th scope="col">{detail.colPricePack}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.offerId}>
-                        <td data-label="Товар">
+                        <td data-label={detail.colProduct}>
                           <strong>{row.title}</strong>
                           <span className="sub">{row.sellUnitLabel}</span>
                         </td>
-                        <td data-label="Запрошено">{row.quantityBefore}</td>
-                        <td data-label="Доступно (предложение)">
+                        <td data-label={detail.colRequested}>{row.quantityBefore}</td>
+                        <td data-label={detail.colAvailable}>
                           {editable ? (
                             <>
                               <label className="sr-only" htmlFor={`qty-${row.offerId}`}>
-                                Доступное количество: {row.title}
+                                {detail.availableQtyLabelPrefix}
+                                {row.title}
                               </label>
                               <input
                                 id={`qty-${row.offerId}`}
@@ -297,11 +293,12 @@ export function SupplierOrderDetail(): ReactNode {
                             </>
                           )}
                         </td>
-                        <td data-label="Цена за упаковку, ₸">
+                        <td data-label={detail.colPricePack}>
                           {editable ? (
                             <>
                               <label className="sr-only" htmlFor={`price-${row.offerId}`}>
-                                Цена за упаковку: {row.title}
+                                {detail.packPriceLabelPrefix}
+                                {row.title}
                               </label>
                               <input
                                 id={`price-${row.offerId}`}
@@ -320,11 +317,15 @@ export function SupplierOrderDetail(): ReactNode {
                               {row.proposedPrice}
                               {row.priceBefore !== null &&
                               row.priceBefore !== row.proposedPrice ? (
-                                <span className="sub">было {row.priceBefore} ₸</span>
+                                <span className="sub">
+                                  {detail.wasPrefix}
+                                  {row.priceBefore}
+                                  {detail.tengeSuffix}
+                                </span>
                               ) : null}
                             </>
                           ) : row.priceBefore === null ? (
-                            "Не определена"
+                            copy.notDefinedF
                           ) : (
                             row.priceBefore
                           )}
@@ -340,35 +341,31 @@ export function SupplierOrderDetail(): ReactNode {
           {editable ? (
             <>
               <label className="field mt">
-                <span>Причина изменения</span>
+                <span>{detail.reasonLabel}</span>
                 <textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   rows={3}
-                  placeholder="Например: доступно 2 упаковки из 3 — предлагаем уменьшить количество."
+                  placeholder={detail.reasonPlaceholder}
                 />
               </label>
-              <Notice tone="info">
-                Изменение отправляется новой редакцией. До явного согласия покупателя
-                старые условия не заменяются.
-              </Notice>
+              <Notice tone="info">{detail.revisionNotice}</Notice>
               <div className="action-row mt">
                 <Button variant="primary" onClick={propose}>
-                  Предложить редакцию {(revision?.revisionNumber ?? 1) + 1}
+                  {detail.proposeRevisionPrefix}
+                  {(revision?.revisionNumber ?? 1) + 1}
                 </Button>
                 <Button variant="ghost" onClick={confirmNoChange}>
-                  Подтвердить без изменений
+                  {detail.confirmNoChange}
                 </Button>
                 <Button variant="danger" onClick={cancel}>
-                  Отменить этот подзаказ
+                  {detail.cancelSuborder}
                 </Button>
               </div>
             </>
           ) : (
             <Notice tone="info">
-              {canRespond
-                ? "Ответ доступен только для новой заявки. Текущая редакция уже отправлена покупателю."
-                : "Ваша демо-роль не может отвечать на подзаказы (только просмотр)."}
+              {canRespond ? detail.onlyNewRequest : detail.noRespondRole}
             </Notice>
           )}
         </section>
@@ -376,46 +373,49 @@ export function SupplierOrderDetail(): ReactNode {
         <aside className="stack">
           <section className="card" aria-labelledby="supplier-terms-heading">
             <h2 className="card-title" id="supplier-terms-heading">
-              Условия группы
+              {detail.termsHeading}
             </h2>
             <div className="costrow mt16">
-              <span>Товары исходно</span>
+              <span>{detail.goodsInitially}</span>
               <strong>
-                {goods ? <MoneyText value={goods} /> : "Сумма не определена"}
+                {goods ? <MoneyText value={goods} /> : copy.amountUndefined}
               </strong>
             </div>
             <div className="costrow">
-              <span>Доставка</span>
-              <span>Не определена</span>
+              <span>{detail.delivery}</span>
+              <span>{copy.notDefinedF}</span>
             </div>
             <div className="costrow">
-              <span>Точка</span>
-              <span>{location?.name ?? "Не указана"}</span>
+              <span>{detail.point}</span>
+              <span>{location?.name ?? copy.notSpecifiedF}</span>
             </div>
             <div className="costrow">
-              <span>Зона</span>
-              <span>{location?.deliveryZone ?? "Не определена"}</span>
+              <span>{detail.zone}</span>
+              <span>{location?.deliveryZone ?? copy.notDefinedF}</span>
             </div>
             <p className="muted small mt16">
-              Получена: {formatObservedAt(activeSuborder.createdAt)}
+              {detail.receivedPrefix}
+              {formatObservedAt(activeSuborder.createdAt, messages)}
             </p>
           </section>
 
           <section className="card" aria-labelledby="supplier-statuses-heading">
             <h2 className="card-title" id="supplier-statuses-heading">
-              Статусы отдельно
+              {detail.statusesHeading}
             </h2>
             <div className="costrow mt16">
-              <span>Согласование</span>
-              <strong>{SUBORDER_STATUS_LABELS[activeSuborder.status]}</strong>
+              <span>{detail.agreement}</span>
+              <strong>{suborderStatusLabel(activeSuborder.status, messages)}</strong>
             </div>
             <div className="costrow">
-              <span>Исполнение</span>
-              <span>{FULFILLMENT_STATUS_LABELS[activeSuborder.fulfillmentStatus]}</span>
+              <span>{detail.fulfillment}</span>
+              <span>
+                {fulfillmentStatusLabel(activeSuborder.fulfillmentStatus, messages)}
+              </span>
             </div>
             <div className="costrow">
-              <span>Оплата</span>
-              <span>Не предусмотрена прототипом</span>
+              <span>{detail.payment}</span>
+              <span>{detail.paymentNotInPrototype}</span>
             </div>
           </section>
         </aside>
