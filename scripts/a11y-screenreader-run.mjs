@@ -345,22 +345,50 @@ function ensureBuild() {
    * The evidence must come from a bundle built from the current checkout in
    * demo mode. `npm run e2e:ci` writes a Supabase-enabled bundle to the
    * default dist/ (and /admin renders differently there), so this pass always
-   * rebuilds into its own directory with the Supabase env vars stripped, and
-   * records what was built for the transcripts.
+   * rebuilds into its own directory. Vite also loads .env/.env.local in every
+   * mode, so the dedicated vite.a11y.config.ts points envDir at an empty
+   * directory: a local Supabase setup in .env.local can never turn the
+   * evidence build into an account build. What was built is recorded for the
+   * transcripts.
    */
   const demoEnv = { ...process.env };
   for (const key of Object.keys(demoEnv)) {
     if (/^VITE_SUPABASE_/i.test(key)) delete demoEnv[key];
   }
+  const emptyEnvDir = join(RUNTIME, "env");
+  mkdirSync(emptyEnvDir, { recursive: true });
   console.log(
-    `[a11y-run] building the demo bundle into ${A11Y_DIST} (fresh, no Supabase env)`,
+    `[a11y-run] building the demo bundle into ${A11Y_DIST} (fresh, no env files)`,
   );
   const build = spawnSync(
     "npm",
-    ["run", "build", "--", "--outDir", A11Y_DIST, "--emptyOutDir"],
+    [
+      "run",
+      "build",
+      "--",
+      "--config",
+      "vite.a11y.config.ts",
+      "--outDir",
+      A11Y_DIST,
+      "--emptyOutDir",
+    ],
     { stdio: "inherit", env: demoEnv },
   );
   if (build.status !== 0) fail("npm run build failed");
+  // Heuristic guard in addition to the behavioral /admin assertion: a bundle
+  // that baked in a Supabase endpoint is not a demo build.
+  const leaked = spawnSync("grep", [
+    "-rlE",
+    "--include=*.js",
+    "supabase\\.co|127\\.0\\.0\\.1:54321",
+    join(A11Y_DIST, "assets"),
+  ]);
+  if (leaked.status === 0) {
+    fail(
+      "the evidence build contains a Supabase endpoint; it is not a demo build: " +
+        leaked.stdout.toString().trim(),
+    );
+  }
   const revision = spawnSync("git", ["rev-parse", "HEAD"]);
   const dirty = spawnSync("git", ["status", "--porcelain", "-uno"]);
   const manifest = {
@@ -368,8 +396,9 @@ function ensureBuild() {
     // A dirty tree means the evidence may not match the recorded revision.
     workingTree:
       dirty.status === 0 && dirty.stdout.toString().trim() === "" ? "clean" : "dirty",
-    buildMode: "demo (VITE_SUPABASE_* stripped)",
+    buildMode: "demo (no env files, VITE_SUPABASE_* stripped)",
     outDir: A11Y_DIST,
+    envDir: emptyEnvDir,
     port: A11Y_PORT,
   };
   writeFileSync(BUILD_MANIFEST, JSON.stringify(manifest, null, 2));
