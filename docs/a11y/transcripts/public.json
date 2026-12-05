@@ -62,8 +62,8 @@
     "test-results/a11y/shots/public-landing.png"
   ],
   "build": {
-    "revision": "bfe63c552e98b24ae068ab19bbd64c7ce1a0219c",
+    "revision": "fe60f5ba6f118ef296791fea3cadf513d56ae44f",
     "workingTree": "clean",
-    "buildMode": "demo (VITE_SUPABASE_* stripped)"
+    "buildMode": "demo (no env files, VITE_SUPABASE_* stripped)"
   }
 }

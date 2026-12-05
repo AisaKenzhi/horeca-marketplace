@@ -169,13 +169,16 @@
         "О проекте link.",
         "Наблюдаемость link.",
         "Допуски link.",
+        "Журнал link.",
         "Уведомления link.",
         "Обращения link.",
         "Заявки link.",
+        "Каталог link.",
         "Обзор link.",
         "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
         "complementary content КАБИНЕТ ОПЕРАТОРА.",
         "clickable.",
+        "Перейти к содержимому link.",
         "complementary content КАБИНЕТ ОПЕРАТОРА.",
         "clickable."
       ],
@@ -189,8 +192,6 @@
     {
       "key": "Tab",
       "utterances": [
-        "leaving information.",
-        "complementary content КАБИНЕТ ОПЕРАТОРА",
         "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link."
       ],
       "refocused": false,
@@ -231,8 +232,7 @@
       "key": "Tab",
       "utterances": [
         "Каталог link.",
-        "Организации link.",
-        "Каталог link."
+        "Организации link."
       ],
       "refocused": true,
       "tag": "a",
@@ -244,6 +244,7 @@
     {
       "key": "Tab",
       "utterances": [
+        "Каталог link.",
         "Заявки link.",
         "Каталог link.",
         "Заявки link."
@@ -258,11 +259,9 @@
     {
       "key": "Tab",
       "utterances": [
-        "Обращения link.",
-        "Заявки link.",
         "Обращения link."
       ],
-      "refocused": true,
+      "refocused": false,
       "tag": "a",
       "role": null,
       "type": null,
@@ -272,11 +271,9 @@
     {
       "key": "Tab",
       "utterances": [
-        "Уведомления link.",
-        "Обращения link.",
         "Уведомления link."
       ],
-      "refocused": true,
+      "refocused": false,
       "tag": "a",
       "role": null,
       "type": null,
@@ -300,9 +297,11 @@
     {
       "key": "Tab",
       "utterances": [
+        "Допуски link.",
+        "Журнал link.",
         "Допуски link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -312,9 +311,11 @@
     {
       "key": "Tab",
       "utterances": [
+        "Наблюдаемость link.",
+        "Допуски link.",
         "Наблюдаемость link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -325,9 +326,13 @@
       "key": "Tab",
       "utterances": [
         "leaving navigation.",
+        "О проекте link.",
+        "navigation Основная навигация",
+        "Наблюдаемость link.",
+        "leaving navigation.",
         "О проекте link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -341,10 +346,10 @@
         "Наблюдаемость link.",
         "Допуски link.",
         "Журнал visited link.",
-        "Уведомления link.",
         "Обращения link.",
         "Заявки link.",
         "Каталог link.",
+        "Организации link.",
         "Обзор link.",
         "leaving navigation.",
         "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
@@ -388,10 +393,9 @@
     {
       "key": "Tab",
       "utterances": [
-        "Организации link.",
-        "Обзор link."
+        "Организации link."
       ],
-      "refocused": true,
+      "refocused": false,
       "tag": "a",
       "role": null,
       "type": null,
@@ -401,10 +405,11 @@
     {
       "key": "Tab",
       "utterances": [
+        "Каталог link.",
         "Организации link.",
         "Каталог link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -415,8 +420,7 @@
       "key": "Tab",
       "utterances": [
         "Заявки link.",
-        "Каталог link.",
-        "Заявки link."
+        "Каталог link."
       ],
       "refocused": true,
       "tag": "a",
@@ -428,6 +432,7 @@
     {
       "key": "Tab",
       "utterances": [
+        "Заявки link.",
         "Обращения link."
       ],
       "refocused": false,
@@ -441,8 +446,7 @@
       "key": "Tab",
       "utterances": [
         "Уведомления link.",
-        "Обращения link.",
-        "Уведомления link."
+        "Обращения link."
       ],
       "refocused": true,
       "tag": "a",
@@ -454,9 +458,12 @@
     {
       "key": "Tab",
       "utterances": [
+        "Уведомления link.",
+        "Журнал visited link.",
+        "Уведомления link.",
         "Журнал visited link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -467,8 +474,7 @@
       "key": "Tab",
       "utterances": [
         "Допуски link.",
-        "Журнал visited link.",
-        "Допуски link."
+        "Журнал visited link."
       ],
       "refocused": true,
       "tag": "a",
@@ -480,6 +486,7 @@
     {
       "key": "Tab",
       "utterances": [
+        "Допуски link.",
         "Журнал visited link.",
         "Уведомления link.",
         "Обращения link.",
@@ -504,9 +511,10 @@
     {
       "key": "Tab",
       "utterances": [
-        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link."
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
+        "clickable."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -516,6 +524,7 @@
     {
       "key": "Tab",
       "utterances": [
+        "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
         "navigation Основная навигация",
         "Обзор visited link."
       ],
@@ -529,9 +538,11 @@
     {
       "key": "Tab",
       "utterances": [
+        "Организации link.",
+        "Обзор visited link.",
         "Организации link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -541,11 +552,9 @@
     {
       "key": "Tab",
       "utterances": [
-        "Каталог link.",
-        "Организации link.",
         "Каталог link."
       ],
-      "refocused": true,
+      "refocused": false,
       "tag": "a",
       "role": null,
       "type": null,
@@ -581,11 +590,9 @@
     {
       "key": "Tab",
       "utterances": [
-        "Уведомления link.",
-        "Обращения link.",
         "Уведомления link."
       ],
-      "refocused": true,
+      "refocused": false,
       "tag": "a",
       "role": null,
       "type": null,
@@ -613,8 +620,8 @@
     "test-results/a11y/shots/admin-gate.png"
   ],
   "build": {
-    "revision": "bfe63c552e98b24ae068ab19bbd64c7ce1a0219c",
+    "revision": "fe60f5ba6f118ef296791fea3cadf513d56ae44f",
     "workingTree": "clean",
-    "buildMode": "demo (VITE_SUPABASE_* stripped)"
+    "buildMode": "demo (no env files, VITE_SUPABASE_* stripped)"
   }
 }

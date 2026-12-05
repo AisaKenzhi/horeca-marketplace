@@ -167,12 +167,17 @@
       "utterances": [
         "Уведомления link.",
         "О проекте link.",
-        "Профиль link.",
-        "Условия и зоны link.",
         "Импорт visited link.",
+        "leaving information.",
+        "complementary content КАБИНЕТ ПОСТАВЩИКА",
+        "navigation Основная навигация",
         "Мой каталог link.",
+        "Заявки link.",
         "Обзор link.",
+        "leaving navigation.",
         "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link.",
+        "clickable.",
+        "Перейти к содержимому link.",
         "complementary content КАБИНЕТ ПОСТАВЩИКА.",
         "clickable."
       ],
@@ -186,8 +191,6 @@
     {
       "key": "Tab",
       "utterances": [
-        "leaving information.",
-        "complementary content КАБИНЕТ ПОСТАВЩИКА",
         "horeca. ЗАКУПКИ ДЛЯ ВАШЕГО ДЕЛА visited link."
       ],
       "refocused": false,
@@ -213,9 +216,10 @@
     {
       "key": "Tab",
       "utterances": [
-        "Заявки link."
+        "Заявки link.",
+        "Обзор link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -225,9 +229,12 @@
     {
       "key": "Tab",
       "utterances": [
+        "Заявки link.",
+        "Мой каталог link.",
+        "Заявки link.",
         "Мой каталог link."
       ],
-      "refocused": false,
+      "refocused": true,
       "tag": "a",
       "role": null,
       "type": null,
@@ -263,11 +270,9 @@
     {
       "key": "Tab",
       "utterances": [
-        "Профиль link.",
-        "Условия и зоны link.",
         "Профиль link."
       ],
-      "refocused": true,
+      "refocused": false,
       "tag": "a",
       "role": null,
       "type": null,
@@ -300,7 +305,9 @@
         "leaving banner.",
         "complementary content КАБИНЕТ ПОСТАВЩИКА",
         "О проекте link.",
-        "leaving complementary content."
+        "leaving complementary content.",
+        "banner",
+        "Уведомления link."
       ],
       "refocused": true,
       "tag": "a",
@@ -312,8 +319,6 @@
     {
       "key": "Tab",
       "utterances": [
-        "banner",
-        "Уведомления link.",
         "Выбор демонстрационной роли combo box Альфа — владелец витрины (демо) · supplier/owner.",
         "opens popup",
         "Focus mode"
@@ -357,8 +362,7 @@
     {
       "key": "Tab",
       "utterances": [
-        "Предпросмотр и проверка button.",
-        "Browse mode"
+        "Предпросмотр и проверка button."
       ],
       "refocused": false,
       "tag": "button",
@@ -388,8 +392,8 @@
     "test-results/a11y/shots/supplier-import.png"
   ],
   "build": {
-    "revision": "bfe63c552e98b24ae068ab19bbd64c7ce1a0219c",
+    "revision": "fe60f5ba6f118ef296791fea3cadf513d56ae44f",
     "workingTree": "clean",
-    "buildMode": "demo (VITE_SUPABASE_* stripped)"
+    "buildMode": "demo (no env files, VITE_SUPABASE_* stripped)"
   }
 }
