@@ -23,7 +23,7 @@ const OUT = process.argv[2] ?? path.join(ROOT, "docs/design/screenshots/seo-01")
 fs.mkdirSync(OUT, { recursive: true });
 
 const PUBLIC_PAGES = [
-  { path: "/", slug: "home" },
+  { path: "/", slug: "landing" },
   { path: "/about", slug: "about" },
   { path: "/for-suppliers", slug: "for-suppliers" },
 ];
@@ -77,7 +77,7 @@ try {
       await page.goto(`${BASE}${item.path}`, { waitUntil: "networkidle" });
       results.screens[`${width}-${item.slug}`] = await metadata(page);
       await page.screenshot({
-        path: path.join(OUT, `${width}-${item.slug}.png`),
+        path: path.join(OUT, `${item.slug}-${width}.png`),
         fullPage: true,
       });
     }
