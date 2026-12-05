@@ -35,7 +35,9 @@ import {
 
 export function SupplierOfferEdit(): ReactNode {
   const { offerId } = useParams();
-  const { state, repo, session, membership } = useApp();
+  const { state, repo, session, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const edit = messages.supplierScreens.offerEdit;
   const supplierId = actingSupplierId(membership);
   const offer = findOwnOffer(state, supplierId, offerId);
   const [price, setPrice] = useState<string>(() =>
@@ -65,10 +67,10 @@ export function SupplierOfferEdit(): ReactNode {
     try {
       const amount = Number(price);
       if (!Number.isInteger(amount) || amount <= 0) {
-        throw validationError("Цена должна быть целым положительным числом тенге.");
+        throw validationError(edit.priceValidation);
       }
       repo.updateOfferPrice(session, activeOffer.id, amount, activeOffer.version);
-      setMessage("Цена обновлена (демо). Время наблюдения цены обновлено.");
+      setMessage(edit.priceUpdated);
     } catch (e) {
       setError(toSafeError(e).message);
     }
@@ -84,7 +86,7 @@ export function SupplierOfferEdit(): ReactNode {
         availability === "" ? null : availability,
         activeOffer.version,
       );
-      setMessage("Наличие обновлено (демо). Время наблюдения наличия обновлено.");
+      setMessage(edit.availabilityUpdated);
     } catch (e) {
       setError(toSafeError(e).message);
     }
@@ -93,12 +95,12 @@ export function SupplierOfferEdit(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Мой каталог"
-        title={`Предложение · ${offer.supplierSku}`}
-        description="Единица продажи, фасовка, минимум и шаг заказа — отдельные поля."
+        eyebrow={copy.myCatalog}
+        title={`${edit.titlePrefix}${offer.supplierSku}`}
+        description={edit.description}
         actions={
           <Link className="btn btn-ghost" to="/supplier/catalog">
-            Мой каталог
+            {copy.myCatalog}
           </Link>
         }
       />
@@ -113,16 +115,12 @@ export function SupplierOfferEdit(): ReactNode {
       <div className="two-col">
         <section className="card" aria-labelledby="supplier-offer-main">
           <h2 className="card-title" id="supplier-offer-main">
-            Основные данные
+            {edit.mainHeading}
           </h2>
-          {!canEdit ? (
-            <Notice tone="warn">
-              Ваша демо-роль не может редактировать каталог (только просмотр).
-            </Notice>
-          ) : null}
+          {!canEdit ? <Notice tone="warn">{edit.noEditRole}</Notice> : null}
           <div className="formgrid mt16">
             <label className="field">
-              <span>Название товара</span>
+              <span>{edit.productNameLabel}</span>
               <input value={offer.title} readOnly disabled />
             </label>
             <label className="field">
@@ -130,24 +128,24 @@ export function SupplierOfferEdit(): ReactNode {
               <input value={offer.supplierSku} readOnly disabled />
             </label>
             <label className="field">
-              <span>Категория</span>
+              <span>{edit.categoryLabel}</span>
               <input value={product?.category ?? "—"} readOnly disabled />
             </label>
             <label className="field">
-              <span>Единица продажи</span>
+              <span>{edit.sellUnitLabel}</span>
               <input value={offer.packaging.sellUnit.label} readOnly disabled />
             </label>
             <label className="field">
-              <span>Точный коэффициент к базовой единице</span>
+              <span>{edit.coefficientLabel}</span>
               <input
                 value={`${baseUnits} ${offer.packaging.sellUnit.packSize.baseUnit}`}
                 readOnly
                 disabled
               />
-              <small>Не смешивать с шагом заказа.</small>
+              <small>{edit.coefficientHint}</small>
             </label>
             <label className="field">
-              <span>Цена за упаковку, ₸</span>
+              <span>{edit.pricePackLabel}</span>
               <input
                 type="number"
                 min={1}
@@ -159,30 +157,33 @@ export function SupplierOfferEdit(): ReactNode {
               />
             </label>
             <label className="field">
-              <span>Цена за {offer.packaging.sellUnit.packSize.baseUnit}</span>
+              <span>
+                {edit.pricePerPrefix}
+                {offer.packaging.sellUnit.packSize.baseUnit}
+              </span>
               <input
                 value={
                   perUnit?.comparable
                     ? `${formatMoney(money(perUnit.perBaseUnitMinor))}${
-                        perUnit.exactlyDivisible ? "" : " (округлено)"
+                        perUnit.exactlyDivisible ? "" : edit.roundedSuffix
                       }`
-                    : "Точный пересчёт недоступен"
+                    : edit.exactConversionUnavailable
                 }
                 readOnly
                 disabled
               />
-              <small>Вычисляется из цены и точного размера упаковки.</small>
+              <small>{edit.conversionHint}</small>
             </label>
             <label className="field">
-              <span>Минимум, упаковок</span>
+              <span>{edit.minimumLabel}</span>
               <input value={offer.packaging.moq} readOnly disabled />
             </label>
             <label className="field">
-              <span>Шаг заказа, упаковок</span>
+              <span>{edit.stepLabel}</span>
               <input value={offer.packaging.orderStep} readOnly disabled />
             </label>
             <label className="field">
-              <span>Наличие</span>
+              <span>{edit.availabilityLabel}</span>
               <select
                 value={availability}
                 onChange={(e) =>
@@ -190,73 +191,72 @@ export function SupplierOfferEdit(): ReactNode {
                 }
                 disabled={!canEdit}
               >
-                <option value="">— не указано —</option>
-                <option value="in_stock">В наличии</option>
-                <option value="low_stock">Мало</option>
-                <option value="out_of_stock">Нет в наличии</option>
-                <option value="on_request">Под заказ</option>
+                <option value="">{edit.availabilityNotSpecified}</option>
+                <option value="in_stock">{edit.inStock}</option>
+                <option value="low_stock">{edit.lowStock}</option>
+                <option value="out_of_stock">{edit.outOfStock}</option>
+                <option value="on_request">{edit.onRequest}</option>
               </select>
-              <small>{availabilityLabel(offer.availability)}</small>
+              <small>{availabilityLabel(offer.availability, messages)}</small>
             </label>
             <label className="field">
-              <span>Цена действует до</span>
-              <input value={offer.priceValidUntil ?? "Не указано"} readOnly disabled />
+              <span>{edit.priceValidUntilLabel}</span>
+              <input
+                value={offer.priceValidUntil ?? copy.notSpecifiedNeutral}
+                readOnly
+                disabled
+              />
             </label>
           </div>
 
           {canEdit ? (
             <div className="action-row mt">
               <Button variant="primary" onClick={savePrice}>
-                Сохранить цену
+                {edit.savePrice}
               </Button>
               <Button variant="outline" onClick={saveAvailability}>
-                Сохранить наличие
+                {edit.saveAvailability}
               </Button>
             </div>
           ) : null}
 
-          <Notice tone="info">
-            Публикация и отправка на проверку в локальном демо не подключены. Профиль
-            поставщика не проверен, поэтому витрина остаётся черновиком. Изменение
-            названия, SKU или фасовки выполняется через импорт CSV, а не этой формой.
-          </Notice>
+          <Notice tone="info">{edit.publicationNotice}</Notice>
         </section>
 
         <aside className="stack">
           <section className="card" aria-labelledby="supplier-offer-preview">
             <h2 className="card-title" id="supplier-offer-preview">
-              Предпросмотр
+              {edit.previewHeading}
             </h2>
             <p className="mt16">
-              <StatusBadge label="Черновик (демо)" tone="demo" />
+              <StatusBadge label={copy.draftDemo} tone="demo" />
             </p>
             <div className="costrow mt16">
-              <span>Цена</span>
+              <span>{edit.price}</span>
               <strong>
                 <MoneyText value={offer.pricePerSellUnit.value} />
               </strong>
             </div>
             <div className="costrow">
-              <span>Наличие</span>
-              <span>{availabilityLabel(offer.availability)}</span>
+              <span>{edit.availability}</span>
+              <span>{availabilityLabel(offer.availability, messages)}</span>
             </div>
-            <p className="muted small mt16">{describePackaging(offer)}</p>
+            <p className="muted small mt16">{describePackaging(offer, messages)}</p>
             <p className="muted small">
-              Цена обновлена: {formatObservedAt(offer.pricePerSellUnit.observedAt)} ·{" "}
+              {edit.priceUpdatedPrefix}
+              {formatObservedAt(offer.pricePerSellUnit.observedAt, messages)} ·{" "}
               {freshness.price.state === "fresh"
-                ? "актуальна"
+                ? edit.statusFresh
                 : freshness.price.state === "stale"
-                  ? "устарела"
-                  : "неизвестно"}
+                  ? edit.statusStale
+                  : edit.statusUnknown}
             </p>
             <p className="muted small">
-              Наличие обновлено: {formatObservedAt(offer.availability.observedAt)}
+              {edit.availabilityUpdatedPrefix}
+              {formatObservedAt(offer.availability.observedAt, messages)}
             </p>
           </section>
-          <Notice tone="info">
-            Подтверждение бизнес-профиля не подтверждает характеристики, качество или
-            пищевую безопасность товара.
-          </Notice>
+          <Notice tone="info">{edit.profileQualityNotice}</Notice>
         </aside>
       </div>
     </div>

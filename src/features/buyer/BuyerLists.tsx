@@ -26,6 +26,7 @@ function plural(count: number, one: string, few: string, many: string): string {
 export function BuyerLists(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
   const m = messages.lists;
+  const b = messages.buyerScreens;
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +52,7 @@ export function BuyerLists(): ReactNode {
     for (const offerId of [...new Set(list.offerIds)]) {
       const offer = state.offers.find((o) => o.id === offerId);
       if (!offer) {
-        problems.push(`позиция ${offerId} недоступна`);
+        problems.push(b.lists.positionUnavailableTemplate.replace("{id}", offerId));
         continue;
       }
       const existing = basket.lines.find((l) => l.offerId === offerId)?.quantity ?? 0;
@@ -128,17 +129,28 @@ export function BuyerLists(): ReactNode {
                 <div className="product-body">
                   <h2 className="offer-title">{list.name}</h2>
                   <p className="muted small">
-                    {positions} {plural(positions, "позиция", "позиции", "позиций")} ·{" "}
-                    {supplierCount}{" "}
-                    {plural(supplierCount, "поставщик", "поставщика", "поставщиков")}
+                    {positions}{" "}
+                    {plural(
+                      positions,
+                      b.lists.positionOne,
+                      b.lists.positionFew,
+                      b.lists.positionMany,
+                    )}{" "}
+                    · {supplierCount}{" "}
+                    {plural(
+                      supplierCount,
+                      b.lists.supplierOne,
+                      b.lists.supplierFew,
+                      b.lists.supplierMany,
+                    )}
                   </p>
                   {offers.length < positions ? (
                     <StatusPill
                       label={`${positions - offers.length} ${plural(
                         positions - offers.length,
-                        "позиция недоступна",
-                        "позиции недоступны",
-                        "позиций недоступны",
+                        b.lists.unavailablePositionsOne,
+                        b.lists.unavailablePositionsFew,
+                        b.lists.unavailablePositionsMany,
                       )}`}
                       tone="warn"
                     />
@@ -149,7 +161,7 @@ export function BuyerLists(): ReactNode {
                         <li key={`${item.offerId}-${index}`}>
                           <span className="small">{item.offer.title}</span>
                           <span className="muted small">
-                            {describePackaging(item.offer)}
+                            {describePackaging(item.offer, messages)}
                           </span>
                         </li>
                       ) : (

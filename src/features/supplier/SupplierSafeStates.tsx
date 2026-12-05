@@ -7,23 +7,24 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "@/app/store";
 import { EmptyState, Notice, PageHeader } from "@/components/primitives";
 
 export function SupplierNoAccess(): ReactNode {
+  const { messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const safe = messages.supplierScreens.safeStates;
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Кабинет поставщика"
-        title="Нет доступа к этому разделу"
-        description="Раздел доступен только участнику организации-поставщика."
+        eyebrow={copy.cabinetEyebrow}
+        title={safe.noAccessTitle}
+        description={safe.noAccessDescription}
       />
-      <Notice tone="warn">
-        Ваша демо-роль не является поставщиком. Переключите демо-роль на поставщика или
-        вернитесь в своё пространство.
-      </Notice>
+      <Notice tone="warn">{safe.noAccessNotice}</Notice>
       <div className="action-row">
         <Link className="btn btn-primary" to="/catalog">
-          В своё пространство
+          {safe.backToSpace}
         </Link>
       </div>
     </div>
@@ -31,14 +32,17 @@ export function SupplierNoAccess(): ReactNode {
 }
 
 export function SupplierRecordNotFound({ backTo }: { backTo: string }): ReactNode {
+  const { messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const safe = messages.supplierScreens.safeStates;
   return (
     <div className="stack">
-      <PageHeader eyebrow="Кабинет поставщика" title="Объект не найден или недоступен" />
+      <PageHeader eyebrow={copy.cabinetEyebrow} title={safe.notFoundTitle} />
       <section className="card">
-        <EmptyState message="Этот объект не принадлежит вашей организации или больше не существует. Чужие ветки и предложения недоступны." />
+        <EmptyState message={safe.notFoundMessage} />
         <div className="action-row">
           <Link className="btn btn-primary" to={backTo}>
-            Назад в свою область
+            {safe.backToOwnArea}
           </Link>
         </div>
       </section>

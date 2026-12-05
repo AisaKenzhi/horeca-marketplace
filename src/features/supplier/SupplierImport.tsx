@@ -14,6 +14,9 @@ import {
   CSV_TEMPLATE,
   parseCatalogCsv,
   resolveImportRows,
+  type CatalogImportChange,
+  type CatalogImportIssue,
+  type EnrichedRowStatus,
   type ExistingOfferSnapshot,
   type ResolvedImport,
 } from "@/domain/catalogImport";
@@ -21,6 +24,97 @@ import { toSafeError } from "@/domain/errors";
 import { canEditSupplierCatalog } from "@/domain/authorization";
 import { actingSupplierId, ownOffers } from "@/features/supplier/supplierData";
 import { SupplierNoAccess } from "@/features/supplier/SupplierSafeStates";
+import type { Messages } from "@/app/i18n";
+
+type ImportScreenCopy = Messages["supplierScreens"]["importScreen"];
+
+/**
+ * Fill every `{token}` in one pass with a callback. A callback replacement is
+ * used literally: a product title such as `Salt $& Pepper` or `Pack {price}`
+ * is never re-scanned, and `$&`/`$1` are not treated as replacement patterns.
+ * Chained `String.replace` calls would rewrite those titles, so the preview
+ * could show different values than the ones an apply actually writes.
+ */
+function fillTemplate(
+  template: string,
+  values: Readonly<Record<string, string>>,
+): string {
+  return template.replace(/\{(\w+)\}/gu, (token, name: string) => {
+    const value = values[name];
+    return value === undefined ? token : value;
+  });
+}
+
+/**
+ * Import diagnostics come from the domain as stable codes. Render them from
+ * the active locale catalogue so a Kazakh preview never prints a Russian
+ * repair instruction; the validation rules themselves are unchanged.
+ */
+function importIssueLabel(issue: CatalogImportIssue, copy: ImportScreenCopy): string {
+  const values = (issue.values ?? []).join(", ");
+  switch (issue.code) {
+    case "missing_columns":
+      return fillTemplate(copy.issueMissingColumns, { columns: values });
+    case "sku_required":
+      return copy.issueSkuRequired;
+    case "units_positive":
+      return copy.issueUnitsPositive;
+    case "pack_amount_positive":
+      return copy.issuePackAmountPositive;
+    case "base_unit_invalid":
+      return copy.issueBaseUnitInvalid;
+    case "price_positive":
+      return copy.issuePricePositive;
+    case "price_fraction":
+      return copy.issuePriceFraction;
+    case "moq_positive":
+      return copy.issueMoqPositive;
+    case "step_positive":
+      return copy.issueStepPositive;
+    case "availability_invalid":
+      return copy.issueAvailabilityInvalid;
+  }
+}
+
+function importChangeLabel(change: CatalogImportChange, copy: ImportScreenCopy): string {
+  switch (change.kind) {
+    case "new_position":
+      return fillTemplate(copy.changeNewPosition, {
+        title: change.title,
+        price: String(change.price),
+      });
+    case "title":
+      return fillTemplate(copy.changeTitle, { from: change.from, to: change.to });
+    case "price":
+      return fillTemplate(copy.changePrice, {
+        from: change.from === null ? copy.changePriceUnknown : String(change.from),
+        to: String(change.to),
+      });
+    case "moq":
+      return fillTemplate(copy.changeMoq, {
+        from: String(change.from),
+        to: String(change.to),
+      });
+    case "step":
+      return fillTemplate(copy.changeStep, {
+        from: String(change.from),
+        to: String(change.to),
+      });
+  }
+}
+
+function importStatusLabel(status: EnrichedRowStatus, copy: ImportScreenCopy): string {
+  switch (status) {
+    case "added":
+      return copy.statusAdded;
+    case "updated":
+      return copy.statusUpdated;
+    case "unchanged":
+      return copy.statusUnchanged;
+    case "error":
+      return copy.statusError;
+  }
+}
 
 /**
  * A preview id must be unique for the whole browser session, not just for one
@@ -32,6 +126,8 @@ let previewSequence = 0;
 
 export function SupplierImport(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
+  const copy = messages.supplierScreens.common;
+  const upload = messages.supplierScreens.importScreen;
   const supplierId = actingSupplierId(membership);
   const [text, setText] = useState(CSV_TEMPLATE);
   const [result, setResult] = useState<ResolvedImport | null>(null);
@@ -47,18 +143,15 @@ export function SupplierImport(): ReactNode {
     return (
       <div className="stack">
         <PageHeader
-          title="Импорт каталога"
-          description="CSV → проверка → сравнение → применение."
+          title={upload.title}
+          description={upload.descriptionShort}
           actions={
             <Link className="btn btn-ghost" to="/supplier/catalog">
-              Мой каталог
+              {copy.myCatalog}
             </Link>
           }
         />
-        <Notice tone="warn">
-          Импорт доступен только демо-роли с правом редактирования каталога. Ваша роль
-          может только просматривать каталог.
-        </Notice>
+        <Notice tone="warn">{upload.noAccessNotice}</Notice>
       </div>
     );
   }
@@ -124,11 +217,11 @@ export function SupplierImport(): ReactNode {
   return (
     <div className="stack">
       <PageHeader
-        title="Импорт каталога"
-        description="CSV → проверка → сравнение → применение. Никаких молчаливых исправлений."
+        title={upload.title}
+        description={upload.description}
         actions={
           <Link className="btn btn-ghost" to="/supplier/catalog">
-            Мой каталог
+            {copy.myCatalog}
           </Link>
         }
       />
@@ -136,18 +229,13 @@ export function SupplierImport(): ReactNode {
       <div className="two-col">
         <div className="stack">
           <section className="card" aria-labelledby="supplier-import-file">
-            <p className="eyebrow muted">Шаг 1 / 3</p>
+            <p className="eyebrow muted">{upload.stepEyebrow}</p>
             <h2 className="card-title mt8" id="supplier-import-file">
-              Вставьте CSV
+              {upload.pasteHeading}
             </h2>
-            <Notice tone="info">
-              Импорт выполняется локально, ничего не отправляется. Подозрительные значения
-              отклоняются, а не исправляются автоматически. Формулы обезвреживаются,
-              макросы не исполняются. Применение атомарное: при любой ошибке не
-              записывается ничего.
-            </Notice>
+            <Notice tone="info">{upload.safetyNotice}</Notice>
             <label className="field mt16">
-              <span>CSV (шаблон уже заполнен демо-строкой)</span>
+              <span>{upload.csvLabel}</span>
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -156,13 +244,10 @@ export function SupplierImport(): ReactNode {
                 spellCheck={false}
               />
             </label>
-            <p className="muted small">
-              Колонки: SKU, название, категория, единица продажи, количество единиц,
-              вес/объём, базовая единица, цена, минимум, шаг, наличие.
-            </p>
+            <p className="muted small">{upload.columnsNote}</p>
             <div className="action-row">
               <Button variant="primary" onClick={runPreview}>
-                Предпросмотр и проверка
+                {upload.previewButton}
               </Button>
             </div>
           </section>
@@ -170,10 +255,10 @@ export function SupplierImport(): ReactNode {
           <section className="card" aria-labelledby="supplier-import-preview">
             <div className="between wrap">
               <h2 className="card-title" id="supplier-import-preview">
-                Предпросмотр изменений
+                {upload.previewHeading}
               </h2>
               <StatusBadge
-                label={applied ? "Применено в демо" : "Ничего не применено"}
+                label={applied ? upload.badgeApplied : upload.badgeNothingApplied}
                 tone={applied ? "success" : "info"}
               />
             </div>
@@ -181,48 +266,61 @@ export function SupplierImport(): ReactNode {
             {result ? (
               <>
                 <p className="flex wrap mt16 mb" aria-live="polite">
-                  <StatusBadge label={`${result.summary.added} новых`} tone="success" />
                   <StatusBadge
-                    label={`${result.summary.updated} обновлено`}
+                    label={`${result.summary.added} ${upload.addedSuffix}`}
+                    tone="success"
+                  />
+                  <StatusBadge
+                    label={`${result.summary.updated} ${upload.updatedSuffix}`}
                     tone="info"
                   />
                   <StatusBadge
-                    label={`${result.summary.unchanged} без изменений`}
+                    label={`${result.summary.unchanged} ${upload.unchangedSuffix}`}
                     tone="neutral"
                   />
                   <StatusBadge
-                    label={`${result.summary.errors} ошибок`}
+                    label={`${result.summary.errors} ${upload.errorsSuffix}`}
                     tone={result.summary.errors > 0 ? "error" : "neutral"}
                   />
                   <StatusBadge
-                    label={`${result.summary.skipped} пропущено`}
+                    label={`${result.summary.skipped} ${upload.skippedSuffix}`}
                     tone="neutral"
                   />
                 </p>
-                <div
-                  className="table-wrap"
-                  role="region"
-                  aria-label="Результат проверки CSV"
-                >
+                <div className="table-wrap" role="region" aria-label={upload.resultAria}>
                   <table className="table">
-                    <caption className="sr-only">Результат проверки CSV</caption>
+                    <caption className="sr-only">{upload.resultCaption}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Строка</th>
-                        <th scope="col">SKU</th>
-                        <th scope="col">Статус</th>
-                        <th scope="col">Изменения</th>
-                        <th scope="col">Ошибки</th>
+                        <th scope="col">{upload.colRow}</th>
+                        <th scope="col">{upload.colSku}</th>
+                        <th scope="col">{upload.colStatus}</th>
+                        <th scope="col">{upload.colChanges}</th>
+                        <th scope="col">{upload.colErrors}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {result.rows.map((row) => (
                         <tr key={row.rowNumber}>
-                          <td data-label="Строка">{row.rowNumber}</td>
-                          <td data-label="SKU">{row.sku ?? "—"}</td>
-                          <td data-label="Статус">{row.status}</td>
-                          <td data-label="Изменения">{row.changes.join("; ") || "—"}</td>
-                          <td data-label="Ошибки">{row.errors.join("; ") || "—"}</td>
+                          <td data-label={upload.colRow}>{row.rowNumber}</td>
+                          <td data-label={upload.colSku}>{row.sku ?? "—"}</td>
+                          <td data-label={upload.colStatus}>
+                            {importStatusLabel(row.status, upload)}
+                          </td>
+                          <td data-label={upload.colChanges}>
+                            {row.changeDetails.length > 0
+                              ? row.changeDetails
+                                  .map((change) => importChangeLabel(change, upload))
+                                  .join("; ")
+                              : row.changes.join("; ") || "—"}
+                          </td>
+                          <td data-label={upload.colErrors}>
+                            {row.issues.length > 0
+                              ? row.issues
+                                  .map((issue) => importIssueLabel(issue, upload))
+                                  .join("; ")
+                              : row.errors.join("; ") || "—"}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -230,16 +328,14 @@ export function SupplierImport(): ReactNode {
                 </div>
                 <Notice tone={result.summary.errors > 0 ? "danger" : "success"}>
                   {result.summary.errors > 0
-                    ? `Импорт не применён. Исправьте ошибки в ${result.summary.errors} строках. Каталог не меняется.`
+                    ? `${upload.errorsPrefix}${result.summary.errors}${upload.errorsSuffixFull}`
                     : result.summary.added + result.summary.updated === 0
-                      ? "Изменений нет. Повтор файла не создаёт дубликаты."
-                      : "Ошибок нет. Применение одной операцией; повтор файла не создаёт дубликаты."}
+                      ? upload.noChanges
+                      : upload.noErrors}
                 </Notice>
               </>
             ) : (
-              <p className="muted mt16">
-                Сначала проверьте CSV. До применения каталог не меняется.
-              </p>
+              <p className="muted mt16">{upload.previewFirst}</p>
             )}
 
             <div className="action-row mt16">
@@ -249,20 +345,22 @@ export function SupplierImport(): ReactNode {
                 disabled={!canApply}
                 title={
                   result && result.summary.errors > 0
-                    ? "Сначала исправьте ошибки"
+                    ? upload.fixErrorsTitle
                     : result && result.summary.added + result.summary.updated === 0
-                      ? "Нет изменений для применения"
+                      ? upload.noChangesTitle
                       : undefined
                 }
               >
-                {messages.supplier.importCsv}: применить
+                {messages.supplier.importCsv}
+                {upload.applySuffix}
               </Button>
             </div>
 
             {applied ? (
               <p className="ok" role="status">
-                Демо-импорт применён локально (задание {applied}). Повторный импорт того
-                же файла не создаёт дублей. Данные живут только в этой сессии.
+                {upload.appliedPrefix}
+                {applied}
+                {upload.appliedSuffix}
               </p>
             ) : null}
             {error ? (
@@ -275,29 +373,23 @@ export function SupplierImport(): ReactNode {
 
         <aside className="card" aria-labelledby="supplier-import-safety">
           <h2 className="card-title" id="supplier-import-safety">
-            Без неожиданностей
+            {upload.safetyHeading}
           </h2>
           <ul className="list-simple mt16">
             <li>
-              <strong>Проверка</strong>
-              <span className="muted small">
-                Размер, строки, обязательные поля, единицы
-              </span>
+              <strong>{upload.checkTitle}</strong>
+              <span className="muted small">{upload.checkBody}</span>
             </li>
             <li>
-              <strong>Сравнение</strong>
-              <span className="muted small">
-                Новые / обновлённые / без изменений / ошибки
-              </span>
+              <strong>{upload.compareTitle}</strong>
+              <span className="muted small">{upload.compareBody}</span>
             </li>
             <li>
-              <strong>Атомарное применение</strong>
-              <span className="muted small">Одна версия каталога без дублей</span>
+              <strong>{upload.atomicTitle}</strong>
+              <span className="muted small">{upload.atomicBody}</span>
             </li>
           </ul>
-          <p className="small muted">
-            CSV — текст, формулы не исполняются. XLSX и 1С не обещаются.
-          </p>
+          <p className="small muted">{upload.csvPlainNote}</p>
         </aside>
       </div>
     </div>

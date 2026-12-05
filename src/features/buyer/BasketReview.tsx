@@ -58,6 +58,7 @@ export function BasketReview(): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
   const navigate = useNavigate();
   const m = messages.review;
+  const b = messages.buyerScreens;
   const [consentedSignature, setConsentedSignature] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +133,7 @@ export function BasketReview(): ReactNode {
     return (
       <div className="stack">
         <Section heading={m.heading} headingId="review-heading">
-          <EmptyState message="Здесь начинается следующая закупка" />
+          <EmptyState message={b.review.empty} />
           <Link className="btn btn-primary" to="/catalog">
             {m.openCatalog}
           </Link>
@@ -157,7 +158,7 @@ export function BasketReview(): ReactNode {
     <div className="stack">
       <div className="pagehead">
         <div className="pagehead-text">
-          <p className="eyebrow">Закупка · проверка</p>
+          <p className="eyebrow">{b.review.eyebrow}</p>
           <h1>{m.heading}</h1>
           <p className="pagehead-lead">{m.lead}</p>
         </div>
@@ -185,10 +186,11 @@ export function BasketReview(): ReactNode {
                 <div>
                   <strong className="small">{location.name}</strong>
                   <p className="muted small">
-                    зона {location.deliveryZone} · адрес примера, не реальное место
+                    {b.shared.zoneWord} {location.deliveryZone} ·{" "}
+                    {b.shared.locationMetaSuffix}
                   </p>
                 </div>
-                <StatusPill label="Выбрана" tone="ok" />
+                <StatusPill label={b.shared.selected} tone="ok" />
               </div>
             ) : (
               <Notice tone="warn">{m.noLocation}</Notice>
@@ -199,13 +201,13 @@ export function BasketReview(): ReactNode {
             <section
               key={group.supplierId}
               className="suborder-preview"
-              aria-label={`Подзаказ: ${group.supplier.displayName}`}
+              aria-label={`${b.shared.suborderAriaLabel}: ${group.supplier.displayName}`}
             >
               <header className="suborder-preview-header">
                 <div>
                   <h3>
                     {group.supplier.displayName}{" "}
-                    <span className="muted small">· источник поставки</span>
+                    <span className="muted small">{b.shared.supplySource}</span>
                   </h3>
                   <p className="muted small">
                     {messages.common.minimumOrderValue}:{" "}
@@ -229,7 +231,7 @@ export function BasketReview(): ReactNode {
                       <div className="lineitem-main">
                         <h3>{offer.title}</h3>
                         <p className="muted small">
-                          {describePackaging(offer)} ·{" "}
+                          {describePackaging(offer, messages)} ·{" "}
                           <MoneyText value={offer.pricePerSellUnit.value} />
                         </p>
                         {problem ? (
@@ -237,15 +239,15 @@ export function BasketReview(): ReactNode {
                             {problem.kind === "quantity"
                               ? problem.message
                               : problem.kind === "archived"
-                                ? "Позиция снята с продажи"
+                                ? b.shared.problemArchived
                                 : problem.kind === "price_stale"
-                                  ? "Цена устарела — подтвердите"
-                                  : "Цена не указана"}
+                                  ? b.shared.problemPriceStale
+                                  : b.shared.problemPriceMissing}
                           </span>
                         ) : null}
                       </div>
                       <div className="qty qty-readonly">
-                        <span aria-label={`Количество: ${offer.title}`}>
+                        <span aria-label={`${b.shared.quantityAria}: ${offer.title}`}>
                           {line.quantity}
                         </span>
                       </div>
@@ -289,7 +291,7 @@ export function BasketReview(): ReactNode {
                   <dd>
                     {group.delivery.known ? (
                       group.delivery.freeBecauseThresholdMet ? (
-                        <span className="ok">бесплатно (достигнут порог)</span>
+                        <span className="ok">{b.shared.freeBecauseThreshold}</span>
                       ) : (
                         <MoneyText value={group.delivery.fee} />
                       )
@@ -388,7 +390,7 @@ export function BasketReview(): ReactNode {
                   </li>
                 ))}
               </ul>
-              <p className="muted">Устраните причины в корзине и вернитесь к проверке.</p>
+              <p className="muted">{b.review.fixHeldNote}</p>
             </div>
           ) : null}
 
@@ -399,7 +401,7 @@ export function BasketReview(): ReactNode {
             onClick={handleSubmit}
             title={
               !canManageProcurement(membership, basket.orgId)
-                ? "Недостаточно прав (демо-роль)"
+                ? b.shared.insufficientRights
                 : location === undefined
                   ? m.noLocation
                   : !anyReady
@@ -413,9 +415,7 @@ export function BasketReview(): ReactNode {
           </button>
           <p className="muted small">{m.footerNote}</p>
           {!canManageProcurement(membership, basket.orgId) ? (
-            <p className="muted small">
-              Ваша демо-роль не может отправлять закупки (только просмотр/приёмка).
-            </p>
+            <p className="muted small">{b.shared.roleCannotSubmit}</p>
           ) : null}
           {error ? (
             <p className="error" role="alert">

@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "@/app/store";
 import {
   Button,
   DataTable,
@@ -84,6 +85,9 @@ export function AdminCasesPage({
   readonly client: WorkspaceClient;
   readonly adapter?: SupportCasesAdapter | undefined;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.cases;
   const { rows, loading, error, reload } = useSupportCases(client, adapter);
   const [reference, setReference] = useState("");
   const [category, setCategory] = useState<SupportCaseCategory>("shortage");
@@ -117,7 +121,7 @@ export function AdminCasesPage({
         reason,
         idempotencyKey,
       });
-      setMessage("Обращение открыто: запись добавлена в append-only журнал.");
+      setMessage(copy.openSuccess);
       setReference("");
       setSummary("");
       setReason("");
@@ -140,60 +144,58 @@ export function AdminCasesPage({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Обращения"
-        description="Ручной разбор исключений. Нет автоматических возвратов, выплат и внешних отправок."
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
       />
 
-      <Notice tone="info">
-        Локальный контур: обращения открывает доверенный модератор вручную. Заметки,
-        статусы и компенсации добавляются только новыми записями с причиной — история не
-        редактируется.
-      </Notice>
+      <Notice tone="info">{copy.notice}</Notice>
 
       {loading ? (
         <p className="loading" role="status">
-          Загружаем обращения…
+          {copy.loading}
         </p>
       ) : null}
       {error ? <ErrorState message={error} /> : null}
       {!loading && !error && rows.length === 0 ? (
-        <EmptyState message="Обращений нет. Откройте локальное обращение ниже, чтобы разобрать исключение." />
+        <EmptyState message={copy.empty} />
       ) : null}
       {rows.length > 0 ? (
-        <DataTable label="Обращения поддержки">
-          <caption className="sr-only">Обращения поддержки</caption>
+        <DataTable label={copy.tableLabel}>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Ссылка</th>
-              <th scope="col">Категория</th>
-              <th scope="col">Состояние</th>
-              <th scope="col">Описание</th>
-              <th scope="col">Обновлено</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{copy.reference}</th>
+              <th scope="col">{m.shared.category}</th>
+              <th scope="col">{m.shared.state}</th>
+              <th scope="col">{copy.summary}</th>
+              <th scope="col">{copy.updated}</th>
+              <th scope="col">{m.shared.action}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((supportCase) => (
               <tr key={supportCase.caseId}>
-                <td data-label="Ссылка">{supportCase.reference}</td>
-                <td data-label="Категория">
+                <td data-label={copy.reference}>{supportCase.reference}</td>
+                <td data-label={m.shared.category}>
                   {supportCaseCategoryLabel(supportCase.category)}
                 </td>
-                <td data-label="Состояние">
+                <td data-label={m.shared.state}>
                   <StatusBadge
                     label={supportCaseStatusLabel(supportCase.status)}
                     tone={supportCaseStatusTone(supportCase.status)}
                   />
                 </td>
-                <td data-label="Описание">{supportCase.summary}</td>
-                <td data-label="Обновлено">{formatAdminDate(supportCase.updatedAt)}</td>
-                <td data-label="Действие">
+                <td data-label={copy.summary}>{supportCase.summary}</td>
+                <td data-label={copy.updated}>
+                  {formatAdminDate(supportCase.updatedAt)}
+                </td>
+                <td data-label={m.shared.action}>
                   <Link
                     className="btn btn-outline"
                     to={`/admin/cases/${supportCase.caseId}`}
                   >
-                    Разобрать
+                    {copy.review}
                   </Link>
                 </td>
               </tr>
@@ -204,12 +206,9 @@ export function AdminCasesPage({
 
       <section className="card" aria-labelledby="admin-case-open-title">
         <h2 className="card-title" id="admin-case-open-title">
-          Открыть локальное обращение
+          {copy.openTitle}
         </h2>
-        <p className="small muted">
-          Ссылка связывает обращение с синтетической закупкой или приёмкой. Внешние
-          уведомления, возвраты и выплаты не отправляются.
-        </p>
+        <p className="small muted">{copy.openBody}</p>
 
         {actionError ? <ErrorState message={actionError} /> : null}
         {message ? (
@@ -225,19 +224,19 @@ export function AdminCasesPage({
           }}
         >
           <label className="field" htmlFor="case-reference">
-            Ссылка на закупку или приёмку
+            {copy.referenceLabel}
             <input
               id="case-reference"
               type="text"
               maxLength={120}
               required
-              placeholder="Например, DEMO-CASE-01"
+              placeholder={copy.referencePlaceholder}
               value={reference}
               onChange={(event) => setReference(event.target.value)}
             />
           </label>
           <label className="field" htmlFor="case-category">
-            Категория
+            {m.shared.category}
             <select
               id="case-category"
               value={category}
@@ -251,39 +250,36 @@ export function AdminCasesPage({
             </select>
           </label>
           <label className="field" htmlFor="case-summary">
-            Короткое описание
+            {copy.summaryLabel}
             <textarea
               id="case-summary"
               rows={2}
               maxLength={500}
               required
-              placeholder="Что наблюдалось: например, получено 2 из 3 бутылок"
+              placeholder={copy.summaryPlaceholder}
               value={summary}
               onChange={(event) => setSummary(event.target.value)}
             />
           </label>
           <label className="field" htmlFor="case-open-reason">
-            Причина открытия
+            {copy.reasonLabel}
             <textarea
               id="case-open-reason"
               rows={2}
               maxLength={2000}
               required
-              placeholder="Почему исключение требует ручного разбора"
+              placeholder={copy.reasonPlaceholder}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             />
           </label>
           <div className="action-row mt16">
             <Button type="submit" variant="primary" disabled={!canOpen}>
-              Открыть обращение
+              {copy.openAction}
             </Button>
           </div>
         </form>
-        <p className="footer-note">
-          Возвраты, выплаты, списания и сообщения вовне не выполняются. Финансовые и
-          юридические последствия требуют отдельного допуска.
-        </p>
+        <p className="footer-note">{copy.footer}</p>
       </section>
     </div>
   );

@@ -6,6 +6,7 @@
  * contour. "submitted" remains a request, not an order or a payment.
  */
 import type { ReactNode } from "react";
+import { useApp } from "@/app/store";
 import {
   DataTable,
   EmptyState,
@@ -18,6 +19,9 @@ import { formatAdminDate, requestStatusLabel } from "./adminData";
 import type { AdminPageData } from "./adminTypes";
 
 export function AdminRequestsPage({ data }: { readonly data: AdminPageData }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.requests;
   const { overview, loading, error, onRetry } = data;
   const requests = overview?.requests ?? [];
   const awaiting = requests.filter((request) => request.status === "submitted").length;
@@ -25,69 +29,72 @@ export function AdminRequestsPage({ data }: { readonly data: AdminPageData }): R
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Контроль заявок"
-        description="Обзор независимых групп и проблем без изменения решений покупателя."
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
       />
 
       {error ? <AdminDataError message={error} onRetry={onRetry} /> : null}
       {loading ? (
         <p className="loading" role="status">
-          Загружаем видимые заявки…
+          {copy.loading}
         </p>
       ) : null}
 
-      <div className="summary" role="group" aria-label="Сводка заявок">
+      <div className="summary" role="group" aria-label={copy.summaryAria}>
         <div className="stat">
-          <p className="eyebrow">Заявки в примере</p>
+          <p className="eyebrow">{copy.statRequestsEyebrow}</p>
           <p className="value">{overview ? requests.length : "—"}</p>
-          <p className="label">Не реальные сделки</p>
+          <p className="label">{copy.statRequestsLabel}</p>
         </div>
         <div className={`stat ${awaiting > 0 ? "highlight" : ""}`}>
-          <p className="eyebrow">Ожидают решения</p>
+          <p className="eyebrow">{copy.statPendingEyebrow}</p>
           <p className="value">{overview ? awaiting : "—"}</p>
-          <p className="label">Статус submitted в демо</p>
+          <p className="label">{copy.statPendingLabel}</p>
         </div>
         <div className="stat">
-          <p className="eyebrow">Конфликты версии</p>
+          <p className="eyebrow">{copy.statConflictsEyebrow}</p>
           <p className="value">0</p>
-          <p className="label">Не перезаписываем молча</p>
+          <p className="label">{copy.statConflictsLabel}</p>
         </div>
       </div>
 
       {!overview ? (
         loading ? null : (
-          <EmptyState message="Данные ещё не загружены." />
+          <EmptyState message={m.shared.notLoaded} />
         )
       ) : requests.length === 0 ? (
-        <EmptyState message="Видимых запросов нет." />
+        <EmptyState message={copy.empty} />
       ) : (
-        <DataTable label="Видимые заявки">
-          <caption className="sr-only">Заявки, видимые текущей учётной записи</caption>
+        <DataTable label={copy.tableLabel}>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Заявка</th>
-              <th scope="col">Покупатель</th>
-              <th scope="col">Дата</th>
-              <th scope="col">Статус</th>
-              <th scope="col">Строк</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{copy.request}</th>
+              <th scope="col">{copy.buyer}</th>
+              <th scope="col">{copy.date}</th>
+              <th scope="col">{copy.status}</th>
+              <th scope="col">{copy.lines}</th>
+              <th scope="col">{m.shared.action}</th>
             </tr>
           </thead>
           <tbody>
             {requests.map((request) => (
               <tr key={request.id}>
-                <td data-label="Заявка">#{request.id.slice(0, 8)}</td>
-                <td data-label="Покупатель">{request.organizationName}</td>
-                <td data-label="Дата">{formatAdminDate(request.submittedAt)}</td>
-                <td data-label="Статус">
-                  <StatusBadge label={requestStatusLabel(request.status)} tone="info" />
+                <td data-label={copy.request}>#{request.id.slice(0, 8)}</td>
+                <td data-label={copy.buyer}>{request.organizationName}</td>
+                <td data-label={copy.date}>{formatAdminDate(request.submittedAt)}</td>
+                <td data-label={copy.status}>
+                  <StatusBadge
+                    label={requestStatusLabel(request.status, m)}
+                    tone="info"
+                  />
                 </td>
-                <td data-label="Строк">{request.lineCount}</td>
-                <td data-label="Действие">
+                <td data-label={copy.lines}>{request.lineCount}</td>
+                <td data-label={m.shared.action}>
                   <DisabledAction
-                    label="Сводка не подключена"
-                    reason="Отдельная серверная сводка для администратора не подключена в локальном демо."
+                    label={copy.summaryMissing}
+                    reason={copy.summaryMissingReason}
                   />
                 </td>
               </tr>
@@ -96,10 +103,7 @@ export function AdminRequestsPage({ data }: { readonly data: AdminPageData }): R
         </DataTable>
       )}
 
-      <Notice tone="warn">
-        Статус submitted означает запрос, а не заказ, оплату, резерв или доставку.
-        Администратор не перехватывает решение покупателя и не меняет строки молча.
-      </Notice>
+      <Notice tone="warn">{copy.notice}</Notice>
     </div>
   );
 }

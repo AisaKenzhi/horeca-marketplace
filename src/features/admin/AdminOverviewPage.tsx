@@ -7,6 +7,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "@/app/store";
 import {
   ButtonLink,
   EmptyState,
@@ -35,6 +36,9 @@ export function AdminOverviewPage({
   readonly client: WorkspaceClient;
   readonly moderation?: ModerationAdapter;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.overview;
   const { overview, loading, error, onRetry } = data;
   const summary = overview ? adminSummary(overview.snapshot, overview.requests) : null;
   const recent = overview
@@ -46,12 +50,12 @@ export function AdminOverviewPage({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Платформа под контролем"
-        description="Очереди решений, а не декоративные показатели выручки."
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
         actions={
           <ButtonLink to="/operator/audit" variant="outline">
-            Журнал действий
+            {copy.auditAction}
           </ButtonLink>
         }
       />
@@ -59,32 +63,32 @@ export function AdminOverviewPage({
       {error ? <AdminDataError message={error} onRetry={onRetry} /> : null}
       {loading ? (
         <p className="loading" role="status">
-          Загружаем доступные данные…
+          {copy.loading}
         </p>
       ) : null}
 
-      <div className="summary four" role="group" aria-label="Сводка платформы">
+      <div className="summary four" role="group" aria-label={copy.summaryAria}>
         <div
           className={`stat ${summary && summary.pendingProfiles > 0 ? "highlight" : ""}`}
         >
-          <p className="eyebrow">Проверка поставщиков</p>
+          <p className="eyebrow">{copy.statVendorEyebrow}</p>
           <p className="value">{summary ? summary.pendingProfiles : "—"}</p>
-          <p className="label">Ожидают решения</p>
+          <p className="label">{copy.statPendingLabel}</p>
         </div>
         <div className="stat">
-          <p className="eyebrow">Каталог</p>
+          <p className="eyebrow">{copy.statCatalogEyebrow}</p>
           <p className="value">{summary ? summary.offers : "—"}</p>
-          <p className="label">Видимые предложения</p>
+          <p className="label">{copy.statOffersLabel}</p>
         </div>
         <div className="stat">
-          <p className="eyebrow">Видимые заявки</p>
+          <p className="eyebrow">{copy.statRequestsEyebrow}</p>
           <p className="value">{summary ? summary.requests : "—"}</p>
-          <p className="label">Не реальные сделки</p>
+          <p className="label">{copy.statRequestsLabel}</p>
         </div>
         <div className="stat">
-          <p className="eyebrow">Внешние операции</p>
+          <p className="eyebrow">{copy.statExternalEyebrow}</p>
           <p className="value">0</p>
-          <p className="label">Не подключены</p>
+          <p className="label">{copy.statExternalLabel}</p>
         </div>
       </div>
 
@@ -95,16 +99,16 @@ export function AdminOverviewPage({
           <section className="card" aria-labelledby="admin-recent-title">
             <div className="between mb">
               <h2 className="card-title" id="admin-recent-title">
-                Последние видимые заявки
+                {copy.recentTitle}
               </h2>
               <Link to="/admin/requests" className="textlink">
-                Все заявки →
+                {copy.allRequests}
               </Link>
             </div>
             {!overview ? (
-              <EmptyState message="Данные ещё не загружены." />
+              <EmptyState message={m.shared.notLoaded} />
             ) : recent.length === 0 ? (
-              <EmptyState message="Видимых заявок нет." />
+              <EmptyState message={copy.noVisibleRequests} />
             ) : (
               <div className="timeline">
                 {recent.map((request) => (
@@ -113,8 +117,9 @@ export function AdminOverviewPage({
                     <div>
                       <strong>{request.organizationName}</strong>
                       <p>
-                        {requestStatusLabel(request.status)} ·{" "}
-                        {formatAdminDate(request.submittedAt)} · строк:{" "}
+                        {requestStatusLabel(request.status, m)} ·{" "}
+                        {formatAdminDate(request.submittedAt)}
+                        {copy.linesPrefix}
                         {request.lineCount}
                       </p>
                     </div>
@@ -128,39 +133,36 @@ export function AdminOverviewPage({
         <aside className="stack">
           <section className="card" aria-labelledby="admin-gates-mini-title">
             <h2 className="card-title" id="admin-gates-mini-title">
-              Операционные допуски
+              {copy.gatesMiniTitle}
             </h2>
             {ADMIN_GATES.filter((gate) =>
               ["payments", "delivery", "messages"].includes(gate.id),
-            ).map((gate) => (
-              <div className="costrow" key={gate.id}>
-                <span>{gate.area}</span>
-                <StatusBadge
-                  label={gate.stateLabel}
-                  tone={gate.state === "off" ? "neutral" : "demo"}
-                />
-              </div>
-            ))}
+            ).map((gate) => {
+              const gateCopy = m.gates.rows[gate.id];
+              return (
+                <div className="costrow" key={gate.id}>
+                  <span>{gateCopy.area}</span>
+                  <StatusBadge
+                    label={gateCopy.stateLabel}
+                    tone={gate.state === "off" ? "neutral" : "demo"}
+                  />
+                </div>
+              );
+            })}
             <Link to="/admin/gates" className="textlink">
-              Все допуски →
+              {copy.allGates}
             </Link>
           </section>
 
           <section className="card">
-            <h2 className="card-title">Демо-инструменты</h2>
-            <p className="small muted">
-              Синтетическая очередь оператора не использует серверный контур и не
-              показывает чужие организации.
-            </p>
+            <h2 className="card-title">{copy.demoToolsTitle}</h2>
+            <p className="small muted">{copy.demoToolsBody}</p>
             <Link to="/operator" className="textlink">
-              Демо-очередь оператора →
+              {copy.demoQueueLink}
             </Link>
           </section>
 
-          <Notice tone="info">
-            Доступ выдаётся доверенной серверной ролью. Выбор «Администратор» в панели
-            демо-ролей не является авторизацией.
-          </Notice>
+          <Notice tone="info">{copy.accessNotice}</Notice>
         </aside>
       </div>
     </div>

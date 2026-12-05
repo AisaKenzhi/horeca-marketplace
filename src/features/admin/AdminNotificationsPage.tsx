@@ -9,6 +9,7 @@
  * is rejected instead of overwritten.
  */
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useApp } from "@/app/store";
 import {
   Button,
   DataTable,
@@ -128,6 +129,9 @@ export function AdminNotificationsPage({
   readonly client: WorkspaceClient;
   readonly adapter?: NotificationsAdapter | undefined;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.notifications;
   const [activeOnly, setActiveOnly] = useState(false);
   const { rows, loading, loadingMore, hasMore, error, reload, loadMore } =
     useNotificationOutbox(client, adapter, activeOnly);
@@ -144,7 +148,7 @@ export function AdminNotificationsPage({
     setMessage("");
     try {
       await adapter.acknowledgeDelivery(client, row.notificationId, row.attempts);
-      setMessage("Попытка доставки записана локально. Внешних отправок не было.");
+      setMessage(copy.deliverSuccess);
       setFailureId(null);
       setFailureReason("");
       reload();
@@ -180,8 +184,8 @@ export function AdminNotificationsPage({
       );
       setMessage(
         result.state === "dead_letter"
-          ? "Предел попыток достигнут: запись переведена в dead-letter."
-          : `Ошибка записана локально. Попыток: ${result.attempts}.`,
+          ? copy.deadLetter
+          : `${copy.failureRecordedPrefix}${result.attempts}${copy.failureRecordedEnd}`,
       );
       setFailureId(null);
       setFailureReason("");
@@ -197,16 +201,12 @@ export function AdminNotificationsPage({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Администратор · локальный контур"
-        title="Уведомления"
-        description="Локальная очередь доставки in-app уведомлений. Внешних каналов нет."
+        eyebrow={m.shared.eyebrow}
+        title={copy.title}
+        description={copy.description}
       />
 
-      <Notice tone="info">
-        Это локальная очередь: email, SMS, push и мессенджеры не подключены. Доставка и
-        ошибка лишь фиксируют попытку в локальном контуре. Получатель показан ролью, без
-        идентификатора пользователя и без содержимого события.
-      </Notice>
+      <Notice tone="info">{copy.notice}</Notice>
 
       <label className="field field-checkbox" htmlFor="notification-active-only">
         <input
@@ -215,7 +215,7 @@ export function AdminNotificationsPage({
           checked={activeOnly}
           onChange={(event) => setActiveOnly(event.target.checked)}
         />
-        Только требующие действия
+        {copy.activeOnly}
       </label>
 
       {actionError ? <ErrorState message={actionError} /> : null}
@@ -227,27 +227,27 @@ export function AdminNotificationsPage({
 
       {loading ? (
         <p className="loading" role="status">
-          Загружаем локальную очередь уведомлений…
+          {copy.loading}
         </p>
       ) : null}
       {error && !loading ? <ErrorState message={error} /> : null}
       {!loading && !error && rows.length === 0 ? (
-        <EmptyState message="Локальная очередь уведомлений пуста." />
+        <EmptyState message={copy.empty} />
       ) : null}
 
       {rows.length > 0 ? (
-        <DataTable label="Локальная очередь уведомлений">
-          <caption className="sr-only">Локальная очередь уведомлений</caption>
+        <DataTable label={copy.tableLabel}>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Событие</th>
-              <th scope="col">Объект</th>
-              <th scope="col">Получатель</th>
-              <th scope="col">Состояние</th>
-              <th scope="col">Попытки</th>
-              <th scope="col">Ошибка</th>
-              <th scope="col">Создано</th>
-              <th scope="col">Действие</th>
+              <th scope="col">{copy.event}</th>
+              <th scope="col">{copy.object}</th>
+              <th scope="col">{copy.recipient}</th>
+              <th scope="col">{copy.state}</th>
+              <th scope="col">{copy.attempts}</th>
+              <th scope="col">{copy.error}</th>
+              <th scope="col">{copy.created}</th>
+              <th scope="col">{m.shared.action}</th>
             </tr>
           </thead>
           <tbody>
@@ -255,29 +255,30 @@ export function AdminNotificationsPage({
               const pending = row.state === "pending";
               return (
                 <tr key={row.notificationId}>
-                  <td data-label="Событие">{notificationEventLabel(row.eventType)}</td>
-                  <td data-label="Объект">
-                    {notificationObjectTypeLabel(row.objectType)} · версия{" "}
+                  <td data-label={copy.event}>{notificationEventLabel(row.eventType)}</td>
+                  <td data-label={copy.object}>
+                    {notificationObjectTypeLabel(row.objectType)}
+                    {copy.objectVersionPrefix}
                     {row.objectVersion}
                   </td>
-                  <td data-label="Получатель">{row.recipientRole}</td>
-                  <td data-label="Состояние">
+                  <td data-label={copy.recipient}>{row.recipientRole}</td>
+                  <td data-label={copy.state}>
                     <StatusBadge
                       label={notificationStateLabel(row.state)}
                       tone={STATE_TONE[row.state]}
                     />
                   </td>
-                  <td data-label="Попытки">{row.attempts}</td>
-                  <td data-label="Ошибка">{row.lastError ?? "—"}</td>
-                  <td data-label="Создано">{formatAdminDate(row.createdAt)}</td>
-                  <td data-label="Действие">
+                  <td data-label={copy.attempts}>{row.attempts}</td>
+                  <td data-label={copy.error}>{row.lastError ?? "—"}</td>
+                  <td data-label={copy.created}>{formatAdminDate(row.createdAt)}</td>
+                  <td data-label={m.shared.action}>
                     {pending ? (
                       <div className="action-row">
                         <Button
                           onClick={() => void deliver(row)}
                           disabled={busyId === row.notificationId}
                         >
-                          Доставить локально
+                          {copy.deliver}
                         </Button>
                         <Button
                           variant="ghost"
@@ -289,11 +290,11 @@ export function AdminNotificationsPage({
                           }}
                           disabled={busyId === row.notificationId}
                         >
-                          Ошибка
+                          {copy.recordFailure}
                         </Button>
                       </div>
                     ) : (
-                      <span className="small">Попыток больше нет</span>
+                      <span className="small">{copy.noMoreAttempts}</span>
                     )}
                   </td>
                 </tr>
@@ -305,19 +306,16 @@ export function AdminNotificationsPage({
 
       {!loading && !error && hasMore ? (
         <Button onClick={loadMore} disabled={loadingMore}>
-          {loadingMore ? "Загружаем ещё…" : "Показать ещё"}
+          {loadingMore ? copy.loadMoreLoading : copy.loadMore}
         </Button>
       ) : null}
 
       {failureId ? (
         <section className="card" aria-labelledby="admin-notification-failure-title">
           <h2 className="card-title" id="admin-notification-failure-title">
-            Записать локальную ошибку доставки
+            {copy.failureTitle}
           </h2>
-          <p className="small muted">
-            Причина нужна для локального журнала. После третьей ошибки запись переходит в
-            dead-letter; получатель и решение по закупке не меняются.
-          </p>
+          <p className="small muted">{copy.failureBody}</p>
           <form
             className="account-form"
             onSubmit={(event) => {
@@ -325,13 +323,13 @@ export function AdminNotificationsPage({
             }}
           >
             <label className="field" htmlFor="notification-failure-reason">
-              Причина ошибки
+              {copy.failureReasonLabel}
               <input
                 id="notification-failure-reason"
                 type="text"
                 maxLength={160}
                 required
-                placeholder="Например, локальная проверка не пройдена"
+                placeholder={copy.failureReasonPlaceholder}
                 value={failureReason}
                 onChange={(event) => setFailureReason(event.target.value)}
               />
@@ -342,7 +340,7 @@ export function AdminNotificationsPage({
                 variant="primary"
                 disabled={!failureReason.trim() || busyId !== null}
               >
-                Записать ошибку
+                {copy.failureAction}
               </Button>
               <Button
                 variant="ghost"
@@ -351,17 +349,14 @@ export function AdminNotificationsPage({
                   setFailureReason("");
                 }}
               >
-                Отмена
+                {copy.cancel}
               </Button>
             </div>
           </form>
         </section>
       ) : null}
 
-      <p className="footer-note">
-        Очередь не отправляет сообщения, не подтверждает закупку, не оплачивает и не
-        планирует доставку. Ретраи ограничены локальным контуром.
-      </p>
+      <p className="footer-note">{copy.footer}</p>
     </div>
   );
 }

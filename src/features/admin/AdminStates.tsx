@@ -6,6 +6,7 @@
  * success. These components carry no permissions.
  */
 import { useId, type ReactNode } from "react";
+import { useApp } from "@/app/store";
 import { Button } from "@/components/primitives";
 
 export function DisabledAction({
@@ -35,15 +36,17 @@ export function AdminDataError({
   readonly message: string;
   readonly onRetry: () => void;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens.shared;
   return (
     <section className="card" aria-labelledby="admin-data-error-title">
       <h2 className="card-title" id="admin-data-error-title">
-        Данные недоступны
+        {m.dataUnavailable}
       </h2>
       <p className="error" role="alert">
         {message}
       </p>
-      <Button onClick={onRetry}>Повторить загрузку</Button>
+      <Button onClick={onRetry}>{m.retryLoad}</Button>
     </section>
   );
 }

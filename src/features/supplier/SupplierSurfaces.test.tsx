@@ -9,7 +9,7 @@ import { AppProvider, createRepository, useApp } from "@/app/store";
 import { DEMO_NOW, memberships } from "@/data/seed";
 import type { Repository } from "@/data/repository";
 import { asSuborderId, type SuborderId } from "@/domain/ids";
-import { CSV_TEMPLATE } from "@/domain/catalogImport";
+import { CSV_TEMPLATE, IMPORT_COLUMNS } from "@/domain/catalogImport";
 import { money } from "@/domain/money";
 import { SupplierOverview } from "@/features/supplier/SupplierOverview";
 import { SupplierOrders } from "@/features/supplier/SupplierOrders";
@@ -490,6 +490,77 @@ describe("SupplierImport, conditions and profile — honest states", () => {
             offer.pricePerSellUnit.value?.amount === 3300,
         ),
     ).toBe(true);
+  });
+
+  it("renders CSV validation and change text in Kazakh when the locale is kk", async () => {
+    localStorage.setItem("horeca.locale", "kk");
+    try {
+      const user = userEvent.setup();
+      renderAt("/supplier/import", ALPHA_CATALOG);
+
+      const csv = await screen.findByLabelText(/CSV \(/);
+      fireEvent.change(csv, { target: { value: CSV_TEMPLATE.replace(",3200,", ",0,") } });
+      await user.click(
+        screen.getByRole("button", { name: "Алдын ала қарау және тексеру" }),
+      );
+
+      // The blocking price error must be Kazakh, not the domain's Russian text.
+      expect(
+        await screen.findByText("price_per_sell_unit: бүтін оң сан (теңге) болуы керек"),
+      ).toBeVisible();
+      expect(screen.getByText("Қате")).toBeVisible();
+    } finally {
+      localStorage.removeItem("horeca.locale");
+    }
+  });
+
+  it("previews literal $& and placeholder-like titles exactly as they are written", async () => {
+    const user = userEvent.setup();
+    const repo = createRepository();
+    renderAt("/supplier/import", ALPHA_CATALOG, repo);
+
+    const header = IMPORT_COLUMNS.join(",");
+    const literalCsv = [
+      header,
+      "LITERAL-1,Salt $& Pepper,Бакалея,мешок 5 кг,1,5,kg,3200,2,2,in_stock",
+      "LITERAL-2,Pack {price},Бакалея,мешок 5 кг,1,5,kg,3200,2,2,in_stock",
+    ].join("\n");
+
+    const csvInput = await screen.findByLabelText(/CSV \(шаблон/);
+    fireEvent.change(csvInput, { target: { value: literalCsv } });
+    await user.click(screen.getByRole("button", { name: "Предпросмотр и проверка" }));
+
+    // A title is plain text from the file: `$&` must not become the matched
+    // token and `{price}` in a title must not be treated as a placeholder.
+    expect(
+      await screen.findByText(/новая позиция: Salt \$& Pepper, цена 3200/),
+    ).toBeVisible();
+    expect(screen.getByText(/новая позиция: Pack \{price\}, цена 3200/)).toBeVisible();
+
+    await user.click(
+      screen.getByRole("button", { name: /Импорт CSV \(локально\): применить/ }),
+    );
+    const applied = repo
+      .getState()
+      .offers.filter((offer) => offer.supplierSku.startsWith("LITERAL-"))
+      .map((offer) => offer.title)
+      .sort();
+    // The preview text and the applied titles agree for both rows.
+    expect(applied).toEqual(["Pack {price}", "Salt $& Pepper"]);
+
+    // A title change is rendered the same literal way for from/to text.
+    const retitledCsv = [
+      header,
+      "LITERAL-1,New $& Pack {to},Бакалея,мешок 5 кг,1,5,kg,3200,2,2,in_stock",
+      "LITERAL-2,Pack {price},Бакалея,мешок 5 кг,1,5,kg,3200,2,2,in_stock",
+    ].join("\n");
+    fireEvent.change(screen.getByLabelText(/CSV \(шаблон/), {
+      target: { value: retitledCsv },
+    });
+    await user.click(screen.getByRole("button", { name: "Предпросмотр и проверка" }));
+    expect(
+      await screen.findByText(/название: «Salt \$& Pepper» → «New \$& Pack \{to\}»/),
+    ).toBeVisible();
   });
 
   it("keeps minimum, free-delivery threshold and fee as distinct values", async () => {

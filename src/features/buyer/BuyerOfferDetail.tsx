@@ -17,7 +17,9 @@ import {
   checkOrderQuantity,
   defaultOrderQuantity,
   unitPrice,
+  type PackagingSpec,
   type QuantityCheck,
+  type QuantityProblem,
 } from "@/domain/packaging";
 import { availabilityLabel, describePackaging } from "@/components/format";
 import { ProductArt } from "@/components/ProductArt";
@@ -32,9 +34,30 @@ import {
 } from "@/components/primitives";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 import { toSafeError } from "@/domain/errors";
+import type { Messages } from "@/app/i18n";
 
-function observedAtLabel(observedAt: string | null): string {
-  return observedAt ? new Date(observedAt).toLocaleString("ru-KZ") : "неизвестно";
+/**
+ * The domain keeps typed quantity problems and Russian fallback messages.
+ * Present the same problem from the active locale catalogue so a Kazakh form
+ * never prints a Russian repair instruction.
+ */
+function quantityProblemMessage(
+  reason: QuantityProblem,
+  spec: PackagingSpec,
+  copy: Messages["buyerScreens"]["offerDetail"],
+): string {
+  switch (reason) {
+    case "not_positive_integer":
+      return copy.invalidQuantity;
+    case "below_moq":
+      return copy.belowMoq.replace("{moq}", String(spec.moq));
+    case "not_step_multiple":
+      return copy.stepMultiple.replace("{step}", String(spec.orderStep));
+  }
+}
+
+function observedAtLabel(observedAt: string | null, unknownLabel: string): string {
+  return observedAt ? new Date(observedAt).toLocaleString("ru-KZ") : unknownLabel;
 }
 
 export function BuyerOfferDetail(): ReactNode {
@@ -56,6 +79,7 @@ export function BuyerOfferDetail(): ReactNode {
   const [addedNote, setAddedNote] = useState(false);
 
   const m = messages.offerDetail;
+  const b = messages.buyerScreens;
 
   if (!offer || offer.archived) {
     return (
@@ -91,14 +115,20 @@ export function BuyerOfferDetail(): ReactNode {
   // top of five, or one unit that rounds an off-step seven up to eight) is
   // never rejected as if it were the whole line.
   const parsedIncrement = quantityInput.trim() === "" ? NaN : Number(quantityInput);
-  const incrementCheck: QuantityCheck =
+  const baseCheck: QuantityCheck =
     !Number.isInteger(parsedIncrement) || parsedIncrement <= 0
       ? {
           ok: false,
           reason: "not_positive_integer",
-          message: "Количество должно быть целым положительным числом.",
+          message: b.offerDetail.invalidQuantity,
         }
       : checkOrderQuantity(existingQuantity + parsedIncrement, offer.packaging);
+  const incrementCheck: QuantityCheck = baseCheck.ok
+    ? baseCheck
+    : {
+        ...baseCheck,
+        message: quantityProblemMessage(baseCheck.reason, offer.packaging, b.offerDetail),
+      };
   const lineTotal =
     price && incrementCheck.ok ? multiplyMoney(price, parsedIncrement) : null;
 
@@ -139,7 +169,10 @@ export function BuyerOfferDetail(): ReactNode {
     <div className="stack">
       <div className="pagehead">
         <div className="pagehead-text">
-          <p className="eyebrow">Каталог{product ? ` · ${product.category}` : ""}</p>
+          <p className="eyebrow">
+            {b.offerDetail.eyebrow}
+            {product ? ` · ${product.category}` : ""}
+          </p>
           <h1 id="offer-title">{offer.title}</h1>
           <p className="pagehead-lead">
             {messages.common.supplier}: {supplier?.displayName ?? "—"} · SKU:{" "}
@@ -169,7 +202,7 @@ export function BuyerOfferDetail(): ReactNode {
             />
             <StatusPill label={m.availabilityNote} tone="info" />
             <StatusPill
-              label={availabilityLabel(offer.availability)}
+              label={availabilityLabel(offer.availability, messages)}
               tone={offer.availability.value === "in_stock" ? "ok" : "warn"}
             />
             <FreshnessBadge
@@ -182,7 +215,7 @@ export function BuyerOfferDetail(): ReactNode {
           </div>
 
           <h2 id="offer-terms-title" className="subsection-title">
-            Цена и условия
+            {b.offerDetail.priceAndTerms}
           </h2>
 
           <div className="offer-price">
@@ -196,10 +229,11 @@ export function BuyerOfferDetail(): ReactNode {
           </div>
           <p className="muted small offer-meta">
             {up && up.comparable
-              ? `${formatMoney({ amount: up.perBaseUnitMinor, currency: "KZT" })} / ${up.baseUnit}${up.exactlyDivisible ? "" : " (округлено)"} · `
+              ? `${formatMoney({ amount: up.perBaseUnitMinor, currency: "KZT" })} / ${up.baseUnit}${up.exactlyDivisible ? "" : b.shared.roundedSuffix} · `
               : ""}
-            {describePackaging(offer)} · {messages.common.moq} {offer.packaging.moq} ·{" "}
-            {messages.common.orderStep} {offer.packaging.orderStep}
+            {describePackaging(offer, messages)} · {messages.common.moq}{" "}
+            {offer.packaging.moq} · {messages.common.orderStep}{" "}
+            {offer.packaging.orderStep}
           </p>
 
           <div className="offer-add">
@@ -231,7 +265,7 @@ export function BuyerOfferDetail(): ReactNode {
               onClick={handleAdd}
               title={
                 !canEditBasket
-                  ? "Недостаточно прав (демо-роль)"
+                  ? b.shared.insufficientRights
                   : price === null
                     ? m.addDisabledUnknownPrice
                     : !incrementCheck.ok
@@ -255,13 +289,11 @@ export function BuyerOfferDetail(): ReactNode {
             <Notice tone="warn">{m.addDisabledUnknownPrice}</Notice>
           ) : null}
           {!canEditBasket ? (
-            <p className="muted small">
-              Ваша демо-роль не может менять корзину (только просмотр/приёмка).
-            </p>
+            <p className="muted small">{b.offerDetail.roleCannotEditBasket}</p>
           ) : null}
           {addedNote ? (
             <p className="ok small" role="status">
-              Позиция добавлена в корзину (демо).
+              {b.shared.addedToBasket}
             </p>
           ) : null}
           {error ? (
@@ -274,11 +306,21 @@ export function BuyerOfferDetail(): ReactNode {
 
           <div className="costrow">
             <span className="muted">{m.updatedPrice}</span>
-            <strong>{observedAtLabel(offer.pricePerSellUnit.observedAt)}</strong>
+            <strong>
+              {observedAtLabel(
+                offer.pricePerSellUnit.observedAt,
+                b.offerDetail.observedUnknown,
+              )}
+            </strong>
           </div>
           <div className="costrow">
             <span className="muted">{m.updatedAvailability}</span>
-            <strong>{observedAtLabel(offer.availability.observedAt)}</strong>
+            <strong>
+              {observedAtLabel(
+                offer.availability.observedAt,
+                b.offerDetail.observedUnknown,
+              )}
+            </strong>
           </div>
           <div className="costrow">
             <span className="muted">{messages.common.minimumOrderValue}</span>
@@ -297,10 +339,7 @@ export function BuyerOfferDetail(): ReactNode {
             </strong>
           </div>
 
-          <Notice tone="info">
-            Доставка и доступность для вашей точки проверяются в корзине. Наличие не
-            означает резерв.
-          </Notice>
+          <Notice tone="info">{b.offerDetail.deliveryAvailabilityNote}</Notice>
 
           {supplier ? (
             <DeliveryDisclosure

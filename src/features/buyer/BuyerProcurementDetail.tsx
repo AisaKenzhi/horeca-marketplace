@@ -10,10 +10,10 @@ import {
 } from "@/components/primitives";
 import { Icon } from "@/components/icons";
 import {
-  FULFILLMENT_STATUS_LABELS,
-  PAYMENT_STATUS_LABELS,
-  SUBORDER_STATUS_LABELS,
-} from "@/domain/orderLifecycle";
+  fulfillmentStatusLabel,
+  paymentStatusLabel,
+  suborderStatusLabel,
+} from "@/components/statusLabels";
 import { canCancelSuborder, canManageProcurement } from "@/domain/authorization";
 import { describeFlaggedReason } from "@/domain/reorder";
 import { toSafeError } from "@/domain/errors";
@@ -57,6 +57,7 @@ export function BuyerProcurementDetail(): ReactNode {
   const selectedSubId = search.get("sub");
   const { state, repo, session, membership, messages } = useApp();
   const m = messages.procurement;
+  const d = messages.buyerScreens.procurementDetail;
   const [reorderMessage, setReorderMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,7 +81,7 @@ export function BuyerProcurementDetail(): ReactNode {
   if (!id || suborders.length === 0 || !parent || !active) {
     return (
       <Section heading={messages.procurement.heading}>
-        <EmptyState message="Закупка не найдена или недоступна (демо)." />
+        <EmptyState message={d.notFound} />
         <Link className="btn btn-ghost" to="/procurement">
           {messages.common.back}
         </Link>
@@ -110,39 +111,36 @@ export function BuyerProcurementDetail(): ReactNode {
   const timeline: TimelineItem[] = [
     {
       at: parent.createdAt,
-      title: "Заявка отправлена",
-      detail: `${messages.procurement.parentLabel} · локальный пример`,
+      title: d.timelineSubmitted,
+      detail: `${messages.procurement.parentLabel} · ${d.localExample}`,
     },
   ];
   if (currentRevision) {
     timeline.push({
       at: currentRevision.createdAt,
       title:
-        currentRevision.author.kind === "supplier"
-          ? "Новая редакция условий"
-          : "Исходный запрос покупателя",
-      detail: `Редакция ${currentRevision.revisionNumber} · ${
+        currentRevision.author.kind === "supplier" ? d.newRevision : d.originalRequest,
+      detail: `${d.revisionWord} ${currentRevision.revisionNumber} · ${
         currentRevision.author.kind === "supplier"
           ? (suppliersById.get(currentRevision.author.supplierId)?.displayName ?? "—")
-          : "покупатель"
+          : d.buyerRole
       }`,
     });
   }
   for (const record of decisions) {
     timeline.push({
       at: record.decidedAt,
-      title:
-        record.outcome === "accepted"
-          ? "Решение: изменение принято"
-          : "Решение: отклонено",
-      detail: `Редакция · ${record.revisionId}`,
+      title: record.outcome === "accepted" ? d.decisionAccepted : d.decisionRejected,
+      detail: `${d.revisionWord} · ${record.revisionId}`,
     });
   }
   for (const event of state.fulfillments.filter((e) => e.suborderId === activeSub.id)) {
     timeline.push({
       at: event.at,
-      title: `Исполнение: ${event.toStatus ? FULFILLMENT_STATUS_LABELS[event.toStatus] : event.type}`,
-      detail: "Локальный пример · реальная доставка не выполняется",
+      title: `${d.fulfillmentPrefix} ${
+        event.toStatus ? fulfillmentStatusLabel(event.toStatus, messages) : event.type
+      }`,
+      detail: d.fulfillmentDetail,
     });
   }
   timeline.sort((a, b) => b.at.localeCompare(a.at));
@@ -158,12 +156,7 @@ export function BuyerProcurementDetail(): ReactNode {
   function handleCancelBranch(): void {
     setError(null);
     try {
-      repo.cancelSuborder(
-        session,
-        activeSub.id,
-        "Отменено покупателем (демо)",
-        activeSub.version,
-      );
+      repo.cancelSuborder(session, activeSub.id, d.cancelReason, activeSub.version);
     } catch (e) {
       setError(toSafeError(e).message);
     }
@@ -179,7 +172,7 @@ export function BuyerProcurementDetail(): ReactNode {
         activeSub.id,
       );
       if (replayed) {
-        setReorderMessage("Черновик повтора уже создан. Откройте корзину.");
+        setReorderMessage(d.reorderReplayed);
         return;
       }
       if (draft.summary.flagged > 0) {
@@ -189,11 +182,14 @@ export function BuyerProcurementDetail(): ReactNode {
           )
           .map((f) => describeFlaggedReason(f.reason));
         setReorderMessage(
-          `Черновик создан: перенесено ${draft.summary.carried}. Требуют решения: ${draft.summary.flagged}. ${reasons.join(" ")}`,
+          d.reorderFlaggedTemplate
+            .replace("{count}", String(draft.summary.carried))
+            .replace("{flagged}", String(draft.summary.flagged))
+            .replace("{reasons}", reasons.join(" ")),
         );
       } else {
         setReorderMessage(
-          `Черновик создан из ${draft.summary.carried} позиций. Цена и наличие будут перепроверены в корзине. Старые условия не воспроизводятся автоматически.`,
+          d.reorderCreatedTemplate.replace("{count}", String(draft.summary.carried)),
         );
       }
     } catch (e) {
@@ -208,7 +204,7 @@ export function BuyerProcurementDetail(): ReactNode {
         session,
         activeSub.id,
         outcome,
-        outcome === "rejected" ? "Отклонено в демо" : null,
+        outcome === "rejected" ? d.rejectReason : null,
         activeSub.version,
       );
     } catch (e) {
@@ -221,11 +217,13 @@ export function BuyerProcurementDetail(): ReactNode {
       <div className="pagehead">
         <div className="pagehead-text">
           <p className="eyebrow">{m.detailEyebrow}</p>
-          <h1>Закупка {parent.id}</h1>
+          <h1>
+            {d.headingPrefix} {parent.id}
+          </h1>
           <p className="pagehead-lead">
-            {formatProcurementDate(parent.createdAt)} ·{" "}
-            {location?.name ?? "точка не указана"} · редакция{" "}
-            {currentRevision?.revisionNumber ?? 1}
+            {formatProcurementDate(parent.createdAt, messages)} ·{" "}
+            {location?.name ?? messages.buyerScreens.shared.locationNotSpecified} ·{" "}
+            {d.revisionWordLower} {currentRevision?.revisionNumber ?? 1}
           </p>
         </div>
         <div className="pagehead-actions">
@@ -248,13 +246,13 @@ export function BuyerProcurementDetail(): ReactNode {
         }
       >
         {activeSub.status === "awaiting_buyer_decision"
-          ? "Поставщик предложил изменение. Оно НЕ применяется автоматически. Примите или отклоните именно эту версию."
+          ? d.noticeProposal
           : activeSub.status === "confirmed"
             ? decision?.outcome === "accepted"
-              ? "Редакция принята явным решением покупателя. Это не оплата и не подтверждение реальной поставки."
-              : "Поставщик подтвердил исходный запрос без изменений. Это не оплата и не подтверждение реальной поставки."
+              ? d.noticeAccepted
+              : d.noticeConfirmed
             : activeSub.status === "rejected"
-              ? "Изменение отклонено. Новые условия не применены."
+              ? d.noticeRejected
               : m.parentNotice}
       </Notice>
 
@@ -267,12 +265,11 @@ export function BuyerProcurementDetail(): ReactNode {
                   {supplier?.displayName ?? "—"} · {activeSub.id}
                 </h2>
                 <p className="muted small">
-                  Источник: {supplier?.displayName ?? "—"} · условия независимы от
-                  соседних подзаказов
+                  {d.sourcePrefix} {supplier?.displayName ?? "—"} {d.sourceSuffix}
                 </p>
               </div>
               <StatusPill
-                label={`${messages.statuses.agreement}: ${SUBORDER_STATUS_LABELS[activeSub.status]}`}
+                label={`${messages.statuses.agreement}: ${suborderStatusLabel(activeSub.status, messages)}`}
                 tone={statusTone(activeSub.status)}
               />
             </div>
@@ -281,20 +278,25 @@ export function BuyerProcurementDetail(): ReactNode {
 
             <div className="pill-row">
               <StatusPill
-                label={`${messages.statuses.fulfillment}: ${FULFILLMENT_STATUS_LABELS[activeSub.fulfillmentStatus]}`}
+                label={`${messages.statuses.fulfillment}: ${fulfillmentStatusLabel(activeSub.fulfillmentStatus, messages)}`}
                 tone="neutral"
               />
               <StatusPill
-                label={`${messages.statuses.payment}: ${PAYMENT_STATUS_LABELS[activeSub.paymentStatus]}`}
+                label={`${messages.statuses.payment}: ${paymentStatusLabel(activeSub.paymentStatus, messages)}`}
                 tone="neutral"
               />
-              <span className="muted small">Версия подзаказа: {activeSub.version}</span>
+              <span className="muted small">
+                {d.versionPrefix} {activeSub.version}
+              </span>
             </div>
 
             <p className="muted small">
-              Точка доставки: <strong>{location?.name ?? "не выбрана (демо)"}</strong>
-              {location ? ` · зона ${location.deliveryZone}` : ""}. Продавец:{" "}
-              {supplier?.displayName ?? "—"}.
+              {d.deliveryLocationPrefix}{" "}
+              <strong>{location?.name ?? d.notChosenDemo}</strong>
+              {location
+                ? ` · ${messages.buyerScreens.shared.zoneWord} ${location.deliveryZone}`
+                : ""}
+              . {d.sellerPrefix} {supplier?.displayName ?? "—"}.
             </p>
 
             {supplier ? (
@@ -314,24 +316,26 @@ export function BuyerProcurementDetail(): ReactNode {
                 <h3 className="subsection-title">{m.confirmedVersion}</h3>
                 <div className="table-wrap">
                   <table className="table">
-                    <caption className="sr-only">Подтверждённые позиции</caption>
+                    <caption className="sr-only">{d.confirmedLinesCaption}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Позиция</th>
-                        <th scope="col">Кол-во</th>
-                        <th scope="col">Цена</th>
-                        <th scope="col">Сумма</th>
+                        <th scope="col">{messages.buyerScreens.shared.positionColumn}</th>
+                        <th scope="col">{d.columnQuantityShort}</th>
+                        <th scope="col">{d.columnPrice}</th>
+                        <th scope="col">{d.columnAmount}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {activeSub.confirmedLines.map((l) => (
                         <tr key={l.id}>
-                          <td data-label="Позиция">{l.title}</td>
-                          <td data-label="Кол-во">{l.quantity}</td>
-                          <td data-label="Цена">
+                          <td data-label={messages.buyerScreens.shared.positionColumn}>
+                            {l.title}
+                          </td>
+                          <td data-label={d.columnQuantityShort}>{l.quantity}</td>
+                          <td data-label={d.columnPrice}>
                             <MoneyText value={l.pricePerSellUnit} />
                           </td>
-                          <td data-label="Сумма">
+                          <td data-label={d.columnAmount}>
                             <MoneyText
                               value={multiplyMoney(l.pricePerSellUnit, l.quantity)}
                             />
@@ -346,18 +350,18 @@ export function BuyerProcurementDetail(): ReactNode {
               <div>
                 <h3 className="subsection-title">
                   {currentRevision.author.kind === "supplier"
-                    ? `Предложение поставщика №${currentRevision.revisionNumber}`
-                    : "Исходный запрос покупателя"}
+                    ? `${d.proposalPrefix}${currentRevision.revisionNumber}`
+                    : d.originalRequest}
                 </h3>
                 <div className="table-wrap">
                   <table className="table">
                     <caption className="sr-only">{m.proposalWasBecame}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Позиция</th>
-                        <th scope="col">Количество</th>
-                        <th scope="col">Цена за упаковку</th>
-                        <th scope="col">Сумма</th>
+                        <th scope="col">{messages.buyerScreens.shared.positionColumn}</th>
+                        <th scope="col">{d.columnQuantity}</th>
+                        <th scope="col">{d.columnPricePerPack}</th>
+                        <th scope="col">{d.columnAmount}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -367,17 +371,17 @@ export function BuyerProcurementDetail(): ReactNode {
                         const quantity = l.quantityAfter ?? l.quantityBefore;
                         return (
                           <tr key={l.id}>
-                            <td data-label="Позиция">
+                            <td data-label={messages.buyerScreens.shared.positionColumn}>
                               <strong>{offer?.title ?? l.offerId}</strong>
                               <span className="sub">
                                 {l.sellUnitLabelAfter ?? l.sellUnitLabelBefore ?? "—"}
                               </span>
                             </td>
-                            <td data-label="Количество">{quantity ?? "—"}</td>
-                            <td data-label="Цена за упаковку">
+                            <td data-label={d.columnQuantity}>{quantity ?? "—"}</td>
+                            <td data-label={d.columnPricePerPack}>
                               {price ? <MoneyText value={price} /> : "—"}
                             </td>
-                            <td data-label="Сумма">
+                            <td data-label={d.columnAmount}>
                               {price && quantity !== null ? (
                                 <MoneyText value={multiplyMoney(price, quantity)} />
                               ) : (
@@ -432,8 +436,7 @@ export function BuyerProcurementDetail(): ReactNode {
 
             {changedLines.length > 0 ? (
               <p className="muted small">
-                {m.revisionDifference}: условия применятся только после явного решения.
-                Соседние подзаказы не меняются.
+                {m.revisionDifference}: {d.revisionApplyNote}
               </p>
             ) : null}
 
@@ -441,8 +444,10 @@ export function BuyerProcurementDetail(): ReactNode {
               {decision ? (
                 <p className="small">
                   <strong>{m.decisionRecorded}:</strong>{" "}
-                  {decision.outcome === "accepted" ? "принято" : "отклонено"} ·{" "}
-                  {new Date(decision.decidedAt).toLocaleString("ru-KZ")}
+                  {decision.outcome === "accepted"
+                    ? d.outcomeAccepted
+                    : d.outcomeRejected}{" "}
+                  · {new Date(decision.decidedAt).toLocaleString("ru-KZ")}
                   {decision.noteDemo ? ` · ${decision.noteDemo}` : ""}
                 </p>
               ) : null}
@@ -467,12 +472,15 @@ export function BuyerProcurementDetail(): ReactNode {
               ) : null}
               {decisions.length > 0 ? (
                 <ul className="decision-log">
-                  {decisions.map((d) => (
-                    <li key={d.id}>
+                  {decisions.map((record) => (
+                    <li key={record.id}>
                       {m.decisionRecorded}:{" "}
-                      {d.outcome === "accepted" ? "принято" : "отклонено"} ({d.revisionId}
-                      ) · {new Date(d.decidedAt).toLocaleString("ru-KZ")}
-                      {d.noteDemo ? ` · ${d.noteDemo}` : ""}
+                      {record.outcome === "accepted"
+                        ? d.outcomeAccepted
+                        : d.outcomeRejected}{" "}
+                      ({record.revisionId}) ·{" "}
+                      {new Date(record.decidedAt).toLocaleString("ru-KZ")}
+                      {record.noteDemo ? ` · ${record.noteDemo}` : ""}
                     </li>
                   ))}
                 </ul>
@@ -509,7 +517,7 @@ export function BuyerProcurementDetail(): ReactNode {
                 <li key={s.id} className="suborder-item">
                   <span>
                     {suppliersById.get(s.supplierId)?.displayName ?? "—"} ·{" "}
-                    {SUBORDER_STATUS_LABELS[s.status]}
+                    {suborderStatusLabel(s.status, messages)}
                   </span>
                   <Link className="btn btn-ghost" to={`/procurement/${id}?sub=${s.id}`}>
                     {m.open}
@@ -517,36 +525,27 @@ export function BuyerProcurementDetail(): ReactNode {
                 </li>
               ))}
             </ul>
-            <p className="muted small">
-              Изменение одного подзаказа не влияет на остальные.
-            </p>
+            <p className="muted small">{d.siblingNote}</p>
           </Section>
 
           <section className="two-col" aria-labelledby="fulfillment-heading">
             <section className="card">
               <div className="between">
                 <h2 id="fulfillment-heading" className="card-title">
-                  Приёмка · {activeSub.id}
+                  {d.receivingPrefix} {activeSub.id}
                 </h2>
                 <StatusPill
-                  label={FULFILLMENT_STATUS_LABELS[activeSub.fulfillmentStatus]}
+                  label={fulfillmentStatusLabel(activeSub.fulfillmentStatus, messages)}
                   tone="neutral"
                 />
               </div>
-              <p className="muted small">
-                Исполнение — отдельное измерение. Оплата в прототипе не обрабатывается.
-              </p>
+              <p className="muted small">{d.fulfillmentNote}</p>
               <ReceivingRecord suborder={activeSub} />
             </section>
             <aside className="card">
-              <h3 className="subsection-title">Приёмка ≠ оплата</h3>
-              <p className="muted small">
-                Наблюдение о количестве не создаёт возврат денег, акт, счёт или
-                автоматическое согласие с заменой.
-              </p>
-              <Notice tone="demo">
-                Данные примера. Не вводите сведения о реальных поставках.
-              </Notice>
+              <h3 className="subsection-title">{d.notPaymentTitle}</h3>
+              <p className="muted small">{d.notPaymentBody}</p>
+              <Notice tone="demo">{d.demoNotice}</Notice>
             </aside>
           </section>
         </div>
@@ -557,7 +556,7 @@ export function BuyerProcurementDetail(): ReactNode {
               {m.summaryHeading}
             </h2>
             <div className="costrow">
-              <span className="muted">Товары этой группы</span>
+              <span className="muted">{d.goodsOfGroup}</span>
               <strong>
                 {activeGoods ? <MoneyText value={activeGoods} /> : m.goodsUnknown}
               </strong>
@@ -576,9 +575,7 @@ export function BuyerProcurementDetail(): ReactNode {
             </div>
             <p className="muted small">{m.summaryNotOneBill}</p>
             {anyUnknownGoods ? (
-              <p className="muted small">
-                По одной из групп стоимость товаров неизвестна и не показана как ноль.
-              </p>
+              <p className="muted small">{d.unknownGoodsNotice}</p>
             ) : null}
           </section>
 
@@ -593,7 +590,7 @@ export function BuyerProcurementDetail(): ReactNode {
                   <div>
                     <strong>{item.title}</strong>
                     <p>
-                      {formatProcurementDate(item.at)} · {item.detail}
+                      {formatProcurementDate(item.at, messages)} · {item.detail}
                     </p>
                   </div>
                 </div>

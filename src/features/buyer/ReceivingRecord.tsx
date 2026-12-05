@@ -15,16 +15,6 @@ import type { DiscrepancyReason, ReceiptLine, SupplierSuborder } from "@/domain/
 import { toSafeError } from "@/domain/errors";
 import { observedLineState } from "@/features/buyer/receivingObserved";
 
-const DISCREPANCY_LABELS: Record<DiscrepancyReason, string> = {
-  shortage: "Недостача",
-  wrong_item: "Неверная позиция",
-  unapproved_substitution: "Несогласованная замена",
-  damaged: "Повреждение",
-  expired: "Просрочка",
-  temperature: "Проблема температуры",
-  delay: "Задержка",
-};
-
 export interface ReceivingRecordProps {
   readonly suborder: SupplierSuborder;
 }
@@ -32,6 +22,8 @@ export interface ReceivingRecordProps {
 export function ReceivingRecord({ suborder }: ReceivingRecordProps): ReactNode {
   const { state, repo, session, membership, messages } = useApp();
   const m = messages.receiving;
+  const b = messages.buyerScreens;
+  const discrepancyLabels = b.receiving.discrepancy;
   const [received, setReceived] = useState<Record<string, number>>({});
   const [reasons, setReasons] = useState<DiscrepancyReason[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +101,7 @@ export function ReceivingRecord({ suborder }: ReceivingRecordProps): ReactNode {
             <caption className="sr-only">{m.title}</caption>
             <thead>
               <tr>
-                <th scope="col">Позиция</th>
+                <th scope="col">{b.receiving.positionColumn}</th>
                 <th scope="col">{m.expected}</th>
                 <th scope="col">{m.received}</th>
               </tr>
@@ -117,7 +109,7 @@ export function ReceivingRecord({ suborder }: ReceivingRecordProps): ReactNode {
             <tbody>
               {lines.map((l) => (
                 <tr key={l.offerId}>
-                  <td data-label="Позиция">{l.title}</td>
+                  <td data-label={b.receiving.positionColumn}>{l.title}</td>
                   <td data-label={m.expected}>{l.quantity}</td>
                   <td data-label={m.received}>
                     <input
@@ -141,7 +133,7 @@ export function ReceivingRecord({ suborder }: ReceivingRecordProps): ReactNode {
 
           <fieldset className="fieldset">
             <legend>{m.reasonsLegend}</legend>
-            {(Object.entries(DISCREPANCY_LABELS) as [DiscrepancyReason, string][]).map(
+            {(Object.entries(discrepancyLabels) as [DiscrepancyReason, string][]).map(
               ([key, label]) => (
                 <label key={key} className="field field-checkbox">
                   <input
@@ -205,7 +197,9 @@ export function ReceivingRecord({ suborder }: ReceivingRecordProps): ReactNode {
                 </ul>
                 <p className="muted small">
                   {r.notedDiscrepancies.length > 0
-                    ? r.notedDiscrepancies.map((d) => DISCREPANCY_LABELS[d]).join(" · ")
+                    ? r.notedDiscrepancies
+                        .map((reason) => discrepancyLabels[reason])
+                        .join(" · ")
                     : m.noReasons}
                 </p>
               </li>

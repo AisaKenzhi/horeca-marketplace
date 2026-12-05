@@ -54,8 +54,43 @@ export interface ParsedImportRow {
   readonly rowNumber: number;
   readonly values: Partial<Record<ImportColumn, string>>;
   readonly errors: readonly string[];
+  /**
+   * Stable issue codes and interpolation values for the UI. The Russian
+   * `errors` strings stay for the persisted audit record; screens render the
+   * active-locale copy from these codes.
+   */
+  readonly issues: readonly CatalogImportIssue[];
   readonly status: "added" | "updated" | "error";
   readonly sku: string | null;
+}
+
+export type CatalogImportIssueCode =
+  | "missing_columns"
+  | "sku_required"
+  | "units_positive"
+  | "pack_amount_positive"
+  | "base_unit_invalid"
+  | "price_positive"
+  | "price_fraction"
+  | "moq_positive"
+  | "step_positive"
+  | "availability_invalid";
+
+export interface CatalogImportIssue {
+  readonly code: CatalogImportIssueCode;
+  /** Interpolation values, e.g. missing columns or allowed base units. */
+  readonly values?: readonly string[];
+}
+
+function addIssue(
+  errors: string[],
+  issues: CatalogImportIssue[],
+  code: CatalogImportIssueCode,
+  message: string,
+  values?: readonly string[],
+): void {
+  errors.push(message);
+  issues.push(values ? { code, values } : { code });
 }
 
 export interface ParsedImport {
@@ -146,6 +181,7 @@ export function parseCatalogCsv(
           rowNumber: 1,
           values: {},
           errors: [`Отсутствуют обязательные колонки: ${missing.join(", ")}`],
+          issues: [{ code: "missing_columns", values: missing }],
           status: "error",
           sku: null,
         },
@@ -169,27 +205,44 @@ export function parseCatalogCsv(
     }
 
     const errors: string[] = [];
+    const issues: CatalogImportIssue[] = [];
     const sku = values.sku ?? null;
 
-    if (!sku) errors.push("sku: обязательное значение");
+    if (!sku) addIssue(errors, issues, "sku_required", "sku: обязательное значение");
 
     const units = values.units_per_sell_unit
       ? parseIntStrict(values.units_per_sell_unit)
       : null;
     if (units === null || units <= 0) {
-      errors.push("units_per_sell_unit: должно быть целым положительным числом");
+      addIssue(
+        errors,
+        issues,
+        "units_positive",
+        "units_per_sell_unit: должно быть целым положительным числом",
+      );
     }
 
     const packAmount = values.pack_amount
       ? Number(values.pack_amount.replace(",", "."))
       : NaN;
     if (!Number.isFinite(packAmount) || packAmount <= 0) {
-      errors.push("pack_amount: должно быть положительным числом");
+      addIssue(
+        errors,
+        issues,
+        "pack_amount_positive",
+        "pack_amount: должно быть положительным числом",
+      );
     }
 
     const baseUnit = values.pack_base_unit ?? "";
     if (!BASE_UNITS.has(baseUnit)) {
-      errors.push("pack_base_unit: ожидается kg, l или piece");
+      addIssue(
+        errors,
+        issues,
+        "base_unit_invalid",
+        "pack_base_unit: ожидается kg, l или piece",
+        [...BASE_UNITS],
+      );
     }
 
     // Price must be a whole number of KZT; we never silently round a decimal.
@@ -197,25 +250,47 @@ export function parseCatalogCsv(
       ? parseIntStrict(values.price_per_sell_unit)
       : null;
     if (price === null || price <= 0) {
-      errors.push("price_per_sell_unit: должно быть целым положительным числом (тенге)");
+      addIssue(
+        errors,
+        issues,
+        "price_positive",
+        "price_per_sell_unit: должно быть целым положительным числом (тенге)",
+      );
     } else if (!/^\d+$/.test((values.price_per_sell_unit ?? "").trim())) {
-      errors.push(
+      addIssue(
+        errors,
+        issues,
+        "price_fraction",
         "price_per_sell_unit: не принимаем дробную цену без явного подтверждения",
       );
     }
 
     const moq = values.moq ? parseIntStrict(values.moq) : null;
     if (moq === null || moq <= 0)
-      errors.push("moq: должно быть целым положительным числом");
+      addIssue(
+        errors,
+        issues,
+        "moq_positive",
+        "moq: должно быть целым положительным числом",
+      );
 
     const step = values.order_step ? parseIntStrict(values.order_step) : null;
     if (step === null || step <= 0)
-      errors.push("order_step: должно быть целым положительным числом");
+      addIssue(
+        errors,
+        issues,
+        "step_positive",
+        "order_step: должно быть целым положительным числом",
+      );
 
     const availability = values.availability ?? "";
     if (availability && !AVAILABILITY.has(availability)) {
-      errors.push(
+      addIssue(
+        errors,
+        issues,
+        "availability_invalid",
         "availability: ожидается in_stock, low_stock, out_of_stock или on_request",
+        [...AVAILABILITY],
       );
     }
 
@@ -228,7 +303,7 @@ export function parseCatalogCsv(
     }
     if (sku) seenSkus.add(sku);
 
-    rows.push({ rowNumber, values, errors, status, sku });
+    rows.push({ rowNumber, values, errors, issues, status, sku });
   });
 
   const summary = {
@@ -277,13 +352,28 @@ export interface ExistingOfferSnapshot {
 
 export type EnrichedRowStatus = "added" | "updated" | "unchanged" | "error";
 
+/** Typed, locale-neutral description of what an import row changes. */
+export type CatalogImportChange =
+  | {
+      readonly kind: "new_position";
+      readonly title: string;
+      readonly price: number;
+    }
+  | { readonly kind: "title"; readonly from: string; readonly to: string }
+  | { readonly kind: "price"; readonly from: number | null; readonly to: number }
+  | { readonly kind: "moq"; readonly from: number; readonly to: number }
+  | { readonly kind: "step"; readonly from: number; readonly to: number };
+
 export interface EnrichedRow {
   readonly rowNumber: number;
   readonly sku: string | null;
   readonly status: EnrichedRowStatus;
   readonly errors: readonly string[];
+  readonly issues: readonly CatalogImportIssue[];
   /** Human before/after for the preview; only present for non-error rows. */
   readonly changes: readonly string[];
+  /** Typed change parts so the preview can render in the active locale. */
+  readonly changeDetails: readonly CatalogImportChange[];
   readonly resolved: ResolvedImportOffer | null;
 }
 
@@ -331,7 +421,9 @@ export function resolveImportRows(
         sku: row.sku,
         status: "error",
         errors: row.errors,
+        issues: row.issues,
         changes: [],
+        changeDetails: [],
         resolved: null,
       });
       continue;
@@ -361,30 +453,54 @@ export function resolveImportRows(
 
     const existing = existingBySku.get(resolvedOffer.sku);
     const changes: string[] = [];
+    const changeDetails: CatalogImportChange[] = [];
     if (!existing) {
       changes.push(`новая позиция: ${resolvedOffer.title}, цена ${price}`);
+      changeDetails.push({
+        kind: "new_position",
+        title: resolvedOffer.title,
+        price,
+      });
       rows.push({
         rowNumber: row.rowNumber,
         sku: resolvedOffer.sku,
         status: "added",
         errors: [],
+        issues: [],
         changes,
+        changeDetails,
         resolved: resolvedOffer,
       });
     } else {
       if (existing.title !== resolvedOffer.title) {
         changes.push(`название: «${existing.title}» → «${resolvedOffer.title}»`);
+        changeDetails.push({
+          kind: "title",
+          from: existing.title,
+          to: resolvedOffer.title,
+        });
       }
       if (existing.pricePerSellUnit !== resolvedOffer.pricePerSellUnit) {
         changes.push(
           `цена: ${existing.pricePerSellUnit ?? "не указана"} → ${resolvedOffer.pricePerSellUnit}`,
         );
+        changeDetails.push({
+          kind: "price",
+          from: existing.pricePerSellUnit,
+          to: resolvedOffer.pricePerSellUnit,
+        });
       }
       if (existing.moq !== resolvedOffer.moq) {
         changes.push(`MOQ: ${existing.moq} → ${resolvedOffer.moq}`);
+        changeDetails.push({ kind: "moq", from: existing.moq, to: resolvedOffer.moq });
       }
       if (existing.orderStep !== resolvedOffer.orderStep) {
         changes.push(`шаг: ${existing.orderStep} → ${resolvedOffer.orderStep}`);
+        changeDetails.push({
+          kind: "step",
+          from: existing.orderStep,
+          to: resolvedOffer.orderStep,
+        });
       }
       const status: EnrichedRowStatus = changes.length > 0 ? "updated" : "unchanged";
       rows.push({
@@ -392,7 +508,9 @@ export function resolveImportRows(
         sku: resolvedOffer.sku,
         status,
         errors: [],
+        issues: [],
         changes,
+        changeDetails,
         resolved: resolvedOffer,
       });
       // An `unchanged` row is only a preview entry: do NOT queue it for a write.

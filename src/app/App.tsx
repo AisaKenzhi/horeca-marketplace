@@ -41,8 +41,11 @@ import { AboutPage } from "@/features/landing/AboutPage";
 import { ForSuppliers } from "@/features/landing/ForSuppliers";
 import { getSupabaseClient } from "@/data/supabase/client";
 import { PersonaSwitcher } from "@/features/session/PersonaSwitcher";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { isBuyerSide, isPlatformSide, isSupplierSide } from "@/domain/authorization";
 import type { Membership } from "@/domain/entities";
+import type { Messages } from "@/app/i18n";
+import { MESSAGES } from "@/app/i18n";
 
 const AccountWorkspace = lazy(async () => {
   const module = await import("@/features/account/AccountWorkspace");
@@ -55,6 +58,8 @@ const AdminWorkspace = lazy(async () => {
 });
 
 function Brand({ compact = false }: { compact?: boolean }): ReactNode {
+  const { messages } = useApp();
+
   return (
     <Link to="/" className="brand">
       <span className="brand-mark" aria-hidden="true">
@@ -65,9 +70,9 @@ function Brand({ compact = false }: { compact?: boolean }): ReactNode {
       </span>
       {compact ? null : (
         <small className="brand-tagline">
-          закупки
+          {messages.shell.brandTaglineFirst}
           <br />
-          для вашего дела
+          {messages.shell.brandTaglineSecond}
         </small>
       )}
     </Link>
@@ -77,7 +82,8 @@ function Brand({ compact = false }: { compact?: boolean }): ReactNode {
 /* --- public site ---------------------------------------------------------- */
 
 function PublicLayout(): ReactNode {
-  const { messages } = useApp();
+  const { config, messages } = useApp();
+  const chrome = messages.publicChrome;
 
   return (
     <div className="public-shell">
@@ -87,26 +93,31 @@ function PublicLayout(): ReactNode {
       <header className="public-header">
         <div className="public-nav">
           <Brand />
-          <nav id="primary-nav" className="public-links" aria-label="Основная навигация">
+          <nav
+            id="primary-nav"
+            className="public-links"
+            aria-label={messages.shell.primaryNav}
+          >
             <NavLink to="/catalog" className="navlink">
-              Каталог
+              {chrome.catalog}
             </NavLink>
             <NavLink to="/for-suppliers" className="navlink">
-              Поставщикам
+              {chrome.suppliers}
             </NavLink>
             <NavLink to="/about" className="navlink">
-              Как это работает
+              {chrome.howItWorks}
             </NavLink>
             <Link to="/account" className="btn btn-ghost">
-              Войти
+              {chrome.login}
             </Link>
             <Link to="/catalog" className="btn btn-primary">
-              Начать закупку
+              {chrome.startBuying}
             </Link>
           </nav>
         </div>
         <div className="public-demo-bar">
           <PersonaSwitcher />
+          <LocaleSwitcher />
         </div>
       </header>
 
@@ -115,12 +126,14 @@ function PublicLayout(): ReactNode {
       </main>
 
       <footer className="public-footer">
-        <p>Дизайн будущего продукта. Все примеры вымышлены.</p>
+        <p>{chrome.footerNote}</p>
         <div className="public-footer-links">
-          <Link to="/about">О проекте</Link>
-          <Link to="/for-suppliers">Поставщикам</Link>
-          <Link to="/about">Правила и конфиденциальность</Link>
-          <span>Казахстан · RU</span>
+          <Link to="/about">{chrome.about}</Link>
+          <Link to="/for-suppliers">{chrome.suppliers}</Link>
+          <Link to="/about">{chrome.rulesPrivacy}</Link>
+          <span>
+            {chrome.country} · {config.locale.toUpperCase()}
+          </span>
         </div>
       </footer>
     </div>
@@ -137,18 +150,18 @@ interface NavItem {
   readonly count?: number;
 }
 
-function roleLabel(membership: Membership): string {
-  if (isSupplierSide(membership)) return "КАБИНЕТ ПОСТАВЩИКА";
-  if (isPlatformSide(membership)) return "КАБИНЕТ ОПЕРАТОРА";
-  return "КАБИНЕТ ПОКУПАТЕЛЯ";
+function roleLabel(membership: Membership, messages: Messages): string {
+  if (isSupplierSide(membership)) return messages.shell.roleSupplier;
+  if (isPlatformSide(membership)) return messages.shell.roleOperator;
+  return messages.shell.roleBuyer;
 }
 
-function initials(displayName: string): string {
+function initials(displayName: string, fallback: string): string {
   const parts = displayName
     .replace(/\(демо\)/g, "")
     .split(/[\s—-]+/)
     .filter((part) => part.length > 0 && /^[A-Za-zА-Яа-яЁё]/.test(part));
-  return (parts[0]?.[0] ?? "Д") + (parts[1]?.[0] ?? "").toUpperCase();
+  return (parts[0]?.[0] ?? fallback) + (parts[1]?.[0] ?? "").toUpperCase();
 }
 
 function AppShell(): ReactNode {
@@ -293,7 +306,7 @@ function AppShell(): ReactNode {
   }, [membership, messages, basketCount, unread]);
 
   const contextName = isBuyerSide(membership)
-    ? (buyerLocation?.name ?? "Точка не выбрана")
+    ? (buyerLocation?.name ?? messages.shell.locationNotChosen)
     : (organization?.name ?? membership.displayName);
 
   return (
@@ -316,16 +329,16 @@ function AppShell(): ReactNode {
         className={`sidebar ${navOpen ? "sidebar-open" : ""}`}
         role={navOpen && isMobileNav ? "dialog" : undefined}
         aria-modal={navOpen && isMobileNav ? true : undefined}
-        aria-label={roleLabel(membership)}
+        aria-label={roleLabel(membership, messages)}
       >
         {/* UI-POLISH-01: the 218px sidebar cannot fit the two-line tagline,
             so it is omitted instead of being clipped mid-word. */}
         <Brand compact />
-        <p className="role-label">{roleLabel(membership)}</p>
+        <p className="role-label">{roleLabel(membership, messages)}</p>
         <nav
           id="primary-nav"
           className="sidenav"
-          aria-label="Основная навигация"
+          aria-label={messages.shell.primaryNav}
           onClick={() => setNavOpen(false)}
         >
           {items.map((item) => (
@@ -348,16 +361,16 @@ function AppShell(): ReactNode {
 
         <div className="sidebar-bottom">
           <div className="help-box">
-            <strong>Всё под рукой</strong>
-            <p>Условия, статусы и изменения — в одном месте.</p>
+            <strong>{messages.shell.helpTitle}</strong>
+            <p>{messages.shell.helpBody}</p>
             <Link to="/about" className="textlink">
-              О проекте
+              {messages.shell.about}
             </Link>
           </div>
           <p className="sidebar-foot">
-            Локальный демо-концепт.
+            {messages.shell.sidebarFootLine1}
             <br />
-            Не реальные организации.
+            {messages.shell.sidebarFootLine2}
           </p>
         </div>
       </aside>
@@ -372,7 +385,7 @@ function AppShell(): ReactNode {
               aria-controls="workspace-sidebar"
               onClick={() => setNavOpen((open) => !open)}
             >
-              <Icon name="menu" /> Меню
+              <Icon name="menu" /> {messages.shell.menu}
             </Button>
             <span className="workspace-pin" aria-hidden="true">
               <Icon name="pin" />
@@ -380,7 +393,8 @@ function AppShell(): ReactNode {
             <span className="context-name">
               {contextName}
               <small>
-                {organization?.name ?? membership.displayName} · демо-пространство
+                {organization?.name ?? membership.displayName} ·{" "}
+                {messages.shell.demoSpace}
               </small>
             </span>
           </div>
@@ -389,17 +403,20 @@ function AppShell(): ReactNode {
               to="/notifications"
               className="iconbtn"
               aria-label={
-                unread > 0 ? `Уведомления, непрочитанных: ${unread}` : "Уведомления"
+                unread > 0
+                  ? `${messages.shell.notificationsUnreadPrefix} ${unread}`
+                  : messages.shell.notifications
               }
             >
               <Icon name="bell" />
               {unread > 0 ? <span className="iconbtn-count">{unread}</span> : null}
             </Link>
             <span className="avatar" title={membership.displayName}>
-              {initials(membership.displayName)}
+              {initials(membership.displayName, messages.shell.initialsFallback)}
             </span>
           </div>
           <PersonaSwitcher />
+          <LocaleSwitcher />
         </header>
 
         <main id="main" className="workspace-main">
@@ -411,8 +428,8 @@ function AppShell(): ReactNode {
         {isPlatformSide(membership) ? <AdminMobileNav /> : null}
 
         <footer className="workspace-footer">
-          <span>Концепт · вымышленные данные · реальные действия недоступны</span>
-          <Link to="/about">О проекте</Link>
+          <span>{messages.shell.footerConcept}</span>
+          <Link to="/about">{messages.shell.about}</Link>
         </footer>
       </div>
     </div>
@@ -422,7 +439,8 @@ function AppShell(): ReactNode {
 /* --- routes --------------------------------------------------------------- */
 
 function NotFound(): ReactNode {
-  return <Notice tone="warn">Страница не найдена (демо).</Notice>;
+  const { messages } = useApp();
+  return <Notice tone="warn">{messages.shell.notFound}</Notice>;
 }
 
 function BuyerCatalogRoute(): ReactNode {
@@ -435,15 +453,20 @@ export function App(): ReactNode {
       <Route
         path="/account/*"
         element={
-          <Suspense
-            fallback={
-              <main className="account-page">
-                <p className="loading">Открываем рабочий контур…</p>
-              </main>
-            }
-          >
-            <AccountWorkspace />
-          </Suspense>
+          // The account path is Russian-only in this slice. Mark the whole
+          // subtree `lang="ru"` so assistive tech never reads Russian account
+          // controls with the Kazakh document language chosen on the demo.
+          <div lang="ru" className="account-lang-scope">
+            <Suspense
+              fallback={
+                <main className="account-page">
+                  <p className="loading">{MESSAGES.ru.common.loading}</p>
+                </main>
+              }
+            >
+              <AccountWorkspace />
+            </Suspense>
+          </div>
         }
       />
 
@@ -488,26 +511,24 @@ export function App(): ReactNode {
 }
 
 function AdminGate(): ReactNode {
-  const { session } = useApp();
+  const { messages, session } = useApp();
+  const gate = messages.adminGate;
   const client = getSupabaseClient();
   if (!client) {
     return (
       <div className="stack">
         <PageHeader
-          eyebrow="Администратор · локальный контур"
-          title="Панель платформы"
-          description="Доступ выдаётся только доверенной серверной ролью модератора."
+          eyebrow={gate.eyebrow}
+          title={gate.title}
+          description={gate.description}
         />
-        <Notice tone="warn">
-          Админ-зона доступна только с локальным Supabase-контуром. Демо-данные здесь не
-          показывают чужие организации. Синтетическую очередь можно открыть отдельно.
-        </Notice>
+        <Notice tone="warn">{gate.notice}</Notice>
         <div className="action-row">
           <ButtonLink to="/operator" variant="outline">
-            Открыть демо-очередь оператора
+            {gate.openQueue}
           </ButtonLink>
           <ButtonLink to="/about" variant="ghost">
-            О проекте
+            {gate.about}
           </ButtonLink>
         </div>
       </div>
@@ -517,7 +538,7 @@ function AdminGate(): ReactNode {
     <Suspense
       fallback={
         <p className="loading" role="status">
-          Открываем админ-зону…
+          {messages.common.loading}
         </p>
       }
     >

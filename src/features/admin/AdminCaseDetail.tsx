@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useApp } from "@/app/store";
 import {
   Button,
   EmptyState,
@@ -94,6 +95,9 @@ export function AdminCaseDetail({
   readonly client: WorkspaceClient;
   readonly adapter?: SupportCasesAdapter | undefined;
 }): ReactNode {
+  const { messages } = useApp();
+  const m = messages.adminScreens;
+  const copy = m.caseDetail;
   const { caseId = "" } = useParams();
   const { supportCase, events, loading, error, notFound, reload } = useSupportCase(
     client,
@@ -176,7 +180,7 @@ export function AdminCaseDetail({
     if (!supportCase || version === null || !canAddNote) return;
     void run(
       () => adapter.addNote(client, supportCase.caseId, note, version),
-      "Заметка добавлена в append-only журнал.",
+      copy.noteSuccess,
     ).then((saved) => {
       if (saved) setNote("");
     });
@@ -195,7 +199,7 @@ export function AdminCaseDetail({
           statusReason,
           version,
         ),
-      "Статус изменён новой записью с причиной.",
+      copy.statusSuccess,
     ).then((saved) => {
       if (saved) setStatusReason("");
     });
@@ -213,7 +217,7 @@ export function AdminCaseDetail({
           compensationReason,
           version,
         ),
-      "Компенсирующая запись добавлена. История не изменялась.",
+      copy.compensationSuccess,
     ).then((saved) => {
       if (saved) setCompensationReason("");
     });
@@ -222,9 +226,9 @@ export function AdminCaseDetail({
   if (loading) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Обращения / разбор" title="Разбор обращения" />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
         <p className="loading" role="status">
-          Загружаем обращение…
+          {copy.loading}
         </p>
       </div>
     );
@@ -234,15 +238,15 @@ export function AdminCaseDetail({
     return (
       <div className="stack">
         <PageHeader
-          eyebrow="Обращения / разбор"
-          title="Обращение недоступно"
-          description="Запись не найдена или находится вне вашего доступа."
+          eyebrow={copy.eyebrow}
+          title={copy.notFoundTitle}
+          description={copy.notFoundDescription}
         />
         <EmptyState
-          message="Обращение недоступно."
+          message={copy.notFoundMessage}
           action={
             <Link className="btn btn-ghost" to="/admin/cases">
-              Все обращения
+              {m.shared.allCases}
             </Link>
           }
         />
@@ -253,12 +257,12 @@ export function AdminCaseDetail({
   if (error || !supportCase) {
     return (
       <div className="stack">
-        <PageHeader eyebrow="Обращения / разбор" title="Разбор обращения" />
-        <ErrorState message={error || "Не удалось загрузить обращение."} />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
+        <ErrorState message={error || copy.loadError} />
         <div className="action-row">
-          <Button onClick={reload}>Повторить загрузку</Button>
+          <Button onClick={reload}>{m.shared.retryLoad}</Button>
           <Link className="btn btn-ghost" to="/admin/cases">
-            Все обращения
+            {m.shared.allCases}
           </Link>
         </div>
       </div>
@@ -268,26 +272,23 @@ export function AdminCaseDetail({
   return (
     <div className="stack">
       <PageHeader
-        eyebrow="Обращения / разбор"
-        title={`Обращение · ${supportCase.reference}`}
-        description={`${supportCaseCategoryLabel(supportCase.category)} · локальная запись без финансовых последствий`}
+        eyebrow={copy.eyebrow}
+        title={`${copy.headingPrefix}${supportCase.reference}`}
+        description={`${supportCaseCategoryLabel(supportCase.category)}${copy.descriptionSuffix}`}
         actions={
           <Link className="btn btn-ghost" to="/admin/cases">
-            Все обращения
+            {m.shared.allCases}
           </Link>
         }
       />
 
-      <Notice tone="warn">
-        Локальный разбор не выполняет возвраты, выплаты, списания и сообщения вовне.
-        Исправление ошибки — только новое компенсирующее событие с причиной.
-      </Notice>
+      <Notice tone="warn">{copy.notice}</Notice>
 
       <div className="two-col">
         <section className="card" aria-labelledby="admin-case-context-title">
           <div className="between wrap">
             <h2 className="card-title" id="admin-case-context-title">
-              Контекст
+              {copy.contextTitle}
             </h2>
             <StatusBadge
               label={supportCaseStatusLabel(supportCase.status)}
@@ -295,34 +296,35 @@ export function AdminCaseDetail({
             />
           </div>
           <div className="costrow mt16">
-            <span>Ссылка</span>
+            <span>{copy.reference}</span>
             <strong>{supportCase.reference}</strong>
           </div>
           <div className="costrow">
-            <span>Категория</span>
+            <span>{copy.category}</span>
             <strong>{supportCaseCategoryLabel(supportCase.category)}</strong>
           </div>
           <div className="costrow">
-            <span>Описание</span>
+            <span>{copy.summary}</span>
             <span>{supportCase.summary}</span>
           </div>
           <div className="costrow">
-            <span>Открыто</span>
+            <span>{copy.opened}</span>
             <span>{formatAdminDate(supportCase.createdAt)}</span>
           </div>
           <div className="costrow">
-            <span>Обновлено</span>
+            <span>{copy.updated}</span>
             <span>{formatAdminDate(supportCase.updatedAt)}</span>
           </div>
           <p className="footer-note">
-            Версия записи {supportCase.version}. Каждое действие требует актуальной
-            версии, иначе сервер отклоняет запись как устаревшую.
+            {copy.versionPrefix}
+            {supportCase.version}
+            {copy.versionSuffix}
           </p>
         </section>
 
         <aside className="card" aria-labelledby="admin-case-timeline-title">
           <h2 className="card-title" id="admin-case-timeline-title">
-            История обращения
+            {copy.timelineTitle}
           </h2>
           <div className="timeline">
             {events.map((event) => (
@@ -336,23 +338,21 @@ export function AdminCaseDetail({
                   <p className="small muted">
                     {formatAdminDate(event.createdAt)} ·{" "}
                     {event.actorRole === "platform_moderator"
-                      ? "модератор платформы"
-                      : "серверная роль"}
+                      ? copy.actorModerator
+                      : copy.actorServerRole}
                   </p>
                   <p>{event.reason}</p>
                   {event.correctsEventId ? (
                     <p className="small muted">
-                      Исправление к событию №{seqById.get(event.correctsEventId) ?? "—"}
+                      {copy.correctionPrefix}
+                      {seqById.get(event.correctsEventId) ?? "—"}
                     </p>
                   ) : null}
                 </div>
               </div>
             ))}
           </div>
-          <p className="footer-note">
-            Журнал append-only: записи не редактируются и не удаляются. Время показано в
-            локальной демо-зоне.
-          </p>
+          <p className="footer-note">{copy.timelineFooter}</p>
         </aside>
       </div>
 
@@ -365,24 +365,24 @@ export function AdminCaseDetail({
 
       <section className="card" aria-labelledby="admin-case-note-title">
         <h2 className="card-title" id="admin-case-note-title">
-          Внутренняя заметка
+          {copy.noteTitle}
         </h2>
         <form className="account-form" onSubmit={addNote}>
           <label className="field" htmlFor="case-note">
-            Заметка
+            {copy.noteLabel}
             <textarea
               id="case-note"
               rows={3}
               maxLength={2000}
               required
-              placeholder="Что проверили и что известно. Не содержит платёжных данных."
+              placeholder={copy.notePlaceholder}
               value={note}
               onChange={(event) => setNote(event.target.value)}
             />
           </label>
           <div className="action-row mt16">
             <Button type="submit" variant="primary" disabled={!canAddNote}>
-              Добавить заметку
+              {copy.noteAction}
             </Button>
           </div>
         </form>
@@ -390,15 +390,12 @@ export function AdminCaseDetail({
 
       <section className="card" aria-labelledby="admin-case-status-title">
         <h2 className="card-title" id="admin-case-status-title">
-          Изменить статус
+          {copy.statusTitle}
         </h2>
-        <p className="small muted">
-          Допустимые переходы: вперёд по разбору или возврат в работу с причиной. Закрытое
-          обращение нельзя перепрыгнуть в другой статус.
-        </p>
+        <p className="small muted">{copy.statusBody}</p>
         <form className="account-form" onSubmit={changeStatus}>
           <label className="field" htmlFor="case-status">
-            Новый статус
+            {copy.statusLabel}
             <select
               id="case-status"
               value={selectedStatus}
@@ -414,20 +411,20 @@ export function AdminCaseDetail({
             </select>
           </label>
           <label className="field" htmlFor="case-status-reason">
-            Причина изменения
+            {copy.statusReasonLabel}
             <textarea
               id="case-status-reason"
               rows={2}
               maxLength={2000}
               required
-              placeholder="Почему статус меняется"
+              placeholder={copy.statusReasonPlaceholder}
               value={statusReason}
               onChange={(event) => setStatusReason(event.target.value)}
             />
           </label>
           <div className="action-row mt16">
             <Button type="submit" variant="primary" disabled={!canChangeStatus}>
-              Изменить статус
+              {copy.statusAction}
             </Button>
           </div>
         </form>
@@ -435,51 +432,46 @@ export function AdminCaseDetail({
 
       <section className="card" aria-labelledby="admin-case-compensation-title">
         <h2 className="card-title" id="admin-case-compensation-title">
-          Компенсирующая запись
+          {copy.compensationTitle}
         </h2>
-        <p className="small muted">
-          Исправляет конкретную запись журнала, не меняя её. Одно событие можно
-          компенсировать один раз; ошибочную компенсацию исправляют новой записью.
-        </p>
+        <p className="small muted">{copy.compensationBody}</p>
         <form className="account-form" onSubmit={compensate}>
           <label className="field" htmlFor="case-compensation-target">
-            Какое событие исправляем
+            {copy.compensationTargetLabel}
             <select
               id="case-compensation-target"
               value={compensationTarget}
               onChange={(event) => setCompensationTarget(event.target.value)}
             >
-              <option value="">Выберите событие</option>
+              <option value="">{copy.compensationTargetPlaceholder}</option>
               {compensatable.map((event) => (
                 <option key={event.eventId} value={event.eventId}>
-                  №{event.eventSeq} · {supportCaseEventTypeLabel(event.eventType)} ·{" "}
+                  {copy.eventOptionPrefix}
+                  {event.eventSeq} · {supportCaseEventTypeLabel(event.eventType)} ·{" "}
                   {formatAdminDate(event.createdAt)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field" htmlFor="case-compensation-reason">
-            Причина исправления
+            {copy.compensationReasonLabel}
             <textarea
               id="case-compensation-reason"
               rows={2}
               maxLength={2000}
               required
-              placeholder="Что было неверно и что подтверждает исправление"
+              placeholder={copy.compensationReasonPlaceholder}
               value={compensationReason}
               onChange={(event) => setCompensationReason(event.target.value)}
             />
           </label>
           <div className="action-row mt16">
             <Button type="submit" variant="primary" disabled={!canCompensate}>
-              Записать компенсацию
+              {copy.compensationAction}
             </Button>
           </div>
           {compensatable.length === 0 ? (
-            <p className="small muted mt16">
-              Все записи уже компенсированы. Новую запись можно исправить после её
-              добавления.
-            </p>
+            <p className="small muted mt16">{copy.allCompensated}</p>
           ) : null}
         </form>
       </section>
