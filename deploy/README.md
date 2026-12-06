@@ -110,9 +110,12 @@ Prerequisites:
 The script builds `dist/` with `VITE_SITE_URL=https://<host>` (override it if the
 public origin differs), installs an isolated vhost, runs `certbot --nginx`
 (which edits only the matching server block), and verifies HTTPS. On a redeploy
-with an existing certificate it removes the legacy global `noindex` response
-header from this managed vhost, validates nginx and reloads; other sites and
-Certbot TLS blocks are untouched. Undo:
+with an existing certificate it migrates this managed vhost to the indexable
+build: it removes the legacy global `noindex` response header and repoints the
+SPA fallback from `/index.html` to the noindex `app.html` shell, validates
+nginx and reloads; other sites and Certbot TLS blocks are untouched. It then
+verifies the raw robots directives: `index, follow` on the public pages and
+`noindex, nofollow` on a private route. Undo:
 
 ```bash
 sudo certbot delete --cert-name <host>

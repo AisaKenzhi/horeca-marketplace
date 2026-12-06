@@ -143,6 +143,13 @@ pass **against the public URL**. Still a demo: synthetic data, in-memory state,
 no backend, no real orders. A local, reversible serve is also available via
 `deploy/serve-local-demo.sh`.
 
+> **BRAND-CLEAN-02 update (06.12.2026):** the live-vhost behaviour above is
+> superseded. Public pages (`/`, `/about`, `/for-suppliers`) are now indexable;
+> the global `X-Robots-Tag` is gone and private/auth/workspace routes keep
+> `noindex, nofollow` via the static `app.html` fallback. A redeploy with
+> `deploy/serve-domain-demo.sh` migrates the legacy vhost (header removal and
+> fallback repoint) and verifies both robots directives before finishing.
+
 Verified at this commit: `npm run verify:full` (lint 0 errors, typecheck, 183
 tests, coverage 87.37 / 77.65 / 92.36 / 89.94, build) and Playwright E2E
 (20 scenarios × desktop + mobile, incl. the axe WCAG 2.1 A/AA gate). `npm audit`

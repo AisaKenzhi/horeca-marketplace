@@ -235,15 +235,26 @@ describe("brand-clean — public deploy configs stay indexable", () => {
     ).toMatch(/VITE_SITE_URL:/);
   });
 
-  it("keeps the optional kill switch, the legacy-header migration and the SPA fallback", () => {
+  it("keeps the optional kill switch, the legacy-vhost migration and the SPA fallback", () => {
     expect(readFileSync(join(process.cwd(), "vite.config.ts"), "utf8")).toMatch(
       /VITE_NOINDEX/,
     );
     expect(readFileSync(join(process.cwd(), "deploy/_redirects"), "utf8")).toMatch(
       /\/app\.html/,
     );
-    expect(
-      readFileSync(join(process.cwd(), "deploy/serve-domain-demo.sh"), "utf8"),
-    ).toMatch(/legacy noindex response header/i);
+    const domainScript = readFileSync(
+      join(process.cwd(), "deploy/serve-domain-demo.sh"),
+      "utf8",
+    );
+    // BRAND-CLEAN-02: a redeploy over an existing legacy vhost must migrate
+    // BOTH the global noindex header and the index.html SPA fallback, so
+    // private routes keep serving the noindex app.html shell.
+    expect(domainScript).toMatch(/legacy noindex header/i);
+    expect(domainScript).toMatch(/try_files\[\^;\]\* \/index\\\.html/);
+    expect(domainScript).toMatch(/#\\1\/app\.html;#g/);
+    // The external check must verify the raw robots directives on a public
+    // page AND a private route, not just the HTTP status.
+    expect(domainScript).toMatch(/content="index, follow"/);
+    expect(domainScript).toMatch(/content="noindex, nofollow"/);
   });
 });

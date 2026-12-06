@@ -67,13 +67,18 @@ fi
 if [[ "$EXISTING_CERT" -eq 1 ]]; then
   echo "==> Existing certificate found for $HOST — keeping its vhost, no rewrite"
   sudo ln -sf "$SITE" /etc/nginx/sites-enabled/horeca-demo-domain
-  # BRAND-CLEAN-02: older rollouts installed a global `noindex` response header.
-  # Remove it from THIS managed vhost only, without touching Certbot TLS blocks
-  # or any other site, then validate and reload.
-  if sudo test -f "$SITE" && sudo grep -q 'X-Robots-Tag "noindex, nofollow"' "$SITE"; then
-    echo "==> Removing the legacy noindex response header from the managed vhost"
+  # BRAND-CLEAN-02: older rollouts installed a global `noindex` response header
+  # and routed SPA fallbacks to the indexable `index.html`. Migrate both in THIS
+  # managed vhost only (drop the header, point the `try_files` fallback at the
+  # static noindex `app.html` shell), without touching Certbot TLS blocks or any
+  # other site, then validate and reload. Backup restores the vhost on failure.
+  LEGACY_HEADER_RE='X-Robots-Tag "noindex, nofollow"'
+  LEGACY_FALLBACK_RE='try_files[^;]* /index\.html;'
+  if sudo test -f "$SITE" && { sudo grep -q "$LEGACY_HEADER_RE" "$SITE" || sudo grep -qE "$LEGACY_FALLBACK_RE" "$SITE"; }; then
+    echo "==> Migrating the managed vhost: drop the legacy noindex header, fallback to app.html"
     sudo cp "$SITE" "$SITE.brand-clean-02.bak"
-    sudo sed -i '/X-Robots-Tag "noindex, nofollow"/d' "$SITE"
+    sudo sed -i -e '/X-Robots-Tag "noindex, nofollow"/d' \
+      -e 's#\(try_files[^;]*\)/index\.html;#\1/app.html;#g' "$SITE"
     if sudo nginx -t; then
       sudo systemctl reload nginx
       sudo rm -f "$SITE.brand-clean-02.bak"
@@ -148,5 +153,10 @@ if curl -sI "https://$HOST/" | grep -qi '^x-robots-tag:'; then
 fi
 if ! curl -s "https://$HOST/" | grep -q '<meta name="robots" content="index, follow"'; then
   echo "!! Public HTML is not indexable yet; check the build and edge cache." >&2
+  exit 1
+fi
+if ! curl -s "https://$HOST/catalog" | grep -q '<meta name="robots" content="noindex, nofollow"'; then
+  echo "!! A private route serves an indexable shell; inspect the try_files fallback in $SITE." >&2
+  exit 1
 fi
 echo "Done. Site served at https://$HOST/ (public pages indexable; private routes noindex)."
