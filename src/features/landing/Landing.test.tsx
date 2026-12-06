@@ -1,18 +1,23 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultLocale, getMessages } from "@/app/i18n";
+import { AppProvider } from "@/app/store";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { Landing } from "./Landing";
 
 const m = getMessages(defaultLocale()).landing;
 
 function renderLanding(): void {
   render(
-    <MemoryRouter>
-      <Landing />
-    </MemoryRouter>,
+    <AppProvider>
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>
+    </AppProvider>,
   );
 }
 
@@ -95,5 +100,31 @@ describe("public buyer landing", () => {
       "href",
       "/account?intent=supplier",
     );
+  });
+
+  it("re-renders in English when the language changes without a reload", async () => {
+    const user = userEvent.setup();
+    const en = getMessages("en").landing;
+    render(
+      <AppProvider>
+        <MemoryRouter>
+          <LocaleSwitcher />
+          <Landing />
+        </MemoryRouter>
+      </AppProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Язык интерфейса/ }));
+    await user.click(screen.getByRole("option", { name: "English" }));
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: `${en.heroTitle}${en.heroTitleAccent}`,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(en.heroNote)).toBeInTheDocument();
+    expect(screen.getByText(en.categoriesEyebrow)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en.ctaCatalog })).toBeInTheDocument();
   });
 });

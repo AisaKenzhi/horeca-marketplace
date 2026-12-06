@@ -11,12 +11,14 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "@/app/store";
 import { computeCart } from "@/domain/cart";
+import type { CartBlocker } from "@/domain/cart";
 import { canManageProcurement } from "@/domain/authorization";
 import { createAttemptNonce, submitIdempotencyKey } from "@/domain/idempotency";
 import { sumMoney } from "@/domain/money";
 import { describePackaging } from "@/components/format";
 import { Icon } from "@/components/icons";
 import { ProductArt } from "@/components/ProductArt";
+import { describeCartBlocker } from "@/components/cartBlockers";
 import { packKindForCategory } from "@/components/packKind";
 import {
   EmptyState,
@@ -28,7 +30,14 @@ import {
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 import { toSafeError } from "@/domain/errors";
 
-/** Exact snapshot of everything the buyer is about to confirm. */
+/**
+ * Exact snapshot of everything the buyer is about to confirm.
+ *
+ * The signature is component state only: it is never written to the repository
+ * or browser storage, so its format can change without invalidating anything
+ * persisted. A format change can only void a consent given in the same
+ * in-memory session — the safe direction (the buyer re-confirms).
+ */
 function reviewSignature(input: {
   membershipId: string;
   locationId: string | null;
@@ -36,7 +45,7 @@ function reviewSignature(input: {
     supplierId: string;
     readyToSubmit: boolean;
     subtotal: { amount: number };
-    blockers: readonly string[];
+    blockerDetails: readonly CartBlocker[];
     lines: readonly { id: string; quantity: number; version: number }[];
   }[];
 }): string {
@@ -48,7 +57,7 @@ function reviewSignature(input: {
       g.supplierId,
       g.readyToSubmit,
       g.subtotal.amount,
-      [...g.blockers],
+      [...g.blockerDetails],
       g.lines.map((l) => [l.id, l.quantity, l.version]),
     ]),
   ]);
@@ -95,7 +104,7 @@ export function BasketReview(): ReactNode {
           supplierId: g.supplierId,
           readyToSubmit: g.readyToSubmit,
           subtotal: { amount: g.subtotal.amount },
-          blockers: g.blockers,
+          blockerDetails: g.blockerDetails,
           lines: g.lines.map((l) => ({
             id: l.line.id,
             quantity: l.line.quantity,
@@ -268,12 +277,12 @@ export function BasketReview(): ReactNode {
                 showFee={false}
               />
 
-              {group.blockers.length > 0 ? (
+              {group.blockerDetails.length > 0 ? (
                 <div>
                   <h3 className="blockers-title">{messages.basket.blockers}</h3>
                   <ul className="blockers">
-                    {group.blockers.map((b, i) => (
-                      <li key={i}>{b}</li>
+                    {group.blockerDetails.map((b, i) => (
+                      <li key={i}>{describeCartBlocker(b, messages)}</li>
                     ))}
                   </ul>
                 </div>
@@ -386,7 +395,10 @@ export function BasketReview(): ReactNode {
               <ul>
                 {heldGroups.map((g) => (
                   <li key={g.supplierId}>
-                    {g.supplier.displayName} — {g.blockers.join("; ")}
+                    {g.supplier.displayName} —{" "}
+                    {g.blockerDetails
+                      .map((blocker) => describeCartBlocker(blocker, messages))
+                      .join("; ")}
                   </li>
                 ))}
               </ul>

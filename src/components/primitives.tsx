@@ -20,7 +20,7 @@ import type { Freshness } from "@/domain/freshness";
 import { formatMoney, type Money } from "@/domain/money";
 
 export function MoneyText({ value }: { value: Money | null }): ReactNode {
-  if (value === null) return <span className="muted">не указано</span>;
+  if (value === null) return <span className="muted">—</span>;
   return <span className="money">{formatMoney(value)}</span>;
 }
 
@@ -305,12 +305,15 @@ export function Modal({
   open,
   onClose,
   title,
+  closeLabel,
   children,
   footer,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Localized accessible label for the close action; screens own the copy. */
+  closeLabel: string;
   children: ReactNode;
   footer?: ReactNode;
 }): ReactNode {
@@ -377,7 +380,7 @@ export function Modal({
             {title}
           </h2>
           <Button variant="ghost" onClick={onClose}>
-            Закрыть
+            {closeLabel}
           </Button>
         </div>
         <div className="modal-body">{children}</div>

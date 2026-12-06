@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { defaultLocale, getMessages } from "@/app/i18n";
+import { useApp } from "@/app/store";
 import { Button, ButtonLink } from "@/components/primitives";
 import { Icon, type IconName } from "@/components/icons";
 import { HeroArt } from "@/components/HeroArt";
@@ -16,7 +16,7 @@ const CATEGORY_ART: readonly PackKind[] = ["rice", "coffee", "oil", "napkins"];
 const HIGHLIGHT_ICONS: readonly IconName[] = ["box", "shield", "refresh"];
 
 export function Landing(): ReactNode {
-  const messages = getMessages(defaultLocale());
+  const { messages } = useApp();
   const m = messages.landing;
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -65,31 +65,31 @@ export function Landing(): ReactNode {
               </div>
             ) : null}
           </div>
-          <p className="hero-note">Заявка — запрос условий, а не заказ.</p>
+          <p className="hero-note">{m.heroNote}</p>
         </div>
 
         <div className="hero-art" aria-hidden="true">
-          <HeroArt />
+          <HeroArt
+            tagline={`${messages.shell.brandTaglineFirst} ${messages.shell.brandTaglineSecond}`}
+          />
           <div className="floatcard top">
             <div className="topline">
               <span className="circle-icon">
                 <Icon name="lists" size={15} />
               </span>
               <div>
-                <strong>Закупка на неделю</strong>
-                <p>Список для вашей кухни</p>
+                <strong>{m.floatBasketTitle}</strong>
+                <p>{m.floatBasketSubtitle}</p>
               </div>
             </div>
-            <div className="mini-row">
-              <span>Бакалея</span>
-              <span>02 позиции</span>
-            </div>
-            <div className="mini-row">
-              <span>Кофе и напитки</span>
-              <span>01 позиция</span>
-            </div>
+            {m.floatBasketRows.map((row) => (
+              <div className="mini-row" key={row.label}>
+                <span>{row.label}</span>
+                <span>{row.note}</span>
+              </div>
+            ))}
             <div className="progress-track" />
-            <p>Условия по каждому поставщику</p>
+            <p>{m.floatBasketFooter}</p>
           </div>
           <div className="floatcard bottom">
             <div className="topline">
@@ -97,8 +97,8 @@ export function Landing(): ReactNode {
                 <Icon name="check" size={16} />
               </span>
               <div>
-                <strong>Изменения — по согласию</strong>
-                <p>Вы видите, что и почему меняется</p>
+                <strong>{m.floatChangesTitle}</strong>
+                <p>{m.floatChangesBody}</p>
               </div>
             </div>
           </div>
@@ -122,7 +122,7 @@ export function Landing(): ReactNode {
       <section className="landing-section" aria-labelledby="landing-categories">
         <div className="section-title">
           <div>
-            <p className="eyebrow">То, что нужно вашему делу</p>
+            <p className="eyebrow">{m.categoriesEyebrow}</p>
             <h2 id="landing-categories">{m.categoriesTitle}</h2>
           </div>
           <p>{m.categoriesIntro}</p>

@@ -260,7 +260,10 @@ describe("SEO-01 — static artifacts", () => {
         `<link rel="canonical" href="https://market.example${route.path === "/" ? "/" : route.path}" />`,
       );
       expect(html.match(/rel="canonical"/g)).toHaveLength(1);
-      expect(html.match(/rel="alternate"/g)).toHaveLength(3);
+      expect(html.match(/rel="alternate"/g)).toHaveLength(4);
+      for (const hreflang of ['"ru"', '"kk"', '"en"', '"x-default"']) {
+        expect(html).toContain(`hreflang=${hreflang}`);
+      }
       expect(html).toContain(
         '<meta property="og:image" content="https://market.example/og-banner.png" />',
       );
@@ -346,7 +349,7 @@ describe("SEO-01 — document head manager", () => {
     ).toBe("https://market.example/og-banner.png");
     expect(
       document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
     expect(document.getElementById("seo-json-ld")).not.toBeNull();
   });
 
@@ -371,7 +374,7 @@ describe("SEO-01 — document head manager", () => {
     ).toBe("https://market.example/about");
     expect(
       document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
 
     applyDocumentSeo(
       resolveSeo({ pathname: "/", locale: "ru", messages: ru, siteUrl: SITE }),

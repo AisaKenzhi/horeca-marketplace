@@ -90,7 +90,7 @@ interface AppContextValue {
 const LOCALE_STORAGE_KEY = "horeca.locale";
 
 function isLocale(value: string | null): value is Locale {
-  return value === "ru" || value === "kk";
+  return value === "ru" || value === "kk" || value === "en";
 }
 
 function readStoredLocale(): Locale | null {

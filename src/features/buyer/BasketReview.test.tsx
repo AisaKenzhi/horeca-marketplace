@@ -265,4 +265,27 @@ describe("BasketReview — BUY-SCREENS-01 exact-version consent", () => {
     expect(screen.getByRole("link", { name: "Открыть каталог" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Отправить" })).not.toBeInTheDocument();
   });
+
+  it("renders held-group reasons from the active English catalogue", () => {
+    // LOC-02 regression: the seeded low-stock oil used to surface Russian prose
+    // inside the English review. The reason now comes from the message catalogue.
+    window.localStorage.setItem("horeca.locale", "en");
+    try {
+      const deltaLine = makeBasketLine("line-review-en-beta", offerBetaOil, 12);
+      const repo = makeRepo([deltaLine], {
+        suppliers: [supplierBeta],
+        offers: [offerBetaOil],
+      });
+      renderReview(repo);
+
+      const summary = within(
+        screen.getByRole("heading", { name: "Procurement contents" }).closest("aside")!,
+      );
+      expect(summary.getByText(/does not confirm a sufficient quantity/)).toBeVisible();
+      expect(summary.queryByText(/достаточное количество/)).not.toBeInTheDocument();
+      expect(summary.queryByText(/Поставщик «Дельта» —/)).toBeInTheDocument();
+    } finally {
+      window.localStorage.clear();
+    }
+  });
 });

@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from "react";
 
-export function HeroArt(): ReactNode {
+export function HeroArt({ tagline }: { tagline: string }): ReactNode {
   return (
     <svg className="food-art" viewBox="0 0 480 420" aria-hidden="true" focusable="false">
       <ellipse cx="257" cy="367" rx="155" ry="24" fill="#b8c7a452" />
@@ -35,7 +35,7 @@ export function HeroArt(): ReactNode {
           fill="#385640"
           textAnchor="middle"
         >
-          кофе
+          coffee
         </text>
         <path d="m22 88 13 0m-14 7 15 0" stroke="#b49b70" />
       </g>
@@ -66,6 +66,7 @@ export function HeroArt(): ReactNode {
         aspazo.
       </text>
       <text
+        className="hero-art-tagline"
         x="251"
         y="300"
         fill="#5a6449"
@@ -74,7 +75,7 @@ export function HeroArt(): ReactNode {
         letterSpacing="3"
         textAnchor="middle"
       >
-        ЗАКУПКИ ДЛЯ КУХНИ
+        {tagline}
       </text>
       <circle cx="118" cy="332" r="34" fill="#bb583a" />
       <path d="m119 297 6-15m-5 15-12-4m13 4 10-7" stroke="#476b42" strokeWidth="4" />

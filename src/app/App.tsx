@@ -112,6 +112,7 @@ function PublicLayout(): ReactNode {
             <NavLink to="/about" className="navlink">
               {chrome.howItWorks}
             </NavLink>
+            <LocaleSwitcher />
             <Link to="/account" className="btn btn-ghost">
               {chrome.login}
             </Link>
@@ -120,10 +121,11 @@ function PublicLayout(): ReactNode {
             </Link>
           </nav>
         </div>
-        <div className="public-demo-bar">
-          {DEMO_TOOLS_ENABLED ? <PersonaSwitcher /> : null}
-          <LocaleSwitcher />
-        </div>
+        {DEMO_TOOLS_ENABLED ? (
+          <div className="public-demo-bar">
+            <PersonaSwitcher />
+          </div>
+        ) : null}
       </header>
 
       <main id="main" className="public-main">
@@ -460,7 +462,8 @@ export function App(): ReactNode {
           element={
             // The account path is Russian-only in this slice. Mark the whole
             // subtree `lang="ru"` so assistive tech never reads Russian account
-            // controls with the Kazakh document language chosen on the demo.
+            // controls with the Kazakh or English document language chosen on
+            // the demo.
             <div lang="ru" className="account-lang-scope">
               <Suspense
                 fallback={

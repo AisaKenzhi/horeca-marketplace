@@ -81,10 +81,13 @@ async function clientNavigate(page: Page, path: string): Promise<void> {
 }
 
 async function switchLocale(page: Page, locale: string): Promise<void> {
-  const select = page.getByLabel("Язык интерфейса");
-  await select.selectOption(locale);
-  // The labelled select keeps one stable CSS hook after the locale changes.
-  await expect(page.locator(".locale-switcher select")).toHaveValue(locale);
+  const switcher = page.locator(".locale-switcher");
+  await switcher.locator(".locale-trigger").click();
+  await switcher.locator(`[data-locale="${locale}"]`).click();
+  await expect(switcher.locator(".locale-trigger")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
 }
 
 async function expectClean(page: Page, path: string): Promise<void> {

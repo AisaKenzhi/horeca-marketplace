@@ -6,10 +6,11 @@
  * been approved, so nothing here links to a real signup or a fake policy.
  */
 import type { ReactNode } from "react";
-import { defaultLocale, getMessages } from "@/app/i18n";
+import { useApp } from "@/app/store";
 
 export function AboutPage(): ReactNode {
-  const m = getMessages(defaultLocale()).about;
+  const { messages } = useApp();
+  const m = messages.about;
   return (
     <div className="landing">
       <section className="hero hero-solo" aria-labelledby="about-title">
@@ -26,7 +27,7 @@ export function AboutPage(): ReactNode {
       <section className="landing-section" aria-labelledby="about-faq">
         <div className="section-title">
           <div>
-            <h2 id="about-faq">Частые вопросы</h2>
+            <h2 id="about-faq">{m.faqTitle}</h2>
           </div>
         </div>
         <div className="faq-list">

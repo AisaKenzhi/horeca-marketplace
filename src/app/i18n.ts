@@ -2,23 +2,25 @@
  * UI message catalogue.
  *
  * All user-facing strings for the demo surfaces live here (LOC-01 moved the
- * remaining hard-coded Russian copy out of components). Russian is the default;
- * Kazakh is a real translation of the critical path, still pending a
- * native-speaker pass before a live pilot — it is never an alias of Russian.
+ * remaining hard-coded Russian copy out of components, LOC-02 added English).
+ * Russian is the default; Kazakh and English are real translations, still
+ * pending a native-speaker pass before a live pilot — neither is ever an alias
+ * of Russian.
  */
 
 import type { BuyerMessages } from "@/app/i18n/buyer";
-import { buyerKk, buyerRu } from "@/app/i18n/buyer";
+import { buyerEn, buyerKk, buyerRu } from "@/app/i18n/buyer";
 import type { SupplierMessages } from "@/app/i18n/supplier";
-import { supplierKk, supplierRu } from "@/app/i18n/supplier";
+import { supplierEn, supplierKk, supplierRu } from "@/app/i18n/supplier";
 import type { AdminMessages } from "@/app/i18n/admin";
-import { adminKk, adminRu } from "@/app/i18n/admin";
+import { adminEn, adminKk, adminRu } from "@/app/i18n/admin";
 import { kkBase } from "@/app/i18n/kk";
+import { enBase } from "@/app/i18n/en";
 import { PUBLIC_ROUTES, SITE_NAME } from "@/app/seoStatic";
 
-export type Locale = "ru" | "kk";
+export type Locale = "ru" | "kk" | "en";
 
-export const LOCALES: readonly Locale[] = ["ru", "kk"];
+export const LOCALES: readonly Locale[] = ["ru", "kk", "en"];
 
 export interface Messages {
   readonly app: {
@@ -114,6 +116,20 @@ export interface Messages {
     readonly noDeliveryKnown: string;
     readonly notOneBill: string;
     readonly blockers: string;
+    readonly blockerQuantityNotPositive: string;
+    readonly blockerBelowMoq: string;
+    readonly blockerStepMultiple: string;
+    readonly blockerArchived: string;
+    readonly blockerPriceUnknown: string;
+    readonly blockerPriceStale: string;
+    readonly blockerPriceChanged: string;
+    readonly blockerAvailabilityUnknown: string;
+    readonly blockerAvailabilityStale: string;
+    readonly blockerAvailabilityFreshnessUnknown: string;
+    readonly blockerAvailabilityNotInStock: string;
+    readonly blockerMinimumNotMet: string;
+    readonly blockerZoneNotCovered: string;
+    readonly blockerZoneUnknown: string;
     readonly amountToMinimumPrefix: string;
     readonly submitDisabledReason: string;
     readonly reviewCta: string;
@@ -443,7 +459,18 @@ export interface Messages {
     readonly heroLead: string;
     readonly ctaCatalog: string;
     readonly ctaHowItWorks: string;
+    readonly heroNote: string;
+    readonly floatBasketTitle: string;
+    readonly floatBasketSubtitle: string;
+    readonly floatBasketRows: readonly {
+      readonly label: string;
+      readonly note: string;
+    }[];
+    readonly floatBasketFooter: string;
+    readonly floatChangesTitle: string;
+    readonly floatChangesBody: string;
     readonly highlights: readonly { readonly title: string; readonly body: string }[];
+    readonly categoriesEyebrow: string;
     readonly categoriesTitle: string;
     readonly categoriesIntro: string;
     readonly categoryNames: readonly string[];
@@ -464,6 +491,16 @@ export interface Messages {
     readonly ctaRegister: string;
     readonly ctaCabinet: string;
     readonly heroNote: string;
+    readonly floatRequestsTitle: string;
+    readonly floatRequestsSubtitle: string;
+    readonly floatRequestRows: readonly {
+      readonly label: string;
+      readonly note: string;
+    }[];
+    readonly floatRequestsFooter: string;
+    readonly floatChangesTitle: string;
+    readonly floatChangesBody: string;
+    readonly valuesEyebrow: string;
     readonly valuesTitle: string;
     readonly values: readonly { readonly title: string; readonly body: string }[];
     readonly stepsTitle: string;
@@ -480,6 +517,7 @@ export interface Messages {
     readonly title: string;
     readonly titleAccent: string;
     readonly lead: string;
+    readonly faqTitle: string;
     readonly faq: readonly { readonly q: string; readonly a: string }[];
   };
   /**
@@ -530,6 +568,7 @@ export interface Messages {
     readonly languageLabel: string;
     readonly languageRu: string;
     readonly languageKk: string;
+    readonly languageEn: string;
     readonly brandTaglineFirst: string;
     readonly brandTaglineSecond: string;
   };
@@ -679,6 +718,24 @@ const ru: Messages = {
     noDeliveryKnown: "Итог указан без доставки: стоимость доставки не известна.",
     notOneBill: "Это не единый счёт: каждый поставщик — отдельный подзаказ.",
     blockers: "Проблемы, мешающие отправке",
+    blockerQuantityNotPositive: "Количество должно быть целым положительным числом.",
+    blockerBelowMoq: "Минимальный заказ по позиции: {moq}.",
+    blockerStepMultiple: "Количество должно быть кратно шагу {step}.",
+    blockerArchived: "Позиция больше не продаётся.",
+    blockerPriceUnknown: "Цена не указана.",
+    blockerPriceStale:
+      "Цена устарела и требует подтверждения: последняя известная {price}.",
+    blockerPriceChanged:
+      "Цена изменилась с момента добавления — подтвердите актуальную цену.",
+    blockerAvailabilityUnknown: "Наличие не указано и не считается подтверждённым.",
+    blockerAvailabilityStale: "Сведения о наличии устарели; наличие нужно уточнить.",
+    blockerAvailabilityFreshnessUnknown:
+      "Свежесть сведений о наличии не удалось проверить.",
+    blockerAvailabilityNotInStock:
+      "Доступность «{availability}» не подтверждает достаточное количество; требуется уточнение.",
+    blockerMinimumNotMet: "Не достигнут минимум поставщика: не хватает {amount}.",
+    blockerZoneNotCovered: "Поставщик не доставляет в выбранную зону ({zone}).",
+    blockerZoneUnknown: "Зона доставки не подтверждена поставщиком — нужно уточнить.",
     amountToMinimumPrefix: "До минимума поставщика осталось",
     submitDisabledReason: "Отправка недоступна, пока есть проблемы.",
     reviewCta: "Проверить закупку",
@@ -1011,6 +1068,16 @@ const ru: Messages = {
       "Соберите всё нужное в одном месте. Сравните фасовки, согласуйте условия и возвращайтесь к любимым закупкам.",
     ctaCatalog: "Перейти в каталог",
     ctaHowItWorks: "Как это работает",
+    heroNote: "Заявка — запрос условий, а не заказ.",
+    floatBasketTitle: "Закупка на неделю",
+    floatBasketSubtitle: "Список для вашей кухни",
+    floatBasketRows: [
+      { label: "Бакалея", note: "02 позиции" },
+      { label: "Кофе и напитки", note: "01 позиция" },
+    ],
+    floatBasketFooter: "Условия по каждому поставщику",
+    floatChangesTitle: "Изменения — по согласию",
+    floatChangesBody: "Вы видите, что и почему меняется",
     highlights: [
       {
         title: "Фасовка без сюрпризов",
@@ -1025,6 +1092,7 @@ const ru: Messages = {
         body: "С новой проверкой цен и наличия",
       },
     ],
+    categoriesEyebrow: "То, что нужно вашему делу",
     categoriesTitle: "От кухни до зала",
     categoriesIntro:
       "Начнём с товаров длительного хранения. Категории ниже показывают ассортимент.",
@@ -1066,6 +1134,16 @@ const ru: Messages = {
     ctaRegister: "Стать поставщиком",
     ctaCabinet: "Посмотреть кабинет",
     heroNote: "Заявка — запрос условий, а не заказ.",
+    floatRequestsTitle: "Заявки в одном месте",
+    floatRequestsSubtitle: "Свои подзаказы — без переписки",
+    floatRequestRows: [
+      { label: "Каталог", note: "публикация после проверки" },
+      { label: "Согласование", note: "версии и причины" },
+    ],
+    floatRequestsFooter: "Каждая заявка видна отдельно",
+    floatChangesTitle: "Изменения — по согласию",
+    floatChangesBody: "Покупатель решает по точной версии",
+    valuesEyebrow: "Каталог · заявки · редакции",
     valuesTitle: "Что получает поставщик",
     values: [
       {
@@ -1104,6 +1182,7 @@ const ru: Messages = {
     title: "Закупки — рабочий процесс. ",
     titleAccent: "Не набор обещаний.",
     lead: "Aspazo помогает собрать потребность заведения, сравнить предложения и явно согласовать изменения.",
+    faqTitle: "Частые вопросы",
     faq: [
       {
         q: "Кто продаёт и кто поставляет?",
@@ -1184,6 +1263,7 @@ const ru: Messages = {
     languageLabel: "Язык интерфейса",
     languageRu: "Русский",
     languageKk: "Қазақша",
+    languageEn: "English",
     brandTaglineFirst: "закупки",
     brandTaglineSecond: "для кухни",
   },
@@ -1227,6 +1307,12 @@ export const MESSAGES: Record<Locale, Messages> = {
     supplierScreens: supplierKk,
     adminScreens: adminKk,
   },
+  en: {
+    ...enBase,
+    buyerScreens: buyerEn,
+    supplierScreens: supplierEn,
+    adminScreens: adminEn,
+  },
 };
 
 export function getMessages(locale: Locale): Messages {
@@ -1235,5 +1321,5 @@ export function getMessages(locale: Locale): Messages {
 
 export function defaultLocale(): Locale {
   const env = import.meta.env.VITE_DEFAULT_LOCALE;
-  return env === "kk" ? "kk" : "ru";
+  return env === "kk" || env === "en" ? env : "ru";
 }

@@ -235,15 +235,89 @@ body {
   max-width: 16rem;
 }
 .locale-switcher {
+  position: relative;
   flex: none;
+}
+.locale-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.locale-trigger:hover {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.locale-trigger:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.flag {
+  display: block;
+  flex: none;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(20, 18, 14, 0.14);
+}
+.locale-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 172px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(20, 18, 14, 0.14);
+}
+.locale-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.locale-menu button:hover,
+.locale-menu button:focus-visible {
+  background: #f1ece1;
+  outline: none;
+}
+.locale-menu button[aria-selected="true"] {
+  font-weight: 600;
+}
+.locale-check {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--orange);
 }
 .workspace-header > .locale-switcher {
   order: 2;
   margin-left: 0;
-  max-width: 9rem;
 }
-.workspace-header > .locale-switcher select {
-  max-width: 9rem;
+.workspace-header .locale-trigger {
+  min-height: 38px;
+  font-size: 11px;
 }
 
 .app-main {
@@ -4410,4 +4484,32 @@ tr.suborder-item .pill-row {
 .auth-form .textlink-button:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
+}
+
+/* --- LOC-02: compact flag language control in the headers --- */
+@media (max-width: 900px) {
+  .public-links .locale-trigger {
+    padding: 0 8px;
+  }
+  .workspace-header .locale-trigger .locale-name {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .public-links .locale-trigger .locale-name {
+    display: none;
+  }
+  .public-links .locale-trigger {
+    min-height: 38px;
+    padding: 0 7px;
+  }
+  .locale-menu {
+    right: auto;
+    left: 0;
+  }
+}
+
+/* Hero bag wordmark: localized tagline, drawn uppercase like the brand lockup. */
+.hero-art-tagline {
+  text-transform: uppercase;
 }
