@@ -6,17 +6,29 @@ import { expectNoA11yViolations } from "./helpers/a11y";
  *
  * The demo locale is a local choice (persisted in browser storage); it is not a
  * server-side locale and it does not change any permission. These tests prove
- * that switching to Kazakh actually re-renders the public chrome and all three
- * workspace surfaces, that the choice survives a reload, and that the document
- * language follows it for assistive tech. Local synthetic data only.
+ * that switching to Kazakh or English actually re-renders the public chrome and
+ * the workspace surfaces, that the choice survives a reload, and that the
+ * document language follows it for assistive tech. Local synthetic data only.
  */
 
-async function switchPublicLocale(page: Page, locale: "ru" | "kk"): Promise<void> {
-  await page.locator(".public-demo-bar .locale-switcher select").selectOption(locale);
+type Locale = "ru" | "kk" | "en";
+
+/** The control is a flag trigger that opens a listbox of native language names. */
+async function switchLocale(
+  page: Page,
+  scope: ".public-links" | ".workspace-header",
+  locale: Locale,
+): Promise<void> {
+  await page.locator(`${scope} .locale-switcher .locale-trigger`).click();
+  await page.locator(`${scope} .locale-switcher [data-locale="${locale}"]`).click();
 }
 
-async function switchWorkspaceLocale(page: Page, locale: "ru" | "kk"): Promise<void> {
-  await page.locator(".workspace-header .locale-switcher select").selectOption(locale);
+async function switchPublicLocale(page: Page, locale: Locale): Promise<void> {
+  await switchLocale(page, ".public-links", locale);
+}
+
+async function switchWorkspaceLocale(page: Page, locale: Locale): Promise<void> {
+  await switchLocale(page, ".workspace-header", locale);
 }
 
 /** Switch to a demo persona by matching its visible option text. */
@@ -54,10 +66,43 @@ test("public pages switch to Kazakh, persist, and set the document language", as
   // The choice is a local preference and must survive a reload.
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "kk");
-  await expect(page.locator(".public-demo-bar .locale-switcher select")).toHaveValue(
-    "kk",
-  );
+  await expect(
+    page.locator(".public-links .locale-switcher .locale-trigger"),
+  ).toContainText("Қазақша");
   await expect(page.getByRole("link", { name: "Кіру" })).toBeVisible();
+});
+
+test("public pages and the workspace switch to English, persist, and update SEO", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await switchPublicLocale(page, "en");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(
+    page.locator(".public-footer").getByRole("link", { name: "About" }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(/procurement for businesses/i);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
+    "content",
+    "en_US",
+  );
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.locator(".public-links .locale-switcher .locale-trigger"),
+  ).toContainText("English");
+
+  await page.goto("/catalog");
+  await expect(page.locator(".role-label")).toHaveText("BUYER WORKSPACE");
+  await expect(page.locator("a:visible", { hasText: "Basket" }).first()).toBeVisible();
+
+  // Switching back in-place restores Russian without a reload.
+  await switchWorkspaceLocale(page, "ru");
+  await expect(page.locator(".role-label")).toHaveText("КАБИНЕТ ПОКУПАТЕЛЯ");
 });
 
 test("Russian-only account path is marked lang=ru while the demo stays Kazakh", async ({

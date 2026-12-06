@@ -81,3 +81,56 @@ describe("kk is a real translation, not an alias of ru", () => {
     expect(kk.about.lead).not.toMatch(/конвертац|FX|курс/i);
   });
 });
+
+/**
+ * LOC-02: English is a real third catalogue, not a copy of Russian. The
+ * structural parity check fails if any locale is missing a key or an array
+ * item, and the content checks fail if English drifts back to Russian or
+ * starts claiming a live service.
+ */
+function keyPaths(value: unknown, prefix = ""): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => keyPaths(item, `${prefix}[${index}]`));
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
+      keyPaths(child, prefix === "" ? key : `${prefix}.${key}`),
+    );
+  }
+  return [prefix];
+}
+
+describe("en is a complete, real translation", () => {
+  it.each(["kk", "en"] as const)("%s has the same key structure as ru", (locale) => {
+    expect(keyPaths(MESSAGES[locale])).toEqual(keyPaths(MESSAGES.ru));
+  });
+
+  it("translates navigation, shell and critical paths", () => {
+    const en = MESSAGES.en;
+    expect(en.nav.basket).toBe("Basket");
+    expect(en.nav.catalog).toBe("Catalog");
+    expect(en.shell.roleBuyer).toBe("BUYER WORKSPACE");
+    expect(en.catalog.heading).toMatch(/kitchen/i);
+    expect(en.review.notAPayment).toMatch(/not an amount due/i);
+    expect(en.statuses.fulfillment).toBe("Fulfilment");
+    expect(en.format.units.piece).toBe("pc");
+    expect(en.landing.heroNote).toMatch(/not an order/i);
+    expect(en.about.faqTitle).toBe("Frequently asked questions");
+  });
+
+  it("keeps English free of Russian and of demo/prototype claims", () => {
+    const enJson = JSON.stringify(MESSAGES.en);
+    expect(enJson).not.toMatch(/[А-Яа-яЁё]/);
+    expect(enJson.toLowerCase()).not.toMatch(
+      /\b(demo|prototype|beta|concept|synthetic|fictional)\b/,
+    );
+    expect(enJson).not.toMatch(/local contour|working environment|example data/i);
+  });
+
+  it("keeps the honest boundaries in English", () => {
+    const en = MESSAGES.en;
+    expect(en.about.faq[1]!.a).toMatch(/not connected/i);
+    expect(en.review.notAPayment).toMatch(/not an amount due/i);
+    expect(en.app.demoBanner).toMatch(/not sent/i);
+  });
+});

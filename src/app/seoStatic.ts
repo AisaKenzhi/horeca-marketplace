@@ -254,7 +254,7 @@ export function renderPublicPageHtml(
     '<meta name="robots" content="index, follow" />',
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
   );
-  for (const hreflang of ["ru", "kk", "x-default"]) {
+  for (const hreflang of ["ru", "kk", "en", "x-default"]) {
     tags.push(
       `<link rel="alternate" hreflang="${hreflang}" href="${escapeHtml(canonical)}" />`,
     );

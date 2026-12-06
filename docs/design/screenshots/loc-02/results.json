@@ -1,0 +1,136 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-06T19:34:50.104Z",
+  "screens": {
+    "landingRu": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "ogLocale": "ru_RU",
+      "hreflangCount": 4,
+      "switcher": "Язык интерфейса\nРусский",
+      "roleLabel": null,
+      "navLabels": []
+    },
+    "landingKk": {
+      "htmlLang": "kk",
+      "title": "Aspazo — мекемелер үшін сатып алу",
+      "ogLocale": "kk_KZ",
+      "hreflangCount": 4,
+      "switcher": "Интерфейс тілі\nҚазақша",
+      "roleLabel": null,
+      "navLabels": [],
+      "footer": "Қазақстан мекемелері үшін B2B сатып алу.\n\nЖоба туралы\nЖеткізушілерге\nЕрежелер және құпиялылық\nҚазақстан · KK"
+    },
+    "landingEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": "en_US",
+      "hreflangCount": 4,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": null,
+      "navLabels": [],
+      "loginLink": "Sign in",
+      "footer": "B2B procurement for businesses in Kazakhstan.\n\nAbout\nFor suppliers\nRules and privacy\nKazakhstan · EN"
+    },
+    "aboutEn": {
+      "htmlLang": "en",
+      "title": "How procurement works — Aspazo",
+      "ogLocale": "en_US",
+      "hreflangCount": 4,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": null,
+      "navLabels": []
+    },
+    "forSuppliersEn": {
+      "htmlLang": "en",
+      "title": "For HoReCa suppliers — Aspazo",
+      "ogLocale": "en_US",
+      "hreflangCount": 4,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": null,
+      "navLabels": []
+    },
+    "buyerCatalogEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": null,
+      "hreflangCount": 0,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": "BUYER WORKSPACE",
+      "navLabels": [
+        "Catalog",
+        "Basket",
+        "18",
+        "Procurements",
+        "Procurement lists",
+        "Documents",
+        "Notifications",
+        "Organization"
+      ]
+    },
+    "supplierOverviewEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": null,
+      "hreflangCount": 0,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": "SUPPLIER WORKSPACE",
+      "navLabels": [
+        "Overview",
+        "Requests",
+        "My catalog",
+        "Import",
+        "Terms and zones",
+        "Profile"
+      ]
+    },
+    "adminGateEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": null,
+      "hreflangCount": 0,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": "OPERATOR WORKSPACE",
+      "navLabels": [
+        "Overview",
+        "Organizations",
+        "Catalog",
+        "Requests",
+        "Cases",
+        "Notifications",
+        "Audit log",
+        "Gates",
+        "Observability"
+      ]
+    },
+    "mobileLandingEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": "en_US",
+      "hreflangCount": 4,
+      "switcher": "Interface language",
+      "roleLabel": null,
+      "navLabels": []
+    },
+    "mobileCatalogEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": null,
+      "hreflangCount": 0,
+      "switcher": "Interface language",
+      "roleLabel": "BUYER WORKSPACE",
+      "navLabels": [
+        "Catalog",
+        "Basket",
+        "18",
+        "Procurements",
+        "Procurement lists",
+        "Documents",
+        "Notifications",
+        "Organization"
+      ]
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

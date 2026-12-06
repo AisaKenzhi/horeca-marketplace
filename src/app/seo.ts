@@ -100,7 +100,7 @@ export function resolveSeo(input: {
     canonical: indexable ? absoluteUrl(siteUrl, path) : null,
     locale,
     htmlLang: locale,
-    ogLocale: locale === "kk" ? "kk_KZ" : "ru_RU",
+    ogLocale: locale === "kk" ? "kk_KZ" : locale === "en" ? "en_US" : "ru_RU",
     siteName: input.messages.seo.siteName,
     imageUrl: absoluteUrl(siteUrl, OG_IMAGE_PATH),
     jsonLd: indexable && path === "/" ? buildJsonLd(siteUrl, locale) : null,
@@ -169,7 +169,7 @@ export function applyDocumentSeo(descriptor: SeoDescriptor): void {
 
   if (descriptor.indexable && descriptor.canonical) {
     upsertLink("canonical", descriptor.canonical);
-    for (const hreflang of ["ru", "kk", "x-default"]) {
+    for (const hreflang of ["ru", "kk", "en", "x-default"]) {
       upsertLink("alternate", descriptor.canonical, hreflang);
     }
 

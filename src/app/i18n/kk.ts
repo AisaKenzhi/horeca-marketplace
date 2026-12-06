@@ -442,6 +442,16 @@ export const kkBase: SharedMessages = {
       "Қажеттінің бәрін бір жерден жинаңыз. Қаптамаларды салыстырыңыз, шарттарды келісіңіз және сүйікті сатып алуларыңызға оралыңыз.",
     ctaCatalog: "Каталогқа өту",
     ctaHowItWorks: "Бұл қалай жұмыс істейді",
+    heroNote: "Өтінім — шарттарға сұрау, тапсырыс емес.",
+    floatBasketTitle: "Апталық сатып алу",
+    floatBasketSubtitle: "Ас үйіңізге арналған тізім",
+    floatBasketRows: [
+      { label: "Бакалея", note: "02 позиция" },
+      { label: "Кофе және сусындар", note: "01 позиция" },
+    ],
+    floatBasketFooter: "Әр жеткізуші бойынша шарттар",
+    floatChangesTitle: "Өзгерістер — келісіммен",
+    floatChangesBody: "Не және неге өзгеретінін көресіз",
     highlights: [
       {
         title: "Қаптама — тосынсыз",
@@ -456,6 +466,7 @@ export const kkBase: SharedMessages = {
         body: "Бағалар мен қолжетімділікті жаңа тексерумен",
       },
     ],
+    categoriesEyebrow: "Ісіңізге қажет нәрсе",
     categoriesTitle: "Ас үйден залға дейін",
     categoriesIntro:
       "Ұзақ сақталатын тауарлардан бастайық. Төмендегі санаттар ассортиментті көрсетеді.",
@@ -497,6 +508,16 @@ export const kkBase: SharedMessages = {
     ctaRegister: "Жеткізуші болу",
     ctaCabinet: "Кабинетті көру",
     heroNote: "Өтінім — шарттарға сұрау, тапсырыс емес.",
+    floatRequestsTitle: "Өтінімдер бір жерде",
+    floatRequestsSubtitle: "Өз қосалқы тапсырыстарыңыз — хат-хабарсыз",
+    floatRequestRows: [
+      { label: "Каталог", note: "тексеруден кейін жариялау" },
+      { label: "Келісу", note: "нұсқалар мен себептер" },
+    ],
+    floatRequestsFooter: "Әр өтінім бөлек көрінеді",
+    floatChangesTitle: "Өзгерістер — келісіммен",
+    floatChangesBody: "Сатып алушы нақты нұсқа бойынша шешеді",
+    valuesEyebrow: "Каталог · өтінімдер · редакциялар",
     valuesTitle: "Жеткізуші не алады",
     values: [
       {
@@ -535,6 +556,7 @@ export const kkBase: SharedMessages = {
     title: "Сатып алу — жұмыс процесі. ",
     titleAccent: "Уәделер жиынтығы емес.",
     lead: "Aspazo мекеме қажеттілігін жинауға, ұсыныстарды салыстыруға және өзгерістерді ашық келісуге көмектеседі.",
+    faqTitle: "Жиі қойылатын сұрақтар",
     faq: [
       {
         q: "Кім сатады және кім жеткізеді?",
@@ -615,6 +637,7 @@ export const kkBase: SharedMessages = {
     languageLabel: "Интерфейс тілі",
     languageRu: "Орысша",
     languageKk: "Қазақша",
+    languageEn: "Ағылшынша",
     brandTaglineFirst: "сатып алу",
     brandTaglineSecond: "ас үй үшін",
   },

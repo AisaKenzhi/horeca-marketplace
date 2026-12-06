@@ -4,6 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultLocale, getMessages } from "@/app/i18n";
+import { AppProvider } from "@/app/store";
 import { AboutPage } from "./AboutPage";
 
 afterEach(() => cleanup());
@@ -11,9 +12,11 @@ afterEach(() => cleanup());
 describe("about disclosure page (Product Ready layout)", () => {
   it("holds the full honest statement away from the working screens", () => {
     render(
-      <MemoryRouter>
-        <AboutPage />
-      </MemoryRouter>,
+      <AppProvider>
+        <MemoryRouter>
+          <AboutPage />
+        </MemoryRouter>
+      </AppProvider>,
     );
     const m = getMessages(defaultLocale()).about;
 

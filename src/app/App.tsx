@@ -112,6 +112,7 @@ function PublicLayout(): ReactNode {
             <NavLink to="/about" className="navlink">
               {chrome.howItWorks}
             </NavLink>
+            <LocaleSwitcher />
             <Link to="/account" className="btn btn-ghost">
               {chrome.login}
             </Link>
@@ -120,10 +121,11 @@ function PublicLayout(): ReactNode {
             </Link>
           </nav>
         </div>
-        <div className="public-demo-bar">
-          {DEMO_TOOLS_ENABLED ? <PersonaSwitcher /> : null}
-          <LocaleSwitcher />
-        </div>
+        {DEMO_TOOLS_ENABLED ? (
+          <div className="public-demo-bar">
+            <PersonaSwitcher />
+          </div>
+        ) : null}
       </header>
 
       <main id="main" className="public-main">

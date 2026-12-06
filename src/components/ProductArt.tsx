@@ -42,7 +42,7 @@ export function ProductArt({
             textAnchor="middle"
             letterSpacing="1"
           >
-            РИС
+            RICE
           </text>
         </>
       ) : null}
@@ -58,7 +58,7 @@ export function ProductArt({
           <rect x="42" y="72" width="46" height="52" fill="#f7efd4" />
           <path d="M65 86c-10-12-21 6 0 20 21-14 10-32 0-20z" fill="#c4a23e" />
           <text x="65" y="118" fontSize="7" fill="#3b5035" textAnchor="middle">
-            МАСЛО
+            OIL
           </text>
           <path d="M78 40v16h9" fill="none" stroke="#ecd08c" strokeWidth="4" />
         </>
@@ -77,7 +77,7 @@ export function ProductArt({
             textAnchor="middle"
             letterSpacing="1"
           >
-            БЛЕНД
+            BLEND
           </text>
           <ellipse
             cx="67"
@@ -89,7 +89,7 @@ export function ProductArt({
           />
           <path d="M72 78l-9 20" stroke="#e8d5b3" />
           <text x="67" y="108" fontSize="5" fill="#294433" textAnchor="middle">
-            КОФЕ
+            COFFEE
           </text>
         </>
       ) : null}
@@ -107,7 +107,7 @@ export function ProductArt({
             textAnchor="middle"
             transform="rotate(-15 66 96)"
           >
-            SALFETKA
+            NAPKINS
           </text>
         </>
       ) : null}
@@ -121,7 +121,7 @@ export function ProductArt({
             fill="#b3543c"
           />
           <text x="65" y="112" fontSize="7" fill="#7a4a3a" textAnchor="middle">
-            МЯСО
+            MEAT
           </text>
         </>
       ) : null}

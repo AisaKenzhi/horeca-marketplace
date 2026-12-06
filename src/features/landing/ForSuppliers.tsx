@@ -7,7 +7,7 @@
  * a separate server-side decision.
  */
 import type { ReactNode } from "react";
-import { defaultLocale, getMessages } from "@/app/i18n";
+import { useApp } from "@/app/store";
 import { ButtonLink } from "@/components/primitives";
 import { Icon } from "@/components/icons";
 import { HeroArt } from "@/components/HeroArt";
@@ -15,7 +15,7 @@ import { HeroArt } from "@/components/HeroArt";
 const VALUE_ICONS = ["box", "shield", "refresh"] as const;
 
 export function ForSuppliers(): ReactNode {
-  const messages = getMessages(defaultLocale());
+  const { messages } = useApp();
   const m = messages.forSuppliers;
 
   return (
@@ -41,27 +41,27 @@ export function ForSuppliers(): ReactNode {
         </div>
 
         <div className="hero-art" aria-hidden="true">
-          <HeroArt />
+          <HeroArt
+            tagline={`${messages.shell.brandTaglineFirst} ${messages.shell.brandTaglineSecond}`}
+          />
           <div className="floatcard top">
             <div className="topline">
               <span className="circle-icon">
                 <Icon name="lists" size={15} />
               </span>
               <div>
-                <strong>Заявки в одном месте</strong>
-                <p>Свои подзаказы — без переписки</p>
+                <strong>{m.floatRequestsTitle}</strong>
+                <p>{m.floatRequestsSubtitle}</p>
               </div>
             </div>
-            <div className="mini-row">
-              <span>Каталог</span>
-              <span>публикация после проверки</span>
-            </div>
-            <div className="mini-row">
-              <span>Согласование</span>
-              <span>версии и причины</span>
-            </div>
+            {m.floatRequestRows.map((row) => (
+              <div className="mini-row" key={row.label}>
+                <span>{row.label}</span>
+                <span>{row.note}</span>
+              </div>
+            ))}
             <div className="progress-track" />
-            <p>Каждая заявка видна отдельно</p>
+            <p>{m.floatRequestsFooter}</p>
           </div>
           <div className="floatcard bottom">
             <div className="topline">
@@ -69,8 +69,8 @@ export function ForSuppliers(): ReactNode {
                 <Icon name="check" size={16} />
               </span>
               <div>
-                <strong>Изменения — по согласию</strong>
-                <p>Покупатель решает по точной версии</p>
+                <strong>{m.floatChangesTitle}</strong>
+                <p>{m.floatChangesBody}</p>
               </div>
             </div>
           </div>
@@ -80,7 +80,7 @@ export function ForSuppliers(): ReactNode {
       <section className="landing-section" aria-labelledby="suppliers-values">
         <div className="section-title">
           <div>
-            <p className="eyebrow">Каталог · заявки · редакции</p>
+            <p className="eyebrow">{m.valuesEyebrow}</p>
             <h2 id="suppliers-values">{m.valuesTitle}</h2>
           </div>
         </div>

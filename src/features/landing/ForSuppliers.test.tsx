@@ -4,6 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultLocale, getMessages } from "@/app/i18n";
+import { AppProvider } from "@/app/store";
 import { ForSuppliers } from "./ForSuppliers";
 
 afterEach(() => cleanup());
@@ -12,9 +13,11 @@ describe("public supplier page (Product Ready layout)", () => {
   it("shows the supplier hero with a role-intent registration CTA", () => {
     const m = getMessages(defaultLocale()).forSuppliers;
     render(
-      <MemoryRouter>
-        <ForSuppliers />
-      </MemoryRouter>,
+      <AppProvider>
+        <MemoryRouter>
+          <ForSuppliers />
+        </MemoryRouter>
+      </AppProvider>,
     );
 
     // The hero states the supplier value; the primary CTA is registration
@@ -39,9 +42,11 @@ describe("public supplier page (Product Ready layout)", () => {
   it("keeps the honest steps and limits: registration is not moderation", () => {
     const m = getMessages(defaultLocale()).forSuppliers;
     render(
-      <MemoryRouter>
-        <ForSuppliers />
-      </MemoryRouter>,
+      <AppProvider>
+        <MemoryRouter>
+          <ForSuppliers />
+        </MemoryRouter>
+      </AppProvider>,
     );
 
     const steps = screen.getByRole("region", { name: m.stepsTitle });
