@@ -386,7 +386,7 @@ export const REASON_LABELS: Readonly<Record<ReasonCode, string>> = {
 };
 
 export const ALERT_LABELS: Readonly<Record<AlertRule, string>> = {
-  required_unavailable: "Обязательный контур недоступен",
-  required_degraded: "Обязательный контур ограничен",
+  required_unavailable: "Обязательный сервис недоступен",
+  required_degraded: "Обязательный сервис ограничен",
   observation_stale: "Наблюдение устарело",
 };

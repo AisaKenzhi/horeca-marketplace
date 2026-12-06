@@ -261,7 +261,6 @@ export interface SupplierMessages {
     readonly offersInCatalog: string;
     readonly notEditableNote: string;
     readonly zonesHeading: string;
-    readonly examplesOnly: string;
     readonly emptyZones: string;
     readonly coverageDemo: string;
     readonly declared: string;
@@ -633,9 +632,8 @@ export const supplierRu: SupplierMessages = {
     notEditableNote:
       "Изменение условий не подключено. Минимум группы и стоимость доставки остаются разными полями.",
     zonesHeading: "Зоны покрытия",
-    examplesOnly: "Только примеры",
     emptyZones: "Зоны покрытия не указаны: доставка не определена.",
-    coverageDemo: "Покрытие заявлено в примере",
+    coverageDemo: "Покрытие заявлено поставщиком",
     declared: "Заявлено",
     coverageNote:
       "Точный адрес не заменяется названием города. Смена точки у покупателя требует новой проверки покрытия.",
@@ -1010,9 +1008,8 @@ export const supplierKk: SupplierMessages = {
     notEditableNote:
       "Шарттарды өзгерту қосылмаған. Топ минимумы мен жеткізу құны бөлек өрістер болып қалады.",
     zonesHeading: "Қамту аймақтары",
-    examplesOnly: "Тек мысалдар",
     emptyZones: "Қамту аймақтары көрсетілмеген: жеткізу анықталмаған.",
-    coverageDemo: "Қамту мысалда мәлімделген",
+    coverageDemo: "Қамту жеткізушімен мәлімделген",
     declared: "Мәлімделді",
     coverageNote:
       "Нақты мекенжай қала атауымен алмастырылмайды. Сатып алушыдағы нүктені ауыстыру қамтуды қайта тексеруді талап етеді.",

@@ -774,9 +774,7 @@ async function installAccountMocks(
 
 async function signInAccount(page: Page): Promise<void> {
   await page.goto("/account");
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
   await page.getByLabel("Email").fill(ACCOUNT_EMAIL);
   await page.getByLabel("Пароль").fill("synthetic-e2e-password");
   await page.getByRole("button", { name: "Войти" }).last().click();
@@ -1171,7 +1169,7 @@ test("platform admin workspace is read-only and records a synthetic decision", a
 
   await clientNavigate(page, "/admin/health");
   await expect(page.getByRole("heading", { name: "Наблюдаемость" })).toBeVisible();
-  await expect(page.getByText("Состояние локального контура")).toBeVisible();
+  await expect(page.getByText("Состояние локального сервиса")).toBeVisible();
   await expect(page.getByText("Локальных предупреждений нет.")).toBeVisible();
   const log = page.getByLabel("Редактированные события локального журнала");
   await expect(log).toContainText("health.auth");
@@ -1191,7 +1189,7 @@ test("observability rehearses a local data failure without leaking details", asy
 
   await expect(page.getByRole("heading", { name: "Наблюдаемость" })).toBeVisible();
   await expect(page.getByText("Критично").first()).toBeVisible();
-  await expect(page.getByText("Обязательный контур недоступен")).toBeVisible();
+  await expect(page.getByText("Обязательный сервис недоступен")).toBeVisible();
   await expect(page.getByText("Локальный запрос данных не выполнен")).toBeVisible();
   const log = page.getByLabel("Редактированные события локального журнала");
   await expect(log).toContainText("health.data");
@@ -1271,9 +1269,7 @@ test("mobile 320px reflow, menu keyboard, focus return and alert stay intact", a
     return { status: 401, body: { message: "Missing authorization header" } };
   });
   await (await findCta(page, /Войти/)).click();
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
   await page.getByRole("button", { name: "Создать аккаунт" }).click();
   const client = await roleOption(page, "Я клиент");
   const supplier = await roleOption(page, "Я поставщик");
@@ -1441,7 +1437,5 @@ test("full disclosure lives on /about, not on working screens", async ({ page })
     page.getByText(/Оплата и доставка в сервисе пока не подключены/),
   ).toBeVisible();
   await page.getByText("Какие товары доступны?").click();
-  await expect(
-    page.getByText(/Показаны примеры товаров длительного хранения/),
-  ).toBeVisible();
+  await expect(page.getByText(/Показаны товары длительного хранения/)).toBeVisible();
 });

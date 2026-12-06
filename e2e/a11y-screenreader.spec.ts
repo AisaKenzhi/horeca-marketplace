@@ -239,7 +239,7 @@ function roleWord(step: FocusStep): RegExp | null {
  * Lower-case, punctuation-free form used on both sides of the announcement
  * comparison: Orca and the DOM can differ in dots, commas and quotes, and
  * comparing raw strings would produce false defects (for example the brand
- * name "horeca. ЗАКУПКИ…").
+ * name "Aspazo").
  */
 function normalizeSpeech(text: string): string {
   return text

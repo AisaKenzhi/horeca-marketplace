@@ -130,7 +130,6 @@ export function SupplierConditions(): ReactNode {
             <h2 className="card-title" id="supplier-zones-heading">
               {conditions.zonesHeading}
             </h2>
-            <StatusBadge label={conditions.examplesOnly} tone="demo" />
           </div>
           {supplier.deliveryZones.length === 0 ? (
             <EmptyState message={conditions.emptyZones} />

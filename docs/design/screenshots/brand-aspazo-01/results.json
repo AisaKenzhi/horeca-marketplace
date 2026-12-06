@@ -1,0 +1,146 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-06T12:57:21.750Z",
+  "screens": {
+    "1440-landing": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/",
+      "favicon": "/favicon.svg"
+    },
+    "1440-about": {
+      "htmlLang": "ru",
+      "title": "Как устроены закупки — Aspazo",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about",
+      "favicon": "/favicon.svg"
+    },
+    "1440-for-suppliers": {
+      "htmlLang": "ru",
+      "title": "Поставщикам HoReCa — Aspazo",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers",
+      "favicon": "/favicon.svg"
+    },
+    "1440-catalog": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "1440-settings": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "1440-supplier-overview": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "1440-supplier-profile": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "1440-admin-gate": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "390-landing": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/",
+      "favicon": "/favicon.svg"
+    },
+    "390-about": {
+      "htmlLang": "ru",
+      "title": "Как устроены закупки — Aspazo",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about",
+      "favicon": "/favicon.svg"
+    },
+    "390-for-suppliers": {
+      "htmlLang": "ru",
+      "title": "Поставщикам HoReCa — Aspazo",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers",
+      "favicon": "/favicon.svg"
+    },
+    "390-catalog": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "390-settings": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "390-supplier-overview": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "390-supplier-profile": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    },
+    "390-admin-gate": {
+      "htmlLang": "ru",
+      "title": "Aspazo — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "favicon": "/favicon.svg"
+    }
+  },
+  "rawRoutes": {
+    "/": {
+      "status": 200,
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/",
+      "title": "Aspazo — закупки для заведений"
+    },
+    "/about": {
+      "status": 200,
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about",
+      "title": "Как устроены закупки — Aspazo"
+    },
+    "/for-suppliers": {
+      "status": 200,
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers",
+      "title": "Поставщикам HoReCa — Aspazo"
+    },
+    "/catalog": {
+      "status": 200,
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "title": "Aspazo"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

@@ -17,7 +17,7 @@
 /** Honest local default. Deployments set VITE_SITE_URL to their real origin. */
 export const DEFAULT_SITE_URL = "http://localhost:4173";
 
-export const SITE_NAME = "HoReCa Marketplace";
+export const SITE_NAME = "Aspazo";
 
 export interface PublicRoute {
   readonly path: string;
@@ -32,21 +32,21 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   {
     path: "/",
     priority: "1.0",
-    title: "HoReCa Marketplace — закупки для заведений",
+    title: "Aspazo — закупки для заведений",
     description:
       "B2B-закупки для кафе, ресторанов и отелей: каталог, сравнение фасовок и согласование условий.",
   },
   {
     path: "/about",
     priority: "0.8",
-    title: "Как устроены закупки — HoReCa Marketplace",
+    title: "Как устроены закупки — Aspazo",
     description:
-      "Как HoReCa собирает потребность заведения, сравнивает предложения и явно согласует изменения. Честные границы интерфейса.",
+      "Как Aspazo собирает потребность заведения, сравнивает предложения и явно согласует изменения. Честные границы интерфейса.",
   },
   {
     path: "/for-suppliers",
     priority: "0.8",
-    title: "Поставщикам HoReCa — HoReCa Marketplace",
+    title: "Поставщикам HoReCa — Aspazo",
     description:
       "Каталог, заявки и согласование условий для поставщиков HoReCa в одном рабочем пространстве.",
   },

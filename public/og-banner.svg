@@ -1,35 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="HoReCa Marketplace — закупки для заведений">
-  <rect width="1200" height="630" fill="#f6f3ea" />
-  <rect x="0" y="0" width="1200" height="14" fill="#1f4d3a" />
-  <g transform="translate(80 96)">
-    <rect width="88" height="88" rx="20" fill="#1f4d3a" />
-    <path
-      d="M20 72c0-26 18-44 47-47 3 29-11 47-34 47M20 72c8-15 21-24 36-29"
-      fill="none"
-      stroke="#f4f1e8"
-      stroke-width="6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <text x="112" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="44" fill="#1f2a24">
-      horeca
-      <tspan fill="#1f4d3a">.</tspan>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Aspazo — закупки для заведений">
+  <rect width="1200" height="630" fill="#f5f4ef" />
+  <rect x="0" y="0" width="1200" height="14" fill="#284e3a" />
+  <g transform="translate(80 88)">
+    <rect width="112" height="112" rx="28" fill="#284e3a" />
+    <g transform="translate(0 0) scale(0.9333)">
+      <path d="M61 54 C46 47 44 30 58 18 C70 28 72 44 61 54 Z" fill="#a9c28a" />
+      <path d="M61 54 C60 42 59 34 58 24" fill="none" stroke="#7fa265" stroke-width="1.6" stroke-linecap="round" />
+      <path d="M74 50 C72 40 80 33 90 34 C90 44 84 50 74 50 Z" fill="#7fa265" />
+      <rect x="20" y="58" width="80" height="9" rx="4.5" fill="#f5f4ef" />
+      <path d="M28 67 H92 C92 86 78 98 60 98 C42 98 28 86 28 67 Z" fill="#f5f4ef" />
+      <circle cx="60" cy="81" r="5" fill="#af4628" />
+    </g>
+    <text x="140" y="68" font-family="C059, 'Noto Serif', Georgia, serif" font-size="68" fill="#243e32" letter-spacing="-1.5">
+      aspazo<tspan fill="#af4628">.</tspan>
     </text>
-    <text x="112" y="92" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5c6a61">
-      Marketplace
+    <text x="144" y="96" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#637168" letter-spacing="4.5">
+      ЗАКУПКИ ДЛЯ КУХНИ
     </text>
   </g>
-  <text x="80" y="330" font-family="Georgia, 'Times New Roman', serif" font-size="64" fill="#1f2a24">
+  <text x="80" y="330" font-family="C059, 'Noto Serif', Georgia, serif" font-size="64" fill="#243e32">
     Закупки для кафе,
   </text>
-  <text x="80" y="410" font-family="Georgia, 'Times New Roman', serif" font-size="64" fill="#1f2a24">
+  <text x="80" y="410" font-family="C059, 'Noto Serif', Georgia, serif" font-size="64" fill="#243e32">
     ресторанов и отелей
   </text>
-  <text x="80" y="482" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#5c6a61">
+  <text x="80" y="482" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#637168">
     Каталог, сравнение фасовок и согласование условий
   </text>
-  <rect x="80" y="530" width="1040" height="2" fill="#d8d2c2" />
-  <text x="80" y="576" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#5c6a61">
+  <rect x="80" y="530" width="1040" height="2" fill="#dce1d8" />
+  <text x="80" y="576" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#637168">
     B2B HoReCa · Казахстан
   </text>
 </svg>

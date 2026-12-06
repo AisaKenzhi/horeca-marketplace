@@ -515,9 +515,7 @@ test("replaying after an ambiguous response returns the same persisted request",
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(
-    page
-      .getByRole("alert")
-      .filter({ hasText: "Не удалось связаться с рабочим контуром" }),
+    page.getByRole("alert").filter({ hasText: "Не удалось связаться с сервисом" }),
   ).toBeVisible();
   expect(procurementRequests).toHaveLength(1);
 
