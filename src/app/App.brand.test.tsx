@@ -28,8 +28,9 @@ describe("brand — UI-POLISH-01 sidebar tagline", () => {
     const sidebar = document.getElementById("workspace-sidebar");
     expect(sidebar).not.toBeNull();
     expect(
-      within(sidebar as HTMLElement).getByText("horeca", { exact: false }),
+      within(sidebar as HTMLElement).getByText("aspazo", { exact: false }),
     ).toBeTruthy();
+    expect(sidebar?.querySelector(".brand-mark svg")).not.toBeNull();
     expect(sidebar?.querySelector(".brand-tagline")).toBeNull();
   });
 
@@ -38,6 +39,7 @@ describe("brand — UI-POLISH-01 sidebar tagline", () => {
 
     const tagline = document.querySelector(".public-header .brand-tagline");
     expect(tagline).not.toBeNull();
-    expect(tagline?.textContent).toContain("для вашего дела");
+    expect(tagline?.textContent).toContain("для кухни");
+    expect(document.querySelector(".public-header .brand-mark svg")).not.toBeNull();
   });
 });

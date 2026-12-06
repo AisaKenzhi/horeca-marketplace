@@ -200,7 +200,7 @@ export const buyerRu: BuyerMessages = {
     freeBecauseThreshold: "бесплатно (достигнут порог)",
     insufficientRights: "Недостаточно прав для этой роли",
     roleCannotSubmit: "Ваша роль не может отправлять закупки (только просмотр/приёмка).",
-    locationMetaSuffix: "адрес примера, не реальное место",
+    locationMetaSuffix: "не реальное место",
     locationNotSpecified: "точка не указана",
     positionColumn: "Позиция",
     addedToBasket: "Позиция добавлена в корзину.",
@@ -230,7 +230,7 @@ export const buyerRu: BuyerMessages = {
     locationGroup: "Точка получения",
     locationNotChosen: "Точка не выбрана",
     coverageNote: "Покрытие и стоимость доставки проверяются в корзине.",
-    resultsSuffix: "предложений · примеры",
+    resultsSuffix: "предложений",
     empty: "Ничего не нашли — попробуйте другое название или сбросьте фильтры.",
     resetFilters: "Сбросить фильтры",
   },
@@ -281,7 +281,7 @@ export const buyerRu: BuyerMessages = {
     positionUnavailableTemplate: "позиция {id} недоступна",
   },
   procurement: {
-    eyebrow: "Закупки · локальный пример",
+    eyebrow: "Закупки",
     parentEyebrow: "Закупка",
     empty: "Закупок пока нет. Соберите корзину и отправьте её.",
     dateUnknown: "дата неизвестна",
@@ -300,7 +300,7 @@ export const buyerRu: BuyerMessages = {
   procurementDetail: {
     notFound: "Закупка не найдена или недоступна.",
     timelineSubmitted: "Заявка отправлена",
-    localExample: "локальный пример",
+    localExample: "запрос условий, а не заказ",
     newRevision: "Новая редакция условий",
     originalRequest: "Исходный запрос покупателя",
     revisionWord: "Редакция",
@@ -309,7 +309,7 @@ export const buyerRu: BuyerMessages = {
     decisionAccepted: "Решение: изменение принято",
     decisionRejected: "Решение: отклонено",
     fulfillmentPrefix: "Исполнение:",
-    fulfillmentDetail: "Локальный пример · реальная доставка не выполняется",
+    fulfillmentDetail: "Реальная доставка не выполняется",
     reorderReplayed: "Черновик повтора уже создан. Откройте корзину.",
     reorderFlaggedTemplate:
       "Черновик создан: перенесено {count}. Требуют решения: {flagged}. {reasons}",
@@ -346,7 +346,7 @@ export const buyerRu: BuyerMessages = {
     notPaymentTitle: "Приёмка ≠ оплата",
     notPaymentBody:
       "Наблюдение о количестве не создаёт возврат денег, акт, счёт или автоматическое согласие с заменой.",
-    demoNotice: "Данные примера. Не вводите сведения о реальных поставках.",
+    demoNotice: "Не вводите сведения о реальных поставках.",
     goodsOfGroup: "Товары этой группы",
     unknownGoodsNotice:
       "По одной из групп стоимость товаров неизвестна и не показана как ноль.",
@@ -392,7 +392,7 @@ export const buyerKk: BuyerMessages = {
     insufficientRights: "Бұл рөл үшін құқықтар жеткіліксіз",
     roleCannotSubmit:
       "Сіздің рөліңіз сатып алуларды жібере алмайды (тек қарау/қабылдау).",
-    locationMetaSuffix: "мысал мекенжай, нақты орын емес",
+    locationMetaSuffix: "нақты орын емес",
     locationNotSpecified: "нүкте көрсетілмеген",
     positionColumn: "Позиция",
     addedToBasket: "Позиция себетке қосылды.",
@@ -422,7 +422,7 @@ export const buyerKk: BuyerMessages = {
     locationGroup: "Алу нүктесі",
     locationNotChosen: "Нүкте таңдалмаған",
     coverageNote: "Қамту мен жеткізу құны себетте тексеріледі.",
-    resultsSuffix: "ұсыныс · мысалдар",
+    resultsSuffix: "ұсыныс",
     empty: "Ештеңе табылмады — басқа атауды көріңіз немесе сүзгілерді тазалаңыз.",
     resetFilters: "Сүзгілерді тазалау",
   },
@@ -473,7 +473,7 @@ export const buyerKk: BuyerMessages = {
     positionUnavailableTemplate: "{id} позициясы қолжетімсіз",
   },
   procurement: {
-    eyebrow: "Сатып алулар · жергілікті мысал",
+    eyebrow: "Сатып алулар",
     parentEyebrow: "Сатып алу",
     empty: "Әзірге сатып алулар жоқ. Себетті жинап, оны жіберіңіз.",
     dateUnknown: "күні белгісіз",
@@ -492,7 +492,7 @@ export const buyerKk: BuyerMessages = {
   procurementDetail: {
     notFound: "Сатып алу табылмады немесе қолжетімсіз.",
     timelineSubmitted: "Өтінім жіберілді",
-    localExample: "жергілікті мысал",
+    localExample: "шарттарға сұрау, тапсырыс емес",
     newRevision: "Шарттардың жаңа нұсқасы",
     originalRequest: "Сатып алушының бастапқы сұранысы",
     revisionWord: "Нұсқа",
@@ -501,7 +501,7 @@ export const buyerKk: BuyerMessages = {
     decisionAccepted: "Шешім: өзгеріс қабылданды",
     decisionRejected: "Шешім: қабылданбады",
     fulfillmentPrefix: "Орындалу:",
-    fulfillmentDetail: "Жергілікті мысал · нақты жеткізу орындалмайды",
+    fulfillmentDetail: "Нақты жеткізу орындалмайды",
     reorderReplayed: "Қайталау жобасы әлдеқашан жасалған. Себетті ашыңыз.",
     reorderFlaggedTemplate:
       "Жоба жасалды: {count} көшірілді. Шешімді қажет етеді: {flagged}. {reasons}",
@@ -538,7 +538,7 @@ export const buyerKk: BuyerMessages = {
     notPaymentTitle: "Қабылдау ≠ төлем",
     notPaymentBody:
       "Сан туралы байқау ақшаны қайтару, акт, шот немесе ауыстыруға автоматты келісім жасамайды.",
-    demoNotice: "Мысал деректері. Нақты жеткізулер туралы мәліметтерді енгізбеңіз.",
+    demoNotice: "Нақты жеткізулер туралы мәліметтерді енгізбеңіз.",
     goodsOfGroup: "Осы топтың тауарлары",
     unknownGoodsNotice:
       "Топтардың бірі бойынша тауар құны белгісіз және нөл ретінде көрсетілмеген.",

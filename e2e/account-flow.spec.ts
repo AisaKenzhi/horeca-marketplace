@@ -105,9 +105,7 @@ test("registration shows email-confirmation guidance and does not enter a worksp
   });
 
   await page.goto("/account");
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
   await page.getByRole("button", { name: "Создать аккаунт" }).click();
   await expect(page.getByRole("button", { name: "Создать аккаунт" })).toHaveAttribute(
     "aria-pressed",
@@ -148,9 +146,7 @@ test("role intent never forces registration and recovery returns to sign-in", as
   await page.getByRole("button", { name: "Вход" }).click();
   await page.getByRole("link", { name: "Войти как поставщик" }).click();
   await expect(page).toHaveURL(/\/account\?intent=supplier/);
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
 
   // Recovery keeps the intent in memory but must still return to sign-in.
   await page.getByRole("button", { name: "Забыли пароль?" }).click();
@@ -158,9 +154,7 @@ test("role intent never forces registration and recovery returns to sign-in", as
     page.getByRole("heading", { name: "Восстановление доступа" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Вернуться ко входу" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
 
   // Only the explicit registration CTA opens the registration form.
   await page.goto("/for-suppliers");
@@ -296,9 +290,7 @@ test("signed-in buyer signs out through Supabase Auth", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Рабочее пространство" })).toBeVisible();
 
   await page.getByRole("button", { name: "Выйти" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
   expect(loggedOut).toBe(true);
 });
 
@@ -354,9 +346,7 @@ test("auth screens stay free of detectable WCAG A/AA violations", async ({ page 
   }));
 
   await page.goto("/account");
-  await expect(
-    page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
   await expectNoA11yViolations(page, "auth sign-in");
 
   await page.getByRole("button", { name: "Создать аккаунт" }).click();

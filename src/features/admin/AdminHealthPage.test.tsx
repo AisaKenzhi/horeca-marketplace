@@ -139,7 +139,7 @@ describe("AdminHealthPage", () => {
 
     expect((await screen.findAllByText("Недоступно")).length).toBeGreaterThan(0);
     expect(screen.getByText("Критично")).toBeVisible();
-    expect(screen.getByText("Обязательный контур недоступен")).toBeVisible();
+    expect(screen.getByText("Обязательный сервис недоступен")).toBeVisible();
     expect(screen.getByText("Локальный запрос данных не выполнен")).toBeVisible();
   });
 

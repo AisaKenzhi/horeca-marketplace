@@ -68,7 +68,7 @@ export function AccountConfigurationNotice(): ReactNode {
   return (
     <main className="account-page">
       <section className="card account-card" aria-labelledby="account-title">
-        <p className="eyebrow">Рабочий контур</p>
+        <p className="eyebrow">Аккаунт</p>
         <h1 id="account-title">Подключите тестовый Supabase</h1>
         <p>Рабочий аккаунт включается только при явной настройке Supabase.</p>
         <Notice tone="warn">
@@ -227,7 +227,7 @@ function AccountAuth({
       ? "Восстановление доступа"
       : mode === "sign_up"
         ? "Начнём с вашей роли"
-        : "Вход в HoReCa Marketplace";
+        : "Вход в Aspazo";
   const formSubtitle =
     mode === "recover"
       ? "Укажите email: если адрес зарегистрирован, придёт ссылка. Мы не раскрываем, существует ли аккаунт."
@@ -255,7 +255,7 @@ function AccountAuth({
             чтобы принять его.
           </Notice>
         ) : null}
-        <p className="eyebrow muted">HoReCa · доступ</p>
+        <p className="eyebrow muted">Aspazo · доступ</p>
         <h2 id="account-title">{formTitle}</h2>
         <p className="small muted">{formSubtitle}</p>
         {mode !== "recover" ? (
@@ -619,7 +619,7 @@ export function AccountWorkspaceReady({
     <main className="account-page account-page-wide">
       <header className="account-header">
         <div>
-          <p className="eyebrow">Рабочий контур · Supabase Auth</p>
+          <p className="eyebrow">Аккаунт · Supabase Auth</p>
           <h1>Рабочее пространство</h1>
           <p className="muted">Вы вошли как {user.email ?? "пользователь Supabase"}.</p>
         </div>

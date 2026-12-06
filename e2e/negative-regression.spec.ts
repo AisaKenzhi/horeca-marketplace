@@ -763,9 +763,7 @@ test.describe("negative account flows with the local Supabase mock", () => {
     });
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto("/account");
-    await expect(
-      page.getByRole("heading", { name: "Вход в HoReCa Marketplace" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Вход в Aspazo" })).toBeVisible();
 
     const email = page.getByLabel("Email");
     const password = page.getByLabel("Пароль");

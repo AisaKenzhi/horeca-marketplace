@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { useApp } from "@/app/store";
+import { BrandMark } from "@/components/BrandMark";
 import { Button, ButtonLink, Notice, PageHeader } from "@/components/primitives";
 import { Icon, type IconName } from "@/components/icons";
 import { BuyerCatalog } from "@/features/buyer/BuyerCatalog";
@@ -65,18 +66,20 @@ function Brand({ compact = false }: { compact?: boolean }): ReactNode {
   return (
     <Link to="/" className="brand">
       <span className="brand-mark" aria-hidden="true">
-        <Icon name="leaf" size={24} />
+        <BrandMark />
       </span>
-      <span className="brand-name">
-        horeca<span className="brand-dot">.</span>
+      <span className="brand-lockup">
+        <span className="brand-name">
+          aspazo<span className="brand-dot">.</span>
+        </span>
+        {compact ? null : (
+          <small className="brand-tagline">
+            {messages.shell.brandTaglineFirst}
+            <br />
+            {messages.shell.brandTaglineSecond}
+          </small>
+        )}
       </span>
-      {compact ? null : (
-        <small className="brand-tagline">
-          {messages.shell.brandTaglineFirst}
-          <br />
-          {messages.shell.brandTaglineSecond}
-        </small>
-      )}
     </Link>
   );
 }

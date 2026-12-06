@@ -41,6 +41,17 @@ const FORBIDDEN =
 const DISCLAIMER =
   /концепт|синтетическ|вымышленн|будущего продукта|локальная среда|не реальные организации|тұжырымдама|синтетикалық|ойдан шығарылған|болашақ өнім|жергілікті орта/i;
 
+/**
+ * BRAND-ASPAZO-01: the technical "local contour" jargon and the old
+ * "example data" markers are gone from the rendered UI. A substring match is
+ * used because the Kazakh forms fall outside the ASCII word-boundary class.
+ */
+const RESIDUAL_JARGON =
+  /контур|рабочая среда|жұмыс ортасы|Только примеры|Тек мысалдар|·\s*примеры|·\s*мысалдар|адрес примера|мысал мекенжай|примеры ассортимента|ассортимент мысалдары/i;
+
+/** The old brand must not survive; `HoReCa` as an industry segment may. */
+const OLD_BRAND = /horeca\.|HoReCa Marketplace/i;
+
 function activeConfigLines(text: string): string {
   return text
     .split("\n")
@@ -73,6 +84,23 @@ describe("brand-clean — no demo/prototype/beta wording", () => {
       const strings = collectStrings(MESSAGES[locale]);
       const offenders = strings.filter((text) => DISCLAIMER.test(text));
       expect({ locale, offenders }).toEqual({ locale, offenders: [] });
+    }
+  });
+
+  it("has no contour/example jargon or old brand in the ru or kk catalogue", () => {
+    for (const locale of ["ru", "kk"] as const) {
+      const strings = collectStrings(MESSAGES[locale]);
+      expect({
+        locale,
+        offenders: strings.filter((t) => RESIDUAL_JARGON.test(t)),
+      }).toEqual({
+        locale,
+        offenders: [],
+      });
+      expect({ locale, offenders: strings.filter((t) => OLD_BRAND.test(t)) }).toEqual({
+        locale,
+        offenders: [],
+      });
     }
   });
 
@@ -114,6 +142,8 @@ describe("brand-clean — no demo/prototype/beta wording", () => {
   it("has no forbidden tokens in index.html", () => {
     const html = readFileSync(join(process.cwd(), "index.html"), "utf8");
     expect(html).not.toMatch(FORBIDDEN);
+    expect(html).not.toMatch(OLD_BRAND);
+    expect(html).toContain("Aspazo");
   });
 });
 
@@ -142,6 +172,8 @@ describe("brand-clean — default build DOM", () => {
         expect(await screen.findByRole("main")).toBeInTheDocument();
         expect(document.body.textContent ?? "").not.toMatch(FORBIDDEN);
         expect(document.body.textContent ?? "").not.toMatch(DISCLAIMER);
+        expect(document.body.textContent ?? "").not.toMatch(RESIDUAL_JARGON);
+        expect(document.body.textContent ?? "").not.toMatch(OLD_BRAND);
         // The persona switcher and the operator card are opt-in review tools.
         expect(
           screen.queryByLabelText(getMessages(locale).shell.personaLabel),

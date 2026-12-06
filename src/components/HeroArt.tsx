@@ -63,7 +63,7 @@ export function HeroArt(): ReactNode {
         textAnchor="middle"
         letterSpacing="-2"
       >
-        horeca.
+        aspazo.
       </text>
       <text
         x="251"
@@ -74,7 +74,7 @@ export function HeroArt(): ReactNode {
         letterSpacing="3"
         textAnchor="middle"
       >
-        ДЛЯ ВАШЕГО ДЕЛА
+        ЗАКУПКИ ДЛЯ КУХНИ
       </text>
       <circle cx="118" cy="332" r="34" fill="#bb583a" />
       <path d="m119 297 6-15m-5 15-12-4m13 4 10-7" stroke="#476b42" strokeWidth="4" />

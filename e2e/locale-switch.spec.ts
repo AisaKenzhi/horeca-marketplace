@@ -77,7 +77,7 @@ test("Russian-only account path is marked lang=ru while the demo stays Kazakh", 
   await expect(
     page
       .getByRole("heading", {
-        name: /Подключите тестовый Supabase|Вход в HoReCa|Вход в аккаунт/,
+        name: /Подключите тестовый Supabase|Вход в Aspazo|Вход в аккаунт/,
       })
       .first(),
   ).toBeVisible();

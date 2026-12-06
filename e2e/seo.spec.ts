@@ -135,7 +135,7 @@ test("the built artifact ships robots.txt, sitemap.xml, public shells and manife
   const about = await request.get("/about");
   expect(about.status()).toBe(200);
   const aboutHtml = await about.text();
-  expect(aboutHtml).toContain("<title>Как устроены закупки — HoReCa Marketplace</title>");
+  expect(aboutHtml).toContain("<title>Как устроены закупки — Aspazo</title>");
   expect(aboutHtml).toContain(`<link rel="canonical" href="${SITE}/about" />`);
   expect(aboutHtml).toContain(`<meta property="og:url" content="${SITE}/about" />`);
   expect(aboutHtml).not.toContain("application/ld+json");
@@ -143,9 +143,7 @@ test("the built artifact ships robots.txt, sitemap.xml, public shells and manife
   const suppliers = await request.get("/for-suppliers");
   expect(suppliers.status()).toBe(200);
   const suppliersHtml = await suppliers.text();
-  expect(suppliersHtml).toContain(
-    "<title>Поставщикам HoReCa — HoReCa Marketplace</title>",
-  );
+  expect(suppliersHtml).toContain("<title>Поставщикам HoReCa — Aspazo</title>");
   expect(suppliersHtml).toContain(
     `<link rel="canonical" href="${SITE}/for-suppliers" />`,
   );

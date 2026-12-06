@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HoReCa Marketplace">
-  <rect width="64" height="64" rx="14" fill="#1f4d3a" />
-  <path
-    d="M12 52c0-19 13-32 34-34 2 21-8 34-25 34M12 52c6-11 15-17 26-21"
-    fill="none"
-    stroke="#f4f1e8"
-    stroke-width="4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Aspazo">
+  <rect width="120" height="120" rx="30" fill="#284e3a"/>
+  <path d="M61 54 C46 47 44 30 58 18 C70 28 72 44 61 54 Z" fill="#a9c28a"/>
+  <path d="M61 54 C60 42 59 34 58 24" fill="none" stroke="#7fa265" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M74 50 C72 40 80 33 90 34 C90 44 84 50 74 50 Z" fill="#7fa265"/>
+  <rect x="20" y="58" width="80" height="9" rx="4.5" fill="#f5f4ef"/>
+  <path d="M28 67 H92 C92 86 78 98 60 98 C42 98 28 86 28 67 Z" fill="#f5f4ef"/>
+  <circle cx="60" cy="81" r="5" fill="#af4628"/>
 </svg>
