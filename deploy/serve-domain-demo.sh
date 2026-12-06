@@ -44,8 +44,9 @@ if [[ "$RESOLVED" != "34.116.173.67" ]]; then
   echo "!! Continuing anyway (dry-run safe), but TLS issuance will likely fail." >&2
 fi
 
-echo "==> Building the static site"
-( cd "$HERE" && npm run build )
+SITE_URL="${VITE_SITE_URL:-https://$HOST}"
+echo "==> Building the static site (VITE_SITE_URL=$SITE_URL)"
+( cd "$HERE" && VITE_SITE_URL="$SITE_URL" npm run build )
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
@@ -66,6 +67,22 @@ fi
 if [[ "$EXISTING_CERT" -eq 1 ]]; then
   echo "==> Existing certificate found for $HOST — keeping its vhost, no rewrite"
   sudo ln -sf "$SITE" /etc/nginx/sites-enabled/horeca-demo-domain
+  # BRAND-CLEAN-02: older rollouts installed a global `noindex` response header.
+  # Remove it from THIS managed vhost only, without touching Certbot TLS blocks
+  # or any other site, then validate and reload.
+  if sudo test -f "$SITE" && sudo grep -q 'X-Robots-Tag "noindex, nofollow"' "$SITE"; then
+    echo "==> Removing the legacy noindex response header from the managed vhost"
+    sudo cp "$SITE" "$SITE.brand-clean-02.bak"
+    sudo sed -i '/X-Robots-Tag "noindex, nofollow"/d' "$SITE"
+    if sudo nginx -t; then
+      sudo systemctl reload nginx
+      sudo rm -f "$SITE.brand-clean-02.bak"
+    else
+      sudo mv "$SITE.brand-clean-02.bak" "$SITE"
+      echo "!! nginx validation failed; restored the previous vhost." >&2
+      exit 1
+    fi
+  fi
 else
   echo "==> Installing the nginx vhost for $HOST (HTTP first)"
   sudo tee "$SITE" >/dev/null <<NGINX
@@ -125,4 +142,11 @@ sudo systemctl reload nginx
 echo "==> External check"
 curl -s -o /dev/null -w "https://$HOST/ -> %{http_code}\n" "https://$HOST/" || true
 curl -s -o /dev/null -w "https://$HOST/catalog -> %{http_code}\n" "https://$HOST/catalog" || true
+if curl -sI "https://$HOST/" | grep -qi '^x-robots-tag:'; then
+  echo "!! Public page still sends X-Robots-Tag; inspect $SITE." >&2
+  exit 1
+fi
+if ! curl -s "https://$HOST/" | grep -q '<meta name="robots" content="index, follow"'; then
+  echo "!! Public HTML is not indexable yet; check the build and edge cache." >&2
+fi
 echo "Done. Site served at https://$HOST/ (public pages indexable; private routes noindex)."

@@ -20,8 +20,9 @@ ROOT="/var/www/horeca-demo"
 SITE="/etc/nginx/sites-available/horeca-demo"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "==> Building the static site"
-( cd "$HERE" && npm run build )
+SITE_URL="${VITE_SITE_URL:-http://127.0.0.1:$PORT}"
+echo "==> Building the static site (VITE_SITE_URL=$SITE_URL)"
+( cd "$HERE" && VITE_SITE_URL="$SITE_URL" npm run build )
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"

@@ -10,18 +10,22 @@ Public pages (`/`, `/about`, `/for-suppliers`) ship as their own static HTML so
 link previews and crawlers see the right head and can index them. Every other
 path falls back to `app.html`, a static `noindex` shell, so session-bound
 routes stay out of search. `VITE_NOINDEX=true` is an optional manual kill switch
-(off by default) for a deliberately unindexed build.
+(off by default) for a deliberately unindexed build. Set `VITE_SITE_URL` to the
+public origin (including a sub-path) so `canonical`, Open Graph and `sitemap.xml`
+use the deployed URL instead of the localhost default.
 
 ## Option A — Netlify
 
 1. New site from the repo (or `npx netlify deploy --dir=dist`).
 2. Copy `deploy/netlify.toml` to the repo root (or paste its `[[redirects]]`).
    It rewrites unknown paths to the noindex `app.html`; public pages keep their
-   own static files and stay indexable.
+   own static files and stay indexable. Set `VITE_SITE_URL=https://<site>` in
+   the site environment.
 
 ## Option B — Cloudflare Pages
 
-1. Connect the repo; build `npm run build`, output `dist`.
+1. Connect the repo; build `VITE_SITE_URL=https://<site> npm run build`, output
+   `dist`.
 2. Copy `deploy/_redirects` and `deploy/_headers` into `dist/` (or the publish
    root) so unknown paths rewrite to the noindex `app.html`. Do not add a global
    `X-Robots-Tag: noindex`; it would also deindex the public pages.
@@ -30,19 +34,19 @@ routes stay out of search. `VITE_NOINDEX=true` is an optional manual kill switch
 
 1. Import the repo; framework preset Vite, output `dist`.
 2. Copy `deploy/vercel.json` to the repo root (`app.html` fallback, public pages
-   indexable).
+   indexable). Set `VITE_SITE_URL=https://<site>` in the project environment.
 
 ## Option D — GitHub Pages (sub-path caveat)
 
 A project site is served under `/<repo>/`, so set Vite `base` before building:
 
 ```bash
-VITE_BASE="/<repo>/" npm run build
+VITE_BASE="/<repo>/" VITE_SITE_URL="https://<owner>.github.io/<repo>" npm run build
 ```
 
 Then publish `dist/` (e.g. to a `gh-pages` branch). The Pages workflow
-(`.github/workflows/deploy-demo.yml`) already builds with the base and copies
-`app.html` to `404.html` for the noindex SPA fallback.
+(`.github/workflows/deploy-demo.yml`) already builds with the base and the site
+URL and copies `app.html` to `404.html` for the noindex SPA fallback.
 
 ## Safety checklist before publishing
 
@@ -50,6 +54,8 @@ Then publish `dist/` (e.g. to a `gh-pages` branch). The Pages workflow
 - [ ] The **demo banner** is visible on every screen.
 - [ ] `public pages` (`/`, `/about`, `/for-suppliers`) return `index, follow`;
       private/auth/workspace routes still return `noindex, nofollow`.
+- [ ] `canonical`, Open Graph and `sitemap.xml` use the deployed origin from
+      `VITE_SITE_URL` (not `http://localhost:4173`).
 - [ ] `VITE_NOINDEX=true` is set **only** for a deliberately unindexed build
       (it is off by default and is not part of the deploy configs).
 - [ ] No secrets, real data, analytics or external calls are added to enable the
@@ -67,7 +73,8 @@ Then publish `dist/` (e.g. to a `gh-pages` branch). The Pages workflow
 ```
 
 It does **not** touch any other site, domain, certificate, DNS record or cloud
-firewall rule on the host. Undo:
+firewall rule on the host. It builds with `VITE_SITE_URL=http://127.0.0.1:$PORT`;
+override `VITE_SITE_URL` when the demo is exposed under another origin. Undo:
 
 ```bash
 sudo rm /etc/nginx/sites-enabled/horeca-demo && sudo systemctl reload nginx
@@ -100,8 +107,12 @@ Prerequisites:
 2. Ports 80 and 443 must be reachable from the internet (they already are here,
    because the existing site uses them).
 
-The script builds `dist/`, installs an isolated vhost, runs `certbot --nginx`
-(which edits only the matching server block), and verifies HTTPS. Undo:
+The script builds `dist/` with `VITE_SITE_URL=https://<host>` (override it if the
+public origin differs), installs an isolated vhost, runs `certbot --nginx`
+(which edits only the matching server block), and verifies HTTPS. On a redeploy
+with an existing certificate it removes the legacy global `noindex` response
+header from this managed vhost, validates nginx and reloads; other sites and
+Certbot TLS blocks are untouched. Undo:
 
 ```bash
 sudo certbot delete --cert-name <host>

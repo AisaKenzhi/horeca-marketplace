@@ -192,31 +192,58 @@ describe("brand-clean — default build DOM", () => {
 });
 
 describe("brand-clean — public deploy configs stay indexable", () => {
-  const configFiles = [
-    "deploy/netlify.toml",
-    "deploy/vercel.json",
-    "deploy/_headers",
-    "deploy/serve-local-demo.sh",
-    "deploy/serve-domain-demo.sh",
-    ".github/workflows/deploy-demo.yml",
-  ] as const;
-
-  it("does not force VITE_NOINDEX or a global X-Robots-Tag on public pages", () => {
-    for (const file of configFiles) {
+  it("does not force VITE_NOINDEX or add a global noindex header", () => {
+    for (const file of [
+      "deploy/netlify.toml",
+      "deploy/vercel.json",
+      "deploy/_headers",
+    ] as const) {
       const active = activeConfigLines(readFileSync(join(process.cwd(), file), "utf8"));
       expect(active, `${file} forces VITE_NOINDEX=true`).not.toMatch(
         /VITE_NOINDEX\s*[:=]\s*["']?true/i,
       );
       expect(active, `${file} sends a global X-Robots-Tag`).not.toMatch(/X-Robots-Tag/i);
     }
+
+    for (const file of [
+      "deploy/serve-local-demo.sh",
+      "deploy/serve-domain-demo.sh",
+      ".github/workflows/deploy-demo.yml",
+    ] as const) {
+      const active = activeConfigLines(readFileSync(join(process.cwd(), file), "utf8"));
+      expect(active, `${file} forces VITE_NOINDEX=true`).not.toMatch(
+        /VITE_NOINDEX\s*[:=]\s*["']?true/i,
+      );
+      expect(active, `${file} adds a global noindex header`).not.toMatch(
+        /add_header\s+X-Robots-Tag/i,
+      );
+    }
   });
 
-  it("keeps the optional kill switch and the noindex SPA fallback", () => {
+  it("builds the public origin from the deployed host, not localhost", () => {
+    for (const file of [
+      "deploy/serve-local-demo.sh",
+      "deploy/serve-domain-demo.sh",
+    ] as const) {
+      const text = readFileSync(join(process.cwd(), file), "utf8");
+      expect(text, `${file} passes VITE_SITE_URL to the build`).toMatch(
+        /VITE_SITE_URL="\$SITE_URL" npm run build/,
+      );
+    }
+    expect(
+      readFileSync(join(process.cwd(), ".github/workflows/deploy-demo.yml"), "utf8"),
+    ).toMatch(/VITE_SITE_URL:/);
+  });
+
+  it("keeps the optional kill switch, the legacy-header migration and the SPA fallback", () => {
     expect(readFileSync(join(process.cwd(), "vite.config.ts"), "utf8")).toMatch(
       /VITE_NOINDEX/,
     );
     expect(readFileSync(join(process.cwd(), "deploy/_redirects"), "utf8")).toMatch(
       /\/app\.html/,
     );
+    expect(
+      readFileSync(join(process.cwd(), "deploy/serve-domain-demo.sh"), "utf8"),
+    ).toMatch(/legacy noindex response header/i);
   });
 });
