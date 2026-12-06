@@ -143,6 +143,14 @@ pass **against the public URL**. Still a demo: synthetic data, in-memory state,
 no backend, no real orders. A local, reversible serve is also available via
 `deploy/serve-local-demo.sh`.
 
+> **Demo domain removed (owner decision, 06.12.2026):** the live demo below is
+> no longer served. The Let's Encrypt certificate `demo.spokogastro.bond`, both
+> demo vhosts (`horeca-demo-domain` on 443 and the port-8080 `horeca-demo`) and
+> `/var/www/horeca-demo` were deleted; the unrelated `spokogastro.bond` site on
+> the same host is untouched. `deploy/serve-domain-demo.sh` still recreates the
+> demo on request. Removing the DNS A record is an owner-side step at the DNS
+> provider.
+
 > **BRAND-CLEAN-02 update (06.12.2026):** the live-vhost behaviour above is
 > superseded. Public pages (`/`, `/about`, `/for-suppliers`) are now indexable;
 > the global `X-Robots-Tag` is gone and private/auth/workspace routes keep
