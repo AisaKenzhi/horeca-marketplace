@@ -5,6 +5,12 @@
  * prose it keeps for internal logs and the account path is never shown on the
  * localized buyer screens. This module owns the mapping to the active catalogue
  * so the basket and the review summary cannot drift apart.
+ *
+ * Money is deliberately formatted through the shared `formatMoney` (KZT,
+ * `ru-KZ` grouping), exactly like `MoneyText` renders every other amount on the
+ * same screen. Reformatting only the blocker amount per UI language would show
+ * the same KZT value in two different formats side by side; a locale-aware
+ * money format is a separate, cross-cutting change.
  */
 import type { Messages } from "@/app/i18n";
 import type { CartBlocker } from "@/domain/cart";

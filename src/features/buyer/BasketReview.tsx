@@ -30,7 +30,14 @@ import {
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
 import { toSafeError } from "@/domain/errors";
 
-/** Exact snapshot of everything the buyer is about to confirm. */
+/**
+ * Exact snapshot of everything the buyer is about to confirm.
+ *
+ * The signature is component state only: it is never written to the repository
+ * or browser storage, so its format can change without invalidating anything
+ * persisted. A format change can only void a consent given in the same
+ * in-memory session — the safe direction (the buyer re-confirms).
+ */
 function reviewSignature(input: {
   membershipId: string;
   locationId: string | null;

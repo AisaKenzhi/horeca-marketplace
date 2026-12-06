@@ -18,7 +18,11 @@ import {
   zero,
   type Money,
 } from "./money";
-import { checkOrderQuantity, type QuantityProblem } from "./packaging";
+import {
+  checkOrderQuantity,
+  type PackagingSpec,
+  type QuantityProblem,
+} from "./packaging";
 import {
   DEFAULT_FRESHNESS_CONFIG,
   describeAvailability,
@@ -271,13 +275,9 @@ export function computeSuborderGroup(
   for (const c of computed) {
     if (c.problem?.kind === "quantity") {
       blockers.push(c.problem.message);
-      blockerDetails.push(
-        c.problem.reason === "not_positive_integer"
-          ? { code: "quantity_not_positive_integer" }
-          : c.problem.reason === "below_moq"
-            ? { code: "quantity_below_moq", moq: c.offer.packaging.moq }
-            : { code: "quantity_not_step_multiple", step: c.offer.packaging.orderStep },
-      );
+      // Exhaustive over `QuantityProblem`: a reason added later without a
+      // mapping must fail to compile here, never silently reuse another code.
+      blockerDetails.push(quantityBlocker(c.problem.reason, c.offer.packaging));
     }
     if (c.problem?.kind === "archived") {
       blockers.push("Позиция больше не продаётся.");
@@ -367,6 +367,18 @@ export function computeSuborderGroup(
     blockerDetails,
     needsPriceConfirmation,
   };
+}
+
+/** Maps a `QuantityProblem` to its stable blocker code; exhaustive by type. */
+function quantityBlocker(reason: QuantityProblem, packaging: PackagingSpec): CartBlocker {
+  switch (reason) {
+    case "not_positive_integer":
+      return { code: "quantity_not_positive_integer" };
+    case "below_moq":
+      return { code: "quantity_below_moq", moq: packaging.moq };
+    case "not_step_multiple":
+      return { code: "quantity_not_step_multiple", step: packaging.orderStep };
+  }
 }
 
 export function computeCart(

@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-06T20:03:19.347Z",
+  "startedAt": "2026-12-06T20:27:02.129Z",
   "screens": {
     "landingRu": {
       "htmlLang": "ru",
@@ -152,8 +152,6 @@
       ]
     }
   },
-  "consoleErrors": [
-    "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
+  "consoleErrors": [],
   "pageErrors": []
 }
