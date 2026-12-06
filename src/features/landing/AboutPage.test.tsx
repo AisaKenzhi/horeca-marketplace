@@ -17,16 +17,14 @@ describe("about disclosure page (Product Ready layout)", () => {
     );
     const m = getMessages(defaultLocale()).about;
 
-    // The hero states that this is an interface example, not a live venue.
+    // The hero states the product purpose without claiming a live marketplace.
     expect(
       screen.getByRole("heading", {
         level: 1,
         name: new RegExp(`${escapeRe(m.title)}\\s*${escapeRe(m.titleAccent)}`),
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/пример интерфейса, а не действующая площадка/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(m.lead)).toBeInTheDocument();
 
     // Every honest answer is present in the FAQ, disclosed on demand.
     for (const item of m.faq) {

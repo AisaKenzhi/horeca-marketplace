@@ -810,7 +810,7 @@ test("public landing is reachable anonymously and both CTAs stay honest", async 
   page,
 }) => {
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  await expect(page.getByText(/Концепт · синтетические данные/)).toBeVisible();
+  await expect(page.getByText(/Заявка — запрос условий, а не заказ/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Вход", exact: true })).toBeVisible();
   expect(await page.locator(".notice-demo").count()).toBe(0);
 
@@ -1438,8 +1438,10 @@ test("full disclosure lives on /about, not on working screens", async ({ page })
   ).toBeVisible();
   await page.getByText("Можно ли оплатить или заказать доставку?").click();
   await expect(
-    page.getByText(/Здесь нет оплат, реальных заявок, сообщений и доставки/),
+    page.getByText(/Оплата и доставка в сервисе пока не подключены/),
   ).toBeVisible();
   await page.getByText("Какие товары доступны?").click();
-  await expect(page.getByText(/вымышленные примеры товаров/)).toBeVisible();
+  await expect(
+    page.getByText(/Показаны примеры товаров длительного хранения/),
+  ).toBeVisible();
 });

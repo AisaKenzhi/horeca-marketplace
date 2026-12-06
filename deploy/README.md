@@ -7,47 +7,51 @@ The app is a client-only SPA on the default demo build (without Supabase env
 vars): `npm run build` writes static assets to `dist/`. The repository also
 contains an opt-in, local-only Supabase account slice; see `docs/tenant-foundation.md`.
 Public pages (`/`, `/about`, `/for-suppliers`) ship as their own static HTML so
-link previews and crawlers see the right head. Every other path falls back to
-`app.html`, a static `noindex` shell, and demo builds set `VITE_NOINDEX=true` so
-each response carries `noindex` even before JavaScript runs.
+link previews and crawlers see the right head and can index them. Every other
+path falls back to `app.html`, a static `noindex` shell, so session-bound
+routes stay out of search. `VITE_NOINDEX=true` is an optional manual kill switch
+(off by default) for a deliberately unindexed build.
 
 ## Option A — Netlify
 
 1. New site from the repo (or `npx netlify deploy --dir=dist`).
 2. Copy `deploy/netlify.toml` to the repo root (or paste its `[[redirects]]`).
-   It builds with `VITE_NOINDEX=true`, rewrites unknown paths to `app.html`
-   and adds `X-Robots-Tag: noindex`.
+   It rewrites unknown paths to the noindex `app.html`; public pages keep their
+   own static files and stay indexable.
 
 ## Option B — Cloudflare Pages
 
-1. Connect the repo; build `VITE_NOINDEX=true npm run build`, output `dist`.
+1. Connect the repo; build `npm run build`, output `dist`.
 2. Copy `deploy/_redirects` and `deploy/_headers` into `dist/` (or the publish
-   root) so paths rewrite to the noindex `app.html` and pages send
-   `X-Robots-Tag: noindex, nofollow`.
+   root) so unknown paths rewrite to the noindex `app.html`. Do not add a global
+   `X-Robots-Tag: noindex`; it would also deindex the public pages.
 
 ## Option C — Vercel
 
 1. Import the repo; framework preset Vite, output `dist`.
-2. Copy `deploy/vercel.json` to the repo root (noindex build env, `app.html`
-   fallback, `X-Robots-Tag` header).
+2. Copy `deploy/vercel.json` to the repo root (`app.html` fallback, public pages
+   indexable).
 
 ## Option D — GitHub Pages (sub-path caveat)
 
 A project site is served under `/<repo>/`, so set Vite `base` before building:
 
 ```bash
-VITE_BASE="/<repo>/" VITE_NOINDEX=true npm run build
+VITE_BASE="/<repo>/" npm run build
 ```
 
 Then publish `dist/` (e.g. to a `gh-pages` branch). The Pages workflow
-(`.github/workflows/deploy-demo.yml`) already builds with both flags and copies
+(`.github/workflows/deploy-demo.yml`) already builds with the base and copies
 `app.html` to `404.html` for the noindex SPA fallback.
 
 ## Safety checklist before publishing
 
 - [ ] Record the exact **demo** commit, target and operating mode.
 - [ ] The **demo banner** is visible on every screen.
-- [ ] `VITE_NOINDEX=true` is set (and/or the host sends `X-Robots-Tag`).
+- [ ] `public pages` (`/`, `/about`, `/for-suppliers`) return `index, follow`;
+      private/auth/workspace routes still return `noindex, nofollow`.
+- [ ] `VITE_NOINDEX=true` is set **only** for a deliberately unindexed build
+      (it is off by default and is not part of the deploy configs).
 - [ ] No secrets, real data, analytics or external calls are added to enable the
       host.
 - [ ] Rollback is agreed (delete the deployment; nothing persists server-side).
@@ -105,5 +109,6 @@ sudo rm /etc/nginx/sites-enabled/horeca-demo-domain && sudo systemctl reload ngi
 sudo rm -rf /var/www/horeca-demo
 ```
 
-It is still a **demo**: `noindex`, synthetic data, no backend on this build, no
-real orders. The repo's opt-in local Supabase slice is not part of this static build.
+It is a client-only static build: no backend, no real orders, no external
+service is called. The repo's opt-in local Supabase slice is not part of this
+static build.

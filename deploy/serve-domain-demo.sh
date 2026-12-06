@@ -44,8 +44,8 @@ if [[ "$RESOLVED" != "34.116.173.67" ]]; then
   echo "!! Continuing anyway (dry-run safe), but TLS issuance will likely fail." >&2
 fi
 
-echo "==> Building the static demo (VITE_NOINDEX=true)"
-( cd "$HERE" && VITE_NOINDEX=true npm run build )
+echo "==> Building the static site"
+( cd "$HERE" && npm run build )
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
@@ -79,7 +79,6 @@ server {
     root $ROOT;
     index index.html;
 
-    add_header X-Robots-Tag "noindex, nofollow" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
 
@@ -126,4 +125,4 @@ sudo systemctl reload nginx
 echo "==> External check"
 curl -s -o /dev/null -w "https://$HOST/ -> %{http_code}\n" "https://$HOST/" || true
 curl -s -o /dev/null -w "https://$HOST/catalog -> %{http_code}\n" "https://$HOST/catalog" || true
-echo "Done. Demo served at https://$HOST/ (noindex enforced; synthetic data only)."
+echo "Done. Site served at https://$HOST/ (public pages indexable; private routes noindex)."

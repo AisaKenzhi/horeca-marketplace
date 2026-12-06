@@ -1,22 +1,13 @@
-# Netlify config for the static demo. Inert until a site is created by the owner.
+# Netlify config for the static site. Inert until a site is created by the owner.
 [build]
   command = "npm run build"
   publish = "dist"
 
-# Every demo deployment is noindex: the build stamps it into the static HTML so
-# it survives even for crawlers that never run JavaScript.
-[build.environment]
-  VITE_NOINDEX = "true"
-
-# SPA history fallback: non-public paths serve the noindex app shell (public
-# pages ship as their own static files and are served first).
+# SPA history fallback: non-public paths serve the noindex app shell. Public
+# pages (`/`, `/about`, `/for-suppliers`) ship as their own static files and are
+# served first, so they stay indexable. `VITE_NOINDEX=true` remains an optional
+# manual kill switch for a deliberately unindexed build.
 [[redirects]]
   from = "/*"
   to = "/app.html"
   status = 200
-
-# Defence in depth for hosts that honour response headers.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"

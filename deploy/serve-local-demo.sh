@@ -20,8 +20,8 @@ ROOT="/var/www/horeca-demo"
 SITE="/etc/nginx/sites-available/horeca-demo"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "==> Building the static demo (VITE_NOINDEX=true)"
-( cd "$HERE" && VITE_NOINDEX=true npm run build )
+echo "==> Building the static site"
+( cd "$HERE" && npm run build )
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
@@ -40,7 +40,6 @@ server {
     root $ROOT;
     index index.html;
 
-    add_header X-Robots-Tag "noindex, nofollow" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
 

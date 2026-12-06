@@ -1,0 +1,126 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-06T02:26:48.714Z",
+  "screens": {
+    "1440-landing": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/"
+    },
+    "1440-about": {
+      "htmlLang": "ru",
+      "title": "Как устроены закупки — HoReCa Marketplace",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about"
+    },
+    "1440-for-suppliers": {
+      "htmlLang": "ru",
+      "title": "Поставщикам HoReCa — HoReCa Marketplace",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers"
+    },
+    "1440-catalog": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "1440-settings": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "1440-supplier-overview": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "1440-supplier-profile": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "1440-admin-gate": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "390-landing": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/"
+    },
+    "390-about": {
+      "htmlLang": "ru",
+      "title": "Как устроены закупки — HoReCa Marketplace",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about"
+    },
+    "390-for-suppliers": {
+      "htmlLang": "ru",
+      "title": "Поставщикам HoReCa — HoReCa Marketplace",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers"
+    },
+    "390-catalog": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "390-settings": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "390-supplier-overview": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "390-supplier-profile": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    },
+    "390-admin-gate": {
+      "htmlLang": "ru",
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "noindex, nofollow",
+      "canonical": null
+    }
+  },
+  "rawRoutes": {
+    "/": {
+      "status": 200,
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/"
+    },
+    "/about": {
+      "status": 200,
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about"
+    },
+    "/for-suppliers": {
+      "status": 200,
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers"
+    },
+    "/catalog": {
+      "status": 200,
+      "robots": "noindex, nofollow",
+      "canonical": null
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

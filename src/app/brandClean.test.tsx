@@ -32,6 +32,22 @@ import {
 const FORBIDDEN =
   /(^|[^a-zа-яё0-9])(demo|prototype|beta|демо|прототип|бета)([^a-zа-яё0-9]|$)/i;
 
+/**
+ * BRAND-CLEAN-02: residual concept / synthetic-data / fictional / future-product
+ * / local-environment disclaimers must not reach the rendered UI in either
+ * locale. Matched as substrings because Kazakh letters are outside the ASCII
+ * word-boundary class used by FORBIDDEN.
+ */
+const DISCLAIMER =
+  /концепт|синтетическ|вымышленн|будущего продукта|локальная среда|не реальные организации|тұжырымдама|синтетикалық|ойдан шығарылған|болашақ өнім|жергілікті орта/i;
+
+function activeConfigLines(text: string): string {
+  return text
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("#"))
+    .join("\n");
+}
+
 function collectStrings(value: unknown, out: string[] = []): string[] {
   if (typeof value === "string") {
     out.push(value);
@@ -48,6 +64,14 @@ describe("brand-clean — no demo/prototype/beta wording", () => {
     for (const locale of ["ru", "kk"] as const) {
       const strings = collectStrings(MESSAGES[locale]);
       const offenders = strings.filter((text) => FORBIDDEN.test(text));
+      expect({ locale, offenders }).toEqual({ locale, offenders: [] });
+    }
+  });
+
+  it("has no residual concept/synthetic disclaimers in the ru or kk catalogue", () => {
+    for (const locale of ["ru", "kk"] as const) {
+      const strings = collectStrings(MESSAGES[locale]);
+      const offenders = strings.filter((text) => DISCLAIMER.test(text));
       expect({ locale, offenders }).toEqual({ locale, offenders: [] });
     }
   });
@@ -84,6 +108,7 @@ describe("brand-clean — no demo/prototype/beta wording", () => {
     ];
     const offenders = values.filter((text) => FORBIDDEN.test(text));
     expect(offenders).toEqual([]);
+    expect(values.filter((text) => DISCLAIMER.test(text))).toEqual([]);
   });
 
   it("has no forbidden tokens in index.html", () => {
@@ -116,6 +141,7 @@ describe("brand-clean — default build DOM", () => {
         renderAt(path);
         expect(await screen.findByRole("main")).toBeInTheDocument();
         expect(document.body.textContent ?? "").not.toMatch(FORBIDDEN);
+        expect(document.body.textContent ?? "").not.toMatch(DISCLAIMER);
         // The persona switcher and the operator card are opt-in review tools.
         expect(
           screen.queryByLabelText(getMessages(locale).shell.personaLabel),
@@ -160,6 +186,37 @@ describe("brand-clean — default build DOM", () => {
     ).toBeVisible();
     expect(screen.queryByRole("link", { name: "Открыть очередь оператора" })).toBeNull();
     expect(screen.queryByText(/Синтетическую очередь можно открыть/)).toBeNull();
+    expect(screen.queryByText(/Очередь оператора можно открыть/)).toBeNull();
     expect(screen.getAllByRole("link", { name: "О проекте" }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("brand-clean — public deploy configs stay indexable", () => {
+  const configFiles = [
+    "deploy/netlify.toml",
+    "deploy/vercel.json",
+    "deploy/_headers",
+    "deploy/serve-local-demo.sh",
+    "deploy/serve-domain-demo.sh",
+    ".github/workflows/deploy-demo.yml",
+  ] as const;
+
+  it("does not force VITE_NOINDEX or a global X-Robots-Tag on public pages", () => {
+    for (const file of configFiles) {
+      const active = activeConfigLines(readFileSync(join(process.cwd(), file), "utf8"));
+      expect(active, `${file} forces VITE_NOINDEX=true`).not.toMatch(
+        /VITE_NOINDEX\s*[:=]\s*["']?true/i,
+      );
+      expect(active, `${file} sends a global X-Robots-Tag`).not.toMatch(/X-Robots-Tag/i);
+    }
+  });
+
+  it("keeps the optional kill switch and the noindex SPA fallback", () => {
+    expect(readFileSync(join(process.cwd(), "vite.config.ts"), "utf8")).toMatch(
+      /VITE_NOINDEX/,
+    );
+    expect(readFileSync(join(process.cwd(), "deploy/_redirects"), "utf8")).toMatch(
+      /\/app\.html/,
+    );
   });
 });
