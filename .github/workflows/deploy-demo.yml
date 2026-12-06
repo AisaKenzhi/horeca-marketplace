@@ -62,15 +62,16 @@ jobs:
       - name: Unit and component tests
         run: npm run test:coverage
 
-      # Project site under /<repo>/ plus the demo noindex kill switch. The build
-      # stamps `noindex` into every static page and ships a noindex app.html.
-      - name: Build (project sub-path base, demo noindex)
+      # Project site under /<repo>/. Public pages stay indexable; the app shell
+      # `app.html` is already noindex and every other path serves it. The site
+      # URL must include the project sub-path so canonical/OG/sitemap match it.
+      - name: Build (project sub-path base and public site URL)
         env:
           VITE_BASE: "/${{ github.event.repository.name }}/"
-          VITE_NOINDEX: "true"
+          VITE_SITE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
         run: npm run build
 
-      - name: Copy the noindex SPA fallback
+      - name: Copy the SPA fallback
         run: cp dist/app.html dist/404.html
 
       - name: Upload Pages artifact

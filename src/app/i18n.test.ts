@@ -65,11 +65,12 @@ describe("kk is a real translation, not an alias of ru", () => {
   });
 
   it("keeps the honest operational disclaimers", () => {
-    expect(kk.app.demoBanner).toMatch(/ойдан шығарылған/);
+    expect(kk.app.demoBanner).toMatch(/жіберілмейді/);
     expect(kk.review.notAPayment).toMatch(/төленетін сома емес/);
     expect(kk.receiving.noRefundNote).toMatch(/қайтару/);
     expect(kk.notifications.unavailable).toMatch(/қосылмаған/);
-    expect(kk.about.lead).toMatch(/интерфейс үлгісі/);
+    expect(kk.about.faq[1]!.a).toMatch(/қосылмаған/);
+    expect(kk.about.lead).not.toMatch(/үлгі|концепт|синтетикалық/);
   });
 
   it("localizes currency-adjacent and unit copy without adding FX", () => {

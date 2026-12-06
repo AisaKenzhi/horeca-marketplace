@@ -9,6 +9,13 @@ import { expect, test, type Page } from "@playwright/test";
 const FORBIDDEN =
   /(^|[^a-zа-яё0-9])(demo|prototype|beta|демо|прототип|бета)([^a-zа-яё0-9]|$)/i;
 
+/**
+ * BRAND-CLEAN-02: no residual concept / synthetic / fictional / future-product
+ * / local-environment disclaimers on any rendered surface (ru + kk).
+ */
+const DISCLAIMER =
+  /концепт|синтетическ|вымышленн|будущего продукта|локальная среда|не реальные организации|тұжырымдама|синтетикалық|ойдан шығарылған|болашақ өнім|жергілікті орта/i;
+
 const PUBLIC_PATHS = [
   "/",
   "/about",
@@ -73,11 +80,19 @@ async function clientNavigate(page: Page, path: string): Promise<void> {
   await page.waitForTimeout(120);
 }
 
+async function switchLocale(page: Page, locale: string): Promise<void> {
+  const select = page.getByLabel("Язык интерфейса");
+  await select.selectOption(locale);
+  // The labelled select keeps one stable CSS hook after the locale changes.
+  await expect(page.locator(".locale-switcher select")).toHaveValue(locale);
+}
+
 async function expectClean(page: Page, path: string): Promise<void> {
   await clientNavigate(page, path);
   await expect(page.locator("main#main")).toBeVisible();
   const text = await page.locator("body").innerText();
   expect(FORBIDDEN.test(text), `forbidden wording on ${path}`).toBe(false);
+  expect(DISCLAIMER.test(text), `residual disclaimer on ${path}`).toBe(false);
 }
 
 test("public and buyer surfaces carry no demo/prototype/beta wording", async ({
@@ -85,6 +100,10 @@ test("public and buyer surfaces carry no demo/prototype/beta wording", async ({
 }) => {
   await page.goto("/");
   await switchPersona(page, /Айдос — владелец кафе/);
+  for (const path of PUBLIC_PATHS) {
+    await expectClean(page, path);
+  }
+  await switchLocale(page, "kk");
   for (const path of PUBLIC_PATHS) {
     await expectClean(page, path);
   }
@@ -96,11 +115,19 @@ test("supplier surfaces carry no demo/prototype/beta wording", async ({ page }) 
   for (const path of SUPPLIER_PATHS) {
     await expectClean(page, path);
   }
+  await switchLocale(page, "kk");
+  for (const path of SUPPLIER_PATHS) {
+    await expectClean(page, path);
+  }
 });
 
 test("platform surfaces carry no demo/prototype/beta wording", async ({ page }) => {
   await page.goto("/");
   await switchPersona(page, /Модератор платформы/);
+  for (const path of PLATFORM_PATHS) {
+    await expectClean(page, path);
+  }
+  await switchLocale(page, "kk");
   for (const path of PLATFORM_PATHS) {
     await expectClean(page, path);
   }

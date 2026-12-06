@@ -1247,7 +1247,7 @@ export async function deleteBuyerDraftCart(
 // these helpers only validate the local input shape and map typed errors.
 
 /** Version of the data notice shown in the privacy panel. */
-export const PRIVACY_NOTICE_VERSION = "2026-12-02";
+export const PRIVACY_NOTICE_VERSION = "2026-12-06";
 
 export interface PrivacyDecision {
   readonly noticeVersion: string | null;

@@ -65,9 +65,7 @@ export function Landing(): ReactNode {
               </div>
             ) : null}
           </div>
-          <p className="hero-note">
-            Концепт · синтетические данные · реальные заявки не создаются
-          </p>
+          <p className="hero-note">Заявка — запрос условий, а не заказ.</p>
         </div>
 
         <div className="hero-art" aria-hidden="true">

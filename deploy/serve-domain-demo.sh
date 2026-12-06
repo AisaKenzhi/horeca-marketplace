@@ -44,8 +44,22 @@ if [[ "$RESOLVED" != "34.116.173.67" ]]; then
   echo "!! Continuing anyway (dry-run safe), but TLS issuance will likely fail." >&2
 fi
 
-echo "==> Building the static demo (VITE_NOINDEX=true)"
-( cd "$HERE" && VITE_NOINDEX=true npm run build )
+SITE_URL="${VITE_SITE_URL:-https://$HOST}"
+echo "==> Building the static site (VITE_SITE_URL=$SITE_URL)"
+( cd "$HERE" && VITE_SITE_URL="$SITE_URL" npm run build )
+
+# The expected homepage robots directive comes from the artifact we just built,
+# so a deliberately unindexed build (VITE_NOINDEX=true) verifies against its
+# own request instead of failing a working deployment.
+EXPECTED_HOME_ROBOTS="$(
+  grep -o '<meta name="robots" content="[^"]*"' "$HERE/dist/index.html" |
+    head -1 | sed 's/.*content="//;s/"$//'
+)"
+if [[ -z "$EXPECTED_HOME_ROBOTS" ]]; then
+  echo "!! Built homepage has no robots directive; check the build." >&2
+  exit 1
+fi
+echo "==> Expected homepage robots: $EXPECTED_HOME_ROBOTS"
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
@@ -66,6 +80,27 @@ fi
 if [[ "$EXISTING_CERT" -eq 1 ]]; then
   echo "==> Existing certificate found for $HOST — keeping its vhost, no rewrite"
   sudo ln -sf "$SITE" /etc/nginx/sites-enabled/horeca-demo-domain
+  # BRAND-CLEAN-02: older rollouts installed a global `noindex` response header
+  # and routed SPA fallbacks to the indexable `index.html`. Migrate both in THIS
+  # managed vhost only (drop the header, point the `try_files` fallback at the
+  # static noindex `app.html` shell), without touching Certbot TLS blocks or any
+  # other site, then validate and reload. Backup restores the vhost on failure.
+  LEGACY_HEADER_RE='X-Robots-Tag "noindex, nofollow"'
+  LEGACY_FALLBACK_RE='try_files[^;]* /index\.html;'
+  if sudo test -f "$SITE" && { sudo grep -q "$LEGACY_HEADER_RE" "$SITE" || sudo grep -qE "$LEGACY_FALLBACK_RE" "$SITE"; }; then
+    echo "==> Migrating the managed vhost: drop the legacy noindex header, fallback to app.html"
+    sudo cp "$SITE" "$SITE.brand-clean-02.bak"
+    sudo sed -i -e '/X-Robots-Tag "noindex, nofollow"/d' \
+      -e 's#\(try_files[^;]*\)/index\.html;#\1/app.html;#g' "$SITE"
+    if sudo nginx -t; then
+      sudo systemctl reload nginx
+      sudo rm -f "$SITE.brand-clean-02.bak"
+    else
+      sudo mv "$SITE.brand-clean-02.bak" "$SITE"
+      echo "!! nginx validation failed; restored the previous vhost." >&2
+      exit 1
+    fi
+  fi
 else
   echo "==> Installing the nginx vhost for $HOST (HTTP first)"
   sudo tee "$SITE" >/dev/null <<NGINX
@@ -79,7 +114,6 @@ server {
     root $ROOT;
     index index.html;
 
-    add_header X-Robots-Tag "noindex, nofollow" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
 
@@ -126,4 +160,20 @@ sudo systemctl reload nginx
 echo "==> External check"
 curl -s -o /dev/null -w "https://$HOST/ -> %{http_code}\n" "https://$HOST/" || true
 curl -s -o /dev/null -w "https://$HOST/catalog -> %{http_code}\n" "https://$HOST/catalog" || true
-echo "Done. Demo served at https://$HOST/ (noindex enforced; synthetic data only)."
+if curl -sI "https://$HOST/" | grep -qi '^x-robots-tag:'; then
+  echo "!! Public page still sends X-Robots-Tag; inspect $SITE." >&2
+  exit 1
+fi
+if ! curl -s "https://$HOST/" | grep -q "<meta name=\"robots\" content=\"$EXPECTED_HOME_ROBOTS\""; then
+  echo "!! Homepage robots directive differs from the built artifact ($EXPECTED_HOME_ROBOTS); check the build and edge cache." >&2
+  exit 1
+fi
+if ! curl -s "https://$HOST/catalog" | grep -q '<meta name="robots" content="noindex, nofollow"'; then
+  echo "!! A private route serves an indexable shell; inspect the try_files fallback in $SITE." >&2
+  exit 1
+fi
+if [[ "$EXPECTED_HOME_ROBOTS" == "index, follow" ]]; then
+  echo "Done. Site served at https://$HOST/ (public pages indexable; private routes noindex)."
+else
+  echo "Done. Site served at https://$HOST/ (fully unindexed: VITE_NOINDEX build)."
+fi
