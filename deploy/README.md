@@ -114,8 +114,9 @@ with an existing certificate it migrates this managed vhost to the indexable
 build: it removes the legacy global `noindex` response header and repoints the
 SPA fallback from `/index.html` to the noindex `app.html` shell, validates
 nginx and reloads; other sites and Certbot TLS blocks are untouched. It then
-verifies the raw robots directives: `index, follow` on the public pages and
-`noindex, nofollow` on a private route. Undo:
+verifies the raw robots directives: the homepage matches the directive in the
+build artifact (so a deliberate `VITE_NOINDEX=true` build expects `noindex,
+nofollow`) and a private route always returns `noindex, nofollow`. Undo:
 
 ```bash
 sudo certbot delete --cert-name <host>

@@ -253,8 +253,11 @@ describe("brand-clean — public deploy configs stay indexable", () => {
     expect(domainScript).toMatch(/try_files\[\^;\]\* \/index\\\.html/);
     expect(domainScript).toMatch(/#\\1\/app\.html;#g/);
     // The external check must verify the raw robots directives on a public
-    // page AND a private route, not just the HTTP status.
-    expect(domainScript).toMatch(/content="index, follow"/);
+    // page AND a private route, not just the HTTP status. The homepage
+    // expectation comes from the built artifact, so a deliberate
+    // VITE_NOINDEX build is validated against its own request.
+    expect(domainScript).toMatch(/EXPECTED_HOME_ROBOTS/);
+    expect(domainScript).toMatch(/dist\/index\.html/);
     expect(domainScript).toMatch(/content="noindex, nofollow"/);
   });
 });

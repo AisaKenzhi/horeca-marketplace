@@ -48,6 +48,19 @@ SITE_URL="${VITE_SITE_URL:-https://$HOST}"
 echo "==> Building the static site (VITE_SITE_URL=$SITE_URL)"
 ( cd "$HERE" && VITE_SITE_URL="$SITE_URL" npm run build )
 
+# The expected homepage robots directive comes from the artifact we just built,
+# so a deliberately unindexed build (VITE_NOINDEX=true) verifies against its
+# own request instead of failing a working deployment.
+EXPECTED_HOME_ROBOTS="$(
+  grep -o '<meta name="robots" content="[^"]*"' "$HERE/dist/index.html" |
+    head -1 | sed 's/.*content="//;s/"$//'
+)"
+if [[ -z "$EXPECTED_HOME_ROBOTS" ]]; then
+  echo "!! Built homepage has no robots directive; check the build." >&2
+  exit 1
+fi
+echo "==> Expected homepage robots: $EXPECTED_HOME_ROBOTS"
+
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
 sudo rm -rf "${ROOT:?}"/*
@@ -151,12 +164,16 @@ if curl -sI "https://$HOST/" | grep -qi '^x-robots-tag:'; then
   echo "!! Public page still sends X-Robots-Tag; inspect $SITE." >&2
   exit 1
 fi
-if ! curl -s "https://$HOST/" | grep -q '<meta name="robots" content="index, follow"'; then
-  echo "!! Public HTML is not indexable yet; check the build and edge cache." >&2
+if ! curl -s "https://$HOST/" | grep -q "<meta name=\"robots\" content=\"$EXPECTED_HOME_ROBOTS\""; then
+  echo "!! Homepage robots directive differs from the built artifact ($EXPECTED_HOME_ROBOTS); check the build and edge cache." >&2
   exit 1
 fi
 if ! curl -s "https://$HOST/catalog" | grep -q '<meta name="robots" content="noindex, nofollow"'; then
   echo "!! A private route serves an indexable shell; inspect the try_files fallback in $SITE." >&2
   exit 1
 fi
-echo "Done. Site served at https://$HOST/ (public pages indexable; private routes noindex)."
+if [[ "$EXPECTED_HOME_ROBOTS" == "index, follow" ]]; then
+  echo "Done. Site served at https://$HOST/ (public pages indexable; private routes noindex)."
+else
+  echo "Done. Site served at https://$HOST/ (fully unindexed: VITE_NOINDEX build)."
+fi
