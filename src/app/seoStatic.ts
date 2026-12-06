@@ -164,6 +164,41 @@ export function buildJsonLd(siteUrl: string, locale: string): string {
 }
 
 /**
+ * Preview-only routing decision: which URL `vite preview` should serve for a
+ * navigation request, or `null` to let Vite handle it. Kept pure so the
+ * project-subpath case (`VITE_BASE=/<repo>/`) is unit-testable.
+ *
+ * Rewrites keep the configured base prefix, because Vite's base middleware
+ * expects to strip it before the file lookup.
+ */
+export function previewRewrite(requestUrl: string, base: string): string | null {
+  const normalizedBase = base === "" ? "/" : base.endsWith("/") ? base : `${base}/`;
+  const mounted = normalizedBase === "/" ? "" : normalizedBase.slice(0, -1);
+  const [rawPath] = requestUrl.split("?");
+  const path = rawPath === "" || rawPath === undefined ? "/" : rawPath;
+
+  let routePath: string;
+  if (mounted === "") {
+    routePath = path;
+  } else if (path === mounted) {
+    routePath = "/";
+  } else if (path.startsWith(normalizedBase)) {
+    routePath = path.slice(normalizedBase.length - 1);
+  } else {
+    return null;
+  }
+
+  const normalized = routePath.replace(/\/+$/, "") || "/";
+  if (normalized === "/") return null;
+  if (PUBLIC_ROUTES.some((route) => route.path === normalized)) {
+    return `${mounted}${normalized}/index.html`;
+  }
+  // Assets and other files resolve on disk; only navigations need the shell.
+  if (/\.[a-zA-Z0-9]+$/.test(normalized)) return null;
+  return `${mounted}/app.html`;
+}
+
+/**
  * Tags this module owns. They are stripped before a new set is injected, so a
  * build can never accumulate duplicates or keep another route's canonical.
  */

@@ -6,6 +6,7 @@ import { fileURLToPath, URL } from "node:url";
 import {
   normalizeSiteUrl,
   PUBLIC_ROUTES,
+  previewRewrite,
   renderNoindexShellHtml,
   renderPublicPageHtml,
   renderRobotsTxt,
@@ -70,18 +71,12 @@ function previewSeoRouting(): Plugin {
   return {
     name: "seo-preview-routing",
     configurePreviewServer(server) {
-      const publicPaths = new Set(PUBLIC_ROUTES.map((route) => route.path));
+      const base = server.config.base;
       server.middlewares.use((request, _response, next) => {
         if (request.method !== "GET" && request.method !== "HEAD") return next();
-        const [rawPath] = (request.url ?? "/").split("?");
-        const path = (rawPath ?? "/").replace(/\/+$/, "") || "/";
-        if (path === "/") return next();
-        if (publicPaths.has(path)) {
-          request.url = `${path}/index.html`;
-          return next();
-        }
-        if (/\.[a-zA-Z0-9]+$/.test(path)) return next();
-        request.url = "/app.html";
+        const rewrite = previewRewrite(request.url ?? "/", base);
+        if (rewrite === null) return next();
+        request.url = rewrite;
         next();
       });
     },

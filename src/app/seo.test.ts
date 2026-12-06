@@ -7,6 +7,7 @@ import {
   SITE_NAME,
   absoluteUrl,
   normalizeSiteUrl,
+  previewRewrite,
   renderNoindexShellHtml,
   renderPublicPageHtml,
   renderRobotsTxt,
@@ -58,6 +59,36 @@ describe("SEO-01 — site URL and path helpers", () => {
     }
     expect(normalizePath("/about/?x=1")).toBe("/about");
     expect(normalizePath("/")).toBe("/");
+  });
+
+  it("routes preview navigations to prerendered pages or the noindex shell", () => {
+    expect(previewRewrite("/", "/")).toBeNull();
+    expect(previewRewrite("/about", "/")).toBe("/about/index.html");
+    expect(previewRewrite("/for-suppliers?from=mail", "/")).toBe(
+      "/for-suppliers/index.html",
+    );
+    expect(previewRewrite("/catalog", "/")).toBe("/app.html");
+    expect(previewRewrite("/assets/index-abc.js", "/")).toBeNull();
+    expect(previewRewrite("/robots.txt", "/")).toBeNull();
+  });
+
+  it("keeps the configured base prefix for project-subpath previews", () => {
+    const base = "/horeca-marketplace/";
+    // The mounted homepage is served by Vite itself.
+    expect(previewRewrite("/horeca-marketplace", base)).toBeNull();
+    expect(previewRewrite("/horeca-marketplace/", base)).toBeNull();
+    expect(previewRewrite("/horeca-marketplace/about", base)).toBe(
+      "/horeca-marketplace/about/index.html",
+    );
+    expect(previewRewrite("/horeca-marketplace/catalog", base)).toBe(
+      "/horeca-marketplace/app.html",
+    );
+    expect(previewRewrite("/horeca-marketplace/assets/index-abc.js", base)).toBeNull();
+    // Requests outside the mount stay with Vite.
+    expect(previewRewrite("/about", base)).toBeNull();
+    expect(previewRewrite("/", base)).toBeNull();
+    // A base without the trailing slash is normalized.
+    expect(previewRewrite("/repo/about", "/repo")).toBe("/repo/about/index.html");
   });
 });
 
