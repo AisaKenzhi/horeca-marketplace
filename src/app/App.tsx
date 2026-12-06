@@ -462,7 +462,8 @@ export function App(): ReactNode {
           element={
             // The account path is Russian-only in this slice. Mark the whole
             // subtree `lang="ru"` so assistive tech never reads Russian account
-            // controls with the Kazakh document language chosen on the demo.
+            // controls with the Kazakh or English document language chosen on
+            // the demo.
             <div lang="ru" className="account-lang-scope">
               <Suspense
                 fallback={

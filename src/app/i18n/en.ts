@@ -113,6 +113,26 @@ export const enBase: SharedMessages = {
     noDeliveryKnown: "The total is shown without delivery: the delivery fee is unknown.",
     notOneBill: "This is not a single invoice: each supplier is a separate suborder.",
     blockers: "Issues blocking sending",
+    blockerQuantityNotPositive: "Quantity must be a positive whole number.",
+    blockerBelowMoq: "Minimum order per line: {moq}.",
+    blockerStepMultiple: "Quantity must be a multiple of the step {step}.",
+    blockerArchived: "This item is no longer for sale.",
+    blockerPriceUnknown: "Price is not stated.",
+    blockerPriceStale: "The price is stale and needs confirmation: last known {price}.",
+    blockerPriceChanged:
+      "The price changed since it was added — confirm the current price.",
+    blockerAvailabilityUnknown:
+      "Availability is not stated and is not treated as confirmed.",
+    blockerAvailabilityStale:
+      "Availability information is stale; it needs clarification.",
+    blockerAvailabilityFreshnessUnknown:
+      "The freshness of the availability information could not be checked.",
+    blockerAvailabilityNotInStock:
+      "Availability “{availability}” does not confirm a sufficient quantity; clarification is required.",
+    blockerMinimumNotMet: "The supplier minimum is not met: {amount} short.",
+    blockerZoneNotCovered: "The supplier does not deliver to the selected zone ({zone}).",
+    blockerZoneUnknown:
+      "The delivery zone is not confirmed by the supplier — clarification is needed.",
     amountToMinimumPrefix: "Remaining to the supplier minimum",
     submitDisabledReason: "Sending is unavailable while issues remain.",
     reviewCta: "Review procurement",

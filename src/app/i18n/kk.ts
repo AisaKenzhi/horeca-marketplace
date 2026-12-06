@@ -113,6 +113,23 @@ export const kkBase: SharedMessages = {
     noDeliveryKnown: "Қорытынды жеткізусіз көрсетілген: жеткізу құны белгісіз.",
     notOneBill: "Бұл бірыңғай шот емес: әр жеткізуші — жеке қосалқы тапсырыс.",
     blockers: "Жіберуге кедергі болатын мәселелер",
+    blockerQuantityNotPositive: "Саны бүтін оң сан болуы керек.",
+    blockerBelowMoq: "Позиция бойынша ең аз тапсырыс: {moq}.",
+    blockerStepMultiple: "Саны {step} қадамына еселік болуы керек.",
+    blockerArchived: "Позиция енді сатылмайды.",
+    blockerPriceUnknown: "Баға көрсетілмеген.",
+    blockerPriceStale: "Баға ескірген, растау қажет: соңғы белгілі {price}.",
+    blockerPriceChanged: "Баға қосылғаннан бері өзгерді — өзекті бағаны растаңыз.",
+    blockerAvailabilityUnknown:
+      "Қолжетімділік көрсетілмеген және расталған болып саналмайды.",
+    blockerAvailabilityStale: "Қолжетімділік туралы мәлімет ескірді; нақтылау қажет.",
+    blockerAvailabilityFreshnessUnknown:
+      "Қолжетімділік мәліметінің жаңалығын тексеру мүмкін болмады.",
+    blockerAvailabilityNotInStock:
+      "«{availability}» деңгейі жеткілікті мөлшерді растамайды; нақтылау қажет.",
+    blockerMinimumNotMet: "Жеткізушінің минимумына жетпеді: {amount} жетіспейді.",
+    blockerZoneNotCovered: "Жеткізуші таңдалған аймаққа жеткізбейді ({zone}).",
+    blockerZoneUnknown: "Жеткізу аймағы жеткізушімен расталмаған — нақтылау қажет.",
     amountToMinimumPrefix: "Жеткізуші минимумына қалды",
     submitDisabledReason: "Мәселелер болғанша жіберу қолжетімсіз.",
     reviewCta: "Сатып алуды тексеру",

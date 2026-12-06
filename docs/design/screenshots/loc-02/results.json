@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-06T19:34:50.104Z",
+  "startedAt": "2026-12-06T20:03:19.347Z",
   "screens": {
     "landingRu": {
       "htmlLang": "ru",
@@ -68,6 +68,27 @@
         "Organization"
       ]
     },
+    "buyerBasketEn": {
+      "htmlLang": "en",
+      "title": "Aspazo — procurement for businesses",
+      "ogLocale": null,
+      "hreflangCount": 0,
+      "switcher": "Interface language\nEnglish",
+      "roleLabel": "BUYER WORKSPACE",
+      "navLabels": [
+        "Catalog",
+        "Basket",
+        "18",
+        "Procurements",
+        "Procurement lists",
+        "Documents",
+        "Notifications",
+        "Organization"
+      ],
+      "blockers": [
+        "Availability “Low” does not confirm a sufficient quantity; clarification is required."
+      ]
+    },
     "supplierOverviewEn": {
       "htmlLang": "en",
       "title": "Aspazo — procurement for businesses",
@@ -131,6 +152,8 @@
       ]
     }
   },
-  "consoleErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
   "pageErrors": []
 }

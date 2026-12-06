@@ -96,9 +96,23 @@ test("public pages and the workspace switch to English, persist, and update SEO"
     page.locator(".public-links .locale-switcher .locale-trigger"),
   ).toContainText("English");
 
+  // The open menu keeps every language name readable, including on mobile
+  // where the trigger itself collapses to the flag.
+  await page.locator(".public-links .locale-switcher .locale-trigger").click();
+  for (const name of ["Русский", "Қазақша", "English"]) {
+    await expect(page.getByRole("option", { name })).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+
   await page.goto("/catalog");
   await expect(page.locator(".role-label")).toHaveText("BUYER WORKSPACE");
   await expect(page.locator("a:visible", { hasText: "Basket" }).first()).toBeVisible();
+
+  // Held-group reasons come from the English catalogue, not Russian domain text.
+  await page.goto("/basket");
+  await expect(
+    page.getByText(/does not confirm a sufficient quantity/).first(),
+  ).toBeVisible();
 
   // Switching back in-place restores Russian without a reload.
   await switchWorkspaceLocale(page, "ru");

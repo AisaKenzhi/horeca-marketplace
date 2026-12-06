@@ -116,6 +116,20 @@ export interface Messages {
     readonly noDeliveryKnown: string;
     readonly notOneBill: string;
     readonly blockers: string;
+    readonly blockerQuantityNotPositive: string;
+    readonly blockerBelowMoq: string;
+    readonly blockerStepMultiple: string;
+    readonly blockerArchived: string;
+    readonly blockerPriceUnknown: string;
+    readonly blockerPriceStale: string;
+    readonly blockerPriceChanged: string;
+    readonly blockerAvailabilityUnknown: string;
+    readonly blockerAvailabilityStale: string;
+    readonly blockerAvailabilityFreshnessUnknown: string;
+    readonly blockerAvailabilityNotInStock: string;
+    readonly blockerMinimumNotMet: string;
+    readonly blockerZoneNotCovered: string;
+    readonly blockerZoneUnknown: string;
     readonly amountToMinimumPrefix: string;
     readonly submitDisabledReason: string;
     readonly reviewCta: string;
@@ -704,6 +718,24 @@ const ru: Messages = {
     noDeliveryKnown: "Итог указан без доставки: стоимость доставки не известна.",
     notOneBill: "Это не единый счёт: каждый поставщик — отдельный подзаказ.",
     blockers: "Проблемы, мешающие отправке",
+    blockerQuantityNotPositive: "Количество должно быть целым положительным числом.",
+    blockerBelowMoq: "Минимальный заказ по позиции: {moq}.",
+    blockerStepMultiple: "Количество должно быть кратно шагу {step}.",
+    blockerArchived: "Позиция больше не продаётся.",
+    blockerPriceUnknown: "Цена не указана.",
+    blockerPriceStale:
+      "Цена устарела и требует подтверждения: последняя известная {price}.",
+    blockerPriceChanged:
+      "Цена изменилась с момента добавления — подтвердите актуальную цену.",
+    blockerAvailabilityUnknown: "Наличие не указано и не считается подтверждённым.",
+    blockerAvailabilityStale: "Сведения о наличии устарели; наличие нужно уточнить.",
+    blockerAvailabilityFreshnessUnknown:
+      "Свежесть сведений о наличии не удалось проверить.",
+    blockerAvailabilityNotInStock:
+      "Доступность «{availability}» не подтверждает достаточное количество; требуется уточнение.",
+    blockerMinimumNotMet: "Не достигнут минимум поставщика: не хватает {amount}.",
+    blockerZoneNotCovered: "Поставщик не доставляет в выбранную зону ({zone}).",
+    blockerZoneUnknown: "Зона доставки не подтверждена поставщиком — нужно уточнить.",
     amountToMinimumPrefix: "До минимума поставщика осталось",
     submitDisabledReason: "Отправка недоступна, пока есть проблемы.",
     reviewCta: "Проверить закупку",

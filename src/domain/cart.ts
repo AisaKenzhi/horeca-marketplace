@@ -23,6 +23,7 @@ import {
   DEFAULT_FRESHNESS_CONFIG,
   describeAvailability,
   evaluateFreshness,
+  type AvailabilityStatus,
   type Freshness,
   type FreshnessConfig,
 } from "./freshness";
@@ -64,6 +65,31 @@ export type ZoneCoverage =
   | { readonly state: "not_covered"; readonly zone: string }
   | { readonly state: "unknown"; readonly zone: string | null };
 
+/**
+ * Stable, locale-independent reason a supplier group is held back. The demo
+ * screens render these through the active message catalogue; the Russian
+ * `blockers` strings stay for the account path, logs and the stored review
+ * signature, where the text is not shown to the buyer.
+ */
+export type CartBlocker =
+  | { readonly code: "quantity_not_positive_integer" }
+  | { readonly code: "quantity_below_moq"; readonly moq: number }
+  | { readonly code: "quantity_not_step_multiple"; readonly step: number }
+  | { readonly code: "archived" }
+  | { readonly code: "price_unknown" }
+  | { readonly code: "price_stale"; readonly lastKnown: Money }
+  | { readonly code: "price_changed" }
+  | { readonly code: "availability_unknown" }
+  | { readonly code: "availability_stale" }
+  | { readonly code: "availability_freshness_unknown" }
+  | {
+      readonly code: "availability_not_in_stock";
+      readonly availability: AvailabilityStatus;
+    }
+  | { readonly code: "minimum_not_met"; readonly missing: Money }
+  | { readonly code: "zone_not_covered"; readonly zone: string }
+  | { readonly code: "zone_unknown" };
+
 export interface SuborderGroup {
   readonly supplierId: SupplierProfile["id"];
   readonly supplier: SupplierProfile;
@@ -87,6 +113,8 @@ export interface SuborderGroup {
    */
   readonly readyToSubmit: boolean;
   readonly blockers: readonly string[];
+  /** Locale-independent blocker codes for the localized buyer screens. */
+  readonly blockerDetails: readonly CartBlocker[];
   /** Lines whose live price is stale or changed since the snapshot. */
   readonly needsPriceConfirmation: boolean;
 }
@@ -238,33 +266,54 @@ export function computeSuborderGroup(
   const coverage = zoneCoverage(supplier, options.locationZone ?? null);
 
   const blockers: string[] = [];
+  const blockerDetails: CartBlocker[] = [];
   let needsPriceConfirmation = false;
   for (const c of computed) {
-    if (c.problem?.kind === "quantity") blockers.push(c.problem.message);
-    if (c.problem?.kind === "archived") blockers.push("Позиция больше не продаётся.");
-    if (c.problem?.kind === "price_unknown") blockers.push("Цена не указана.");
+    if (c.problem?.kind === "quantity") {
+      blockers.push(c.problem.message);
+      blockerDetails.push(
+        c.problem.reason === "not_positive_integer"
+          ? { code: "quantity_not_positive_integer" }
+          : c.problem.reason === "below_moq"
+            ? { code: "quantity_below_moq", moq: c.offer.packaging.moq }
+            : { code: "quantity_not_step_multiple", step: c.offer.packaging.orderStep },
+      );
+    }
+    if (c.problem?.kind === "archived") {
+      blockers.push("Позиция больше не продаётся.");
+      blockerDetails.push({ code: "archived" });
+    }
+    if (c.problem?.kind === "price_unknown") {
+      blockers.push("Цена не указана.");
+      blockerDetails.push({ code: "price_unknown" });
+    }
     if (c.problem?.kind === "price_stale") {
       blockers.push(
         `Цена устарела и требует подтверждения: последняя известная ${formatMoney(
           c.problem.lastKnown,
         )}.`,
       );
+      blockerDetails.push({ code: "price_stale", lastKnown: c.problem.lastKnown });
       needsPriceConfirmation = true;
     }
     if (c.priceChangedSinceAdded) {
       blockers.push(
         "Цена изменилась с момента добавления — подтвердите актуальную цену.",
       );
+      blockerDetails.push({ code: "price_changed" });
       needsPriceConfirmation = true;
     }
     const availabilityFreshness = evaluateFreshness(c.offer.availability, nowIso, config);
     if (c.offer.availability.value === null) {
       blockers.push("Наличие не указано и не считается подтверждённым.");
+      blockerDetails.push({ code: "availability_unknown" });
     } else {
       if (availabilityFreshness.state === "stale") {
         blockers.push("Сведения о наличии устарели; наличие нужно уточнить.");
+        blockerDetails.push({ code: "availability_stale" });
       } else if (availabilityFreshness.state === "unknown") {
         blockers.push("Свежесть сведений о наличии не удалось проверить.");
+        blockerDetails.push({ code: "availability_freshness_unknown" });
       }
       if (c.offer.availability.value !== "in_stock") {
         blockers.push(
@@ -272,6 +321,10 @@ export function computeSuborderGroup(
             c.offer.availability,
           )}» не подтверждает достаточное количество; требуется уточнение.`,
         );
+        blockerDetails.push({
+          code: "availability_not_in_stock",
+          availability: c.offer.availability.value,
+        });
       }
     }
   }
@@ -279,12 +332,15 @@ export function computeSuborderGroup(
     blockers.push(
       `Не достигнут минимум поставщика: не хватает ${formatMoney(amountToMinimum)}.`,
     );
+    blockerDetails.push({ code: "minimum_not_met", missing: amountToMinimum });
   }
   if (coverage.state === "not_covered") {
     blockers.push(`Поставщик не доставляет в выбранную зону (${coverage.zone}).`);
+    blockerDetails.push({ code: "zone_not_covered", zone: coverage.zone });
   }
   if (coverage.state === "unknown") {
     blockers.push("Зона доставки не подтверждена поставщиком — нужно уточнить.");
+    blockerDetails.push({ code: "zone_unknown" });
   }
 
   const total = delivery.known
@@ -308,6 +364,7 @@ export function computeSuborderGroup(
     zoneCoverage: coverage,
     readyToSubmit: blockers.length === 0,
     blockers,
+    blockerDetails,
     needsPriceConfirmation,
   };
 }

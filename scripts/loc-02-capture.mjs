@@ -136,6 +136,14 @@ try {
   results.screens.buyerCatalogEn = await semantics(desktop, ".workspace-header");
   await shoot(desktop, "1440-buyer-catalog-en.png");
 
+  // Held-group reasons must come from the English catalogue, not the domain.
+  await go(desktop, "/basket");
+  results.screens.buyerBasketEn = {
+    ...(await semantics(desktop, ".workspace-header")),
+    blockers: await desktop.locator(".blockers li").allTextContents(),
+  };
+  await shoot(desktop, "1440-buyer-basket-en.png");
+
   await switchPersona(desktop, /Альфа — оператор каталога/);
   await go(desktop, "/supplier");
   results.screens.supplierOverviewEn = await semantics(desktop, ".workspace-header");

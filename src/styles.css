@@ -4491,12 +4491,12 @@ tr.suborder-item .pill-row {
   .public-links .locale-trigger {
     padding: 0 8px;
   }
-  .workspace-header .locale-name {
+  .workspace-header .locale-trigger .locale-name {
     display: none;
   }
 }
 @media (max-width: 600px) {
-  .public-links .locale-name {
+  .public-links .locale-trigger .locale-name {
     display: none;
   }
   .public-links .locale-trigger {

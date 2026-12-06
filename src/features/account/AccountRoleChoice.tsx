@@ -6,7 +6,7 @@
  * the workspace is created; selecting a radio button here grants no rights.
  */
 import type { ReactNode } from "react";
-import { defaultLocale, getMessages } from "@/app/i18n";
+import { getMessages } from "@/app/i18n";
 import { Notice } from "@/components/primitives";
 import { Icon } from "@/components/icons";
 
@@ -19,7 +19,7 @@ export function AccountRoleChoice({
   readonly value: AccountIntent;
   readonly onChange: (intent: AccountIntent) => void;
 }): ReactNode {
-  const m = getMessages(defaultLocale()).accountIntent;
+  const m = getMessages("ru").accountIntent;
   return (
     <fieldset className="account-role-choice">
       <legend>{m.legend}</legend>
@@ -68,7 +68,7 @@ export function AccountNextStep({
   readonly intent: AccountIntent;
   readonly context?: "form" | "workspace";
 }): ReactNode {
-  const m = getMessages(defaultLocale()).accountIntent;
+  const m = getMessages("ru").accountIntent;
   const text =
     context === "workspace"
       ? intent === "buyer"

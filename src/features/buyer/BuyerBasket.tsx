@@ -9,6 +9,7 @@ import { toSafeError } from "@/domain/errors";
 import { describePackaging } from "@/components/format";
 import { Icon } from "@/components/icons";
 import { ProductArt } from "@/components/ProductArt";
+import { describeCartBlocker } from "@/components/cartBlockers";
 import { packKindForCategory } from "@/components/packKind";
 import { EmptyState, MoneyText, Notice, StatusPill } from "@/components/primitives";
 import { DeliveryDisclosure } from "@/features/delivery/DeliveryDisclosure";
@@ -267,12 +268,12 @@ export function BuyerBasket(): ReactNode {
                   showFee={false}
                 />
 
-                {group.blockers.length > 0 ? (
+                {group.blockerDetails.length > 0 ? (
                   <div>
                     <h3 className="blockers-title">{messages.basket.blockers}</h3>
                     <ul className="blockers">
-                      {group.blockers.map((b, i) => (
-                        <li key={i}>{b}</li>
+                      {group.blockerDetails.map((b, i) => (
+                        <li key={i}>{describeCartBlocker(b, messages)}</li>
                       ))}
                     </ul>
                   </div>
