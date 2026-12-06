@@ -6,43 +6,48 @@ For hosted account and production releases, see the [roadmap](../docs/product-ro
 The app is a client-only SPA on the default demo build (without Supabase env
 vars): `npm run build` writes static assets to `dist/`. The repository also
 contains an opt-in, local-only Supabase account slice; see `docs/tenant-foundation.md`.
-Deep links such as `/basket` are client routes, so the host must fall back to
-`index.html` for unknown paths.
+Public pages (`/`, `/about`, `/for-suppliers`) ship as their own static HTML so
+link previews and crawlers see the right head. Every other path falls back to
+`app.html`, a static `noindex` shell, and demo builds set `VITE_NOINDEX=true` so
+each response carries `noindex` even before JavaScript runs.
 
 ## Option A — Netlify
 
 1. New site from the repo (or `npx netlify deploy --dir=dist`).
-2. Build command `npm run build`, publish directory `dist`.
-3. Copy `deploy/netlify.toml` to the repo root (or paste its `[[redirects]]`).
-4. `X-Robots-Tag: noindex` keeps the demo out of search engines.
+2. Copy `deploy/netlify.toml` to the repo root (or paste its `[[redirects]]`).
+   It builds with `VITE_NOINDEX=true`, rewrites unknown paths to `app.html`
+   and adds `X-Robots-Tag: noindex`.
 
 ## Option B — Cloudflare Pages
 
-1. Connect the repo; build `npm run build`, output `dist`.
-2. Copy `deploy/_redirects` into `dist/` (or the publish root) so all paths
-   rewrite to `index.html`.
+1. Connect the repo; build `VITE_NOINDEX=true npm run build`, output `dist`.
+2. Copy `deploy/_redirects` and `deploy/_headers` into `dist/` (or the publish
+   root) so paths rewrite to the noindex `app.html` and pages send
+   `X-Robots-Tag: noindex, nofollow`.
 
 ## Option C — Vercel
 
 1. Import the repo; framework preset Vite, output `dist`.
-2. Copy `deploy/vercel.json` to the repo root.
+2. Copy `deploy/vercel.json` to the repo root (noindex build env, `app.html`
+   fallback, `X-Robots-Tag` header).
 
 ## Option D — GitHub Pages (sub-path caveat)
 
 A project site is served under `/<repo>/`, so set Vite `base` before building:
 
 ```bash
-VITE_BASE="/<repo>/" npm run build   # if a base option is wired; otherwise set base in vite.config.ts
+VITE_BASE="/<repo>/" VITE_NOINDEX=true npm run build
 ```
 
-Then publish `dist/` (e.g. to a `gh-pages` branch). Add a `404.html` copy of
-`index.html` for the SPA fallback.
+Then publish `dist/` (e.g. to a `gh-pages` branch). The Pages workflow
+(`.github/workflows/deploy-demo.yml`) already builds with both flags and copies
+`app.html` to `404.html` for the noindex SPA fallback.
 
 ## Safety checklist before publishing
 
 - [ ] Record the exact **demo** commit, target and operating mode.
 - [ ] The **demo banner** is visible on every screen.
-- [ ] `noindex` is set (headers or `robots.txt`).
+- [ ] `VITE_NOINDEX=true` is set (and/or the host sends `X-Robots-Tag`).
 - [ ] No secrets, real data, analytics or external calls are added to enable the
       host.
 - [ ] Rollback is agreed (delete the deployment; nothing persists server-side).

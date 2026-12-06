@@ -1,5 +1,7 @@
 import { defineConfig, mergeConfig } from "vite";
-import baseConfig from "./vite.config";
+import { createBaseConfig } from "./vite.config.ts";
+
+const EMPTY_ENV_DIR = "test-results/a11y-runtime/env";
 
 /**
  * Build configuration for the A11Y-MANUAL-01 screen-reader evidence run.
@@ -12,8 +14,8 @@ import baseConfig from "./vite.config";
  * matches the no-backend demo path the transcripts claim to cover.
  */
 export default mergeConfig(
-  baseConfig,
+  createBaseConfig("production", EMPTY_ENV_DIR),
   defineConfig({
-    envDir: "test-results/a11y-runtime/env",
+    envDir: EMPTY_ENV_DIR,
   }),
 );

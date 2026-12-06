@@ -639,4 +639,22 @@ export const kkBase: SharedMessages = {
     openQueue: "Оператордың кезегін ашу",
     about: "Жоба туралы",
   },
+  seo: {
+    siteName: "HoReCa Marketplace",
+    home: {
+      title: "HoReCa Marketplace — мекемелер үшін сатып алу",
+      description:
+        "Кафе, мейрамхана және қонақүйлер үшін B2B сатып алу: каталог, қаптамаларды салыстыру және шарттарды келісу.",
+    },
+    about: {
+      title: "Сатып алу қалай құрылған — HoReCa Marketplace",
+      description:
+        "HoReCa мекеме қажеттілігін қалай жинайды, ұсыныстарды салыстырады және өзгерістерді ашық келіседі. Интерфейстің адал шекаралары.",
+    },
+    forSuppliers: {
+      title: "HoReCa жеткізушілеріне — HoReCa Marketplace",
+      description:
+        "HoReCa жеткізушілері үшін каталог, өтінімдер және шарттарды келісу бір жұмыс кеңістігінде.",
+    },
+  },
 };

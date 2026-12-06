@@ -62,16 +62,16 @@ jobs:
       - name: Unit and component tests
         run: npm run test:coverage
 
-      # A project site is served under /<repo>/, so set the asset base.
-      - name: Build (project sub-path base)
+      # Project site under /<repo>/ plus the demo noindex kill switch. The build
+      # stamps `noindex` into every static page and ships a noindex app.html.
+      - name: Build (project sub-path base, demo noindex)
         env:
           VITE_BASE: "/${{ github.event.repository.name }}/"
+          VITE_NOINDEX: "true"
         run: npm run build
 
-      - name: Copy SPA fallback and block search indexing
-        run: |
-          cp dist/index.html dist/404.html
-          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+      - name: Copy the noindex SPA fallback
+        run: cp dist/app.html dist/404.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

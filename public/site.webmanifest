@@ -1,0 +1,19 @@
+{
+  "name": "HoReCa Marketplace",
+  "short_name": "HoReCa",
+  "description": "B2B-закупки для кафе, ресторанов и отелей: каталог, сравнение фасовок и согласование условий.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ea",
+  "theme_color": "#1f4d3a",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

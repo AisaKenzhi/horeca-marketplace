@@ -14,6 +14,7 @@ import { supplierKk, supplierRu } from "@/app/i18n/supplier";
 import type { AdminMessages } from "@/app/i18n/admin";
 import { adminKk, adminRu } from "@/app/i18n/admin";
 import { kkBase } from "@/app/i18n/kk";
+import { PUBLIC_ROUTES, SITE_NAME } from "@/app/seoStatic";
 
 export type Locale = "ru" | "kk";
 
@@ -555,12 +556,26 @@ export interface Messages {
     readonly openQueue: string;
     readonly about: string;
   };
+  /** SEO-01: per-route document metadata for the public pages. */
+  readonly seo: {
+    readonly siteName: string;
+    readonly home: { readonly title: string; readonly description: string };
+    readonly about: { readonly title: string; readonly description: string };
+    readonly forSuppliers: { readonly title: string; readonly description: string };
+  };
   /** Strings extracted from buyer screens by LOC-01. */
   readonly buyerScreens: BuyerMessages;
   /** Strings extracted from supplier screens by LOC-01. */
   readonly supplierScreens: SupplierMessages;
   /** Strings extracted from platform and session screens by LOC-01. */
   readonly adminScreens: AdminMessages;
+}
+
+/** Single source of truth for the Russian SEO copy: the build reads the same list. */
+function publicRouteCopy(path: string): { title: string; description: string } {
+  const route = PUBLIC_ROUTES.find((entry) => entry.path === path);
+  if (!route) throw new Error(`Missing SEO copy for public route ${path}`);
+  return { title: route.title, description: route.description };
 }
 
 const ru: Messages = {
@@ -1191,6 +1206,12 @@ const ru: Messages = {
     queueHint: "Синтетическую очередь можно открыть отдельно.",
     openQueue: "Открыть очередь оператора",
     about: "О проекте",
+  },
+  seo: {
+    siteName: SITE_NAME,
+    home: publicRouteCopy("/"),
+    about: publicRouteCopy("/about"),
+    forSuppliers: publicRouteCopy("/for-suppliers"),
   },
   buyerScreens: buyerRu,
   supplierScreens: supplierRu,

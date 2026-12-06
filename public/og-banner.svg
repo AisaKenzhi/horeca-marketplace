@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="HoReCa Marketplace — закупки для заведений">
+  <rect width="1200" height="630" fill="#f6f3ea" />
+  <rect x="0" y="0" width="1200" height="14" fill="#1f4d3a" />
+  <g transform="translate(80 96)">
+    <rect width="88" height="88" rx="20" fill="#1f4d3a" />
+    <path
+      d="M20 72c0-26 18-44 47-47 3 29-11 47-34 47M20 72c8-15 21-24 36-29"
+      fill="none"
+      stroke="#f4f1e8"
+      stroke-width="6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <text x="112" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="44" fill="#1f2a24">
+      horeca
+      <tspan fill="#1f4d3a">.</tspan>
+    </text>
+    <text x="112" y="92" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5c6a61">
+      Marketplace
+    </text>
+  </g>
+  <text x="80" y="330" font-family="Georgia, 'Times New Roman', serif" font-size="64" fill="#1f2a24">
+    Закупки для кафе,
+  </text>
+  <text x="80" y="410" font-family="Georgia, 'Times New Roman', serif" font-size="64" fill="#1f2a24">
+    ресторанов и отелей
+  </text>
+  <text x="80" y="482" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#5c6a61">
+    Каталог, сравнение фасовок и согласование условий
+  </text>
+  <rect x="80" y="530" width="1040" height="2" fill="#d8d2c2" />
+  <text x="80" y="576" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#5c6a61">
+    B2B HoReCa · Казахстан
+  </text>
+</svg>
