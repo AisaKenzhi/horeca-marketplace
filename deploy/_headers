@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers for the synthetic demo. Copy this file to
+# the publish root (dist/_headers) or paste the rule into the Pages project.
+# The build also stamps `VITE_NOINDEX=true`, so this is defence in depth.
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

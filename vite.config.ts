@@ -1,11 +1,13 @@
 import { defineConfig, loadEnv, type Plugin, type UserConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import {
   normalizeSiteUrl,
-  renderIndexHtml,
+  PUBLIC_ROUTES,
+  renderNoindexShellHtml,
+  renderPublicPageHtml,
   renderRobotsTxt,
   renderSitemapXml,
 } from "./src/app/seoStatic.ts";
@@ -16,10 +18,10 @@ import {
 // /<repo>/) build with the right asset base. It defaults to "/" so local dev,
 // CI and E2E are unchanged.
 //
-// SEO-01: the build regenerates `robots.txt`/`sitemap.xml` from `VITE_SITE_URL`
-// and stamps `index.html` with a static `noindex` when `VITE_NOINDEX=true`.
-// This keeps a staging/preview artifact out of search indexes even for crawlers
-// that never execute JavaScript.
+// SEO-01: the build writes `robots.txt`/`sitemap.xml`, prerenders the three
+// public pages as their own HTML files, and emits `app.html` as the noindex
+// SPA fallback for every other path. `VITE_NOINDEX=true` keeps even the public
+// pages out of the index for staging/preview builds.
 function seoArtifacts(env: Record<string, string>): Plugin {
   let root = process.cwd();
   let outDir = "dist";
@@ -36,12 +38,52 @@ function seoArtifacts(env: Record<string, string>): Plugin {
       const noindexAll = env.VITE_NOINDEX === "true";
       const lastmod = new Date().toISOString().slice(0, 10);
       writeFileSync(join(dir, "robots.txt"), renderRobotsTxt({ siteUrl, noindexAll }));
-      writeFileSync(join(dir, "sitemap.xml"), renderSitemapXml({ siteUrl, lastmod }));
-      const indexPath = join(dir, "index.html");
       writeFileSync(
-        indexPath,
-        renderIndexHtml(readFileSync(indexPath, "utf8"), noindexAll),
+        join(dir, "sitemap.xml"),
+        renderSitemapXml({ siteUrl, lastmod, noindexAll }),
       );
+
+      const shell = readFileSync(join(dir, "index.html"), "utf8");
+      for (const route of PUBLIC_ROUTES) {
+        const html = renderPublicPageHtml(shell, { route, siteUrl, noindexAll });
+        if (route.path === "/") {
+          writeFileSync(join(dir, "index.html"), html);
+          continue;
+        }
+        const file = join(dir, route.path.replace(/^\/+/, ""), "index.html");
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, html);
+      }
+      writeFileSync(join(dir, "app.html"), renderNoindexShellHtml(shell));
+    },
+  };
+}
+
+/**
+ * Preview-only routing so `vite preview` serves the built artifact the way the
+ * documented hosts do: a public page resolves to its own prerendered HTML, and
+ * every other navigation gets the noindex `app.html` shell. Without this, the
+ * preview server would serve `index.html` for every path and local raw-HTTP
+ * checks would not match a real deployment.
+ */
+function previewSeoRouting(): Plugin {
+  return {
+    name: "seo-preview-routing",
+    configurePreviewServer(server) {
+      const publicPaths = new Set(PUBLIC_ROUTES.map((route) => route.path));
+      server.middlewares.use((request, _response, next) => {
+        if (request.method !== "GET" && request.method !== "HEAD") return next();
+        const [rawPath] = (request.url ?? "/").split("?");
+        const path = (rawPath ?? "/").replace(/\/+$/, "") || "/";
+        if (path === "/") return next();
+        if (publicPaths.has(path)) {
+          request.url = `${path}/index.html`;
+          return next();
+        }
+        if (/\.[a-zA-Z0-9]+$/.test(path)) return next();
+        request.url = "/app.html";
+        next();
+      });
     },
   };
 }
@@ -54,7 +96,7 @@ export function createBaseConfig(mode: string, envDir?: string): UserConfig {
   const env = loadEnv(mode, envDir ?? process.cwd(), "");
   return {
     base: env.VITE_BASE ?? "/",
-    plugins: [react(), seoArtifacts(env)],
+    plugins: [react(), seoArtifacts(env), previewSeoRouting()],
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

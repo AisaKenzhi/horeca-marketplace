@@ -3,13 +3,19 @@
   command = "npm run build"
   publish = "dist"
 
-# SPA history fallback: unknown paths serve index.html (client-side routing).
+# Every demo deployment is noindex: the build stamps it into the static HTML so
+# it survives even for crawlers that never run JavaScript.
+[build.environment]
+  VITE_NOINDEX = "true"
+
+# SPA history fallback: non-public paths serve the noindex app shell (public
+# pages ship as their own static files and are served first).
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
-# Keep the synthetic demo out of search engines.
+# Defence in depth for hosts that honour response headers.
 [[headers]]
   for = "/*"
   [headers.values]

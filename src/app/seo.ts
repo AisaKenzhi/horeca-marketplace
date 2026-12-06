@@ -18,9 +18,11 @@
 import type { Locale, Messages } from "@/app/i18n";
 import {
   DEFAULT_SITE_URL,
-  normalizeSiteUrl,
-  absoluteUrl,
+  OG_IMAGE_PATH,
   PUBLIC_ROUTES,
+  absoluteUrl,
+  buildJsonLd,
+  normalizeSiteUrl,
 } from "@/app/seoStatic";
 
 export interface SeoDescriptor {
@@ -72,28 +74,10 @@ function copyForRoute(
 }
 
 /**
- * JSON-LD for the home page: an Organization (the site owner, no invented
- * contacts, logos, ratings or addresses) and the WebSite itself.
+ * JSON-LD for the home page is shared with the build output: an Organization
+ * (the site owner, no invented contacts, logos, ratings or addresses) and the
+ * WebSite itself.
  */
-function buildJsonLd(siteUrl: string, messages: Messages, locale: Locale): string {
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        name: messages.seo.siteName,
-        url: absoluteUrl(siteUrl, "/"),
-      },
-      {
-        "@type": "WebSite",
-        name: messages.seo.siteName,
-        url: absoluteUrl(siteUrl, "/"),
-        inLanguage: locale,
-      },
-    ],
-  });
-}
-
 export function resolveSeo(input: {
   pathname: string;
   locale: Locale;
@@ -118,9 +102,8 @@ export function resolveSeo(input: {
     htmlLang: locale,
     ogLocale: locale === "kk" ? "kk_KZ" : "ru_RU",
     siteName: input.messages.seo.siteName,
-    imageUrl: absoluteUrl(siteUrl, "/og-banner.svg"),
-    jsonLd:
-      indexable && path === "/" ? buildJsonLd(siteUrl, input.messages, locale) : null,
+    imageUrl: absoluteUrl(siteUrl, OG_IMAGE_PATH),
+    jsonLd: indexable && path === "/" ? buildJsonLd(siteUrl, locale) : null,
     noindexAll,
   };
 }
@@ -162,7 +145,13 @@ function clearManagedLinks(): void {
       element.remove();
     }
   }
-  document.getElementById(JSON_LD_ID)?.remove();
+  // Prerendered pages ship their own build-time JSON-LD (no id), which would
+  // otherwise stay next to the runtime copy on the home page.
+  for (const element of Array.from(
+    document.head.querySelectorAll('script[type="application/ld+json"]'),
+  )) {
+    element.remove();
+  }
 }
 
 export function applyDocumentSeo(descriptor: SeoDescriptor): void {

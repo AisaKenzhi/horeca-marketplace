@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-05T23:37:40.788Z",
+  "startedAt": "2026-12-06T00:29:04.934Z",
   "screens": {
     "1440-landing": {
       "htmlLang": "ru",
@@ -57,9 +57,43 @@
       "jsonLd": false
     }
   },
+  "rawRoutes": {
+    "/": {
+      "status": 200,
+      "title": "HoReCa Marketplace — закупки для заведений",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/",
+      "ogImage": "http://localhost:4173/og-banner.png",
+      "jsonLd": true
+    },
+    "/about": {
+      "status": 200,
+      "title": "Как устроены закупки — HoReCa Marketplace",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/about",
+      "ogImage": "http://localhost:4173/og-banner.png",
+      "jsonLd": false
+    },
+    "/for-suppliers": {
+      "status": 200,
+      "title": "Поставщикам HoReCa — HoReCa Marketplace",
+      "robots": "index, follow",
+      "canonical": "http://localhost:4173/for-suppliers",
+      "ogImage": "http://localhost:4173/og-banner.png",
+      "jsonLd": false
+    },
+    "/catalog": {
+      "status": 200,
+      "title": "HoReCa Marketplace",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "ogImage": null,
+      "jsonLd": false
+    }
+  },
   "artifacts": {
-    "robotsTxt": "User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /catalog\nDisallow: /basket\nDisallow: /lists\nDisallow: /documents\nDisallow: /procurement\nDisallow: /notifications\nDisallow: /settings\nDisallow: /team\nDisallow: /supplier\nDisallow: /operator\nDisallow: /admin\nDisallow: /demo\n\nSitemap: http://localhost:4173/sitemap.xml\n",
-    "sitemapXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>http://localhost:4173/</loc>\n    <lastmod>2026-12-05</lastmod>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>http://localhost:4173/about</loc>\n    <lastmod>2026-12-05</lastmod>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>http://localhost:4173/for-suppliers</loc>\n    <lastmod>2026-12-05</lastmod>\n    <priority>0.8</priority>\n  </url>\n</urlset>\n"
+    "robotsTxt": "User-agent: *\nAllow: /\n\nSitemap: http://localhost:4173/sitemap.xml\n",
+    "sitemapXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>http://localhost:4173/</loc>\n    <lastmod>2026-12-06</lastmod>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>http://localhost:4173/about</loc>\n    <lastmod>2026-12-06</lastmod>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>http://localhost:4173/for-suppliers</loc>\n    <lastmod>2026-12-06</lastmod>\n    <priority>0.8</priority>\n  </url>\n</urlset>\n"
   },
   "consoleErrors": [],
   "pageErrors": []

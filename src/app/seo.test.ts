@@ -3,9 +3,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MESSAGES } from "@/app/i18n";
 import { applyDocumentSeo, isPublicPath, normalizePath, resolveSeo } from "./seo";
 import {
+  PUBLIC_ROUTES,
+  SITE_NAME,
   absoluteUrl,
   normalizeSiteUrl,
-  renderIndexHtml,
+  renderNoindexShellHtml,
+  renderPublicPageHtml,
   renderRobotsTxt,
   renderSitemapXml,
 } from "./seoStatic";
@@ -160,34 +163,28 @@ describe("SEO-01 — per-route descriptor", () => {
 });
 
 describe("SEO-01 — static artifacts", () => {
-  it("allows the public pages and disallows every private route", () => {
+  const shell =
+    '<!doctype html><html lang="ru"><head><meta charset="UTF-8" />' +
+    "<title>base title</title>" +
+    '<meta name="description" content="base description" />' +
+    '<meta property="og:title" content="base og" />' +
+    '<meta name="twitter:card" content="summary" />' +
+    '<link rel="icon" href="/favicon.svg" />' +
+    '</head><body><div id="root"></div></body></html>';
+
+  it("allows crawling because exclusion is noindex, not a crawl block", () => {
     const robots = renderRobotsTxt({ siteUrl: SITE });
     expect(robots).toContain("User-agent: *");
     expect(robots).toContain("Allow: /");
-    for (const route of [
-      "/account",
-      "/catalog",
-      "/basket",
-      "/lists",
-      "/documents",
-      "/procurement",
-      "/notifications",
-      "/settings",
-      "/team",
-      "/supplier",
-      "/operator",
-      "/admin",
-      "/demo",
-    ]) {
-      expect(robots).toContain(`Disallow: ${route}`);
-    }
+    // A Disallow hides the noindex directive from the crawler.
+    expect(robots).not.toContain("Disallow:");
     expect(robots).toContain("Sitemap: https://market.example/sitemap.xml");
   });
 
-  it("turns robots.txt into a full block under the kill switch", () => {
+  it("keeps the preview kill switch crawlable because every page is noindex", () => {
     const robots = renderRobotsTxt({ siteUrl: SITE, noindexAll: true });
-    expect(robots).toContain("Disallow: /");
-    expect(robots).not.toContain("Allow: /");
+    expect(robots).toContain("Allow: /");
+    expect(robots).not.toContain("Disallow:");
     expect(robots).not.toContain("Sitemap:");
   });
 
@@ -202,16 +199,95 @@ describe("SEO-01 — static artifacts", () => {
     }
   });
 
-  it("stamps the static shell with noindex only under the kill switch", () => {
-    const shell =
-      '<!doctype html><html lang="ru"><head><meta charset="UTF-8" /></head><body></body></html>';
-    expect(renderIndexHtml(shell, false)).not.toContain('name="robots"');
-    const blocked = renderIndexHtml(shell, true);
-    expect(blocked).toContain('<meta name="robots" content="noindex, nofollow" />');
-    // Re-running the transform does not stack copies.
-    expect(renderIndexHtml(blocked, true).match(/name="robots"/g)).toHaveLength(1);
-    // Turning it back off removes the managed tag.
-    expect(renderIndexHtml(blocked, false)).not.toContain('name="robots"');
+  it("empties the sitemap when every page is noindex", () => {
+    const xml = renderSitemapXml({
+      siteUrl: SITE,
+      lastmod: "2026-12-05",
+      noindexAll: true,
+    });
+    expect(xml).toContain("<urlset");
+    expect(xml).not.toContain("<url>");
+    expect(xml).not.toContain("<loc>");
+  });
+
+  it("prerenders each public page with its own head and no duplicate tags", () => {
+    const pages = PUBLIC_ROUTES.map((route) =>
+      renderPublicPageHtml(shell, { route, siteUrl: SITE, noindexAll: false }),
+    );
+    const titles = new Set<string>();
+    for (const [index, route] of PUBLIC_ROUTES.entries()) {
+      const html = pages[index] ?? "";
+      titles.add(route.title);
+      expect(html.match(/<title>/g)).toHaveLength(1);
+      expect(html).toContain(`<title>${route.title}</title>`);
+      expect(html).toContain(
+        `<meta name="description" content="${route.description}" />`,
+      );
+      expect(html.match(/name="description"/g)).toHaveLength(1);
+      expect(html).toContain('<meta name="robots" content="index, follow" />');
+      expect(html).toContain(
+        `<link rel="canonical" href="https://market.example${route.path === "/" ? "/" : route.path}" />`,
+      );
+      expect(html.match(/rel="canonical"/g)).toHaveLength(1);
+      expect(html.match(/rel="alternate"/g)).toHaveLength(3);
+      expect(html).toContain(
+        '<meta property="og:image" content="https://market.example/og-banner.png" />',
+      );
+      expect(html).toContain(
+        '<meta name="twitter:card" content="summary_large_image" />',
+      );
+      expect(html).toContain('rel="icon"');
+      expect(html).toContain('<div id="root"></div>');
+      // The homepage is the only page with structured data.
+      expect(html.includes("application/ld+json")).toBe(route.path === "/");
+    }
+    expect(titles.size).toBe(PUBLIC_ROUTES.length);
+    const home = pages[0] ?? "";
+    expect(home).toContain('"Organization"');
+    expect(home).toContain('"WebSite"');
+    for (const forbidden of ["telephone", "email", "address", "aggregateRating"]) {
+      expect(home).not.toContain(forbidden);
+    }
+  });
+
+  it("marks the prerendered public page noindex under the kill switch", () => {
+    const homeRoute = PUBLIC_ROUTES.find((route) => route.path === "/");
+    if (!homeRoute) throw new Error("missing home route metadata");
+    const html = renderPublicPageHtml(shell, {
+      route: homeRoute,
+      siteUrl: SITE,
+      noindexAll: true,
+    });
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('property="og:');
+    expect(html).not.toContain("application/ld+json");
+    expect(html).toContain('<meta name="description"');
+  });
+
+  it("builds a noindex app shell without public-only tags", () => {
+    const app = renderNoindexShellHtml(shell);
+    expect(app).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(app).toContain(`<title>${SITE_NAME}</title>`);
+    expect(app).not.toContain('rel="canonical"');
+    expect(app).not.toContain('property="og:');
+    expect(app).not.toContain('name="twitter:');
+    expect(app).not.toContain("application/ld+json");
+    expect(app).toContain('rel="icon"');
+  });
+
+  it("uses the Russian message catalogue as the single source of build copy", () => {
+    expect(ru.seo.siteName).toBe(SITE_NAME);
+    for (const route of PUBLIC_ROUTES) {
+      const copy =
+        route.path === "/"
+          ? ru.seo.home
+          : route.path === "/about"
+            ? ru.seo.about
+            : ru.seo.forSuppliers;
+      expect(copy.title).toBe(route.title);
+      expect(copy.description).toBe(route.description);
+    }
   });
 });
 
@@ -236,11 +312,42 @@ describe("SEO-01 — document head manager", () => {
     ).toBe("https://market.example/");
     expect(
       document.head.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content,
-    ).toBe("https://market.example/og-banner.svg");
+    ).toBe("https://market.example/og-banner.png");
     expect(
       document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
     ).toHaveLength(3);
     expect(document.getElementById("seo-json-ld")).not.toBeNull();
+  });
+
+  it("replaces build-time head tags instead of duplicating them after hydration", () => {
+    // A prerendered public page already contains canonical, hreflang and, on
+    // the home page, JSON-LD from the build (no runtime id).
+    document.head.innerHTML = [
+      '<link rel="canonical" href="https://market.example/" />',
+      '<link rel="alternate" hreflang="ru" href="https://market.example/" />',
+      '<meta property="og:url" content="https://market.example/" />',
+      '<script type="application/ld+json">{"@context":"https://schema.org"}</script>',
+    ].join("");
+    applyDocumentSeo(
+      resolveSeo({ pathname: "/about", locale: "ru", messages: ru, siteUrl: SITE }),
+    );
+    expect(
+      document.head.querySelectorAll('script[type="application/ld+json"]'),
+    ).toHaveLength(0);
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(
+      document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+    ).toBe("https://market.example/about");
+    expect(
+      document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
+    ).toHaveLength(3);
+
+    applyDocumentSeo(
+      resolveSeo({ pathname: "/", locale: "ru", messages: ru, siteUrl: SITE }),
+    );
+    expect(
+      document.head.querySelectorAll('script[type="application/ld+json"]'),
+    ).toHaveLength(1);
   });
 
   it("clears public-only tags when moving to a private route and restores them after", () => {

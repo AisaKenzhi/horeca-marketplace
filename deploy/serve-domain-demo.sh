@@ -44,14 +44,13 @@ if [[ "$RESOLVED" != "34.116.173.67" ]]; then
   echo "!! Continuing anyway (dry-run safe), but TLS issuance will likely fail." >&2
 fi
 
-echo "==> Building the static demo"
-( cd "$HERE" && npm run build )
+echo "==> Building the static demo (VITE_NOINDEX=true)"
+( cd "$HERE" && VITE_NOINDEX=true npm run build )
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
 sudo rm -rf "${ROOT:?}"/*
 sudo cp -r "$HERE/dist/." "$ROOT/"
-printf 'User-agent: *\nDisallow: /\n' | sudo tee "$ROOT/robots.txt" >/dev/null
 sudo chown -R www-data:www-data "$ROOT" 2>/dev/null || true
 
 # If a live certificate already exists, do NOT overwrite the vhost with a plain
@@ -95,7 +94,7 @@ server {
     }
 
     location / {
-        try_files \$uri \$uri/ /index.html;
+        try_files \$uri \$uri/ /app.html;
     }
 }
 NGINX

@@ -14,6 +14,7 @@ import { supplierKk, supplierRu } from "@/app/i18n/supplier";
 import type { AdminMessages } from "@/app/i18n/admin";
 import { adminKk, adminRu } from "@/app/i18n/admin";
 import { kkBase } from "@/app/i18n/kk";
+import { PUBLIC_ROUTES, SITE_NAME } from "@/app/seoStatic";
 
 export type Locale = "ru" | "kk";
 
@@ -568,6 +569,13 @@ export interface Messages {
   readonly supplierScreens: SupplierMessages;
   /** Strings extracted from platform and session screens by LOC-01. */
   readonly adminScreens: AdminMessages;
+}
+
+/** Single source of truth for the Russian SEO copy: the build reads the same list. */
+function publicRouteCopy(path: string): { title: string; description: string } {
+  const route = PUBLIC_ROUTES.find((entry) => entry.path === path);
+  if (!route) throw new Error(`Missing SEO copy for public route ${path}`);
+  return { title: route.title, description: route.description };
 }
 
 const ru: Messages = {
@@ -1200,22 +1208,10 @@ const ru: Messages = {
     about: "О проекте",
   },
   seo: {
-    siteName: "HoReCa Marketplace",
-    home: {
-      title: "HoReCa Marketplace — закупки для заведений",
-      description:
-        "B2B-закупки для кафе, ресторанов и отелей: каталог, сравнение фасовок и согласование условий.",
-    },
-    about: {
-      title: "Как устроены закупки — HoReCa Marketplace",
-      description:
-        "Как HoReCa собирает потребность заведения, сравнивает предложения и явно согласует изменения. Честные границы интерфейса.",
-    },
-    forSuppliers: {
-      title: "Поставщикам HoReCa — HoReCa Marketplace",
-      description:
-        "Каталог, заявки и согласование условий для поставщиков HoReCa в одном рабочем пространстве.",
-    },
+    siteName: SITE_NAME,
+    home: publicRouteCopy("/"),
+    about: publicRouteCopy("/about"),
+    forSuppliers: publicRouteCopy("/for-suppliers"),
   },
   buyerScreens: buyerRu,
   supplierScreens: supplierRu,

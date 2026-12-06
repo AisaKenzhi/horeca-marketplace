@@ -87,6 +87,26 @@ try {
   await browser.close();
 }
 
+// Raw responses (no JavaScript), as a link-preview scraper or crawler sees them.
+function rawHead(html) {
+  return {
+    title: html.match(/<title>([^<]*)<\/title>/)?.[1] ?? null,
+    robots: html.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? null,
+    canonical: html.match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? null,
+    ogImage: html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? null,
+    jsonLd: html.includes("application/ld+json"),
+  };
+}
+
+results.rawRoutes = {};
+for (const path of ["/", "/about", "/for-suppliers", "/catalog"]) {
+  const response = await fetch(`${BASE}${path}`);
+  results.rawRoutes[path] = {
+    status: response.status,
+    ...rawHead(await response.text()),
+  };
+}
+
 // The build artifact that search engines actually fetch.
 results.artifacts = {
   robotsTxt: await fetch(`${BASE}/robots.txt`).then((r) => r.text()),
