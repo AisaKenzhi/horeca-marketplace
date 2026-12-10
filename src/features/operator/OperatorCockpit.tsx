@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { useApp } from "@/app/store";
-import { Notice, Section, StatusPill } from "@/components/primitives";
+import { MoneyText, Notice, Section, StatusPill } from "@/components/primitives";
 import { canModerateContent } from "@/domain/authorization";
 
 /**
@@ -48,7 +48,9 @@ export function OperatorCockpit(): ReactNode {
                 <td data-label={copy.storefront}>
                   <StatusPill label={copy.draftDemo} tone="neutral" />
                 </td>
-                <td data-label={copy.minimumOrder}>{s.minimumOrderValue.amount} ₸</td>
+                <td data-label={copy.minimumOrder}>
+                  <MoneyText value={s.minimumOrderValue} />
+                </td>
               </tr>
             ))}
           </tbody>
