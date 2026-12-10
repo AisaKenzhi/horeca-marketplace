@@ -21,6 +21,8 @@
 
 ## Снимок выполненного (синхронизация 30.11.2026)
 
+**10.12.2026:** вся интеграционная ветка `feat/horeca-unified-delivery-2026-11-24` слита в `main` — PR [#134](https://github.com/AisaKenzhi/horeca-marketplace/pull/134), merge `18503ff`, post-merge CI зелёный; конфликт с единственным main-only коммитом `1980bcf` (P2 hardening) разрешён в пользу актуального продукта с переносом недостающих защит (storage degraded-mirror, safe-integer money, typed errors, границы ревизий/приёмки, idempotency приёмки, `npm audit` в CI).
+
 Все изменения запушены в integration feature branch; демо `https://demo.spokogastro.bond/` было пересобрано и опубликовано 06.12.2026 с HEAD `0548a8f` (Aspazo, бренд и копирайт BRAND-ASPAZO-01; переключатель демо-ролей в production-сборке скрыт), а затем по решению владельца 06.12.2026 демонтировано: удалены Let's Encrypt сертификат `demo.spokogastro.bond`, оба vhost (`horeca-demo-domain` и port-8080 `horeca-demo`) и `/var/www/horeca-demo`; соседний `spokogastro.bond` не затронут, удаление DNS-записи остаётся за владельцем у DNS-провайдера.
 
 | Готово                     | Доказательство                                                                                     |
