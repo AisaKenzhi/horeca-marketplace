@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers. Copy this file to the publish root
+# (dist/_headers) or paste the rules into the Pages project.
+# Do not add a global `X-Robots-Tag: noindex` here: it would also deindex the
+# public pages. Session-bound routes already serve the noindex `app.html` shell.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

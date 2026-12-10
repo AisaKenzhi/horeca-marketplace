@@ -30,6 +30,19 @@ function cart(
   });
 }
 
+function groupWithAvailability(availability: (typeof offerAlphaFlour)["availability"]) {
+  const offer = { ...offerAlphaFlour, availability };
+  const result = computeCart(
+    makeBasket([makeBasketLine("availability", offer, 6)]),
+    new Map<string, typeof offerAlphaFlour>([[offer.id, offer]]),
+    suppliersById,
+    { nowIso: NOW, locationZone: DEMO_ZONE },
+  );
+  const group = result.groups[0];
+  if (!group) throw new Error("expected one supplier group");
+  return group;
+}
+
 describe("cart -> supplier suborders", () => {
   it("splits a mixed basket into one group per supplier", () => {
     const result = cart([
@@ -137,6 +150,35 @@ describe("cart -> supplier suborders", () => {
     expect(group.readyToSubmit).toBe(false);
   });
 
+  it("keeps a fresh in-stock offer eligible for submission", () => {
+    const group = groupWithAvailability({ value: "in_stock", observedAt: NOW });
+    expect(group.readyToSubmit).toBe(true);
+  });
+
+  it.each(["low_stock", "out_of_stock", "on_request"] as const)(
+    "blocks fresh %s availability from submission",
+    (availability) => {
+      const group = groupWithAvailability({ value: availability, observedAt: NOW });
+      expect(group.readyToSubmit).toBe(false);
+      expect(group.blockers.some((blocker) => blocker.includes("Доступность"))).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    ["unknown", { value: null, observedAt: null }],
+    ["missing observation time", { value: "in_stock", observedAt: null }],
+    ["stale observation", { value: "in_stock", observedAt: "2026-11-17T12:00:00.000Z" }],
+    ["future observation", { value: "in_stock", observedAt: "2026-11-20T12:00:00.000Z" }],
+  ] as const)("blocks %s availability from submission", (_case, availability) => {
+    const group = groupWithAvailability(availability);
+    expect(group.readyToSubmit).toBe(false);
+    expect(
+      group.blockers.some((blocker) => blocker.toLowerCase().includes("налич")),
+    ).toBe(true);
+  });
+
   it("uses the live price, not a stale snapshot, for subtotals", () => {
     const line = makeBasketLine("l1", offerAlphaFlour, 2);
     const computed = computeLine(line, offerAlphaFlour, NOW);
@@ -204,6 +246,38 @@ describe("cart -> supplier suborders", () => {
     const beta = result.groups[0]!;
     expect(beta.zoneCoverage.state).toBe("unknown");
     expect(beta.readyToSubmit).toBe(false);
+  });
+
+  it("blocks unknown coverage but not an unknown delivery fee", () => {
+    const inStockOil = {
+      ...offerBetaOil,
+      availability: { value: "in_stock" as const, observedAt: NOW },
+    };
+    const inStockOffers = new Map([[inStockOil.id, inStockOil]]);
+    const line = makeBasketLine("l2", inStockOil, 12); // 12 x 900 >= Beta minimum
+
+    // Covered zone, fee genuinely unknown: the group is ready to send. The
+    // cost is disclosed as unknown, not fabricated as zero.
+    const covered = computeCart(makeBasket([line]), inStockOffers, suppliersById, {
+      nowIso: NOW,
+      locationZone: DEMO_ZONE,
+    }).groups[0]!;
+    expect(covered.zoneCoverage.state).toBe("covered");
+    expect(covered.hasUnknownDelivery).toBe(true);
+    expect(covered.readyToSubmit).toBe(true);
+    expect(covered.blockers).toHaveLength(0);
+
+    // Unknown zone coverage is the blocker, and it is named exactly.
+    const uncovered = computeCart(makeBasket([line]), inStockOffers, suppliersById, {
+      nowIso: NOW,
+      locationZone: null,
+    }).groups[0]!;
+    expect(uncovered.hasUnknownDelivery).toBe(true);
+    expect(uncovered.zoneCoverage.state).toBe("unknown");
+    expect(uncovered.readyToSubmit).toBe(false);
+    expect(uncovered.blockers.some((blocker) => blocker.includes("Зона доставки"))).toBe(
+      true,
+    );
   });
 
   it("blocks a supplier whose zones exclude the selected zone", () => {

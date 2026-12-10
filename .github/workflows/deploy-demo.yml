@@ -65,16 +65,17 @@ jobs:
       - name: Unit and component tests
         run: npm run test:coverage
 
-      # A project site is served under /<repo>/, so set the asset base.
-      - name: Build (project sub-path base)
+      # Project site under /<repo>/. Public pages stay indexable; the app shell
+      # `app.html` is already noindex and every other path serves it. The site
+      # URL must include the project sub-path so canonical/OG/sitemap match it.
+      - name: Build (project sub-path base and public site URL)
         env:
           VITE_BASE: "/${{ github.event.repository.name }}/"
+          VITE_SITE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
         run: npm run build
 
-      - name: Copy SPA fallback and block search indexing
-        run: |
-          cp dist/index.html dist/404.html
-          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+      - name: Copy the SPA fallback
+        run: cp dist/app.html dist/404.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

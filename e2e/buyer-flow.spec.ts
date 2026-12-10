@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { navTo } from "./helpers/nav";
 
 /**
  * End-to-end scenario for the P0 prototype.
@@ -12,7 +13,7 @@ import { test, expect, type Page } from "@playwright/test";
  */
 
 async function switchPersona(page: Page, match: RegExp): Promise<void> {
-  const select = page.getByLabel("Выбор демонстрационной роли");
+  const select = page.getByLabel("Выбор роли");
   const options = select.locator("option");
   const count = await options.count();
   for (let i = 0; i < count; i += 1) {
@@ -26,27 +27,25 @@ async function switchPersona(page: Page, match: RegExp): Promise<void> {
   throw new Error(`Persona not found for ${match}`);
 }
 
-/** Client-side nav via the primary navigation links (opens the mobile menu if needed). */
-async function navTo(page: Page, name: string): Promise<void> {
-  const toggle = page.getByRole("button", { name: "Меню" });
-  if (await toggle.isVisible()) {
-    const nav = page.locator("nav#primary-nav");
-    if (!(await nav.isVisible())) await toggle.click();
-  }
-  await page
-    .locator("nav#primary-nav")
-    .getByRole("link", { name, exact: false })
-    .first()
-    .click();
-}
-
 /**
  * The seed basket now defaults to a submittable state for both suppliers, so no
  * extra setup is needed. This helper is kept for clarity/documentation.
  */
 async function ensureBasketReady(page: Page): Promise<void> {
   await navTo(page, "Корзина");
-  await expect(page.getByRole("button", { name: "Отправить (демо)" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Проверить закупку" })).toBeEnabled();
+}
+
+/** Basket -> review step -> exact-version consent -> submit (demo). */
+async function submitViaReview(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Проверить закупку" }).click();
+  await expect(page.getByRole("heading", { name: "Проверьте закупку" })).toBeVisible();
+  await page
+    .getByRole("checkbox", {
+      name: "Я проверил товары, количество и условия по группам",
+    })
+    .check();
+  await page.getByRole("button", { name: "Отправить" }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -55,34 +54,36 @@ test.beforeEach(async ({ page }) => {
 
 test("buyer sees per-supplier grouping in the basket, not one bill", async ({ page }) => {
   await navTo(page, "Корзина");
-  await expect(page.getByRole("heading", { name: /Корзина/ })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: /Поставщик «Альфа» \(демо\)/ }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: /Поставщик «Бета» \(демо\)/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Поставщик «Альфа»/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Поставщик «Дельта»/ })).toBeVisible();
   await expect(page.getByText(/стоимость доставки не указана/).first()).toBeVisible();
 });
 
 test("full negotiation flow: submit, supplier change, buyer acceptance", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   const user = /владелец кафе/i;
 
   await switchPersona(page, user);
   await ensureBasketReady(page);
-
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   await navTo(page, "Закупки");
   await expect(page.getByText(/Родительская закупка/)).toBeVisible();
 
-  // Switch to the Alpha order operator and propose a change.
+  // Switch to the Alpha order operator and propose a change from the order
+  // itself: the supplier detail screen sends a new revision, never a silent
+  // overwrite of the buyer's conditions.
   await switchPersona(page, /оператор заказов/i);
-  await navTo(page, "Кабинет поставщика");
-  const propose = page.getByRole("button", { name: "Предложить изменение" }).first();
-  await expect(propose).toBeVisible();
-  await propose.click();
+  await navTo(page, "Заявки");
+  await page.getByRole("link", { name: "Рассмотреть" }).first().click();
+  const priceField = page.getByLabel(/Цена за упаковку:/).first();
+  const currentPrice = Number(await priceField.inputValue());
+  await priceField.fill(String(currentPrice + 100));
+  await page.getByLabel("Причина изменения").fill("Изменение цены поставщиком");
+  await page.getByRole("button", { name: /Предложить редакцию/ }).click();
+  await expect(page.getByText(/Редакция отправлена покупателю/)).toBeVisible();
 
   // Back as the buyer: nothing is auto-applied; an explicit decision is required.
   await switchPersona(page, user);
@@ -98,17 +99,51 @@ test("full negotiation flow: submit, supplier change, buyer acceptance", async (
   await expect(page.getByText(/Согласование: Подтверждено/).first()).toBeVisible();
 });
 
+test("supplier confirmation without changes is not attributed to the buyer", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const user = /владелец кафе/i;
+
+  await switchPersona(page, user);
+  await ensureBasketReady(page);
+  await submitViaReview(page);
+
+  await switchPersona(page, /оператор заказов/i);
+  await navTo(page, "Заявки");
+  await page.getByRole("link", { name: "Рассмотреть" }).first().click();
+  await page.getByRole("button", { name: "Подтвердить без изменений" }).click();
+  await expect(page.getByText("Заявка подтверждена без изменений.")).toBeVisible();
+
+  await switchPersona(page, user);
+  await navTo(page, "Закупки");
+  const confirmedRow = page
+    .locator(".suborder-item")
+    .filter({ hasText: "Согласование: Подтверждено" })
+    .first();
+  await expect(confirmedRow).toBeVisible();
+  await confirmedRow.getByRole("link", { name: "Открыть" }).click();
+
+  await expect(
+    page.getByText(/Поставщик подтвердил исходный запрос без изменений/),
+  ).toBeVisible();
+  // The supplier's confirmation must never be described as a buyer decision.
+  await expect(page.getByText(/Редакция принята явным решением покупателя/)).toHaveCount(
+    0,
+  );
+});
+
 test("supplier cannot see another supplier's suborders", async ({ page }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
 
   await switchPersona(page, /Альфа — оператор заказов/i);
-  await navTo(page, "Кабинет поставщика");
+  await navTo(page, "Заявки");
   const main = page.locator("main#main");
-  await expect(main.locator(".suborder-list").first()).toBeVisible();
-  // Beta's name must never appear in Alpha's workspace main area.
-  await expect(main.getByText(/Бета/)).toHaveCount(0);
+  await expect(main.locator(".suborder-item").first()).toBeVisible();
+  // Delta's name must never appear in Alpha's workspace main area.
+  await expect(main.getByText(/Дельта/)).toHaveCount(0);
 });
 
 test("catalog accessibility: keyboard can reach and activate add-to-basket", async ({
@@ -137,7 +172,7 @@ test("buyer must choose a location and zone coverage is enforced per supplier", 
   const selector = page.getByLabel(/Точка доставки/);
   await expect(selector).toBeVisible();
   await expect(selector.locator("option").first()).toBeAttached();
-  // Selecting the north location drops Beta (center-only) coverage; its group
+  // Selecting the north location drops Delta (center-only) coverage; its group
   // gets a zone blocker instead of silently shipping.
   await selector.selectOption("loc-cafe-2");
   await expect(page.getByText(/не покрывает|зону/i).first()).toBeVisible();
@@ -147,7 +182,7 @@ test("reorder creates a new editable draft and never auto-submits", async ({ pag
   const user = /владелец кафе/i;
   await switchPersona(page, user);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   await navTo(page, "Закупки");
   await page.getByRole("link", { name: "Открыть" }).first().click();
   await page
@@ -157,14 +192,14 @@ test("reorder creates a new editable draft and never auto-submits", async ({ pag
   await expect(page.getByText(/Черновик создан|черновик/i).first()).toBeVisible();
   // Going to the basket shows the re-created draft lines (still a draft).
   await navTo(page, "Корзина");
-  await expect(page.getByRole("heading", { name: /Корзина/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /корзина/i })).toBeVisible();
   await expect(page.locator(".suborder-preview").first()).toBeVisible();
 });
 
 test("a foreign persona cannot open a guessed procurement id", async ({ page }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   // A freshly loaded app (no in-memory suborders) must not resolve a guessed id.
   await page.goto("/procurement/proc-does-not-exist");
   await expect(page.getByText(/не найдена|недоступна/i).first()).toBeVisible();
@@ -175,7 +210,7 @@ test("a buyer can cancel one suborder branch without touching the others", async
 }) => {
   await switchPersona(page, /владелец кафе/i);
   await ensureBasketReady(page);
-  await page.getByRole("button", { name: "Отправить (демо)" }).click();
+  await submitViaReview(page);
   await navTo(page, "Закупки");
   await page.getByRole("link", { name: "Открыть" }).first().click();
   // The branch cancel control is offered and clearly scoped to one branch.

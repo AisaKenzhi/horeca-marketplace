@@ -9,14 +9,14 @@ import { useApp } from "@/app/store";
  * treated as "current" for the prototype.
  */
 export function PersonaSwitcher(): ReactNode {
-  const { allMemberships, membership, setMembership } = useApp();
+  const { allMemberships, membership, messages, setMembership } = useApp();
   return (
     <label className="persona-switcher">
-      <span className="persona-label">Демо-роль:</span>
+      <span className="persona-label">{messages.shell.personaRoleLabel}</span>
       <select
         value={membership.id}
         onChange={(e) => setMembership(e.target.value)}
-        aria-label="Выбор демонстрационной роли"
+        aria-label={messages.shell.personaLabel}
       >
         {allMemberships.map((m) => (
           <option key={m.id} value={m.id}>

@@ -1,2 +1,4 @@
 # Cloudflare Pages / Netlify SPA fallback. Copy next to the published index.html.
-/*  /index.html  200
+# Public pages (/about, /for-suppliers) ship as their own static files and win
+# over this rule; every other path gets the noindex app shell.
+/*  /app.html  200

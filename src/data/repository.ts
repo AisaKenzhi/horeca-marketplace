@@ -89,8 +89,18 @@ import {
   conflictError,
   forbiddenError,
   notFoundError,
+  rateLimitedError,
   validationError,
 } from "@/domain/errors";
+import {
+  ABUSE_LIMITS,
+  consumeAbuseBudget,
+  EMPTY_ABUSE_STATE,
+  type AbuseOperation,
+  type AbusePolicy,
+  type AbuseState,
+} from "@/domain/abuse";
+import { PERSISTENT_IMPORT_LIMITS } from "@/domain/catalogImport";
 
 /**
  * A fully validated, resolved import row ready to be written. Produced by
@@ -221,9 +231,60 @@ export class Repository {
   private state: RepositoryState;
   private readonly listeners = new Set<() => void>();
   private idCounter = 0;
+  private abuseState: AbuseState = EMPTY_ABUSE_STATE;
+  private readonly abusePolicies: Readonly<Record<AbuseOperation, AbusePolicy>>;
 
-  constructor(initial: RepositoryState) {
+  constructor(
+    initial: RepositoryState,
+    abusePolicyOverrides: Partial<Record<AbuseOperation, AbusePolicy>> = {},
+    /**
+     * Wall clock for the abuse windows only. The demo scenario clock
+     * (`SessionContext.nowIso`) is deliberately frozen so sample prices and
+     * availability keep predictable ages; reusing it here would mean a burst
+     * window never rolls over and "retry after N s" would be a lie. Injecting
+     * the clock keeps the limiter pure and testable.
+     */
+    private readonly abuseClock: () => number = () => Date.now(),
+  ) {
     this.state = cloneState(initial);
+    this.abusePolicies = { ...ABUSE_LIMITS, ...abusePolicyOverrides };
+  }
+
+  /**
+   * Enforce the local burst rate (per acting user) and daily quota (per acting
+   * organization) for a side-effecting operation. Called after an idempotent
+   * replay lookup, so retrying the exact same attempt never consumes budget,
+   * and throws the typed `rate_limited` error before any state is written.
+   */
+  private guardAbuse(ctx: SessionContext, operation: AbuseOperation): void {
+    const nowMs = this.abuseClock();
+    if (!Number.isFinite(nowMs)) {
+      throw validationError("Некорректная отметка времени операции.");
+    }
+    const decision = consumeAbuseBudget(
+      this.abuseState,
+      operation,
+      this.abusePolicies[operation],
+      { userKey: ctx.membership.userId, orgKey: ctx.membership.orgId },
+      nowMs,
+    );
+    this.abuseState = decision.state;
+    if (!decision.allowed) {
+      const message =
+        decision.reason === "rate"
+          ? `Слишком много операций за короткое время. Повторите через ${decision.retryAfterSeconds} с.`
+          : "Достигнут дневной лимит операций этой организации. Повторите позже.";
+      throw rateLimitedError(message, {
+        nextStep:
+          decision.reason === "rate"
+            ? "Подождите указанное время и повторите действие."
+            : "Продолжите позже или используйте другую организацию.",
+        context: {
+          limit: decision.reason,
+          retryAfterSeconds: decision.retryAfterSeconds,
+        },
+      });
+    }
   }
 
   getState(): RepositoryState {
@@ -318,6 +379,18 @@ export class Repository {
 
   offersById(): ReadonlyMap<string, SupplierOffer> {
     return new Map(this.state.offers.map((o) => [o.id as string, o]));
+  }
+
+  /**
+   * Human product name for a confirmed line snapshot. Product name first, then
+   * the offer's display title; null when the offer is no longer in the catalog,
+   * so the domain keeps its safe fallback instead of inventing a name.
+   */
+  offerTitle(offerId: string): string | null {
+    const offer = this.offersById().get(offerId);
+    if (!offer) return null;
+    const product = this.state.products.find((p) => p.id === offer.productId);
+    return product?.name ?? offer.title;
   }
 
   suppliersById(): ReadonlyMap<string, SupplierProfile> {
@@ -587,6 +660,7 @@ export class Repository {
         }
       }
     }
+    this.guardAbuse(ctx, "submit_basket");
     const location = this.getBasketLocation(ctx);
     if (!location) {
       throw forbiddenError("Выберите доступную точку доставки перед отправкой закупки.");
@@ -658,7 +732,7 @@ export class Repository {
             sellUnitLabelAfter: offer?.packaging.sellUnit.label ?? null,
             substitutedFromOfferId: null,
             substitutedToOfferId: null,
-            reasonDemo: "Первоначальный запрос покупателя (демо)",
+            reasonDemo: "Первоначальный запрос покупателя",
           };
         }),
       };
@@ -822,6 +896,7 @@ export class Repository {
       noteDemo,
       existingDecisions: existing,
       newId: () => asDecisionId(this.nextId("decision")),
+      resolveTitle: (offerId) => this.offerTitle(offerId),
     });
 
     const next = cloneState(this.state);
@@ -1038,7 +1113,10 @@ export class Repository {
             ...s,
             status: "confirmed" as const,
             confirmedLines:
-              s.confirmedLines ?? (revision ? snapshotFromRevision(revision) : []),
+              s.confirmedLines ??
+              (revision
+                ? snapshotFromRevision(revision, (offerId) => this.offerTitle(offerId))
+                : []),
             updatedAt: now,
             version: s.version + 1,
           }
@@ -1251,7 +1329,7 @@ export class Repository {
           id: asIssueId(this.nextId("issue")),
           suborderId,
           reason,
-          descriptionDemo: `Демонстрационное расхождение: ${reason}`,
+          descriptionDemo: `Пример расхождения: ${reason}`,
           openedBy: ctx.membership.userId,
           openedAt: now,
           state: "open_demo",
@@ -1321,6 +1399,7 @@ export class Repository {
         };
       }
     }
+    this.guardAbuse(ctx, "reorder_into_basket");
 
     const revision = this.state.revisions.find((r) => r.id === source.currentRevisionId);
     const sourceLines =
@@ -1408,6 +1487,20 @@ export class Repository {
         const job = this.state.importJobs.find((j) => j.id === prior.entityId);
         return { jobId: prior.entityId, appliedOfferIds: job?.appliedOfferIds ?? [] };
       }
+    }
+    this.guardAbuse(ctx, "apply_catalog_import");
+    // The persistent import parser already bounds the raw file; re-check the
+    // row count at the write boundary so a caller cannot bypass the CSV limit
+    // by constructing resolved rows directly.
+    if (resolved.length > PERSISTENT_IMPORT_LIMITS.maxRows) {
+      throw validationError(
+        `Импорт больше ${PERSISTENT_IMPORT_LIMITS.maxRows} строк: применение отменено.`,
+      );
+    }
+    if (parsedRows.length > PERSISTENT_IMPORT_LIMITS.maxRows) {
+      throw validationError(
+        `Файл содержит больше ${PERSISTENT_IMPORT_LIMITS.maxRows} строк: применение отменено.`,
+      );
     }
 
     const next = cloneState(this.state);
@@ -1576,7 +1669,7 @@ export class Repository {
 
   /** Explicit deny: operators/others must not mutate order terms here. */
   static assertOperatorCannotEditTerms(): never {
-    throw new Error("Operators cannot edit order terms in the prototype.");
+    throw new Error("Operators cannot edit order terms.");
   }
 }
 

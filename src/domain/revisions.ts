@@ -76,6 +76,8 @@ export function decideOnRevision(args: {
   noteDemo?: string | null;
   existingDecisions: readonly BuyerDecision[];
   newId?: () => string;
+  /** Resolves a human product name for a confirmed line; falls back safely. */
+  resolveTitle?: (offerId: string) => string | null;
 }): { suborder: SupplierSuborder; decision: BuyerDecision } {
   const { suborder, revision, outcome, decidedBy, nowIso, existingDecisions } = args;
   if (revision.suborderId !== suborder.id) {
@@ -127,7 +129,7 @@ export function decideOnRevision(args: {
   };
 
   const confirmedLines: readonly SuborderLineSnapshot[] | null =
-    outcome === "accepted" ? snapshotFromRevision(revision) : null;
+    outcome === "accepted" ? snapshotFromRevision(revision, args.resolveTitle) : null;
 
   return {
     decision,
@@ -144,12 +146,18 @@ export function decideOnRevision(args: {
 /**
  * Build immutable line snapshots from an accepted revision (uses AFTER values).
  *
+ * `title` is the human product name, resolved by the caller from the live
+ * catalog when available. The snapshot must never substitute the sell-unit
+ * label for the title: a packing list that reads «мешок 5 кг» in the name
+ * column hides which product is actually being collected.
+ *
  * Never fabricates a value: a line with no known price or quantity is a bug and
  * throws, rather than binding a silent `0 ₸` line. `decideOnRevision` rejects
  * such a revision before confirmation, so this is a defence in depth.
  */
 export function snapshotFromRevision(
   revision: SuborderRevision,
+  resolveTitle?: (offerId: string) => string | null,
 ): readonly SuborderLineSnapshot[] {
   return revision.lines.map((l) => {
     const price = l.priceAfter ?? l.priceBefore;
@@ -167,7 +175,7 @@ export function snapshotFromRevision(
     return {
       id: `snapshot-${revision.id}-${l.offerId}` as SuborderLineSnapshot["id"],
       offerId: l.offerId,
-      title: l.sellUnitLabelAfter ?? l.sellUnitLabelBefore ?? "—",
+      title: resolveTitle?.(l.offerId) ?? "Позиция",
       quantity,
       pricePerSellUnit: price,
       sellUnitLabel: l.sellUnitLabelAfter ?? l.sellUnitLabelBefore ?? "—",

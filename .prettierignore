@@ -5,3 +5,10 @@ playwright-report
 test-results
 blob-report
 package-lock.json
+
+# Raw evidence artifacts: keep byte-for-byte copies of harness output.
+docs/a11y/transcripts
+docs/stage-02
+docs/design/screenshots/ui-polish-01/results.json
+docs/design/screenshots/loc-01/results.json
+docs/design/screenshots/design-accept-02/results.json

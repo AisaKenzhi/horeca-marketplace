@@ -80,6 +80,10 @@ export const unavailableError = (
   message = "Недоступно.",
   opts?: AppErrorOptions,
 ): AppError => new AppError("unavailable", message, opts);
+export const rateLimitedError = (
+  message = "Слишком много операций за короткое время. Повторите позже.",
+  opts?: AppErrorOptions,
+): AppError => new AppError("rate_limited", message, opts);
 
 /** Map an unknown thrown value to a safe user-facing message + code. */
 export function toSafeError(e: unknown): {
@@ -93,5 +97,5 @@ export function toSafeError(e: unknown): {
       : { code: e.code, message: e.message };
   }
   // Anything else is internal: never leak the raw message to the user.
-  return { code: "internal", message: "Произошла внутренняя ошибка (демо)." };
+  return { code: "internal", message: "Произошла внутренняя ошибка." };
 }

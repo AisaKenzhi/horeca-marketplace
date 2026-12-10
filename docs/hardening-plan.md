@@ -4,12 +4,9 @@ Baseline at start: `main` @ `45c0eea`, clean tree. `npm run verify` green
 (lint 0 errors, typecheck clean, 105 unit/component tests, build ok). E2E: 20
 runs (10 scenarios × desktop + mobile).
 
-Work happens on branch `harden/p0-product-ready`. Nothing is pushed, merged or
-deployed without a separate instruction.
-
-The goal is a more _verifiable_ P0 within the three-level model in the brief:
-local implementation + synthetic-data tests only. No staging, no production, no
-external calls.
+Historical scope of `harden/p0-product-ready`: local implementation and
+synthetic tests. Use the [current roadmap](product-roadmap.md) for staging,
+production and external operational work.
 
 ## Confirmed defects (verified against HEAD, not carried over blind)
 
@@ -77,7 +74,6 @@ external calls.
 
 ## Out of scope for this pass
 
-- Any backend, Supabase, or SQL migration (the brief allows local schema only if
-  a product need justifies it; the P0 has no server, so none is added).
+- Backend and migrations were not part of this historical hardening pass. The repository now has a local Supabase slice; hosted rollout is tracked in the roadmap.
 - XLSX/ERP/1C import, live sync, geocoding.
 - Real payment adapter wiring (only the contract + mock remain, unchanged).

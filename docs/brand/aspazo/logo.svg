@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140">
+  <rect width="520" height="140" fill="#f5f4ef"/>
+  <g transform="translate(16 10)">
+    <rect width="120" height="120" rx="30" fill="#284e3a"/>
+    <path d="M61 54 C46 47 44 30 58 18 C70 28 72 44 61 54 Z" fill="#a9c28a"/>
+    <path d="M61 54 C60 42 59 34 58 24" fill="none" stroke="#7fa265" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M74 50 C72 40 80 33 90 34 C90 44 84 50 74 50 Z" fill="#7fa265"/>
+    <rect x="20" y="58" width="80" height="9" rx="4.5" fill="#f5f4ef"/>
+    <path d="M28 67 H92 C92 86 78 98 60 98 C42 98 28 86 28 67 Z" fill="#f5f4ef"/>
+    <circle cx="60" cy="81" r="5" fill="#af4628"/>
+  </g>
+  <text x="160" y="86" font-family="C059, Noto Serif, Georgia, serif" font-size="74" fill="#243e32" letter-spacing="-2">aspazo<tspan fill="#af4628">.</tspan></text>
+  <text x="164" y="116" font-family="Noto Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#637168" letter-spacing="4.5">ЗАКУПКИ ДЛЯ КУХНИ</text>
+</svg>

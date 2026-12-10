@@ -22,14 +22,14 @@ ROOT="/var/www/horeca-demo-local"
 SITE="/etc/nginx/sites-available/horeca-demo-local"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "==> Building the static demo"
-( cd "$HERE" && npm run build )
+SITE_URL="${VITE_SITE_URL:-http://127.0.0.1:$PORT}"
+echo "==> Building the static site (VITE_SITE_URL=$SITE_URL)"
+( cd "$HERE" && VITE_SITE_URL="$SITE_URL" npm run build )
 
 echo "==> Publishing to $ROOT"
 sudo mkdir -p "$ROOT"
 sudo rm -rf "${ROOT:?}"/*
 sudo cp -r "$HERE/dist/." "$ROOT/"
-printf 'User-agent: *\nDisallow: /\n' | sudo tee "$ROOT/robots.txt" >/dev/null
 
 echo "==> Installing the nginx site (port $PORT)"
 sudo tee "$SITE" >/dev/null <<NGINX
@@ -43,7 +43,6 @@ server {
     root $ROOT;
     index index.html;
 
-    add_header X-Robots-Tag "noindex, nofollow" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
 
@@ -58,7 +57,7 @@ server {
     }
 
     location / {
-        try_files \$uri \$uri/ /index.html;
+        try_files \$uri \$uri/ /app.html;
     }
 }
 NGINX

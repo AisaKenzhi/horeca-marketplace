@@ -11,13 +11,12 @@ import { canModerateContent } from "@/domain/authorization";
  */
 export function OperatorCockpit(): ReactNode {
   const { state, membership, messages, repo, session } = useApp();
+  const copy = messages.adminScreens.operator;
 
   if (!canModerateContent(membership)) {
     return (
       <Section heading={messages.operator.heading}>
-        <Notice tone="warn">
-          Текущая демо-роль не имеет доступа к кабинету оператора.
-        </Notice>
+        <Notice tone="warn">{copy.accessDenied}</Notice>
       </Section>
     );
   }
@@ -32,24 +31,24 @@ export function OperatorCockpit(): ReactNode {
 
       <Section heading={messages.operator.queue} headingId="operator-queue">
         <table className="table">
-          <caption className="sr-only">Очередь демо-поставщиков</caption>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Поставщик</th>
-              <th scope="col">Зоны</th>
-              <th scope="col">Витрина</th>
-              <th scope="col">Мин. заказ</th>
+              <th scope="col">{copy.supplier}</th>
+              <th scope="col">{copy.zones}</th>
+              <th scope="col">{copy.storefront}</th>
+              <th scope="col">{copy.minimumOrder}</th>
             </tr>
           </thead>
           <tbody>
             {queue.map((s) => (
               <tr key={s.id}>
-                <td data-label="Поставщик">{s.displayName}</td>
-                <td data-label="Зоны">{s.deliveryZones.join(", ")}</td>
-                <td data-label="Витрина">
-                  <StatusPill label="черновик (демо)" tone="neutral" />
+                <td data-label={copy.supplier}>{s.displayName}</td>
+                <td data-label={copy.zones}>{s.deliveryZones.join(", ")}</td>
+                <td data-label={copy.storefront}>
+                  <StatusPill label={copy.draftDemo} tone="neutral" />
                 </td>
-                <td data-label="Мин. заказ">
+                <td data-label={copy.minimumOrder}>
                   <MoneyText value={s.minimumOrderValue} />
                 </td>
               </tr>
@@ -57,8 +56,9 @@ export function OperatorCockpit(): ReactNode {
           </tbody>
         </table>
         <p className="muted small">
-          Всего демо-предложений: {state.offers.length}. Оператор не редактирует цены и
-          заказы.
+          {copy.footerPrefix}
+          {state.offers.length}
+          {copy.footerEnd}
         </p>
       </Section>
     </div>

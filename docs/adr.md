@@ -5,7 +5,9 @@ or a reversible choice, not a final business decision.
 
 ## ADR-0001 — Client-only prototype, no backend, no database
 
-**Status:** Accepted for P0.
+**Status:** Accepted for P0. Applies to the synthetic demo path only; the
+current branch additionally has an opt-in, local-only Supabase slice (see the
+update to ADR-0012 below). No hosted backend was adopted.
 
 **Context.** The brief asks for a private, local P0 prototype on synthetic data
 with no production integrations, no real orders, payments or messages, and no
@@ -21,7 +23,7 @@ tests, seed data and Playwright runs all execute locally.
 - Zero risk of touching real data or services.
 - No server-side authorization today; the domain policy functions are the
   enforcement point and are unit-tested for cross-tenant leakage.
-- When a real backend is added (see ADR-0002), every repository method must move
+- When a real backend is added (see ADR-0012), every repository method must move
   behind a tenant-checked server boundary.
 
 ## ADR-0002 — Domain rules live in pure, tested modules
@@ -216,12 +218,12 @@ org; a foreign location is still rejected.
 
 ## ADR-0012 — Backend path: keep the boundary, defer the provider
 
-**Status:** Open / proposed. Not implemented.
+**Status:** Partially implemented locally; still open for hosted/staging/production.
 
 **Context.** The product needs real server-side authentication and authorization,
 durable storage and row-level security before any public launch (see the launch
-gates). No staging environment, provider account, credentials or legal operator
-exist yet, and creating a paid resource needs separate permission.
+gates). The original implementation started before staging, a provider account,
+credentials, and a legal operator were available.
 
 **Decision (proposed, not executed).** Keep the current pure-domain + repository
 boundary and treat the in-browser `Repository` as a stand-in for a server API.
@@ -237,31 +239,27 @@ When a backend is chosen, the lowest-risk path is a single relational database
 - the same optimistic `version` columns the repository already uses;
 - the domain functions in `src/domain/**` reused server-side, not re-implemented.
 
-This ADR stays **proposed** until a dedicated non-production environment and
-explicit permission exist. No provider is selected; `@supabase/supabase-js` is
-present but unused, and is not evidence of a backend.
+The first implementation used an opt-in local Supabase stack with deny-by-default
+RLS, grants, RPC, local pgTAP suites, and an ephemeral PostgREST/concurrency smoke.
+Those runs prove the local slice. The [roadmap](product-roadmap.md) tracks hosted
+staging and production with separate verification.
 
 **Consequences.**
 
-- The client rules remain the only enforcement today and are explicitly not a
-  security boundary once data leaves the browser.
+- On the demo path the client rules remain the only enforcement; on the account
+  path RLS/grants/RPC are the boundary. Neither is a security boundary once real
+  data or a hosted service is introduced.
 - A future server must reproduce every check currently unit-tested in the
   repository, plus RLS tests per role/tenant.
 
-## ADR-0013 — Deployment posture: static demo only, no paid resources
+## ADR-0013 — Deployment posture: distinguish static demo and live release
 
-**Status:** Accepted.
+**Status:** Accepted; rollout tracked in the [roadmap](product-roadmap.md).
 
-**Context.** The build produces a static SPA in `dist/`. Hosting it as a public
-demo is technically trivial, but the brief distinguishes a demo from a live
-marketplace and forbids creating paid resources or publishing without explicit
-owner approval.
-
-**Decision.** The repository ships configuration and a runbook for a **static
-demo** deployment only. No domain, paid plan, secret or production environment is
-created by this work. A hardened deployable release candidate (commit + target +
-operating mode) may be prepared for the owner; the owner must separately approve
-the exact commit, domain and mode before any public production deploy.
+**Decision.** The static demo emits a standalone `dist/` artifact with synthetic
+data. A live release has its own server and database targets, secrets, release
+SHA, verification, and rollback plan. Check staging and the pilot separately;
+a passing demo test does not establish live readiness.
 
 ## ADR-0014 — Branch-scoped cancellation and total parent aggregation
 
